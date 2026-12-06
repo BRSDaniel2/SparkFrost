@@ -1,0 +1,17 @@
+{
+  "id": "sparkfrost",
+  "name": "SparkFrost",
+  "version": "0.1.0",
+  "author": "BRSDaniel2",
+  "upstream": "https://github.com/BRSDaniel2/ii-p3drovfx/tree/claude/shell-hyperland-quickshell-1a129n/sparkfrost",
+  "summary": "Frost crystal islands",
+  "description": "A top bar of frosted-glass crystal islands. Stardust and four-point stars drift between the islands and follow the music in eight modes. Panels cover media with a 10-band equalizer, network, thermals, storage, the GPU, and a calendar with weather. Its own settings speak Romanian, English and Japanese.",
+  "tags": ["top", "islands", "frost", "glass", "music", "visualizer", "customizable"],
+  "accent": "#7cc8d4",
+  "surface": "#11141c",
+  "preview": "assets/preview.png",
+  "screenshots": [],
+  "license": "GPL-3.0-only",
+  "windowManager": "hyprland",
+  "windowManagerReason": "Uses Hyprland workspaces, layer rules and hyprctl."
+}

@@ -24,7 +24,24 @@ Animațiile urmează meniurile jocului: fundalul se întunecă și se blurează,
 înflorește, apoi rândurile urcă unul după altul; marcajul alunecă pe navigație.
 Viteza lor se reglează, iar animațiile se pot opri complet.
 
-## Test rapid
+## În Ryoku (Bar Studio)
+
+SparkFrost se instalează ca stil de bară prin RyoStore, cu chitanța lui, așa că
+apare în Ryoku Settings → Bar Studio lângă celelalte bare:
+
+```fish
+cd ~/ii-p3drovfx/sparkfrost
+./tools/ryoku-install.sh          # instalează sau actualizează după o modificare
+./tools/ryoku-install.sh --use    # și trece bara pe SparkFrost
+```
+
+Scriptul construiește un mic registru RyoStore local în
+`~/.cache/sparkfrost/ryostore` și rulează
+`RYOSTORE_BASE=file://… ryostore install barstyles sparkfrost`. Nu atinge alte
+fișiere Ryoku. Înapoi la bara ta: alege-o în Bar Studio sau rulează
+`ryoku-shell barstyle qsbar`. Dezinstalare: `ryostore remove barstyles sparkfrost`.
+
+## Test rapid, fără Ryoku
 
 ```fish
 cd ~/ii-p3drovfx
@@ -75,6 +92,7 @@ Panouri disponibile pentru `toggle`: `cc`, `media`, `network`, `thermals`,
 
 ## Pentru magazinul Ryoku
 
-Rulează `./tools/sysinfo.sh` și trimite rezultatul. Scriptul arată doar versiuni
-și căi, fără date personale. Din el văd cum pornește Ryoku shell-ul și cum arată
-pachetele din magazin.
+`tools/pack-store.py --out <folder>` scrie exact ce ar adăuga un pull request în
+`ryoku-dev/ryostore`: `barstyles/sparkfrost/` cu `manifest.json` (fiecare fișier
+cu mărime și SHA-256) și rândul din `barstyles/registry.json`. Metadatele sunt în
+`tools/store-entry.json`.

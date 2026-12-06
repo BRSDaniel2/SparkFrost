@@ -3,10 +3,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../common"
 
-// GPU readings. NVIDIA through nvidia-smi, AMD through sysfs.
-// Polled only while something on screen shows them.
+// GPU readings. NVIDIA through one long-lived nvidia-smi in loop mode, AMD
+// through sysfs. Read only while something on screen shows them.
 Singleton {
     id: root
 
@@ -38,32 +39,58 @@ Singleton {
         return isFinite(n) ? n : fallback;
     }
 
-    function poll() {
-        if (root.vendor === "nvidia") {
-            query.run(["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits"], text => {
-                const f = String(text).split("\n")[0].split(",").map(s => s.trim());
-                if (f.length < 11)
-                    return;
-                root.name = f[0];
-                root.util = root.num(f[1], 0) / 100;
-                root.temp = root.num(f[2], 0);
-                root.memUsed = root.num(f[3], 0);
-                root.memTotal = root.num(f[4], 0);
-                root.clock = root.num(f[5], 0);
-                root.power = root.num(f[6], 0);
-                root.powerLimit = root.num(f[7], 0);
-                root.fan = root.num(f[8], -1);
-                root.pstate = f[9];
-                root.driver = f[10];
-            });
-        } else if (root.vendor === "amd") {
-            query.run(["sh", "-c", `d="${root.amdPath}"; cat "$d/gpu_busy_percent" "$d"/hwmon/hwmon*/temp1_input "$d/mem_info_vram_used" "$d/mem_info_vram_total" 2>/dev/null`], text => {
-                const v = String(text).trim().split("\n").map(Number);
-                root.util = (v[0] ?? 0) / 100;
-                root.temp = (v[1] ?? 0) / 1000;
-                root.memUsed = (v[2] ?? 0) / 1048576;
-                root.memTotal = (v[3] ?? 0) / 1048576;
-            });
+    function parseNvidia(line) {
+        const f = String(line).split(",").map(s => s.trim());
+        if (f.length < 11)
+            return;
+        root.name = f[0];
+        root.util = root.num(f[1], 0) / 100;
+        root.temp = root.num(f[2], 0);
+        root.memUsed = root.num(f[3], 0);
+        root.memTotal = root.num(f[4], 0);
+        root.clock = root.num(f[5], 0);
+        root.power = root.num(f[6], 0);
+        root.powerLimit = root.num(f[7], 0);
+        root.fan = root.num(f[8], -1);
+        root.pstate = f[9];
+        root.driver = f[10];
+    }
+
+    function pollAmd() {
+        query.run(["sh", "-c", `d="${root.amdPath}"; cat "$d/gpu_busy_percent" "$d"/hwmon/hwmon*/temp1_input "$d/mem_info_vram_used" "$d/mem_info_vram_total" 2>/dev/null`], text => {
+            const v = String(text).trim().split("\n").map(Number);
+            root.util = (v[0] ?? 0) / 100;
+            root.temp = (v[1] ?? 0) / 1000;
+            root.memUsed = (v[2] ?? 0) / 1048576;
+            root.memTotal = (v[3] ?? 0) / 1048576;
+        });
+    }
+
+    // NVIDIA: one nvidia-smi that opens the driver once and prints a line
+    // every two seconds, instead of a new process and a new driver session
+    // for every reading. It stops when nothing shows GPU data.
+    readonly property bool nvWanted: root.active && root.vendor === "nvidia"
+    onNvWantedChanged: nvLoop.running = root.nvWanted
+
+    Process {
+        id: nvLoop
+        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", "2"]
+        stdout: SplitParser {
+            onRead: line => root.parseNvidia(line)
+        }
+        onExited: {
+            if (root.nvWanted)
+                nvRetry.restart();
+        }
+    }
+
+    // If the driver drops the loop, try again a little later.
+    Timer {
+        id: nvRetry
+        interval: 5000
+        onTriggered: {
+            if (root.nvWanted && !nvLoop.running)
+                nvLoop.running = true;
         }
     }
 
@@ -77,9 +104,9 @@ Singleton {
     Timer {
         interval: 2000
         repeat: true
-        running: root.active
+        running: root.active && root.vendor === "amd"
         triggeredOnStart: true
-        onTriggered: root.poll()
+        onTriggered: root.pollAmd()
     }
 
     Component.onCompleted: detect.run(["sh", "-c", "if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then echo nvidia; else for d in /sys/class/drm/card*/device; do if [ -f \"$d/gpu_busy_percent\" ]; then echo \"amd $d\"; break; fi; done; fi"], text => {
