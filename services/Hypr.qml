@@ -26,13 +26,13 @@ Singleton {
         root.focusWorkspace(Math.max(1, current + delta));
     }
 
-    // Blur behind every Hibiki layer, our own entrance animations instead of
+    // Blur behind every SparkFrost layer, our own entrance animations instead of
     // Hyprland's, and a low alpha cut-off so empty gaps stay sharp.
     function applyLayerRules() {
         if (root.lua) {
-            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'hibiki:glass', match = { namespace = 'hibiki-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true })"]);
+            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true })"]);
         } else {
-            Quickshell.execDetached(["hyprctl", "--batch", "keyword layerrule blur,hibiki-.* ; keyword layerrule ignorealpha 0.05,hibiki-.* ; keyword layerrule noanim,hibiki-.*"]);
+            Quickshell.execDetached(["hyprctl", "--batch", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.*"]);
         }
     }
 

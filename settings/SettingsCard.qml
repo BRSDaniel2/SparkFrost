@@ -7,7 +7,7 @@ import qs.services
 
 // The settings card itself: navigation, the current page and the footer.
 // Opens like the game's menus: a single star blooms, then the rows rise in.
-Glass {
+Crystal {
     id: win
 
     property bool open: false
@@ -52,7 +52,7 @@ Glass {
     readonly property int tabIndex: Math.max(0, win.tabs.findIndex(t => t.key === ShellState.settingsTab))
     readonly property real rowDelay: win.fromOpen ? (Settings.o.openingStar ? 320 : 80) * Theme.k : 0
 
-    radius: Theme.rWindow
+    cut: 16
     tint: Theme.glassWindow
 
     // Swallow clicks so they don't reach the scrim.
@@ -68,8 +68,8 @@ Glass {
         anchors.bottom: parent.bottom
         anchors.margins: 1
         width: 240
-        radius: Theme.rWindow
-        color: Theme.alpha(Theme.deepest, 0.35)
+        radius: 0
+        color: "transparent"
 
         Rectangle {
             anchors.right: parent.right
@@ -395,6 +395,28 @@ Glass {
             SettingRow {
                 index: 5
                 baseDelay: win.rowDelay
+                label: I18n.t("lightSweep")
+                desc: I18n.t("lightSweepDesc")
+                OnOff {
+                    current: Settings.o.lightSweep
+                    onPicked: v => Settings.o.lightSweep = v
+                }
+            }
+            SettingRow {
+                index: 6
+                baseDelay: win.rowDelay
+                label: I18n.t("font")
+                desc: I18n.t("fontDesc")
+                Field {
+                    width: 320
+                    text: Settings.o.font
+                    placeholderText: "IBM Plex Sans"
+                    onEditingFinished: Settings.o.font = text.trim()
+                }
+            }
+            SettingRow {
+                index: 5
+                baseDelay: win.rowDelay
                 last: true
                 label: I18n.t("wallpaper")
                 desc: I18n.t("wallpaperDesc")
@@ -434,6 +456,16 @@ Glass {
                     ]
                     current: Settings.o.barStyle
                     onPicked: v => Settings.o.barStyle = v
+                }
+            }
+            SettingRow {
+                index: 1
+                baseDelay: win.rowDelay
+                label: I18n.t("wsNumbers")
+                desc: I18n.t("wsNumbersDesc")
+                OnOff {
+                    current: Settings.o.wsNumbers
+                    onPicked: v => Settings.o.wsNumbers = v
                 }
             }
             SettingRow {
@@ -548,24 +580,29 @@ Glass {
                 baseDelay: win.rowDelay
                 label: I18n.t("reaction")
                 desc: Cava.available ? I18n.t("reactionDesc") : I18n.t("noCava")
-                Seg {
+                Stepper {
                     label: I18n.t("reaction")
-                    options: [
-                        {
-                            label: I18n.t("wave"),
-                            value: "wave"
-                        },
-                        {
-                            label: I18n.t("dust"),
-                            value: "dust"
-                        },
-                        {
-                            label: I18n.t("off"),
-                            value: "off"
-                        }
-                    ]
+                    options: ["stardust", "wave", "constellation", "rings", "rays", "crystals", "spectrum", "off"].map(k => ({
+                                label: I18n.t("mode_" + k),
+                                value: k
+                            }))
                     current: Settings.o.reaction
                     onPicked: v => Settings.o.reaction = v
+                }
+            }
+            SettingRow {
+                index: 1
+                baseDelay: win.rowDelay
+                label: I18n.t("ambience")
+                desc: I18n.t("ambienceDesc")
+                ValueSlider {
+                    from: 0
+                    to: 100
+                    step: 5
+                    value: Settings.o.ambience
+                    unit: "%"
+                    label: I18n.t("ambience")
+                    onMoved: v => Settings.o.ambience = v
                 }
             }
             SettingRow {
@@ -779,10 +816,10 @@ Glass {
                 index: 2
                 baseDelay: win.rowDelay
                 label: I18n.t("exportPreset")
-                desc: "~/hibiki-preset.json"
+                desc: "~/sparkfrost-preset.json"
                 Btn {
                     text: I18n.t("export")
-                    onClicked: Quickshell.execDetached(["cp", Settings.path, Quickshell.env("HOME") + "/hibiki-preset.json"])
+                    onClicked: Quickshell.execDetached(["cp", Settings.path, Quickshell.env("HOME") + "/sparkfrost-preset.json"])
                 }
             }
             SettingRow {
@@ -795,12 +832,12 @@ Glass {
                     Field {
                         id: importField
                         width: 220
-                        placeholderText: "~/hibiki-preset.json"
+                        placeholderText: "~/sparkfrost-preset.json"
                     }
                     Btn {
                         text: I18n.t("import")
                         onClicked: {
-                            const p = (importField.text || "~/hibiki-preset.json").replace(/^~/, Quickshell.env("HOME"));
+                            const p = (importField.text || "~/sparkfrost-preset.json").replace(/^~/, Quickshell.env("HOME"));
                             Quickshell.execDetached(["sh", "-c", "jq empty \"$1\" 2>/dev/null && cp \"$1\" \"$2\"", "sh", p, Settings.path]);
                         }
                     }

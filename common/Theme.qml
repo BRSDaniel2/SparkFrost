@@ -51,9 +51,13 @@ Singleton {
     readonly property color glass: Qt.rgba(0.067, 0.078, 0.110, glassAlpha)
     readonly property color glassWindow: Qt.rgba(0.067, 0.078, 0.110, Math.min(0.97, glassAlpha + 0.1))
     readonly property real grain: Settings.o.frost / 100 * 0.55
+    // Ice plates: a lighter, cooler top fading into the glass, and a bright rim.
+    readonly property color glassTop: Qt.rgba(0.34, 0.41, 0.50, Math.min(0.92, glassAlpha * 0.95))
+    readonly property color rim: Qt.rgba(0.90, 0.96, 1.0, 0.42)
+    readonly property color frostLine: Qt.rgba(0.90, 0.96, 1.0, 0.16)
 
     // ── Type. One family; the Japanese cut when the interface is in Japanese.
-    readonly property string sans: Settings.o.language === "ja" ? "IBM Plex Sans JP" : "IBM Plex Sans"
+    readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (Settings.o.language === "ja" ? "IBM Plex Sans JP" : "IBM Plex Sans")
     readonly property string mono: "IBM Plex Mono"
     readonly property int fsSmall: 12
     readonly property int fsMeta: 13

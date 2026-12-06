@@ -42,7 +42,7 @@ Scope {
             implicitHeight: Math.min(win.modelData.height - 64, 900)
             exclusiveZone: 0
             color: "transparent"
-            WlrLayershell.namespace: "hibiki-panel"
+            WlrLayershell.namespace: "sparkfrost-panel"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: win.shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             mask: Region {
@@ -66,8 +66,9 @@ Scope {
                 })
             readonly property int panelWidth: win.widths[win.current] ?? 380
 
-            Glass {
+            Crystal {
                 id: frame
+                cut: 12
 
                 readonly property real wantedX: {
                     const w = win.panelWidth, max = win.width - w - Theme.panelGap;
@@ -80,7 +81,6 @@ Scope {
                 y: Theme.panelGap + (win.shown ? 0 : 8)
                 width: win.panelWidth
                 height: Math.min(content.implicitHeight + 2 * Theme.s4, win.height - 2 * Theme.panelGap)
-                radius: Theme.rPanel
                 opacity: win.shown ? 1 : 0
                 focus: win.shown
 

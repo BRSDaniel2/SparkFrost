@@ -14,10 +14,10 @@ Item {
     implicitWidth: row.implicitWidth + root.padLeft + root.padRight
     implicitHeight: Theme.barHeight
 
-    Glass {
+    Crystal {
         anchors.fill: parent
         visible: root.glassVisible
-        radius: Theme.rRow
+        cut: 7
     }
 
     Row {

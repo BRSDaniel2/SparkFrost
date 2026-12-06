@@ -27,8 +27,11 @@ Canvas {
 
     function target(i) {
         const src = root.levels;
-        if (!src || src.length === 0)
-            return 0;
+        if (!src || src.length === 0) {
+            // At rest the stars breathe slowly instead of lying flat.
+            const tt = Date.now() / 1000;
+            return (0.10 + 0.08 * Math.sin(tt * 0.9 + i * 1.3)) * Settings.o.ambience / 100 * 1.6;
+        }
         const a = Math.floor(i * src.length / root.stars);
         const b = Math.max(a + 1, Math.floor((i + 1) * src.length / root.stars));
         let sum = 0;
@@ -75,7 +78,7 @@ Canvas {
         // Keep stepping while levels arrive, even if the frame clock idles.
         interval: 33
         repeat: true
-        running: root.visible && root.levels && root.levels.length > 0
+        running: root.visible && Theme.k > 0
         onTriggered: root.settled = false
     }
 

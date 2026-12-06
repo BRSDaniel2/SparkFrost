@@ -2,8 +2,9 @@
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QSG_RENDER_LOOP=threaded
 
-// Hibiki (響, "echo"): a quiet, frosted shell for Hyprland.
-// Run it with:  qs -p /path/to/hibiki
+// SparkFrost: a frosted crystal shell for Hyprland, inspired by the quiet
+// menus of resonance games: ice glass, starlight and sound.
+// Run it with:  qs -p /path/to/sparkfrost
 
 import QtQuick
 import Quickshell
@@ -31,9 +32,9 @@ ShellRoot {
         WallAccent.ready;
     }
 
-    // Keybinds: qs -p <path> ipc call hibiki toggle cc
+    // Keybinds: qs -p <path> ipc call sparkfrost toggle cc
     IpcHandler {
-        target: "hibiki"
+        target: "sparkfrost"
 
         function toggle(panel: string): void {
             ShellState.toggle(panel, null, -1);

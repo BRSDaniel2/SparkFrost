@@ -27,7 +27,7 @@ PanelWindow {
     implicitHeight: Math.max(1, list.implicitHeight)
     exclusiveZone: 0
     color: "transparent"
-    WlrLayershell.namespace: "hibiki-notifs"
+    WlrLayershell.namespace: "sparkfrost-notifs"
     WlrLayershell.layer: WlrLayer.Overlay
 
     Column {

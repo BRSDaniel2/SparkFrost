@@ -1063,6 +1063,86 @@ Singleton {
                 en: "Back to the defaults",
                 ja: "初期値に戻す"
             },
+            "mode_stardust": {
+                ro: "Praf de stele",
+                en: "Stardust",
+                ja: "星屑"
+            },
+            "mode_wave": {
+                ro: "Undă-semnătură",
+                en: "Signature wave",
+                ja: "シグネチャー波形"
+            },
+            "mode_constellation": {
+                ro: "Constelație",
+                en: "Constellation",
+                ja: "星座"
+            },
+            "mode_rings": {
+                ro: "Inele",
+                en: "Rings",
+                ja: "波紋"
+            },
+            "mode_rays": {
+                ro: "Raze de lumină",
+                en: "Light rays",
+                ja: "光の筋"
+            },
+            "mode_crystals": {
+                ro: "Cristale",
+                en: "Crystals",
+                ja: "結晶"
+            },
+            "mode_spectrum": {
+                ro: "Spectru",
+                en: "Spectrum",
+                ja: "スペクトラム"
+            },
+            "mode_off": {
+                ro: "Oprit",
+                en: "Off",
+                ja: "オフ"
+            },
+            "ambience": {
+                ro: "Viață în repaus",
+                en: "Life at rest",
+                ja: "静止時の動き"
+            },
+            "ambienceDesc": {
+                ro: "Cât se mișcă stelele și praful când nu cântă nimic",
+                en: "How much the stars and dust move when nothing plays",
+                ja: "音楽がないときの星と星屑の動き"
+            },
+            "lightSweep": {
+                ro: "Rază prin sticlă",
+                en: "Light through the glass",
+                ja: "ガラスを横切る光"
+            },
+            "lightSweepDesc": {
+                ro: "Din când în când o rază de lumină trece prin cristale",
+                en: "Now and then a ray of light crosses the crystals",
+                ja: "ときどき光が結晶を横切ります"
+            },
+            "font": {
+                ro: "Font",
+                en: "Font",
+                ja: "フォント"
+            },
+            "fontDesc": {
+                ro: "Orice font instalat. Gol înseamnă IBM Plex Sans",
+                en: "Any installed font. Empty means IBM Plex Sans",
+                ja: "インストール済みの任意のフォント。空欄なら IBM Plex Sans"
+            },
+            "wsNumbers": {
+                ro: "Numere sub stele",
+                en: "Numbers under the stars",
+                ja: "星の下に番号"
+            },
+            "wsNumbersDesc": {
+                ro: "Numărul fiecărui spațiu de lucru sub steaua lui",
+                en: "Each workspace number under its star",
+                ja: "各ワークスペース番号を星の下に表示"
+            },
             "reset": {
                 ro: "Resetează",
                 en: "Reset",

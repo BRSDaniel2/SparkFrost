@@ -26,7 +26,7 @@ Singleton {
     Process {
         id: proc
         running: root.wanted && root.available
-        command: ["sh", "-c", "command -v cava >/dev/null || exit 127; f=\"${XDG_RUNTIME_DIR:-/tmp}/hibiki-cava.conf\"; printf '%s\\n' \"$1\" > \"$f\" && exec cava -p \"$f\"", "sh", root.config]
+        command: ["sh", "-c", "command -v cava >/dev/null || exit 127; f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-cava.conf\"; printf '%s\\n' \"$1\" > \"$f\" && exec cava -p \"$f\"", "sh", root.config]
         stdout: SplitParser {
             onRead: data => {
                 const out = [];

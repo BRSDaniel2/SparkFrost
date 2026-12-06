@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 import qs.common
 
-// 10-band equalizer as a PipeWire filter-chain sink ("Hibiki EQ").
+// 10-band equalizer as a PipeWire filter-chain sink ("SparkFrost EQ").
 // While it is on, a small PipeWire instance runs the filter, the system
 // output becomes the EQ sink, and the EQ plays into the real speakers.
 // Gains change live through pw-cli; turning it off restores the old output.
@@ -27,7 +27,7 @@ Singleton {
             root.failed = false;
             current.run(["pactl", "get-default-sink"], text => {
                 const sink = String(text).trim();
-                root.target = sink.startsWith("effect_input.hibiki") ? Settings.o.eqRestoreSink : sink;
+                root.target = sink.startsWith("effect_input.sparkfrost") ? Settings.o.eqRestoreSink : sink;
                 Settings.o.eqRestoreSink = root.target;
                 Settings.o.eqEnabled = true;
             });
@@ -78,16 +78,16 @@ context.modules = [
   { name = libpipewire-module-adapter }
   { name = libpipewire-module-filter-chain
     args = {
-      node.description = "Hibiki EQ"
-      media.name = "Hibiki EQ"
+      node.description = "SparkFrost EQ"
+      media.name = "SparkFrost EQ"
       filter.graph = {
         nodes = [ ${nodes.join("\n          ")} ]
         links = [ ${links.join(" ")} ]
       }
       audio.channels = 2
       audio.position = [ FL FR ]
-      capture.props = { node.name = "effect_input.hibiki_eq" media.class = Audio/Sink }
-      playback.props = { node.name = "effect_output.hibiki_eq" node.passive = true ${target} }
+      capture.props = { node.name = "effect_input.sparkfrost_eq" media.class = Audio/Sink }
+      playback.props = { node.name = "effect_output.sparkfrost_eq" node.passive = true ${target} }
     }
   }
 ]
@@ -106,11 +106,11 @@ context.modules = [
     }
 
     function findNode() {
-        lookup.run(["sh", "-c", "pw-cli ls Node | awk '/^\\s*id [0-9]+,/{id=$2} /node.name = \"effect_input.hibiki_eq\"/{gsub(\",\",\"\",id); print id; exit}'"], text => {
+        lookup.run(["sh", "-c", "pw-cli ls Node | awk '/^\\s*id [0-9]+,/{id=$2} /node.name = \"effect_input.sparkfrost_eq\"/{gsub(\",\",\"\",id); print id; exit}'"], text => {
             const id = parseInt(String(text).trim());
             root.nodeId = isFinite(id) ? id : -1;
             if (root.nodeId >= 0) {
-                Quickshell.execDetached(["pactl", "set-default-sink", "effect_input.hibiki_eq"]);
+                Quickshell.execDetached(["pactl", "set-default-sink", "effect_input.sparkfrost_eq"]);
                 root.pushGains();
             } else if (attempts.count++ < 10) {
                 attempts.restart();
@@ -145,7 +145,7 @@ context.modules = [
     Process {
         id: chain
         running: root.active
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/hibiki-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.config]
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.config]
         onRunningChanged: {
             root.running = running;
             if (running) {

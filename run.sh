@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Hibiki – pornire de test. Nu modifică nimic din shell-ul tău actual.
+# SparkFrost – pornire de test. Nu modifică nimic din shell-ul tău actual.
 #
-#   ./run.sh            rulează Hibiki lângă shell-ul tău (vei avea două bare)
+#   ./run.sh            rulează SparkFrost lângă shell-ul tău (vei avea două bare)
 #   ./run.sh --solo     oprește întâi celelalte instanțe Quickshell (bara ta
-#                       actuală), apoi pornește Hibiki
+#                       actuală), apoi pornește SparkFrost
 #   ./run.sh --check    doar verifică ce lipsește
 #
 # Înapoi la shell-ul vechi: Ctrl+C aici (sau `pkill -f "qs -p"`), apoi
@@ -54,6 +54,6 @@ case "${1:-}" in
     ;;
 esac
 
-echo "Pornesc Hibiki din $DIR"
-echo "Setările se salvează în ${XDG_CONFIG_HOME:-$HOME/.config}/hibiki/settings.json"
+echo "Pornesc SparkFrost din $DIR"
+echo "Setările se salvează în ${XDG_CONFIG_HOME:-$HOME/.config}/sparkfrost/settings.json"
 exec qs -p "$DIR"

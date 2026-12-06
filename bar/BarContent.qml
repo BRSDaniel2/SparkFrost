@@ -30,6 +30,39 @@ Item {
         }
     }
 
+    // The resonance line: one thread of light through the whole bar. The
+    // islands sit on it like crystals on a chain.
+    Rectangle {
+        visible: !frame.strip
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        height: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop {
+                position: 0
+                color: "transparent"
+            }
+            GradientStop {
+                position: 0.25
+                color: Theme.frostLine
+            }
+            GradientStop {
+                position: 0.5
+                color: Theme.alpha(Theme.accent, 0.35)
+            }
+            GradientStop {
+                position: 0.75
+                color: Theme.frostLine
+            }
+            GradientStop {
+                position: 1
+                color: "transparent"
+            }
+        }
+    }
+
     // ── Left: workspaces and the focused window
     Island {
         id: left
@@ -107,6 +140,7 @@ Item {
     component Gap: Item {
         id: gap
         readonly property bool roomy: gap.width > 72
+        readonly property string mode: Settings.o.reaction
 
         Waveform {
             anchors.fill: parent
@@ -114,17 +148,17 @@ Item {
             anchors.rightMargin: Theme.s4
             anchors.topMargin: 2
             anchors.bottomMargin: 2
-            visible: gap.roomy && Settings.o.reaction === "wave"
+            visible: gap.roomy && gap.mode === "wave"
             levels: Cava.levels
             stars: Math.max(3, Math.min(9, Math.round(width / 34)))
         }
-        Dust {
+        Ambience {
             anchors.fill: parent
             anchors.leftMargin: Theme.s2
             anchors.rightMargin: Theme.s2
-            visible: gap.roomy && Settings.o.reaction === "dust"
+            visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "off"
+            mode: gap.mode
             levels: Cava.levels
-            count: Math.round(width / 9)
         }
     }
 }

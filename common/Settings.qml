@@ -5,13 +5,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Every user choice, saved to ~/.config/hibiki/settings.json.
+// Every user choice, saved to ~/.config/sparkfrost/settings.json.
 // Edits to the file on disk are picked up live, and changes made in the
 // settings window are written back right away.
 Singleton {
     id: root
 
-    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hibiki"
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/sparkfrost"
     readonly property string path: root.dir + "/settings.json"
     property alias o: adapter
 
@@ -56,6 +56,7 @@ Singleton {
             id: adapter
 
             property string language: "ro"
+            property string font: ""
 
             // Appearance
             property real transparency: 45
@@ -77,7 +78,10 @@ Singleton {
             property string tempSensor: "cpu"
 
             // Sound reaction and equalizer
-            property string reaction: "wave"
+            property string reaction: "stardust"
+            property real ambience: 60
+            property bool lightSweep: true
+            property bool wsNumbers: true
             property real sensitivity: 100
             property real smoothing: 60
             property bool eqEnabled: false

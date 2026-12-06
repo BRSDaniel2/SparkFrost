@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hibiki – adună informațiile de care am nevoie ca să potrivesc shell-ul cu
+# SparkFrost – adună informațiile de care am nevoie ca să potrivesc shell-ul cu
 # sistemul tău (și ca să-l pregătesc pentru magazinul Ryoku).
 # Nu citește parole, tokenuri sau fișiere personale; afișează doar versiuni,
 # căi și numele fișierelor de configurare. Verifică textul înainte să-l trimiți.

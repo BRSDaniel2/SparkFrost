@@ -29,7 +29,7 @@ Scope {
             implicitHeight: win.strip ? Theme.barHeight : Theme.barHeight + Theme.barMargin
             exclusiveZone: win.implicitHeight
             color: "transparent"
-            WlrLayershell.namespace: "hibiki-bar"
+            WlrLayershell.namespace: "sparkfrost-bar"
             WlrLayershell.layer: WlrLayer.Top
 
             Component.onCompleted: ShellState.registerBar(win)

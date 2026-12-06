@@ -8,14 +8,14 @@ import qs.services
 
 // One popup. Rises in, stays five seconds (paused while hovered), and the
 // first action is the primary button. Critical ones stay until dismissed.
-Glass {
+Crystal {
     id: root
 
     property var notification: null
     readonly property bool critical: root.notification?.urgency === NotificationUrgency.Critical
 
     implicitHeight: col.implicitHeight + 2 * Theme.s4
-    radius: Theme.rCard
+    cut: 10
     opacity: 0
     transform: Translate {
         id: shift

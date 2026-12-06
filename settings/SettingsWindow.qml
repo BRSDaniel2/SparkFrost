@@ -24,7 +24,7 @@ PanelWindow {
     }
     exclusiveZone: 0
     color: "transparent"
-    WlrLayershell.namespace: "hibiki-settings"
+    WlrLayershell.namespace: "sparkfrost-settings"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
