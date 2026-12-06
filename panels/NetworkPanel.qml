@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Connection details, live throughput, a speed test and DNS presets.
 Column {

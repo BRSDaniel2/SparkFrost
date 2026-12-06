@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // Label and description on the left, the control on the right, a hairline
 // under every row but the last. Rows rise in one after another.

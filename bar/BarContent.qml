@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // What the bar shows: islands, and the waveform or stardust in the gaps.
 Item {

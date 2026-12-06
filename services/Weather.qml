@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
+import "../common"
 
 // Current weather and the next eight hours from Open-Meteo (no key needed).
 Singleton {

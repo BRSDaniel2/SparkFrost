@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import qs.common
+import "../common"
 
 // Talks to Hyprland in either config language: the Lua config of 0.56+
 // (`hyprctl eval`, `hl.dsp.*`) or the classic hyprlang one (`keyword`).

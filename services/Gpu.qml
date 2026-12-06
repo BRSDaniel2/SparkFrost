@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
+import "../common"
 
 // GPU readings. NVIDIA through nvidia-smi, AMD through sysfs.
 // Polled only while something on screen shows them.

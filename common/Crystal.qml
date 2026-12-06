@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
-import qs.common
 
 // An ice plate: two cut corners, a cooler lighter top fading into the glass,
 // a bright frost rim along the top edge, grain that reads as frost, and now

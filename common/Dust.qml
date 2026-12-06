@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // Stardust drifting through the gaps between bar islands. It speeds up and
 // brightens with the music; at rest it barely moves.

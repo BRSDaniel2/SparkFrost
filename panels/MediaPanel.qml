@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Now playing with the large waveform, and the 10-band equalizer.
 Column {

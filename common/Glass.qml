@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import qs.common
 
 // Frosted glass: a tinted surface Hyprland blurs behind, a hairline edge,
 // a soft top highlight and an optional grain that reads as frost.

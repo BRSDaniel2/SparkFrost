@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Album art with rounded corners; a quiet star when there is none.
 Rectangle {

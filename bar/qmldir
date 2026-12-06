@@ -1,0 +1,9 @@
+# SparkFrost – bar
+Bar 1.0 Bar.qml
+BarContent 1.0 BarContent.qml
+Chip 1.0 Chip.qml
+ClockChip 1.0 ClockChip.qml
+Island 1.0 Island.qml
+StatsIsland 1.0 StatsIsland.qml
+StatusIsland 1.0 StatusIsland.qml
+Workspaces 1.0 Workspaces.qml

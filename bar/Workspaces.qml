@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Workspaces as a constellation: four-point stars on one thread of light.
 // Used ones are bright, empty ones faint; the active star is larger, glows

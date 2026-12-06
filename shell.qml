@@ -9,12 +9,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.common
-import qs.services
-import qs.bar
-import qs.panels
-import qs.notifications
-import qs.settings
+import "common"
+import "services"
+import "bar"
+import "panels"
+import "notifications"
+import "settings"
 
 ShellRoot {
     id: root

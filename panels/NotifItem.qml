@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // A notification inside the control center: compact, dismissable.
 Rectangle {

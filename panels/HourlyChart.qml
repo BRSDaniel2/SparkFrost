@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Temperature over the next hours: a single 2 px line in the accent, the
 // first, lowest and highest points labelled, hour ticks underneath, and a

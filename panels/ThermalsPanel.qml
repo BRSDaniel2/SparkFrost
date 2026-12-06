@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Processor load and every temperature against its own limit.
 Column {

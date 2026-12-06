@@ -4,8 +4,8 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Bluetooth
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Control center: who and how long, now playing (the moment), quick
 // toggles, volume, notifications and a quiet line of system figures.

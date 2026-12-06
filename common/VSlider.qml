@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // Vertical slider centred on zero, for the equalizer (−12 … +12 dB).
 Item {

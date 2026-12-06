@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // ‹ value › for longer lists of choices: [{ label, value }].
 Item {

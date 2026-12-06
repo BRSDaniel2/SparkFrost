@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
 
 // Design tokens. Every size, color and duration in the shell comes from here,
 // so the whole look can be tuned in one place (and from the settings window).

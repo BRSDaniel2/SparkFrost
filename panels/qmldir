@@ -1,0 +1,16 @@
+# SparkFrost – panels
+CalendarPanel 1.0 CalendarPanel.qml
+ControlCenter 1.0 ControlCenter.qml
+Cover 1.0 Cover.qml
+GpuPanel 1.0 GpuPanel.qml
+HourlyChart 1.0 HourlyChart.qml
+InfoRow 1.0 InfoRow.qml
+MediaPanel 1.0 MediaPanel.qml
+MeterRow 1.0 MeterRow.qml
+NetworkPanel 1.0 NetworkPanel.qml
+NotifItem 1.0 NotifItem.qml
+PanelHeader 1.0 PanelHeader.qml
+PanelHost 1.0 PanelHost.qml
+Panels 1.0 Panels.qml
+StoragePanel 1.0 StoragePanel.qml
+ThermalsPanel 1.0 ThermalsPanel.qml

@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Month on the left; time, weather and the next hours on the right.
 Row {

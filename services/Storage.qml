@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
+import "../common"
 
 // Drives and their mounted filesystems, from lsblk and df.
 // Each drive: { name, model, size, kind, fs, mounts, used, total, free, isRoot }

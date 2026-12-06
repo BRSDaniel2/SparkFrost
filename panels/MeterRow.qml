@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // One row of a meter list: name and figure on a line, the bar under them,
 // and the limit in muted text. A hot reading adds an icon and a word.

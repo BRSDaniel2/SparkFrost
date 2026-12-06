@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.common
 
 // Segmented control for a few short choices: [{ label, value }].
 Rectangle {

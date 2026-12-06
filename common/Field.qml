@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls.Basic as C
-import qs.common
 
 // Single-line text input in the shell's style.
 C.TextField {

@@ -3,8 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
-import qs.services
+import "../common"
 
 // Temperatures from lm_sensors (`sensors -j`), plus the GPU from Gpu.
 Singleton {

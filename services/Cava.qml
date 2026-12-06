@@ -4,8 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.common
-import qs.services
+import "../common"
 
 // Live spectrum from cava, 16 bands, 0..1. Runs only while music plays and
 // something on screen draws it.

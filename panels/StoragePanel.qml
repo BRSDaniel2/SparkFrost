@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Memory first, then every drive with its filesystems and free space.
 Column {

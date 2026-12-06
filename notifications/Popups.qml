@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Notification popups, top right on the focused screen, under the bar.
 // They step aside when the control center is open.

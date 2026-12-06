@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Settings: a window over a dimmed, blurred desktop (the bar stays visible).
 // Opens like the game's menus: the scene dims, a single star blooms, then

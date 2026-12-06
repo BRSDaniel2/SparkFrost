@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.common
 
 // The signature: a four-point star with inward-curved flanks.
 Item {

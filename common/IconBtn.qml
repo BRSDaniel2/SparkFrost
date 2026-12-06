@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // A square icon button: hover is a surface step, press a small scale down.
 Rectangle {

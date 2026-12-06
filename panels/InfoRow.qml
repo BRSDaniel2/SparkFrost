@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // "Label ........ value" with the value in mono, right-aligned.
 Item {

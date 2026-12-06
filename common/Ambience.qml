@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // The life between the bar's islands. It never stands still: at rest the
 // stars breathe and the dust drifts; with music it follows the sound.

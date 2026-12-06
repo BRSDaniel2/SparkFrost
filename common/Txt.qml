@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // Interface text. Plain text only, so notification bodies can't inject markup.
 Text {

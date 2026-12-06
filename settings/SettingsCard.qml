@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // The settings card itself: navigation, the current page and the footer.
 // Opens like the game's menus: a single star blooms, then the rows rise in.

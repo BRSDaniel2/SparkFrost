@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // The signature: a hairline carrying four-point stars whose height follows
 // the sound. Fast rise, slow fall, like a VU needle. Drawn as one continuous

@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // Text button. Primary is off-white with dark text; secondary is a raised
 // surface with a hairline. No glow, no gradient.

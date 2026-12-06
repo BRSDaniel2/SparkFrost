@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // A ratio against a limit. The fill carries severity (accent, warning,
 // critical); the track is a lighter step of the same color.

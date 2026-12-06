@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Usage at a glance: CPU, temperature, memory, GPU and network throughput.
 // Figures stay in text colors; only a hot reading changes color, and then

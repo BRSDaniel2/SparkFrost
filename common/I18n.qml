@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
 
 // Interface text in Romanian, English and Japanese, plus date formats.
 // Bindings that call t() update the moment the language changes.

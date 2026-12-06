@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // One island of the bar: frosted glass around a row of items. In strip mode
 // the bar itself carries the glass and islands are transparent.

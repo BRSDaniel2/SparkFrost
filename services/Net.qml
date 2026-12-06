@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.common
+import "../common"
 
 // NetworkManager state through nmcli, link speed from sysfs, DNS presets and
 // a small speed test against Cloudflare.

@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // A settings page: title, one line on what it controls, then a card of rows.
 Flickable {

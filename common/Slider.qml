@@ -1,5 +1,4 @@
 import QtQuick
-import qs.common
 
 // Horizontal slider. The value is owned by the caller: bind `value` and
 // write it back in `onMoved`.

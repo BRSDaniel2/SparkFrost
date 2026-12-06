@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // The top bar on every screen: islands with the live waveform (or stardust)
 // in the gaps between them.

@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // Title on the left, an optional quiet note, and the close button.
 Item {

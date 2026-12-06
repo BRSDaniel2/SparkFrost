@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
 
 // "From wallpaper" accent: finds the current wallpaper (the path set in
 // Settings, else swww or hyprpaper) and asks matugen for its primary color.

@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Graphics card: load, then the figures that matter, then btop.
 Column {

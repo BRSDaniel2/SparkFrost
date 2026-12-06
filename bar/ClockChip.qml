@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Time, date and the weather at a glance. Opens the calendar.
 Chip {

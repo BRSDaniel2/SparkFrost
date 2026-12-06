@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.common
+import "../common"
 
 // 10-band equalizer as a PipeWire filter-chain sink ("SparkFrost EQ").
 // While it is on, a small PipeWire instance runs the filter, the system

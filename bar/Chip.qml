@@ -1,5 +1,5 @@
 import QtQuick
-import qs.common
+import "../common"
 
 // A clickable segment inside an island: icon + mono figure, or any content.
 Rectangle {

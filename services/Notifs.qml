@@ -4,7 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
-import qs.common
+import "../common"
 
 // Notification daemon. Popups show for a few seconds (critical ones stay);
 // everything stays in the list until dismissed.
@@ -32,7 +32,7 @@ Singleton {
     // Off when another daemon owns notifications (Settings → System).
     LazyLoader {
         id: loader
-        active: Settings.o.notifServer
+        active: Settings.o.notifServer && !ShellState.hosted
 
         NotificationServer {
             keepOnReload: false

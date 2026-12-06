@@ -1,6 +1,6 @@
 import QtQuick
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // Now playing, volume, network, notifications and the control center.
 Island {

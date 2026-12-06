@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import qs.common
+import "../common"
 
 // Backlight through brightnessctl. Desktops with external monitors usually
 // have none, and the slider hides itself.

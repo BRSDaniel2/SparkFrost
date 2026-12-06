@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
-import qs.common
-import qs.services
+import "../common"
+import "../services"
 
 // One popup. Rises in, stays five seconds (paused while hovered), and the
 // first action is the primary button. Critical ones stay until dismissed.

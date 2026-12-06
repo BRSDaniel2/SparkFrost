@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Shapes
-import qs.common
 
 // A line icon from Icons.paths, tinted with a text color.
 Item {
