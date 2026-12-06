@@ -6,33 +6,57 @@ import Quickshell
 import Quickshell.Services.Notifications
 import "../common"
 
-// Notification daemon. Popups show for a few seconds (critical ones stay);
+// Notifications. Inside Ryoku the shell owns the server, the banners and Do
+// Not Disturb, and SparkFrost lists the shell's history. On its own it runs
+// its own server: popups show for a few seconds (critical ones stay), and
 // everything stays in the list until dismissed.
 Singleton {
     id: root
 
+    readonly property bool bridged: Host.inRyoku
     property var popups: []          // Notification objects currently on screen
-    readonly property var all: loader.item?.trackedNotifications.values ?? []
+    readonly property var all: root.bridged ? Host.ryoku.notifications : (loader.item?.trackedNotifications.values ?? [])
     readonly property int count: root.all.length
-    readonly property bool dnd: Settings.o.dnd
+    readonly property bool dnd: root.bridged ? Host.ryoku.dnd : Settings.o.dnd
+
+    function setDnd(on) {
+        if (root.bridged) {
+            if (Host.ryoku.dnd !== on)
+                Host.ryoku.toggleDnd();
+        } else {
+            Settings.o.dnd = on;
+        }
+    }
+    function toggleDnd() {
+        root.setDnd(!root.dnd);
+    }
 
     function dismissPopup(n) {
         root.popups = root.popups.filter(p => p !== n);
     }
     function dismiss(n) {
         root.dismissPopup(n);
-        n?.dismiss();
+        if (root.bridged)
+            Host.ryoku.dismiss(n);
+        else
+            n?.dismiss();
     }
     function clearAll() {
-        for (const n of root.all.slice())
-            n.dismiss();
+        if (root.bridged) {
+            Host.ryoku.clearAll();
+        } else {
+            for (const n of root.all.slice())
+                n.dismiss();
+        }
         root.popups = [];
     }
 
-    // Off when another daemon owns notifications (Settings → System).
+    // Only when SparkFrost runs on its own: inside Ryoku the shell already
+    // owns notifications. Off as well when another daemon owns them
+    // (Settings → System).
     LazyLoader {
         id: loader
-        active: Settings.o.notifServer && !ShellState.hosted
+        active: Settings.o.notifServer && ShellState.standalone
 
         NotificationServer {
             keepOnReload: false

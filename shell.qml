@@ -26,6 +26,7 @@ ShellRoot {
 
     // Touch the services the bar needs from the first frame.
     Component.onCompleted: {
+        ShellState.standalone = true;
         Hypr.probed;
         Sys.cpu;
         Weather.ready;

@@ -797,6 +797,16 @@ Singleton {
                 en: "Set Hyprland's blur",
                 ja: "Hyprland のぼかしを調整"
             },
+            "blurRyokuDesc": {
+                ro: "Blur-ul din spatele sticlei îl setează Ryoku, la Window Manager",
+                en: "Ryoku sets the blur behind the glass, under Window Manager",
+                ja: "ガラスの背後のぼかしは Ryoku の Window Manager で設定します"
+            },
+            "openInRyoku": {
+                ro: "Deschide în Ryoku",
+                en: "Open in Ryoku",
+                ja: "Ryoku で開く"
+            },
             "hyprBlurDesc": {
                 ro: "Slider-ul de blur schimbă și blur-ul ferestrelor până la următorul reload",
                 en: "The blur slider also changes window blur until the next reload",

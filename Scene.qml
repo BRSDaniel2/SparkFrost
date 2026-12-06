@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "common"
 import "services"
@@ -37,7 +38,6 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Component.onCompleted: {
-        ShellState.hosted = true;
         ShellState.registerBar(win);
         Hypr.probed;
         Sys.cpu;
@@ -73,5 +73,28 @@ PanelWindow {
         active: win.primary
 
         SettingsWindow {}
+    }
+
+    // Keybinds, once for the whole desktop:
+    //   qs -p ~/.config/quickshell/shell ipc call sparkfrost toggle cc
+    IpcHandler {
+        target: "sparkfrost"
+        enabled: win.primary
+
+        function toggle(panel: string): void {
+            ShellState.toggle(panel, null, -1);
+        }
+        function settings(): void {
+            if (ShellState.settingsOpen)
+                ShellState.settingsOpen = false;
+            else
+                ShellState.openSettings("");
+        }
+        function close(): void {
+            ShellState.closeAll();
+        }
+        function playPause(): void {
+            Media.toggle();
+        }
     }
 }

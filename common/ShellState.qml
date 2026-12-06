@@ -20,9 +20,12 @@ Singleton {
     // Bar windows register here so a click on the bar does not count as
     // "outside" for the panel's focus grab.
     property var barWindows: []
-    // True when SparkFrost runs as a Ryoku bar style inside the Ryoku shell,
-    // which already owns notifications.
-    property bool hosted: false
+    // SparkFrost normally runs as a Ryoku bar style, inside the Ryoku shell,
+    // which owns notifications, the compositor settings and the audio feed.
+    // shell.qml turns this on when SparkFrost runs on its own (qs -p). It
+    // starts off so nothing that Ryoku owns is touched, not even for the
+    // first frame.
+    property bool standalone: false
 
     function focusedScreen() {
         const name = Hyprland.focusedMonitor?.name ?? "";

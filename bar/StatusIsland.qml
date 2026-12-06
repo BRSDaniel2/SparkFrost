@@ -53,7 +53,7 @@ Island {
 
     Chip {
         anchors.verticalCenter: parent.verticalCenter
-        icon: Settings.o.dnd ? "bellOff" : "bell"
+        icon: Notifs.dnd ? "bellOff" : "bell"
         iconColor: Theme.text2
         text: Notifs.count > 0 ? String(Notifs.count) : ""
         label: I18n.t("notifications")

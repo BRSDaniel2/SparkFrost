@@ -250,27 +250,23 @@ Column {
                 adapter.enabled = !adapter.enabled
         }
         Toggle {
-            icon: Settings.o.dnd ? "bellOff" : "bell"
+            icon: Notifs.dnd ? "bellOff" : "bell"
             text: I18n.t("dnd")
-            on: Settings.o.dnd
-            onClicked: Settings.o.dnd = !Settings.o.dnd
+            on: Notifs.dnd
+            onClicked: Notifs.toggleDnd()
         }
         Toggle {
             icon: "sunset"
             text: I18n.t("nightLight")
-            on: NightLight.on
+            on: NightLight.active
             usable: NightLight.available
-            onClicked: NightLight.on = !NightLight.on
+            onClicked: NightLight.toggle()
         }
         Toggle {
-            property bool game: false
             icon: "gamepad"
             text: I18n.t("gameMode")
-            on: game
-            onClicked: {
-                game = !game;
-                Hypr.setGameMode(game);
-            }
+            on: Hypr.gameMode
+            onClicked: Hypr.setGameMode(!Hypr.gameMode)
         }
         Toggle {
             icon: Audio.micMuted ? "micOff" : "mic"

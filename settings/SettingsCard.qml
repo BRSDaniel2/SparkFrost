@@ -311,7 +311,23 @@ Crystal {
                     onMoved: v => Settings.o.transparency = v
                 }
             }
+            // Inside Ryoku the compositor blur is Ryoku's setting: hand over.
             SettingRow {
+                visible: !ShellState.standalone
+                index: 1
+                baseDelay: win.rowDelay
+                label: I18n.t("blur")
+                desc: I18n.t("blurRyokuDesc")
+                Btn {
+                    text: I18n.t("openInRyoku")
+                    onClicked: {
+                        ShellState.settingsOpen = false;
+                        Quickshell.execDetached(["ryoku-shell", "hub", "open", "windowmanager"]);
+                    }
+                }
+            }
+            SettingRow {
+                visible: ShellState.standalone
                 index: 1
                 baseDelay: win.rowDelay
                 label: I18n.t("blur")
@@ -383,6 +399,7 @@ Crystal {
                 }
             }
             SettingRow {
+                visible: ShellState.standalone
                 index: 4
                 baseDelay: win.rowDelay
                 label: I18n.t("hyprBlur")
@@ -794,6 +811,7 @@ Crystal {
 
             SettingRow {
                 index: 0
+                visible: ShellState.standalone
                 baseDelay: win.rowDelay
                 label: I18n.t("notifDaemon")
                 desc: I18n.t("notifDaemonDesc")
@@ -808,8 +826,8 @@ Crystal {
                 label: I18n.t("dnd")
                 desc: I18n.t("dndDesc")
                 OnOff {
-                    current: Settings.o.dnd
-                    onPicked: v => Settings.o.dnd = v
+                    current: Notifs.dnd
+                    onPicked: v => Notifs.setDnd(v)
                 }
             }
             SettingRow {
