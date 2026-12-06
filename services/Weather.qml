@@ -1,0 +1,135 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs.common
+
+// Current weather and the next eight hours from Open-Meteo (no key needed).
+Singleton {
+    id: root
+
+    property bool ready: false
+    property real temp: 0
+    property real feels: 0
+    property real humidity: 0
+    property real wind: 0
+    property real rainChance: 0
+    property int code: 0
+    property bool isDay: true
+    property var hours: []          // [{ time: Date, temp, code }]
+    property string error: ""
+
+    readonly property string unit: Settings.o.units === "f" ? "°F" : "°C"
+    readonly property string icon: root.iconFor(root.code, root.isDay)
+
+    // WMO weather codes → condition key (translated in I18n) and icon.
+    function conditionKey(c) {
+        if (c === 0)
+            return "w_clear";
+        if (c <= 2)
+            return "w_partly";
+        if (c === 3)
+            return "w_cloudy";
+        if (c === 45 || c === 48)
+            return "w_fog";
+        if (c >= 51 && c <= 57)
+            return "w_drizzle";
+        if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82))
+            return "w_rain";
+        if ((c >= 71 && c <= 77) || c === 85 || c === 86)
+            return "w_snow";
+        if (c >= 95)
+            return "w_storm";
+        return "w_cloudy";
+    }
+    function iconFor(c, day) {
+        const k = root.conditionKey(c);
+        return ({
+                "w_clear": day ? "sun" : "moon",
+                "w_partly": "cloudSun",
+                "w_cloudy": "cloud",
+                "w_fog": "fog",
+                "w_drizzle": "rain",
+                "w_rain": "rain",
+                "w_snow": "snow",
+                "w_storm": "storm"
+            })[k] ?? "cloud";
+    }
+
+    function refresh() {
+        const lat = Settings.o.latitude, lon = Settings.o.longitude;
+        const f = Settings.o.units === "f";
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day" + "&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&timezone=auto" + (f ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "&wind_speed_unit=kmh");
+        fetch.run(["curl", "-sf", "--max-time", "10", url], text => {
+            let d;
+            try {
+                d = JSON.parse(text);
+            } catch (e) {
+                root.error = "offline";
+                return;
+            }
+            const c = d.current ?? {};
+            root.temp = c.temperature_2m ?? 0;
+            root.feels = c.apparent_temperature ?? 0;
+            root.humidity = c.relative_humidity_2m ?? 0;
+            root.wind = c.wind_speed_10m ?? 0;
+            root.code = c.weather_code ?? 0;
+            root.isDay = (c.is_day ?? 1) === 1;
+            const h = d.hourly ?? {};
+            const out = [];
+            const times = h.time ?? [];
+            for (let i = 0; i < times.length && out.length < 8; i++) {
+                out.push({
+                    time: new Date(times[i]),
+                    temp: h.temperature_2m[i],
+                    code: h.weather_code[i]
+                });
+            }
+            root.rainChance = (h.precipitation_probability ?? [0])[0] ?? 0;
+            root.hours = out;
+            root.error = "";
+            root.ready = true;
+        });
+    }
+
+    // City name → coordinates, then refresh.
+    function locate(name) {
+        const q = encodeURIComponent(String(name).trim());
+        if (q === "")
+            return;
+        geo.run(["curl", "-sf", "--max-time", "10", "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + q + "&language=" + Settings.o.language], text => {
+            try {
+                const r = JSON.parse(text).results?.[0];
+                if (!r)
+                    return;
+                Settings.o.city = r.name;
+                Settings.o.latitude = r.latitude;
+                Settings.o.longitude = r.longitude;
+                root.refresh();
+            } catch (e) {}
+        });
+    }
+
+    Cmd {
+        id: fetch
+    }
+    Cmd {
+        id: geo
+    }
+
+    Timer {
+        interval: 15 * 60 * 1000
+        repeat: true
+        running: true
+        triggeredOnStart: true
+        onTriggered: root.refresh()
+    }
+
+    Connections {
+        target: Settings.o
+        function onUnitsChanged() {
+            root.refresh();
+        }
+    }
+}

@@ -1,0 +1,235 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import qs.common
+import qs.services
+
+// Connection details, live throughput, a speed test and DNS presets.
+Column {
+    id: root
+
+    spacing: Theme.s4
+
+    Component.onCompleted: Net.watch(true)
+    Component.onDestruction: Net.watch(false)
+
+    PanelHeader {
+        width: parent.width
+        title: I18n.t("network")
+
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6
+            height: 6
+            radius: 3
+            color: Net.connected ? Theme.good : Theme.text3
+        }
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Net.connected ? I18n.t("connected") : I18n.t("disconnected")
+            color: Theme.text2
+            font.pixelSize: Theme.fsMeta
+        }
+    }
+
+    Column {
+        width: parent.width
+
+        InfoRow {
+            width: parent.width
+            label: I18n.t("type")
+            value: Net.type === "wifi" ? "Wi-Fi · " + Net.ssid : (Net.type === "ethernet" ? "Ethernet" : "—")
+        }
+        InfoRow {
+            width: parent.width
+            label: I18n.t("interface")
+            value: Net.device || "—"
+        }
+        InfoRow {
+            width: parent.width
+            label: I18n.t("address")
+            value: Net.ip || "—"
+        }
+        InfoRow {
+            width: parent.width
+            label: I18n.t("linkSpeed")
+            value: Net.linkSpeed > 0 ? (Net.linkSpeed >= 1000 ? (Net.linkSpeed / 1000) + " Gbit/s" : Net.linkSpeed + " Mbit/s") : "—"
+        }
+        InfoRow {
+            visible: Net.type === "wifi"
+            width: parent.width
+            label: I18n.t("signal")
+            value: Net.signal + "%"
+        }
+        InfoRow {
+            width: parent.width
+            label: I18n.t("traffic")
+            value: "↓ " + Sys.formatRate(Sys.rxRate) + "   ↑ " + Sys.formatRate(Sys.txRate)
+        }
+    }
+
+    Rectangle {
+        width: parent.width
+        height: 1
+        color: Theme.hairline
+    }
+
+    // ── Speed test
+    Column {
+        width: parent.width
+        spacing: Theme.s3
+
+        Item {
+            width: parent.width
+            height: 32
+
+            Txt {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.t("speedTest")
+                weight: Font.Medium
+            }
+            Btn {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "gauge"
+                text: Net.testing ? I18n.t("test_" + Net.testStep) : I18n.t("start")
+                enabledState: !Net.testing
+                onClicked: Net.speedTest()
+            }
+        }
+
+        Row {
+            visible: Net.testStep !== "" && Net.testStep !== "error"
+            width: parent.width
+
+            Repeater {
+                model: [
+                    {
+                        label: I18n.t("ping"),
+                        value: Net.ping > 0 ? Math.round(Net.ping) + " ms" : "…"
+                    },
+                    {
+                        label: I18n.t("download"),
+                        value: Net.down > 0 ? Net.down.toFixed(0) + " Mbit/s" : "…"
+                    },
+                    {
+                        label: I18n.t("upload"),
+                        value: Net.up > 0 ? Net.up.toFixed(0) + " Mbit/s" : "…"
+                    }
+                ]
+
+                delegate: Column {
+                    required property var modelData
+                    width: root.width / 3
+                    spacing: 2
+
+                    Txt {
+                        text: modelData.label
+                        font.pixelSize: Theme.fsMeta
+                        color: Theme.text3
+                    }
+                    Txt {
+                        text: modelData.value
+                        mono: true
+                        font.pixelSize: Theme.fsTitle
+                    }
+                }
+            }
+        }
+
+        Txt {
+            visible: Net.testStep === "error"
+            text: I18n.t("testFailed")
+            color: Theme.text3
+            font.pixelSize: Theme.fsMeta
+        }
+    }
+
+    Rectangle {
+        width: parent.width
+        height: 1
+        color: Theme.hairline
+    }
+
+    // ── DNS
+    Column {
+        width: parent.width
+        spacing: Theme.s3
+
+        Txt {
+            text: I18n.t("dns")
+            weight: Font.Medium
+        }
+        Seg {
+            width: parent.width
+            fill: true
+            label: I18n.t("dns")
+            options: [
+                {
+                    label: "DHCP",
+                    value: "dhcp"
+                },
+                {
+                    label: "Cloudflare",
+                    value: "cloudflare"
+                },
+                {
+                    label: "Google",
+                    value: "google"
+                },
+                {
+                    label: "Quad9",
+                    value: "quad9"
+                },
+                {
+                    label: I18n.t("custom"),
+                    value: "custom"
+                }
+            ]
+            current: customRow.visible ? "custom" : Net.dnsProvider
+            onPicked: v => {
+                if (v === "custom")
+                    customRow.visible = true;
+                else {
+                    customRow.visible = false;
+                    Net.setDns(v);
+                }
+            }
+        }
+        Row {
+            id: customRow
+            visible: Net.dnsProvider === "custom"
+            width: parent.width
+            spacing: Theme.s2
+
+            Field {
+                id: customField
+                width: parent.width - apply.width - Theme.s2
+                text: Net.dnsProvider === "custom" ? Net.dnsServers : ""
+                placeholderText: "1.1.1.1 9.9.9.9"
+                onAccepted: Net.setDns("custom", text)
+            }
+            Btn {
+                id: apply
+                text: I18n.t("apply")
+                onClicked: Net.setDns("custom", customField.text)
+            }
+        }
+        Txt {
+            text: Net.dnsServers !== "" ? Net.dnsServers : I18n.t("fromRouter")
+            mono: true
+            color: Theme.text3
+        }
+    }
+
+    Btn {
+        width: parent.width
+        size: 40
+        text: I18n.t("networkSettings")
+        onClicked: {
+            ShellState.close();
+            Net.openSettings();
+        }
+    }
+}

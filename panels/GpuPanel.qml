@@ -1,0 +1,86 @@
+import QtQuick
+import Quickshell
+import qs.common
+import qs.services
+
+// Graphics card: load, then the figures that matter, then btop.
+Column {
+    id: root
+
+    spacing: Theme.s4
+
+    Component.onCompleted: Gpu.watch(true)
+    Component.onDestruction: Gpu.watch(false)
+
+    PanelHeader {
+        width: parent.width
+        title: I18n.t("gpuTitle")
+    }
+
+    Txt {
+        width: parent.width
+        text: Gpu.available ? Gpu.name : I18n.t("noGpu")
+        weight: Font.Medium
+        color: Gpu.available ? Theme.text1 : Theme.text3
+    }
+
+    MeterRow {
+        visible: Gpu.available
+        width: parent.width
+        label: I18n.t("load")
+        value: Math.round(Gpu.util * 100) + "%"
+        ratio: Gpu.util
+    }
+
+    Column {
+        visible: Gpu.available
+        width: parent.width
+
+        InfoRow {
+            width: parent.width
+            label: I18n.t("temperature")
+            value: Math.round(Gpu.temp) + " °C"
+            valueColor: Theme.severity(Gpu.temp, Gpu.tempLimit) > 0 ? Theme.severityColor(Theme.severity(Gpu.temp, Gpu.tempLimit)) : Theme.text1
+        }
+        InfoRow {
+            width: parent.width
+            label: I18n.t("vram")
+            value: Gpu.memTotal > 0 ? (Gpu.memUsed / 1024).toFixed(1) + " / " + (Gpu.memTotal / 1024).toFixed(1) + " GiB" : "—"
+        }
+        InfoRow {
+            visible: Gpu.clock > 0
+            width: parent.width
+            label: I18n.t("clock")
+            value: Math.round(Gpu.clock) + " MHz"
+        }
+        InfoRow {
+            visible: Gpu.power > 0
+            width: parent.width
+            label: I18n.t("power")
+            value: Math.round(Gpu.power) + (Gpu.powerLimit > 0 ? " / " + Math.round(Gpu.powerLimit) : "") + " W"
+        }
+        InfoRow {
+            visible: Gpu.fan >= 0 || Gpu.pstate !== ""
+            width: parent.width
+            label: I18n.t("fanState")
+            value: (Gpu.fan >= 0 ? Math.round(Gpu.fan) + "%" : "—") + (Gpu.pstate !== "" ? " · " + Gpu.pstate : "")
+        }
+        InfoRow {
+            visible: Gpu.driver !== ""
+            width: parent.width
+            label: I18n.t("driver")
+            value: Gpu.driver
+        }
+    }
+
+    Btn {
+        width: parent.width
+        size: 40
+        icon: "terminal"
+        text: I18n.t("openBtop")
+        onClicked: {
+            ShellState.close();
+            Quickshell.execDetached(["sh", "-c", "exec ${TERMINAL:-kitty} -e btop"]);
+        }
+    }
+}

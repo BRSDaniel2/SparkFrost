@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Hibiki – pornire de test. Nu modifică nimic din shell-ul tău actual.
+#
+#   ./run.sh            rulează Hibiki lângă shell-ul tău (vei avea două bare)
+#   ./run.sh --solo     oprește întâi celelalte instanțe Quickshell (bara ta
+#                       actuală), apoi pornește Hibiki
+#   ./run.sh --check    doar verifică ce lipsește
+#
+# Înapoi la shell-ul vechi: Ctrl+C aici (sau `pkill -f "qs -p"`), apoi
+# deconectează-te și reconectează-te, sau pornește-l cu comanda lui obișnuită.
+
+set -u
+DIR="$(cd "$(dirname "$0")" && pwd)"
+
+required=()
+optional=()
+need() { command -v "$1" >/dev/null 2>&1 || required+=("$1  ($2)"); }
+want() { command -v "$1" >/dev/null 2>&1 || optional+=("$1  ($2)"); }
+
+need qs "pachetul quickshell / quickshell-git"
+need hyprctl "Hyprland"
+want nmcli "networkmanager: panoul de rețea și DNS"
+want sensors "lm_sensors: temperaturi"
+want cava "cava: unda și praful de stele pe muzică"
+want pactl "libpulse: egalizatorul"
+want pw-cli "pipewire: egalizatorul"
+want curl "curl: vremea și testul de viteză"
+want lsblk "util-linux: stocare"
+want matugen "matugen: accentul din wallpaper"
+want hyprsunset "hyprsunset: lumina caldă"
+want btop "btop: butonul din panoul GPU"
+fc-list 2>/dev/null | grep -qi "IBM Plex Sans" || optional+=("ttf-ibm-plex  (fontul interfeței, inclusiv IBM Plex Sans JP)")
+
+if [ ${#required[@]} -gt 0 ]; then
+    echo "Lipsesc (obligatoriu):"
+    printf '  - %s\n' "${required[@]}"
+fi
+if [ ${#optional[@]} -gt 0 ]; then
+    echo "Lipsesc (opțional, unele funcții nu vor apărea):"
+    printf '  - %s\n' "${optional[@]}"
+fi
+[ ${#required[@]} -gt 0 ] && exit 1
+
+case "${1:-}" in
+--check)
+    echo "Gata de pornire."
+    exit 0
+    ;;
+--solo)
+    echo "Opresc celelalte instanțe Quickshell…"
+    pkill -x quickshell 2>/dev/null
+    pkill -f "^qs( |$)" 2>/dev/null
+    sleep 0.4
+    ;;
+esac
+
+echo "Pornesc Hibiki din $DIR"
+echo "Setările se salvează în ${XDG_CONFIG_HOME:-$HOME/.config}/hibiki/settings.json"
+exec qs -p "$DIR"
