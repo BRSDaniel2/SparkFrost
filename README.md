@@ -92,6 +92,11 @@ Panouri disponibile pentru `toggle`: `cc`, `media`, `network`, `thermals`,
 
 ## Pentru magazinul Ryoku
 
+Efectele animate (praful de stele, unda, plăcile de gheață) sunt shadere în
+`shaders/`. După ce schimbi un `.frag`, rulează `tools/build-shaders.sh` (are
+nevoie de `qsb` din `qt6-shadertools`); fișierele `.qsb` rezultate se
+publică odată cu sursele.
+
 `tools/pack-store.py --out <folder>` scrie exact ce ar adăuga un pull request în
 `ryoku-dev/ryostore`: `barstyles/sparkfrost/` cu `manifest.json` (fiecare fișier
 cu mărime și SHA-256) și rândul din `barstyles/registry.json`. Metadatele sunt în

@@ -83,7 +83,7 @@ Item {
                         path: "M1 11a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"
                     }
                 }
-                RotationAnimation on rotation {
+                RotationAnimator on rotation {
                     running: ws.active && Theme.k > 0
                     from: 0
                     to: 360

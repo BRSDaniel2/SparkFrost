@@ -31,12 +31,16 @@ Singleton {
 
     // Blur behind every SparkFrost layer, our own entrance animations instead of
     // Hyprland's, and a low alpha cut-off so empty gaps stay sharp.
+    // The bar redraws every frame (its stardust never stops), and Hyprland
+    // would re-blur its whole width plus a wide margin each time. With xray
+    // it uses the cached blur of the wallpaper instead, which only changes
+    // when the wallpaper does; nothing else ever sits behind a top bar.
     function applyLayerRules() {
         root.lastApply = Date.now();
         if (root.lua) {
-            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true })"]);
+            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true }) hl.layer_rule({ name = 'sparkfrost:bar', match = { namespace = 'sparkfrost-bar' }, xray = true })"]);
         } else {
-            Quickshell.execDetached(["hyprctl", "--batch", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.*"]);
+            Quickshell.execDetached(["hyprctl", "--batch", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.* ; keyword layerrule xray 1,sparkfrost-bar"]);
         }
     }
 

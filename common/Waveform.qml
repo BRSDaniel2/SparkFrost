@@ -1,12 +1,16 @@
 import QtQuick
 
 // The signature: a hairline carrying four-point stars whose height follows
-// the sound. Fast rise, slow fall, like a VU needle. Drawn as one continuous
-// shape so it never steps.
-Canvas {
+// the sound. Fast rise, slow fall, like a VU needle.
+//
+// A shader draws the shape, the glow and the breath at rest. The star
+// heights are smoothed here, only when the sound changes (about 30 times a
+// second) and while they settle; at rest nothing runs but the render-thread
+// clock.
+ShaderEffect {
     id: root
 
-    // Raw levels 0..1 (any count); resampled to `stars`.
+    // Raw levels 0..1 (any count), resampled to `stars` (at most 16).
     property var levels: []
     property int stars: 7
     property real amp: height * 0.5
@@ -18,119 +22,78 @@ Canvas {
     property real sensitivity: Settings.o.sensitivity / 100
     property real smoothing: Settings.o.smoothing / 100
 
-    property var cur: []
-    property bool settled: false
+    // Uniforms
+    property real time: 0
+    readonly property vector2d size: Qt.vector2d(root.width, root.height)
+    readonly property real count: Math.max(1, Math.min(16, root.stars))
+    readonly property real idle: Settings.o.ambience / 100 * 1.6
+    readonly property real live: (root.levels?.length ?? 0) > 0 ? 1 : 0
+    readonly property real glowAmount: root.glow ? 1 : 0
+    property vector4d lv0: Qt.vector4d(0, 0, 0, 0)
+    property vector4d lv1: Qt.vector4d(0, 0, 0, 0)
+    property vector4d lv2: Qt.vector4d(0, 0, 0, 0)
+    property vector4d lv3: Qt.vector4d(0, 0, 0, 0)
 
-    renderStrategy: Canvas.Cooperative
-    antialiasing: true
+    property var cur: []
+    property bool settled: true
+
+    fragmentShader: Qt.resolvedUrl("../shaders/wave.frag.qsb")
 
     function target(i) {
         const src = root.levels;
-        if (!src || src.length === 0) {
-            // At rest the stars breathe slowly instead of lying flat.
-            const tt = Date.now() / 1000;
-            return (0.10 + 0.08 * Math.sin(tt * 0.9 + i * 1.3)) * Settings.o.ambience / 100 * 1.6;
-        }
-        const a = Math.floor(i * src.length / root.stars);
-        const b = Math.max(a + 1, Math.floor((i + 1) * src.length / root.stars));
+        const n = root.count;
+        if (!src || src.length === 0)
+            return 0;
+        const a = Math.floor(i * src.length / n);
+        const b = Math.max(a + 1, Math.floor((i + 1) * src.length / n));
         let sum = 0;
         for (let j = a; j < b && j < src.length; j++)
             sum += src[j];
-        const u = root.stars > 1 ? i / (root.stars - 1) : 0.5;
+        const u = n > 1 ? i / (n - 1) : 0.5;
         const centre = 0.35 + 0.65 * Math.exp(-Math.pow((u - 0.5) / 0.32, 2));
         return Math.min(1, sum / (b - a) * root.sensitivity * centre);
     }
 
+    // One smoothing step at the feed rate (~30 Hz).
     function step() {
-        const n = root.stars;
-        if (root.cur.length !== n)
-            root.cur = new Array(n).fill(0);
-        const up = 1 - root.smoothing * 0.5;
-        const down = 1 - root.smoothing * 0.94;
+        const n = root.count;
+        const next = root.cur.length === n ? root.cur.slice() : new Array(n).fill(0);
+        const up = 1 - Math.pow(root.smoothing * 0.5, 2);
+        const down = 1 - Math.pow(root.smoothing * 0.94, 2);
         let moved = false;
-        const next = root.cur.slice();
         for (let i = 0; i < n; i++) {
-            const t = root.target(i);
-            const d = t - next[i];
+            const d = root.target(i) - next[i];
             next[i] += d * (d > 0 ? up : down);
             if (Math.abs(d) > 0.002)
                 moved = true;
         }
         root.cur = next;
-        if (moved || !root.settled) {
-            root.settled = !moved;
-            root.requestPaint();
-        }
+        root.settled = !moved;
+        const v = i => next[i] ?? 0;
+        root.lv0 = Qt.vector4d(v(0), v(1), v(2), v(3));
+        root.lv1 = Qt.vector4d(v(4), v(5), v(6), v(7));
+        root.lv2 = Qt.vector4d(v(8), v(9), v(10), v(11));
+        root.lv3 = Qt.vector4d(v(12), v(13), v(14), v(15));
     }
 
-    onLevelsChanged: root.settled = false
-    onWidthChanged: root.requestPaint()
-    onColorChanged: root.requestPaint()
-    onProgressChanged: root.requestPaint()
+    onLevelsChanged: root.step()
+    onStarsChanged: root.step()
 
-    FrameAnimation {
-        running: root.visible && !root.settled
+    // After the sound stops, let the stars come down.
+    Timer {
+        interval: 33
+        repeat: true
+        running: root.visible && root.live === 0 && !root.settled
         onTriggered: root.step()
     }
 
-    Timer {
-        // Keep stepping while levels arrive, even if the frame clock idles.
-        interval: 33
-        repeat: true
+    UniformAnimator {
+        target: root
+        uniform: "time"
+        from: 0
+        to: 3600
+        duration: 3600000
+        loops: Animation.Infinite
         running: root.visible && Theme.k > 0
-        onTriggered: root.settled = false
-    }
-
-    onPaint: {
-        const ctx = getContext("2d");
-        ctx.reset();
-        const w = width, h = height, n = root.stars, cy = h / 2;
-        if (w <= 0 || n <= 0)
-            return;
-        const lv = root.cur.length === n ? root.cur : new Array(n).fill(0);
-        const env = (s, low) => {
-            let hh = 0.6;
-            for (let i = 0; i < n; i++) {
-                const a = Math.max(0.08, lv[i]);
-                const span = (0.026 + 0.058 * a) * w;
-                const d = Math.abs(s - (i + 0.5) / n * w) / span;
-                if (d < 1) {
-                    const k = low ? 0.6 + 0.3 * Math.abs(Math.sin(i * 2.3)) : 1;
-                    hh = Math.max(hh, a * root.amp * k * Math.pow(1 - d, 3.4));
-                }
-            }
-            return hh;
-        };
-        const path = () => {
-            ctx.beginPath();
-            for (let s = 0; s <= w; s += 1.5)
-                ctx.lineTo(s, cy - env(s, false));
-            for (let s = w; s >= 0; s -= 1.5)
-                ctx.lineTo(s, cy + env(s, true));
-            ctx.closePath();
-        };
-        const split = root.progress >= 0 ? Math.max(0, Math.min(1, root.progress)) * w : w;
-        if (split < w) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(split, 0, w - split, h);
-            ctx.clip();
-            ctx.fillStyle = root.restColor;
-            path();
-            ctx.fill();
-            ctx.restore();
-        }
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, split, h);
-        ctx.clip();
-        ctx.fillStyle = root.color;
-        if (root.glow) {
-            ctx.shadowColor = root.color;
-            ctx.shadowBlur = 6;
-        }
-        path();
-        ctx.fill();
-        ctx.restore();
     }
 }
