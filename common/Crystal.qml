@@ -58,21 +58,28 @@ Item {
 
         fragmentShader: Qt.resolvedUrl("../shaders/crystal.frag.qsb")
 
-        SequentialAnimation on beam {
-            running: root.sweep && root.visible
-            loops: Animation.Infinite
-            PauseAnimation {
-                duration: 12000 + Math.round(Math.random() * 18000)
-            }
-            NumberAnimation {
-                from: 0
-                to: 1
-                duration: Math.max(600, 1500 * Theme.k)
-                easing.type: Easing.InOutSine
-            }
-            PropertyAction {
-                value: -1
-            }
+    }
+
+    // Now and then a slow beam of light through the plate (12-30 s apart).
+    SequentialAnimation {
+        running: root.sweep && root.visible
+        loops: Animation.Infinite
+
+        PauseAnimation {
+            duration: 12000 + Math.round(Math.random() * 18000)
+        }
+        NumberAnimation {
+            target: plate
+            property: "beam"
+            from: 0
+            to: 1
+            duration: Math.max(600, 1500 * Theme.k)
+            easing.type: Easing.InOutSine
+        }
+        PropertyAction {
+            target: plate
+            property: "beam"
+            value: -1
         }
     }
 
