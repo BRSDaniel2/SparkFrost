@@ -20,7 +20,6 @@ PanelWindow {
     id: win
 
     property var modelData: null
-    readonly property bool strip: Settings.o.barStyle === "strip"
     readonly property bool primary: win.modelData !== null && Quickshell.screens.length > 0 && win.modelData.name === Quickshell.screens[0].name
 
     screen: win.modelData
@@ -29,7 +28,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: win.strip ? Theme.barHeight : Theme.barHeight + Theme.barMargin
+    implicitHeight: Theme.barHeight
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: win.implicitHeight
     color: "transparent"
@@ -48,11 +47,7 @@ PanelWindow {
 
     BarContent {
         anchors.fill: parent
-        anchors.topMargin: win.strip ? 0 : Theme.barMargin
-        anchors.leftMargin: win.strip ? 0 : Theme.barMargin
-        anchors.rightMargin: win.strip ? 0 : Theme.barMargin
         screen: win.modelData
-        strip: win.strip
     }
 
     LazyLoader {

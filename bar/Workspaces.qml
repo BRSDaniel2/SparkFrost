@@ -1,38 +1,45 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import "../common"
 import "../services"
 
-// Workspaces as a constellation: four-point stars on one thread of light.
-// Used ones are bright, empty ones faint; the active star is larger, glows
-// in the accent and carries a slowly turning ring.
+// Workspaces. "stars": four-point stars on one thread of light; used ones
+// bright, empty ones faint, the active one pale gold inside a thin orbit with
+// a dot travelling round it. "tabs": numerals, the active one in a 2 px khaki
+// frame with a khaki diamond under it, as on the game's tab bars.
 Item {
     id: root
 
     property var screen: null
+    property string look: "stars"
+    // Where the diamond under the active tab sits, in this item's coordinates.
+    property real markerY: root.height + 4
+
     readonly property int activeId: Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? (Hyprland.focusedWorkspace?.id ?? 1)
     readonly property var usedIds: Hyprland.workspaces.values.filter(w => w.id > 0).map(w => w.id)
     readonly property int count: Math.max(6, ...root.usedIds, root.activeId)
-    readonly property int step: 28
+    readonly property bool tabs: root.look === "tabs"
+    readonly property int step: root.tabs ? 36 : 28
+    readonly property real lineY: Settings.o.wsNumbers && !root.tabs ? root.height / 2 - 5 : root.height / 2
 
     implicitWidth: root.count * root.step
     implicitHeight: 36
 
     // The thread linking the stars
     Rectangle {
+        visible: !root.tabs
         x: root.step / 2
         width: (root.count - 1) * root.step
-        y: Settings.o.wsNumbers ? 13 : 18
+        y: root.lineY
         height: 1
         gradient: Gradient {
             orientation: Gradient.Horizontal
             GradientStop {
                 position: 0
-                color: Theme.alpha(Theme.text1, 0.08)
+                color: Theme.alpha(Theme.text1, 0.14)
             }
             GradientStop {
                 position: Math.max(0, Math.min(1, (root.activeId - 0.5) / root.count))
@@ -40,7 +47,7 @@ Item {
             }
             GradientStop {
                 position: 1
-                color: Theme.alpha(Theme.text1, 0.08)
+                color: Theme.alpha(Theme.text1, 0.14)
             }
         }
     }
@@ -63,76 +70,96 @@ Item {
             Accessible.name: I18n.t("workspace") + " " + ws.wsId
             Keys.onReturnPressed: Hypr.focusWorkspace(ws.wsId)
 
-            readonly property real cy: Settings.o.wsNumbers ? 13 : 18
+            // ── Stars
+            Item {
+                visible: !root.tabs
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: root.lineY - 12
+                width: 24
+                height: 24
 
-            // Turning ring around the active star
-            Shape {
-                visible: ws.active
-                width: 22
-                height: 22
-                x: (ws.width - width) / 2
-                y: ws.cy - height / 2
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: Theme.alpha(Theme.accent, 0.7)
-                    strokeWidth: 1
-                    fillColor: "transparent"
-                    strokeStyle: ShapePath.DashLine
-                    dashPattern: [2, 3]
-                    PathSvg {
-                        path: "M1 11a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"
+                Rectangle {
+                    visible: ws.active
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: "transparent"
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.accent, 0.6)
+                }
+                // A dot travelling round the orbit.
+                Item {
+                    visible: ws.active
+                    anchors.fill: parent
+
+                    Rectangle {
+                        x: parent.width / 2 - 1.5
+                        y: -1.5
+                        width: 3
+                        height: 3
+                        radius: 1.5
+                        color: Theme.accent
+                    }
+
+                    RotationAnimator on rotation {
+                        from: 0
+                        to: 360
+                        duration: 9000
+                        loops: Animation.Infinite
+                        running: ws.active && root.visible && Theme.k > 0
                     }
                 }
-                RotationAnimator on rotation {
-                    running: ws.active && Theme.k > 0
-                    from: 0
-                    to: 360
-                    duration: 14000
-                    loops: Animation.Infinite
-                }
-            }
+                Star {
+                    anchors.centerIn: parent
+                    size: ws.active ? 15 : (mouse.containsMouse ? 10 : (ws.used ? 9 : 7))
+                    color: ws.active ? Theme.select : Theme.alpha(Theme.text1, ws.used ? 0.92 : 0.35)
+                    glow: ws.active ? 1 : 0
 
-            // Soft halo
-            Star {
-                visible: ws.active
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: ws.cy - height / 2
-                size: 20
-                color: Theme.alpha(Theme.accent, 0.25)
-            }
-
-            Star {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: ws.cy - height / 2
-                size: ws.active ? 12 : (mouse.containsMouse ? 9 : 7)
-                color: ws.active ? Theme.accent : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.35))
-
-                Behavior on size {
-                    NumberAnimation {
-                        duration: Theme.fast
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.curve
+                    Behavior on size {
+                        NumberAnimation {
+                            duration: Theme.t200
+                            easing.type: Easing.OutCubic
+                        }
                     }
                 }
             }
-
             Txt {
-                visible: Settings.o.wsNumbers
+                visible: !root.tabs && Settings.o.wsNumbers
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 24
+                y: root.lineY + 11
                 text: ws.wsId
-                mono: true
                 font.pixelSize: 9
-                color: ws.active ? Theme.text1 : Theme.text3
+                weight: Font.Medium
+                color: ws.active ? Theme.select : Theme.text3
             }
 
+            // ── Tabs
             Rectangle {
-                anchors.fill: parent
-                anchors.margins: 2
-                radius: Theme.rCtrl
-                color: "transparent"
-                border.width: ws.activeFocus ? 2 : 0
-                border.color: Theme.accent
+                visible: root.tabs && (ws.active || mouse.containsMouse)
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                width: 30
+                height: 28
+                color: ws.active ? Theme.alpha(Theme.lift, 0.8) : "transparent"
+                border.width: ws.active ? 2 : 1
+                border.color: ws.active ? Theme.khaki : Theme.hoverEdge
+            }
+            Txt {
+                visible: root.tabs
+                anchors.centerIn: parent
+                text: ws.wsId
+                font.pixelSize: 14
+                weight: ws.active ? Font.DemiBold : Font.Medium
+                color: ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.text3)
+            }
+            Rectangle {
+                visible: root.tabs && ws.active
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: root.markerY - 3
+                width: 6
+                height: 6
+                rotation: 45
+                antialiasing: true
+                color: Theme.khaki
             }
 
             MouseArea {

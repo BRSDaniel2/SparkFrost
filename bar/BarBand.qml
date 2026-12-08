@@ -1,0 +1,154 @@
+import QtQuick
+import "../common"
+import "../services"
+
+// Style B, "Banda de taburi": one full-width slate band with a double rule
+// under it, as on the game's Terminal. Workspaces are tabs selected the WuWa
+// way, usage sits in capsule pills, and a beam of light crosses the band now
+// and then.
+Item {
+    id: bar
+
+    property var screen: null
+    readonly property real bandH: 46
+    readonly property real cy: bar.bandH / 2
+
+    implicitHeight: Theme.barHeight
+
+    Rectangle {
+        width: parent.width
+        height: bar.bandH
+        color: Theme.alpha(Theme.card, Math.max(0.72, Theme.glassAlpha + 0.2))
+    }
+    Rectangle {
+        y: bar.bandH
+        width: parent.width
+        height: 1
+        color: Theme.hairline
+    }
+    Rectangle {
+        y: bar.bandH + 2
+        width: parent.width
+        height: 1
+        color: Theme.alpha(Theme.hairlineStrong, 0.45)
+    }
+
+    // A beam of light crossing the band now and then.
+    Item {
+        id: beamBox
+        width: parent.width
+        height: bar.bandH
+        clip: true
+        visible: Settings.o.lightSweep && Theme.k > 0
+
+        Rectangle {
+            id: beam
+            x: -120
+            y: -40
+            width: 46
+            height: 130
+            rotation: 22
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 0.5
+                    color: Qt.rgba(1, 1, 1, 0.09)
+                }
+                GradientStop {
+                    position: 1
+                    color: "transparent"
+                }
+            }
+
+            SequentialAnimation {
+                running: beamBox.visible && bar.visible
+                loops: Animation.Infinite
+
+                PauseAnimation {
+                    duration: 9000 + Math.round(Math.random() * 9000)
+                }
+                XAnimator {
+                    target: beam
+                    from: -120
+                    to: bar.width + 60
+                    duration: 2200
+                    easing.type: Easing.InOutSine
+                }
+            }
+        }
+    }
+
+    StarButton {
+        id: star
+        x: 6
+        y: bar.cy - height / 2
+        screen: bar.screen
+    }
+    Workspaces {
+        id: ws
+        x: star.x + star.width + 4
+        y: bar.cy - height / 2
+        screen: bar.screen
+        look: "tabs"
+        markerY: bar.bandH + 1 - y
+    }
+    Rule {
+        id: sep
+        vertical: true
+        x: ws.x + ws.width + 10
+        y: bar.cy - 12
+        height: 24
+        color: Theme.alpha(Theme.text1, 0.35)
+    }
+    WindowTitle {
+        id: title
+        x: sep.x + 14
+        y: bar.cy - height / 2
+        maxWidth: Math.max(120, bar.width * 0.15)
+    }
+
+    ClockEmblem {
+        id: clock
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: bar.cy - height / 2
+        width: implicitWidth
+        height: implicitHeight
+        screen: bar.screen
+        look: "row"
+    }
+
+    Status {
+        id: status
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        y: bar.cy - height / 2
+        screen: bar.screen
+    }
+    Stats {
+        id: stats
+        anchors.right: status.left
+        anchors.rightMargin: 14
+        y: bar.cy - height / 2
+        screen: bar.screen
+        look: "pills"
+    }
+
+    Gap {
+        x: (title.visible ? title.x + title.width : sep.x) + 20
+        y: 2
+        width: Math.max(0, clock.x - 20 - x)
+        height: bar.bandH - 4
+        line: false
+    }
+    Gap {
+        x: clock.x + clock.width + 20
+        y: 2
+        width: Math.max(0, stats.x - 20 - x)
+        height: bar.bandH - 4
+        line: false
+    }
+}

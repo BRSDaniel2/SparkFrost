@@ -63,6 +63,8 @@ PanelWindow {
     Crystal {
         id: frame
         cut: 12
+        tint: Theme.panel
+        tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
 
         readonly property real wantedX: {
             const w = win.panelWidth, max = win.width - w - Theme.panelGap;

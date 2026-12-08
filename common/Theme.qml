@@ -9,29 +9,39 @@ import Quickshell
 Singleton {
     id: root
 
-    // ── Ink ramp: night, ice, water. Surfaces stay neutral; color lives in the accent.
-    readonly property color deepest: "#07080d"
-    readonly property color page: "#0b0d14"
-    readonly property color card: "#11141c"
-    readonly property color raised: "#1a1e28"
-    readonly property color text1: "#eef0f5"
-    readonly property color text2: "#a3a9b8"
-    readonly property color text3: "#7a8296"
-    readonly property color hairline: Qt.rgba(0.933, 0.941, 0.961, 0.08)
-    readonly property color hairlineStrong: Qt.rgba(0.933, 0.941, 0.961, 0.14)
+    // ── Ink ramp, measured from Wuthering Waves 3.x menus: cold teal-black
+    // plates, ivory text, one muted gold for labels and a paler gold for what
+    // is selected. Saturated colour is kept for state and the accent only.
+    readonly property color deepest: "#061114"
+    readonly property color page: "#0b151b"
+    readonly property color card: "#101820"
+    readonly property color raised: "#182028"
+    readonly property color strip: "#182030"
+    readonly property color lift: "#202838"
+    readonly property color text1: "#F8F4E7"
+    readonly property color text2: "#B7C6D5"
+    readonly property color text3: "#7E8C99"
+    readonly property color gold: "#D7C396"
+    readonly property color select: "#FFF8CE"
+    readonly property color khaki: "#C2C6B2"
+    readonly property color hoverEdge: "#9A8C70"
+    readonly property color warmGold: "#F7EBA6"
+    readonly property color badge: "#E83848"
+    readonly property color hairline: "#384653"
+    readonly property color hairlineStrong: "#5D6F75"
     readonly property color highlight: Qt.rgba(1, 1, 1, 0.06)
-    readonly property color hover: Qt.rgba(0.933, 0.941, 0.961, 0.06)
-    readonly property color pressed: Qt.rgba(0.933, 0.941, 0.961, 0.10)
-    readonly property color well: Qt.rgba(0.027, 0.031, 0.051, 0.45)
+    readonly property color hover: Qt.rgba(0.97, 0.96, 0.91, 0.06)
+    readonly property color pressed: Qt.rgba(0.97, 0.96, 0.91, 0.10)
+    readonly property color well: Qt.rgba(0.024, 0.067, 0.078, 0.55)
 
     // Status colors carry state only, always next to an icon and a word.
     readonly property color warning: "#fbb315"
-    readonly property color critical: "#e5484d"
+    readonly property color critical: "#E83848"
     readonly property color good: "#4cc38a"
 
     // ── Accent: one cool color, used rarely (selection, the wave, one key figure).
     readonly property var accents: ({
-            "ice": "#7cc8d4",
+            "ice": "#9BE7EB",
             "aurora": "#6fcfa8",
             "amethyst": "#a99beb",
             "ember": "#e8955a"
@@ -54,10 +64,15 @@ Singleton {
     readonly property color glassTop: Qt.rgba(0.34, 0.41, 0.50, Math.min(0.92, glassAlpha * 0.95))
     readonly property color rim: Qt.rgba(0.90, 0.96, 1.0, 0.42)
     readonly property color frostLine: Qt.rgba(0.90, 0.96, 1.0, 0.16)
+    // Panels carry text, so they stay dark enough to read over a white
+    // window whatever the transparency setting (WuWa's plates are 82-85%).
+    readonly property real panelAlpha: 0.96 - Settings.o.transparency / 100 * 0.14
+    readonly property color panel: Qt.rgba(0.063, 0.094, 0.125, panelAlpha)
 
-    // ── Type. One family; the Japanese cut when the interface is in Japanese.
-    readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (Settings.o.language === "ja" ? "IBM Plex Sans JP" : "IBM Plex Sans")
-    readonly property string mono: "IBM Plex Mono"
+    // ── Type. A humanist sans at medium weight, as in the game's menus; the
+    // CJK cut when the interface is in Japanese.
+    readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (Settings.o.language === "ja" ? "Noto Sans CJK JP" : "Noto Sans")
+    readonly property string mono: "Noto Sans Mono"
     readonly property int fsSmall: 12
     readonly property int fsMeta: 13
     readonly property int fsBody: 14
@@ -80,18 +95,33 @@ Singleton {
     readonly property int rPanel: 14
     readonly property int rWindow: 16
 
-    // ── Bar geometry
-    readonly property int barHeight: 40
-    readonly property int barMargin: 8
+    // ── Bar geometry. Older settings files said "islands" or "strip".
+    readonly property string barStyle: ({
+            islands: "line",
+            strip: "band",
+            line: "line",
+            band: "band",
+            shards: "shards"
+        })[Settings.o.barStyle] ?? "line"
+    readonly property int barHeight: barStyle === "band" ? 50 : (barStyle === "shards" ? 52 : 54)
+    readonly property int barMargin: 0
     readonly property int panelGap: 8
 
-    // ── Motion: one curve, a few durations, all scaled by the speed setting.
+    // ── Motion, on the game's own tokens: 50/100/200/300/500/1000 ms, mostly
+    // OutCubic, all scaled by the speed setting.
     readonly property real k: Settings.o.motion ? 100 / Math.max(25, Settings.o.animSpeed) : 0
-    readonly property int fast: Math.round(160 * k)
-    readonly property int menu: Math.round(200 * k)
-    readonly property int enter: Math.round(400 * k)
-    readonly property int stagger: Math.round(50 * k)
-    readonly property list<real> curve: [0.22, 1, 0.36, 1, 1, 1]
+    readonly property int t50: Math.round(50 * k)
+    readonly property int t100: Math.round(100 * k)
+    readonly property int t200: Math.round(200 * k)
+    readonly property int t300: Math.round(300 * k)
+    readonly property int t500: Math.round(500 * k)
+    readonly property int t1000: Math.round(1000 * k)
+    readonly property int fast: t200
+    readonly property int menu: t300
+    readonly property int enter: t300
+    readonly property int stagger: Math.round(40 * k)
+    // OutCubic as a bezier, for the components that take a curve.
+    readonly property list<real> curve: [0.33, 1, 0.68, 1, 1, 1]
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a);

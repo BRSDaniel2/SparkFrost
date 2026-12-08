@@ -84,6 +84,11 @@ ShaderEffect {
         }
     }
 
+    // The clock: at 60 fps a render-thread animator; below that (30 by
+    // default) a cheap timer, so the bar draws fewer frames at rest.
+    readonly property int fps: Math.max(10, Settings.o.ambientFps)
+    readonly property bool alive: root.visible && Theme.k > 0
+
     UniformAnimator {
         target: root
         uniform: "time"
@@ -91,7 +96,13 @@ ShaderEffect {
         to: 3600
         duration: 3600000
         loops: Animation.Infinite
-        running: root.visible && Theme.k > 0
+        running: root.alive && root.fps >= 60
+    }
+    Timer {
+        interval: Math.round(1000 / root.fps)
+        repeat: true
+        running: root.alive && root.fps < 60
+        onTriggered: root.time = (root.time + interval / 1000) % 3600
     }
 
     UniformAnimator {

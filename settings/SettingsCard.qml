@@ -53,7 +53,8 @@ Crystal {
     readonly property real rowDelay: win.fromOpen ? (Settings.o.openingStar ? 320 : 80) * Theme.k : 0
 
     cut: 16
-    tint: Theme.glassWindow
+    tint: Theme.panel
+    tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
 
     // Swallow clicks so they don't reach the scrim.
     MouseArea {
@@ -463,15 +464,19 @@ Crystal {
                     label: I18n.t("barStyle")
                     options: [
                         {
-                            label: I18n.t("islands"),
-                            value: "islands"
+                            label: I18n.t("styleLine"),
+                            value: "line"
                         },
                         {
-                            label: I18n.t("strip"),
-                            value: "strip"
+                            label: I18n.t("styleBand"),
+                            value: "band"
+                        },
+                        {
+                            label: I18n.t("styleShards"),
+                            value: "shards"
                         }
                     ]
-                    current: Settings.o.barStyle
+                    current: Theme.barStyle
                     onPicked: v => Settings.o.barStyle = v
                 }
             }

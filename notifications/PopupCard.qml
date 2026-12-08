@@ -16,6 +16,8 @@ Crystal {
 
     implicitHeight: col.implicitHeight + 2 * Theme.s4
     cut: 10
+    tint: Theme.panel
+    tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
     opacity: 0
     transform: Translate {
         id: shift

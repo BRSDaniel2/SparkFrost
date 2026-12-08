@@ -1,0 +1,41 @@
+import QtQuick
+import "../common"
+import "../services"
+
+// A stretch of bar between groups, where the sound lives: the signature
+// waveform or the ambient stardust, optionally over a dotted hairline.
+Item {
+    id: gap
+
+    property real lineY: gap.height / 2
+    property bool line: true
+
+    readonly property bool roomy: gap.width > 72
+    readonly property string mode: Settings.o.reaction
+
+    Rule {
+        visible: gap.line && gap.width > 12
+        x: 0
+        width: gap.width
+        y: gap.lineY - 2
+    }
+
+    Waveform {
+        anchors.fill: parent
+        anchors.leftMargin: Theme.s4
+        anchors.rightMargin: Theme.s4
+        anchors.topMargin: 2
+        anchors.bottomMargin: 2
+        visible: gap.roomy && gap.mode === "wave"
+        levels: Cava.levels
+        stars: Math.max(3, Math.min(9, Math.round(width / 34)))
+    }
+    Ambience {
+        anchors.fill: parent
+        anchors.leftMargin: Theme.s2
+        anchors.rightMargin: Theme.s2
+        visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "off"
+        mode: gap.mode
+        levels: Cava.levels
+    }
+}

@@ -1,0 +1,141 @@
+import QtQuick
+import QtQuick.Shapes
+
+// An ice shard: an angled plate with a deep teal body, a bright rim along
+// its upper edges, faint facet seams to an inner point and a glint at one
+// vertex that flares now and then. The geometry is static, so it costs
+// nothing between glints.
+//   kind: "start" (cut top-left, pointed right), "prism" (pointed both ends),
+//         "mid" (pointed left, cut top-right), "end" (pointed left, cut
+//         bottom-right).
+Item {
+    id: root
+
+    property string kind: "start"
+    property real tip: 18
+    property real cut: 14
+    property bool glint: true
+
+    readonly property real w: root.width
+    readonly property real h: root.height
+    readonly property var points: {
+        const w = root.w, h = root.h, t = root.tip, c = root.cut;
+        switch (root.kind) {
+        case "prism":
+            return [[0, h / 2], [t, 0], [w - t, 0], [w, h / 2], [w - t, h], [t, h]];
+        case "mid":
+            return [[0, h / 2], [t, 0], [w - c, 0], [w, c], [w, h], [t, h]];
+        case "end":
+            return [[0, h / 2], [t, 0], [w, 0], [w, h - c], [w - c, h], [t, h]];
+        default:
+            return [[0, c], [c, 0], [w - t, 0], [w, h / 2], [w - t, h], [0, h]];
+        }
+    }
+    // The top edge runs from the first vertex to the end of the top side.
+    readonly property int rimTo: 2
+    readonly property int glintAt: root.kind === "start" ? 3 : 2
+
+    function poly(pts) {
+        if (!pts || pts.length < 3)
+            return "";
+        let d = `M ${pts[0][0]} ${pts[0][1]}`;
+        for (let i = 1; i < pts.length; i++)
+            d += ` L ${pts[i][0]} ${pts[i][1]}`;
+        return d + " Z";
+    }
+    readonly property var core: [root.w * 0.55, root.h * 0.6]
+
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeColor: Theme.alpha(Theme.hairlineStrong, 0.85)
+            strokeWidth: 1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: 0
+                y2: root.h
+                GradientStop {
+                    position: 0
+                    color: Qt.rgba(0.11, 0.24, 0.29, Math.max(0.8, Theme.glassAlpha + 0.25))
+                }
+                GradientStop {
+                    position: 0.5
+                    color: Qt.rgba(0.05, 0.11, 0.14, Math.max(0.82, Theme.glassAlpha + 0.27))
+                }
+                GradientStop {
+                    position: 1
+                    color: Qt.rgba(0.03, 0.07, 0.09, Math.max(0.84, Theme.glassAlpha + 0.29))
+                }
+            }
+            PathSvg {
+                path: root.poly(root.points)
+            }
+        }
+        ShapePath {
+            strokeColor: Theme.alpha(Theme.accent, 0.13)
+            strokeWidth: 1
+            fillColor: "transparent"
+            PathSvg {
+                path: {
+                    const p = root.points, c = root.core;
+                    let d = "";
+                    for (let i = 0; i < p.length; i += 2)
+                        d += `M ${p[i][0]} ${p[i][1]} L ${c[0]} ${c[1]} `;
+                    return d;
+                }
+            }
+        }
+        ShapePath {
+            strokeColor: Qt.rgba(0.86, 0.97, 1.0, 0.8)
+            strokeWidth: 1
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            PathSvg {
+                path: {
+                    const p = root.points;
+                    let d = `M ${p[0][0]} ${p[0][1] + 0.5}`;
+                    for (let i = 1; i <= root.rimTo; i++)
+                        d += ` L ${p[i][0]} ${p[i][1] + 0.5}`;
+                    return d;
+                }
+            }
+        }
+    }
+
+    Star {
+        id: spark
+        visible: root.glint
+        x: root.points[root.glintAt][0] - width / 2
+        y: root.points[root.glintAt][1] - height / 2
+        size: 13
+        stretchY: 1.6
+        color: "white"
+        glow: 1
+        opacity: 0.55
+
+        SequentialAnimation {
+            running: root.visible && root.glint && Theme.k > 0
+            loops: Animation.Infinite
+
+            PauseAnimation {
+                duration: 4000 + Math.round(Math.random() * 4000)
+            }
+            OpacityAnimator {
+                target: spark
+                from: 0.55
+                to: 1
+                duration: 80
+            }
+            OpacityAnimator {
+                target: spark
+                from: 1
+                to: 0.55
+                duration: 500
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+}

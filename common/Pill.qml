@@ -1,38 +1,38 @@
 import QtQuick
-import "../common"
 
-// A clickable segment inside an island: icon + mono figure, or any content.
+// A capsule with a 2 px grey border, like the game's map pills and currency
+// counters. Hover draws the border in warm khaki; click reports the centre
+// x on screen, so a panel can open under it.
 Rectangle {
     id: root
 
     default property alias content: row.data
     property string icon: ""
-    property color iconColor: Theme.text3
-    property string text: ""
-    property color textColor: Theme.text2
-    property bool mono: true
+    property string value: ""
+    property color iconColor: Theme.gold
+    property color valueColor: Theme.text1
     property bool active: false
-    property string label: root.text
-    property int minTextWidth: 0
+    property string label: root.value
+    property real pad: 11
 
     signal clicked(real centerX)
     signal scrolled(int delta)
 
-    implicitHeight: 28
-    implicitWidth: row.implicitWidth + Theme.s3
-    radius: Theme.rCtrl
-    color: mouse.pressed ? Theme.pressed : ((mouse.containsMouse || root.active) ? Theme.hover : "transparent")
-    border.width: root.activeFocus ? 2 : 0
-    border.color: Theme.accent
+    implicitHeight: 26
+    implicitWidth: row.implicitWidth + 2 * root.pad
+    radius: height / 2
+    color: Theme.alpha(Theme.deepest, 0.84)
+    border.width: 2
+    border.color: root.active ? Theme.khaki : (mouse.containsMouse ? Theme.hoverEdge : Theme.hairlineStrong)
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: root.label
     Keys.onReturnPressed: root.clicked(root.mapToItem(null, root.width / 2, 0).x)
 
-    Behavior on color {
+    Behavior on border.color {
         ColorAnimation {
-            duration: Theme.fast
+            duration: Theme.t200
         }
     }
 
@@ -45,17 +45,16 @@ Rectangle {
             visible: root.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
-            size: 16
+            size: 14
             color: root.iconColor
         }
         Txt {
-            visible: root.text !== ""
+            visible: root.value !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(implicitWidth, root.minTextWidth)
-            text: root.text
-            mono: root.mono
-            color: root.textColor
-            font.pixelSize: root.mono ? Theme.fsSmall : Theme.fsBody
+            text: root.value
+            color: root.active ? Theme.select : root.valueColor
+            weight: Font.Medium
+            font.pixelSize: 13
         }
     }
 

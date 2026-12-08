@@ -66,8 +66,9 @@ Singleton {
             property string accent: "ice"
             property string wallpaper: ""
 
-            // Bar
-            property string barStyle: "islands"
+            // Bar: "line" (resonance line), "band" (Terminal band) or
+            // "shards" (crystal shards).
+            property string barStyle: "line"
             property bool showSeconds: false
             property bool clock24: true
             property bool statCpu: true
@@ -93,6 +94,64 @@ Singleton {
             property real animSpeed: 100
             property bool openingStar: true
             property bool motion: true
+            // Frames per second of the ambient layer (stardust, twinkle).
+            property int ambientFps: 30
+
+            // Identity, shown in the Terminal menu. Empty means a default:
+            // the account name, ~/.face, a generated banner.
+            property string profileName: ""
+            property string avatar: ""
+            property string banner: ""
+            property string titleTag: ""
+            property string tagTone: "ice"
+            property string ribbon: ""
+            property string bio: ""
+            property string profileId: ""
+            property var profileRows: [
+                {
+                    "label": "",
+                    "value": "{uptime}"
+                },
+                {
+                    "label": "",
+                    "value": "{kernel}"
+                }
+            ]
+            // Shortcuts in the Terminal grid: an icon, a label and either a
+            // SparkFrost action ("settings", "cc", "media", "calendar",
+            // "network", "lock", "power") or a shell command.
+            property var shortcuts: [
+                {
+                    "icon": "terminal",
+                    "label": "Terminal",
+                    "run": "kitty"
+                },
+                {
+                    "icon": "folder",
+                    "label": "",
+                    "run": "xdg-open ~"
+                },
+                {
+                    "icon": "music",
+                    "label": "",
+                    "run": "media"
+                },
+                {
+                    "icon": "cloudSun",
+                    "label": "",
+                    "run": "calendar"
+                },
+                {
+                    "icon": "gear",
+                    "label": "",
+                    "run": "settings"
+                },
+                {
+                    "icon": "lock",
+                    "label": "",
+                    "run": "lock"
+                }
+            ]
 
             // Weather
             property string city: "București"

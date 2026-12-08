@@ -833,19 +833,29 @@ Singleton {
                 ja: "スタイル"
             },
             "barStyleDesc": {
-                ro: "Insule separate sau o bandă continuă",
-                en: "Separate islands or one continuous strip",
-                ja: "分かれたアイランドか、一本のバー"
+                ro: "O linie de rezonanță, banda Terminal sau cioburi de cristal",
+                en: "A resonance line, the Terminal band or crystal shards",
+                ja: "共鳴の線、ターミナル帯、または氷晶の欠片"
             },
-            "islands": {
-                ro: "Insule",
-                en: "Islands",
-                ja: "アイランド"
+            "styleLine": {
+                ro: "Linie",
+                en: "Line",
+                ja: "線"
             },
-            "strip": {
+            "styleBand": {
                 ro: "Bandă",
-                en: "Strip",
-                ja: "ストリップ"
+                en: "Band",
+                ja: "帯"
+            },
+            "styleShards": {
+                ro: "Cioburi",
+                en: "Shards",
+                ja: "欠片"
+            },
+            "terminal": {
+                ro: "Terminal",
+                en: "Terminal",
+                ja: "ターミナル"
             },
             "inBar": {
                 ro: "În bară",

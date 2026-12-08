@@ -1,9 +1,14 @@
 # SparkFrost – bar
 Bar 1.0 Bar.qml
+BarBand 1.0 BarBand.qml
 BarContent 1.0 BarContent.qml
-Chip 1.0 Chip.qml
-ClockChip 1.0 ClockChip.qml
-Island 1.0 Island.qml
-StatsIsland 1.0 StatsIsland.qml
-StatusIsland 1.0 StatusIsland.qml
+BarItem 1.0 BarItem.qml
+BarLine 1.0 BarLine.qml
+BarShards 1.0 BarShards.qml
+ClockEmblem 1.0 ClockEmblem.qml
+Gap 1.0 Gap.qml
+StarButton 1.0 StarButton.qml
+Stats 1.0 Stats.qml
+Status 1.0 Status.qml
+WindowTitle 1.0 WindowTitle.qml
 Workspaces 1.0 Workspaces.qml
