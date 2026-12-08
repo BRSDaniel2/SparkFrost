@@ -4,12 +4,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import "../common"
 
 // 10-band equalizer as a PipeWire filter-chain sink ("SparkFrost EQ").
 // While it is on, a small PipeWire instance runs the filter, the system
-// output becomes the EQ sink, and the EQ plays into the real speakers.
-// Gains change live through pw-cli; turning it off restores the old output.
+// output becomes the EQ sink, and the EQ plays into the device that was the
+// output before. Gains change live through pw-cli; turning it off restores
+// the old output. The EQ's node and the default output go through
+// Quickshell's PipeWire binding, so no command output is parsed.
 Singleton {
     id: root
 
@@ -18,24 +21,39 @@ Singleton {
     property bool running: false
     property bool failed: false
     property string target: ""
-    property int nodeId: -1
+    readonly property string sinkName: "effect_input.sparkfrost_eq"
+    readonly property var node: root.running ? (Pipewire.nodes.values.find(n => n.name === root.sinkName) ?? null) : null
+    readonly property int nodeId: root.node?.id ?? -1
+
+    function sinkNamed(name) {
+        return Pipewire.nodes.values.find(n => n.name === name && n.isSink && !n.isStream) ?? null;
+    }
 
     function setEnabled(on) {
         if (on === Settings.o.eqEnabled)
             return;
         if (on) {
             root.failed = false;
-            current.run(["pactl", "get-default-sink"], text => {
-                const sink = String(text).trim();
-                root.target = sink.startsWith("effect_input.sparkfrost") ? Settings.o.eqRestoreSink : sink;
-                Settings.o.eqRestoreSink = root.target;
-                Settings.o.eqEnabled = true;
-            });
+            const sink = Pipewire.defaultAudioSink?.name ?? "";
+            root.target = sink.startsWith("effect_input.sparkfrost") ? Settings.o.eqRestoreSink : sink;
+            Settings.o.eqRestoreSink = root.target;
+            Settings.o.eqEnabled = true;
         } else {
             Settings.o.eqEnabled = false;
-            if (Settings.o.eqRestoreSink !== "")
-                Quickshell.execDetached(["pactl", "set-default-sink", Settings.o.eqRestoreSink]);
+            root.restore();
         }
+    }
+
+    // Back to the output the EQ was playing into.
+    function restore() {
+        const name = Settings.o.eqRestoreSink;
+        if (name === "")
+            return;
+        const n = root.sinkNamed(name);
+        if (n)
+            Pipewire.preferredDefaultAudioSink = n;
+        else
+            Quickshell.execDetached(["pactl", "set-default-sink", name]);
     }
 
     function setGain(band, value) {
@@ -105,19 +123,14 @@ context.modules = [
         Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", `{ params = [ ${params.join(" ")} ] }`]);
     }
 
-    function findNode() {
-        lookup.run(["sh", "-c", "pw-cli ls Node | awk '/^\\s*id [0-9]+,/{id=$2} /node.name = \"effect_input.sparkfrost_eq\"/{gsub(\",\",\"\",id); print id; exit}'"], text => {
-            const id = parseInt(String(text).trim());
-            root.nodeId = isFinite(id) ? id : -1;
-            if (root.nodeId >= 0) {
-                Quickshell.execDetached(["pactl", "set-default-sink", "effect_input.sparkfrost_eq"]);
-                root.pushGains();
-            } else if (attempts.count++ < 10) {
-                attempts.restart();
-            } else {
-                root.failed = true;
-            }
-        });
+    // The filter is up: make it the output and give it the current gains.
+    onNodeChanged: {
+        if (!root.node)
+            return;
+        watchdog.stop();
+        root.failed = false;
+        Pipewire.preferredDefaultAudioSink = root.node;
+        root.pushGains();
     }
 
     onGainsChanged: debounce.restart()
@@ -128,18 +141,14 @@ context.modules = [
         onTriggered: root.pushGains()
     }
 
+    // No EQ node a few seconds after the start: the filter did not load.
     Timer {
-        id: attempts
-        property int count: 0
-        interval: 300
-        onTriggered: root.findNode()
-    }
-
-    Cmd {
-        id: current
-    }
-    Cmd {
-        id: lookup
+        id: watchdog
+        interval: 4000
+        onTriggered: {
+            if (root.running && !root.node)
+                root.failed = true;
+        }
     }
 
     Process {
@@ -148,12 +157,8 @@ context.modules = [
         command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.config]
         onRunningChanged: {
             root.running = running;
-            if (running) {
-                attempts.count = 0;
-                attempts.restart();
-            } else {
-                root.nodeId = -1;
-            }
+            if (running)
+                watchdog.restart();
         }
         onExited: (exitCode, exitStatus) => {
             if (root.active && exitCode !== 0)

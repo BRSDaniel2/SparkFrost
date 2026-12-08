@@ -1,0 +1,111 @@
+import QtQuick
+import "../common"
+
+// A panel's title as the game sets a screen's: the four-diamond glyph,
+// which turns into place when the panel opens, the title, any extra
+// controls, and a bare close cross that turns a quarter under the pointer.
+Item {
+    id: root
+
+    property string title: ""
+    default property alias extra: extraRow.data
+
+    implicitHeight: 28
+    implicitWidth: 300
+
+    function play() {
+        if (Theme.k <= 0)
+            return;
+        mark.rotation = -90;
+        mark.opacity = 0;
+        intro.restart();
+    }
+
+    Component.onCompleted: root.play()
+
+    Connections {
+        target: ShellState
+        function onPanelEpochChanged() {
+            root.play();
+        }
+    }
+
+    Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 10
+
+        DiamondMark {
+            id: mark
+            anchors.verticalCenter: parent.verticalCenter
+            size: 14
+        }
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.title
+            font.pixelSize: 18
+            weight: Font.DemiBold
+        }
+    }
+
+    Row {
+        id: extraRow
+        anchors.right: close.left
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+    }
+
+    Item {
+        id: close
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 30
+        height: 30
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: I18n.t("close")
+        Keys.onReturnPressed: ShellState.close()
+        Keys.onSpacePressed: ShellState.close()
+
+        Icon {
+            anchors.centerIn: parent
+            name: "x"
+            size: 18
+            color: closeMouse.containsMouse || close.activeFocus ? Theme.select : Theme.text2
+            rotation: closeMouse.containsMouse ? 90 : 0
+
+            Behavior on rotation {
+                RotationAnimator {
+                    duration: Theme.t300
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+        MouseArea {
+            id: closeMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: ShellState.close()
+        }
+    }
+
+    ParallelAnimation {
+        id: intro
+
+        RotationAnimator {
+            target: mark
+            from: -90
+            to: 0
+            duration: Math.max(1, Theme.t500)
+            easing.type: Easing.OutCubic
+        }
+        OpacityAnimator {
+            target: mark
+            from: 0
+            to: 1
+            duration: Math.max(1, Theme.t300)
+            easing.type: Easing.OutCubic
+        }
+    }
+}

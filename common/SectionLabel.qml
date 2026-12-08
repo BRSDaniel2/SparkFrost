@@ -1,55 +1,184 @@
 import QtQuick
 
 // A section header: a dark strip with a small gold diamond, a muted-gold
-// label and a rule that runs to the edge.
+// label and a rule that runs to the edge, or up to a gold action on the
+// right ("Mixer ›"). With its panel it rises into place, the diamond turns
+// in and the rule draws out from the label, `order` stagger steps late.
 Item {
     id: root
 
     property string text: ""
     property string kana: ""
+    property string action: ""
+    property int order: 0
+
+    signal actionClicked
 
     implicitHeight: 22
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.alpha(Theme.strip, 0.9)
+    function play() {
+        if (Theme.k <= 0)
+            return;
+        strip.opacity = 0;
+        strip.y = 6;
+        gem.rotation = -135;
+        rule.scale = 0;
+        intro.restart();
     }
-    Rectangle {
-        x: 8
-        anchors.verticalCenter: parent.verticalCenter
-        width: 5
-        height: 5
-        rotation: 45
-        antialiasing: true
-        color: Theme.gold
-    }
-    Row {
-        id: labels
-        x: 20
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
 
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.text
-            color: Theme.gold
-            weight: Font.Medium
-            font.pixelSize: 12
-            font.letterSpacing: 0.4
-        }
-        Txt {
-            visible: root.kana !== ""
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.kana
-            color: Theme.alpha(Theme.gold, 0.6)
-            font.pixelSize: 11
+    Component.onCompleted: root.play()
+
+    Connections {
+        target: ShellState
+        function onPanelEpochChanged() {
+            root.play();
         }
     }
-    Rule {
-        x: labels.x + labels.implicitWidth + 12
-        width: Math.max(0, root.width - x - 8)
-        anchors.verticalCenter: parent.verticalCenter
-        color: Theme.alpha(Theme.gold, 0.28)
-        dotStart: false
+
+    Item {
+        id: strip
+        width: root.width
+        height: root.height
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.alpha(Theme.strip, 0.9)
+        }
+        Rectangle {
+            id: gem
+            x: 8
+            anchors.verticalCenter: parent.verticalCenter
+            width: 5
+            height: 5
+            rotation: 45
+            antialiasing: true
+            color: Theme.gold
+        }
+        Row {
+            id: labels
+            x: 20
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.text
+                color: Theme.gold
+                weight: Font.Medium
+                font.pixelSize: 12
+                font.letterSpacing: 0.4
+            }
+            Txt {
+                visible: root.kana !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.kana
+                color: Theme.alpha(Theme.gold, 0.6)
+                font.pixelSize: 11
+            }
+        }
+        Rule {
+            id: rule
+            x: labels.x + labels.implicitWidth + 12
+            width: Math.max(0, (act.visible ? act.x - 10 : root.width - 8) - x)
+            anchors.verticalCenter: parent.verticalCenter
+            transformOrigin: Item.Left
+            color: Theme.alpha(Theme.gold, 0.28)
+            dotStart: false
+        }
+
+        Item {
+            id: act
+            visible: root.action !== ""
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            width: actRow.implicitWidth + 6
+            height: parent.height
+            activeFocusOnTab: visible
+            Accessible.role: Accessible.Button
+            Accessible.name: root.action
+            Keys.onReturnPressed: root.actionClicked()
+            Keys.onSpacePressed: root.actionClicked()
+
+            Row {
+                id: actRow
+                anchors.centerIn: parent
+                spacing: 3
+
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.action
+                    color: actMouse.containsMouse || act.activeFocus ? Theme.select : Theme.gold
+                    weight: Font.Medium
+                    font.pixelSize: 12
+                }
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevronRight"
+                    size: 12
+                    stroke: 1.8
+                    color: actMouse.containsMouse || act.activeFocus ? Theme.select : Theme.gold
+                    transform: Translate {
+                        x: actMouse.containsMouse ? 2 : 0
+
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: Theme.t200
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+                }
+            }
+            MouseArea {
+                id: actMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.actionClicked()
+            }
+        }
+    }
+
+    SequentialAnimation {
+        id: intro
+
+        PauseAnimation {
+            duration: Math.round(110 * Theme.k) + root.order * Theme.stagger
+        }
+        ParallelAnimation {
+            OpacityAnimator {
+                target: strip
+                from: 0
+                to: 1
+                duration: Math.max(1, Theme.t300)
+                easing.type: Easing.OutCubic
+            }
+            YAnimator {
+                target: strip
+                from: 6
+                to: 0
+                duration: Math.max(1, Theme.t300)
+                easing.type: Easing.OutCubic
+            }
+            RotationAnimator {
+                target: gem
+                from: -135
+                to: 45
+                duration: Math.max(1, Theme.t500)
+                easing.type: Easing.OutCubic
+            }
+            SequentialAnimation {
+                PauseAnimation {
+                    duration: Theme.t100
+                }
+                ScaleAnimator {
+                    target: rule
+                    from: 0
+                    to: 1
+                    duration: Math.max(1, Theme.t500)
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
     }
 }

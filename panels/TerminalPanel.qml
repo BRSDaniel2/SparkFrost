@@ -63,32 +63,9 @@ Column {
     }
 
     // ── Header
-    Item {
+    PanelTitle {
         width: root.width
-        height: 26
-
-        Row {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-
-            DiamondMark {
-                anchors.verticalCenter: parent.verticalCenter
-                size: 14
-            }
-            Txt {
-                anchors.verticalCenter: parent.verticalCenter
-                text: I18n.t("terminal")
-                font.pixelSize: 18
-                weight: Font.DemiBold
-            }
-        }
-        IconBtn {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            icon: "x"
-            label: I18n.t("close")
-            onClicked: ShellState.close()
-        }
+        title: I18n.t("terminal")
     }
 
     // ── Profile
@@ -220,9 +197,19 @@ Column {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: mouse.containsMouse ? Theme.alpha(Theme.lift, 0.6) : "transparent"
-                    border.width: mouse.containsMouse ? 1 : 0
+                    color: Theme.alpha(Theme.lift, 0.6)
+                    border.width: 1
                     border.color: Theme.hoverEdge
+                    opacity: mouse.containsMouse ? 1 : 0
+
+                    Behavior on opacity {
+                        OpacityAnimator {
+                            duration: Theme.t200
+                        }
+                    }
+                }
+                Sheen {
+                    id: cellSheen
                 }
                 Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -242,12 +229,21 @@ Column {
                     weight: Font.Medium
                     color: mouse.containsMouse ? Theme.select : Theme.text1
                 }
+                Ripple {
+                    id: cellRipple
+                    size: 76
+                    color: Theme.khaki
+                }
                 MouseArea {
                     id: mouse
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.run(String(cell.modelData.run ?? ""))
+                    onEntered: cellSheen.play()
+                    onClicked: m => {
+                        cellRipple.burst(m.x, m.y);
+                        root.run(String(cell.modelData.run ?? ""));
+                    }
                 }
             }
         }
@@ -280,12 +276,13 @@ Column {
                 }
             ]
 
-            delegate: Btn {
+            delegate: QuickToggle {
                 required property var modelData
                 width: (root.width - 16) / 3
+                implicitHeight: 58
                 icon: modelData.icon
                 text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
-                primary: root.armed === modelData.key
+                on: root.armed === modelData.key
                 onClicked: {
                     if (root.armed === modelData.key)
                         Quickshell.execDetached(modelData.cmd);

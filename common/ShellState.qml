@@ -16,6 +16,18 @@ Singleton {
     property bool settingsOpen: false
     property var settingsScreen: null
     property string settingsTab: "appearance"
+    // Bumped by the panel host at every opening and every switch between
+    // panels; the panels' contents replay their entrance on it.
+    property int panelEpoch: 0
+    // A panel's contents outlive its closing (the next opening is instant),
+    // so whatever runs on its own inside one (meters, scans, the wave's
+    // clock) checks this.
+    readonly property bool panelOpen: root.openPanel !== ""
+    // The sound panel's page: "play" (now playing), "mix" (mixer) or "eq".
+    property string soundTab: "play"
+    // How many notifications there were when the control center last closed:
+    // the ones above that count are new.
+    property int notifSeen: 0
 
     // Bar windows register here so a click on the bar does not count as
     // "outside" for the panel's focus grab.
@@ -50,6 +62,13 @@ Singleton {
 
     function close() {
         root.openPanel = "";
+    }
+
+    // The sound panel on a given page; from another panel it opens in place.
+    function openSound(tab, screen, x) {
+        root.soundTab = tab;
+        if (root.openPanel !== "media")
+            root.toggle("media", screen ?? root.panelScreen, x ?? -1);
     }
 
     function openSettings(tab) {

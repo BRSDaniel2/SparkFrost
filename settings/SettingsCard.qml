@@ -947,7 +947,6 @@ Crystal {
                 kana: "等化器"
 
                 SettingRow {
-                    last: true
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("equalizer")
@@ -955,6 +954,21 @@ Crystal {
                     OnOff {
                         current: Settings.o.eqEnabled
                         onPicked: v => Eq.setEnabled(v)
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("mixer")
+                    desc: I18n.t("mixerDesc")
+                    Btn {
+                        text: I18n.t("open")
+                        icon: "equalizer"
+                        onClicked: {
+                            ShellState.settingsOpen = false;
+                            ShellState.openSound("mix", ShellState.focusedScreen(), -1);
+                        }
                     }
                 }
             }

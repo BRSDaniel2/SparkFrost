@@ -15,17 +15,23 @@ Ryoku Settings → Bar Studio) sau singur, cu `qs -p`.
 | --- | --- |
 | **Bară, în trei stiluri** | **Linie** (o linie de rezonanță cu spațiile de lucru ca stele și ceasul ca emblemă între două semilune), **Bandă** (banda din Terminal, cu taburi și capsule) sau **Cioburi** (plăci de gheață unghiulare cu ramă luminoasă, fațete și sclipiri). Toate arată fereastra activă, ceasul, data și vremea, CPU, temperatura, RAM, GPU, traficul, redarea, volumul, rețeaua și notificările. Între grupuri, praful de stele urmează muzica în 8 moduri. |
 | **Butonul-stea și Terminalul** | O stea aurie cu o semilună care se rotește într-un inel punctat. La click se deschide Terminalul, ca meniul ESC din joc: portretul tău într-un arc, peste un banner ales de tine; tag de titlu în șase tonuri, panglică, ID, bio, rânduri cu date reale, scurtături și butoanele de pornire. |
-| **Centru de control** | Redare cu unda-semnătură, Wi-Fi, Bluetooth, Nu deranja, Lumină caldă, Mod joc, Microfon, volum, luminozitate, notificări. |
-| **Redare** | Copertă, unda mare (click = salt în piesă) și **egalizator cu 10 benzi** prin PipeWire, cu 8 preseturi. |
+| **Centru de control** | Ca meniurile din joc: cine și de cât timp, cardul de redare (copertă în ramă cu colțuri, unda-semnătură ca linie de progres, cu cap de redare), comutatoare (Wi-Fi, Bluetooth, Nu deranja, Lumină caldă, Mod joc, Microfon), sunetul (volumul general cu nivelul live, dispozitivul de ieșire, programele care cântă, fiecare cu volumul lui), luminozitate, notificări noi marcate cu rombul roșu. |
+| **Sunet** | Trei file. **Redare**: copertă mare, unda mare (click = salt, săgețile = ±5 s), amestecare, repetare, alegerea playerului. **Mixaj**: fiecare program cu volumul, un contor live al sunetului lui și dispozitivul pe care cântă (îl muți doar pe el sau îl lași pe „Implicit”); ieșirile și microfoanele, cu cel implicit marcat. **Egalizator**: 10 benzi prin PipeWire, o curbă care se transformă când alegi una din cele 8 presetări. |
 | **Rețea** | Tip, interfață, IP, viteza legăturii, trafic, **test de viteză**, **server DNS**. |
 | **Temperaturi, stocare, GPU** | CPU, GPU și NVMe față de limitele lor; memorie și discuri; încărcarea, VRAM-ul, frecvența și consumul plăcii video. |
 | **Calendar și vreme** | Luna, ora mare, vremea (Open-Meteo, fără cheie) și graficul pe următoarele ore. |
 | **Setări** | Așezate ca Ryoku QS Bar Settings: navigare cu kanji, bara live în previzualizare, secțiuni numerotate care se pliază. Pagini: Aspect, Bară (cu carduri de formă), Identitate (profilul din Terminal), Sunet, Limbă (**română, English, 日本語**), Animații, Vreme, Sistem. Totul se aplică imediat. |
 
 Fiecare panou se deschide ca în joc: o stea-flare în punctul de unde coboară,
-bruma care crește din colțuri în 1,4 s și două lumini care aleargă pe contur.
-Efectele sunt shadere și animatoare pe firul de randare, deci nu rulează
-JavaScript la fiecare cadru.
+bruma care crește din colțuri în 1,4 s, două lumini care aleargă pe contur și o
+steluță care coboară pe linia punctată; conținutul intră pe rând, liniile
+secțiunilor se trag din etichetă, iar diamantele se rotesc la locul lor. La
+hover, rândurile primesc selecția din joc (ramă kaki și marcajul -|•|-) și o
+rază de lumină; fiecare apăsare lasă o undă, un comutator pornit aruncă o
+scânteie, o piesă nouă vine cu un flare peste copertă. Pe undă, capul de redare
+merge odată cu melodia și pulsează pe bas, iar sub cursor stelele cresc și apare
+ora. Efectele sunt shadere și animatoare pe firul de randare; ce rulează singur
+(unda, scanarea copertei, contoarele) se oprește când panoul e închis.
 
 ## În Ryoku (Bar Studio)
 
@@ -59,7 +65,7 @@ cd ~/sparkfrost
 Ce trebuie instalat pe Arch, dacă lipsește:
 
 ```fish
-sudo pacman -S --needed quickshell cava lm_sensors networkmanager curl noto-fonts btop
+sudo pacman -S --needed quickshell pipewire cava lm_sensors networkmanager curl noto-fonts btop
 ```
 
 Opțional: `noto-fonts-cjk` (interfața în japoneză), `zenity` sau `kdialog`
@@ -74,12 +80,14 @@ Opțional: `noto-fonts-cjk` (interfața în japoneză), `zenity` sau `kdialog`
 local sparkfrost = "qs -p ~/sparkfrost ipc call sparkfrost"
 hl.bind("SUPER + T", hl.dsp.exec_cmd(sparkfrost .. " toggle terminal"), { description = "SparkFrost: Terminal" })
 hl.bind("SUPER + N", hl.dsp.exec_cmd(sparkfrost .. " toggle cc"), { description = "SparkFrost: centru de control" })
-hl.bind("SUPER + M", hl.dsp.exec_cmd(sparkfrost .. " toggle media"), { description = "SparkFrost: redare" })
+hl.bind("SUPER + M", hl.dsp.exec_cmd(sparkfrost .. " toggle media"), { description = "SparkFrost: sunet" })
+hl.bind("SUPER + V", hl.dsp.exec_cmd(sparkfrost .. " sound mix"), { description = "SparkFrost: mixaj" })
 hl.bind("SUPER + I", hl.dsp.exec_cmd(sparkfrost .. " settings"), { description = "SparkFrost: setări" })
 ```
 
 Panouri pentru `toggle`: `terminal`, `cc`, `media`, `network`, `thermals`,
-`storage`, `gpu`, `calendar`.
+`storage`, `gpu`, `calendar`. `sound` deschide panoul Sunet direct pe o filă:
+`play`, `mix` sau `eq`.
 
 ## Bine de știut
 
@@ -90,9 +98,13 @@ Panouri pentru `toggle`: `terminal`, `cc`, `media`, `network`, `thermals`,
 - **Setările** sunt în `~/.config/sparkfrost/settings.json`. Profilul din
   Terminal (nume, avatar, banner, tag-uri, bio) se completează din Setări →
   Identitate și rămâne doar pe calculatorul tău.
-- **Egalizatorul**, când rulează singur, pornește o instanță PipeWire cu un
-  filter-chain („SparkFrost EQ”) și mută ieșirea pe el; când îl oprești, revine
-  ieșirea veche.
+- **Mixajul** mută un program pe alt dispozitiv prin metadata PipeWire
+  (`pw-metadata`, cum face și pavucontrol); WirePlumber îl reconectează pe loc.
+  „Implicit” îl lasă din nou să urmeze ieșirea sistemului. Pe bară, click dreapta
+  pe volum deschide Mixajul, iar click pe rotiță pune sunetul pe mut.
+- **Egalizatorul** pornește o instanță PipeWire cu un filter-chain („SparkFrost
+  EQ”) și mută ieșirea pe el; când îl oprești, revine ieșirea veche. Un program
+  mutat din Mixaj direct pe difuzoare ocolește egalizatorul.
 - **Wallpaper-ul** nu e desenat de SparkFrost.
 
 ## Dezvoltare

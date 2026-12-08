@@ -4,220 +4,179 @@ import QtQuick
 import "../common"
 import "../services"
 
-// Now playing with the large waveform, and the 10-band equalizer.
+// The sound panel: now playing, the mixer and the equalizer, as three pages
+// under the game's tabs. A new page slides in from the side of its tab, and
+// its parts arrive one after another.
 Column {
     id: root
 
-    spacing: Theme.s4
+    spacing: 14
 
-    Component.onCompleted: Cava.watch(true)
-    Component.onDestruction: Cava.watch(false)
+    readonly property var pages: ["play", "mix", "eq"]
+    property int lastIndex: Math.max(0, root.pages.indexOf(ShellState.soundTab))
 
-    PanelHeader {
-        width: parent.width
-        title: I18n.t("nowPlaying")
-        note: Media.source
+    PanelTitle {
+        width: root.width
+        title: I18n.t("sound")
     }
 
-    Row {
-        width: parent.width
-        spacing: Theme.s4
+    Tabs {
+        width: root.width
+        options: [
+            {
+                label: I18n.t("playback"),
+                value: "play"
+            },
+            {
+                label: I18n.t("mixer"),
+                value: "mix"
+            },
+            {
+                label: I18n.t("equalizer"),
+                value: "eq"
+            }
+        ]
+        current: ShellState.soundTab
+        onPicked: v => ShellState.soundTab = v
+    }
 
-        Cover {
-            width: 96
-            height: 96
-            corner: Theme.rBtn
+    Item {
+        id: stage
+        width: root.width
+        height: page.item ? page.item.implicitHeight : 0
+
+        Loader {
+            id: page
+            width: stage.width
+            sourceComponent: ShellState.soundTab === "mix" ? mixPage : (ShellState.soundTab === "eq" ? eqPage : playPage)
+            onLoaded: {
+                const i = Math.max(0, root.pages.indexOf(ShellState.soundTab));
+                const dir = i >= root.lastIndex ? 1 : -1;
+                root.lastIndex = i;
+                if (Theme.k <= 0)
+                    return;
+                slide.from = 28 * dir;
+                slide.restart();
+                fade.restart();
+            }
         }
+
+        XAnimator {
+            id: slide
+            target: page.item
+            to: 0
+            duration: Math.max(1, Theme.t300)
+            easing.type: Easing.OutCubic
+        }
+        OpacityAnimator {
+            id: fade
+            target: page.item
+            from: 0
+            to: 1
+            duration: Math.max(1, Theme.t300)
+            easing.type: Easing.OutCubic
+        }
+    }
+
+    Component {
+        id: playPage
 
         Column {
-            width: parent.width - 96 - Theme.s4
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.s1
+            width: stage.width
+            spacing: 16
 
-            Txt {
+            Reveal {
+                visible: Media.present
                 width: parent.width
-                text: Media.title || I18n.t("nothingPlaying")
-                weight: Font.Medium
-                font.pixelSize: Theme.fsTitle
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
+                order: 0
+
+                MusicCard {
+                    width: stage.width
+                    large: true
+                }
             }
-            Txt {
+
+            // Nothing playing: a quiet star and a word.
+            Reveal {
+                visible: !Media.present
                 width: parent.width
-                text: Media.artist
-                color: Theme.text2
-            }
-        }
-    }
+                order: 0
 
-    Column {
-        width: parent.width
-        spacing: Theme.s2
-
-        Waveform {
-            width: parent.width
-            height: 56
-            levels: Cava.levels
-            stars: 15
-            color: Theme.text1
-            progress: Media.progress
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: mouse => Media.seek(mouse.x / width)
-            }
-        }
-        Item {
-            width: parent.width
-            height: 16
-
-            Txt {
-                anchors.left: parent.left
-                text: Media.time(Media.position)
-                mono: true
-                color: Theme.text3
-            }
-            Txt {
-                anchors.right: parent.right
-                text: Media.time(Media.length)
-                mono: true
-                color: Theme.text3
-            }
-        }
-    }
-
-    Row {
-        anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.s2
-
-        IconBtn {
-            implicitWidth: 40
-            implicitHeight: 40
-            icon: "prev"
-            label: I18n.t("previous")
-            onClicked: Media.previous()
-        }
-        IconBtn {
-            implicitWidth: 40
-            implicitHeight: 40
-            icon: Media.playing ? "pause" : "play"
-            iconColor: Theme.text1
-            label: Media.playing ? I18n.t("pause") : I18n.t("play")
-            onClicked: Media.toggle()
-        }
-        IconBtn {
-            implicitWidth: 40
-            implicitHeight: 40
-            icon: "next"
-            label: I18n.t("next")
-            onClicked: Media.next()
-        }
-    }
-
-    Rectangle {
-        width: parent.width
-        height: 1
-        color: Theme.hairline
-    }
-
-    // ── Equalizer
-    Item {
-        width: parent.width
-        height: 32
-
-        Txt {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: I18n.t("equalizer")
-            weight: Font.Medium
-        }
-        Seg {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            label: I18n.t("equalizer")
-            options: [
-                {
-                    label: I18n.t("on"),
-                    value: true
-                },
-                {
-                    label: I18n.t("off"),
-                    value: false
-                }
-            ]
-            current: Settings.o.eqEnabled
-            onPicked: v => Eq.setEnabled(v)
-        }
-    }
-
-    Txt {
-        visible: Eq.failed
-        width: parent.width
-        wrapMode: Text.Wrap
-        text: I18n.t("eqFailed")
-        color: Theme.text3
-        font.pixelSize: Theme.fsMeta
-    }
-
-    Row {
-        id: bands
-        width: parent.width
-        opacity: Settings.o.eqEnabled ? 1 : 0.55
-
-        Repeater {
-            model: 10
-
-            delegate: Column {
-                id: band
-                required property int index
-                width: bands.width / 10
-                spacing: Theme.s2
-
-                Txt {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: {
-                        const g = Settings.o.eqGains[band.index] ?? 0;
-                        return (g > 0 ? "+" : "") + g;
-                    }
-                    mono: true
-                    color: Theme.text3
-                }
-                VSlider {
-                    anchors.horizontalCenter: parent.horizontalCenter
+                Item {
+                    width: stage.width
                     height: 120
-                    label: I18n.t("band") + " " + band.index
-                    value: Settings.o.eqGains[band.index] ?? 0
-                    onMoved: v => Eq.setGain(band.index, v)
-                }
-                Txt {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: {
-                        const f = Settings.eqFrequencies[band.index];
-                        return f >= 1000 ? (f / 1000) + "k" : String(f);
+
+                    Star {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 24
+                        size: 22
+                        stretchY: 1.6
+                        color: Theme.text3
                     }
-                    mono: true
-                    color: Theme.text2
+                    Txt {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 70
+                        text: I18n.t("nothingPlaying")
+                        font.pixelSize: 14
+                        color: Theme.text2
+                    }
+                    Txt {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 92
+                        text: I18n.t("nothingPlayingHint")
+                        font.pixelSize: 12
+                        color: Theme.text3
+                    }
+                }
+            }
+
+            // More than one player: pick the one to show.
+            SectionLabel {
+                visible: Media.players.length > 1
+                width: parent.width
+                text: I18n.t("players")
+                order: 1
+            }
+            Reveal {
+                visible: Media.players.length > 1
+                width: parent.width
+                order: 2
+
+                Flow {
+                    width: stage.width
+                    spacing: 8
+
+                    Repeater {
+                        model: Media.players
+
+                        delegate: Pill {
+                            required property var modelData
+                            pad: 12
+                            icon: modelData.isPlaying ? "audioLines" : "music"
+                            value: modelData.identity || modelData.dbusName || "?"
+                            active: modelData === Media.player
+                            label: value
+                            onClicked: Media.choose(modelData)
+                        }
+                    }
                 }
             }
         }
     }
 
-    Grid {
-        width: parent.width
-        columns: 4
-        spacing: Theme.s2
+    Component {
+        id: mixPage
 
-        Repeater {
-            model: ["flat", "bass", "treble", "vocal", "pop", "rock", "jazz", "classic"]
+        MixerView {
+            width: stage.width
+        }
+    }
 
-            delegate: Btn {
-                required property string modelData
-                width: (root.width - 3 * Theme.s2) / 4
-                text: I18n.t("eq_" + modelData)
-                selected: Settings.o.eqPreset === modelData
-                onClicked: Eq.applyPreset(modelData)
-            }
+    Component {
+        id: eqPage
+
+        EqView {
+            width: stage.width
         }
     }
 }

@@ -1,18 +1,27 @@
 # SparkFrost – panels
+AppGlyph 1.0 AppGlyph.qml
 CalendarPanel 1.0 CalendarPanel.qml
 ControlCenter 1.0 ControlCenter.qml
 Cover 1.0 Cover.qml
+DevicePicker 1.0 DevicePicker.qml
+EqView 1.0 EqView.qml
 GpuPanel 1.0 GpuPanel.qml
 HourlyChart 1.0 HourlyChart.qml
 InfoRow 1.0 InfoRow.qml
 MediaPanel 1.0 MediaPanel.qml
 MeterRow 1.0 MeterRow.qml
+MixerView 1.0 MixerView.qml
+MusicCard 1.0 MusicCard.qml
 NetworkPanel 1.0 NetworkPanel.qml
 NotifItem 1.0 NotifItem.qml
+PanelFrame 1.0 PanelFrame.qml
 PanelHeader 1.0 PanelHeader.qml
 PanelHost 1.0 PanelHost.qml
 Panels 1.0 Panels.qml
+PanelTitle 1.0 PanelTitle.qml
 ProfileArch 1.0 ProfileArch.qml
 StoragePanel 1.0 StoragePanel.qml
+StreamRow 1.0 StreamRow.qml
 TerminalPanel 1.0 TerminalPanel.qml
 ThermalsPanel 1.0 ThermalsPanel.qml
+WaveSeek 1.0 WaveSeek.qml

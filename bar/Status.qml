@@ -40,13 +40,20 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("volume") + " " + Math.round(Audio.volume * 100) + "%"
         onClicked: x => ShellState.toggle("cc", root.screen, x)
+        onRightClicked: x => {
+            if (ShellState.openPanel === "media" && ShellState.soundTab === "mix" && ShellState.panelScreen === root.screen)
+                ShellState.close();
+            else
+                ShellState.openSound("mix", root.screen, x);
+        }
+        onMiddleClicked: Audio.toggleMute()
         onScrolled: d => Audio.setVolume(Audio.volume + d * 0.05)
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: Audio.muted ? "volumeMute" : "volume"
             size: 16
-            color: Theme.text2
+            color: Audio.muted ? Theme.badge : Theme.text2
         }
         Txt {
             anchors.verticalCenter: parent.verticalCenter

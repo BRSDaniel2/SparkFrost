@@ -1193,9 +1193,9 @@ Singleton {
                 ja: "バーの時計に秒を表示"
             },
             "soundDesc": {
-                ro: "Ce se mișcă în spațiile dintre insule și cum sună muzica",
-                en: "What moves in the gaps between islands, and how the music sounds",
-                ja: "アイランドの間で動くものと、音の調整"
+                ro: "Ce se mișcă pe bară când cântă muzica și cum sună ea",
+                en: "What moves on the bar while music plays, and how it sounds",
+                ja: "音楽に合わせてバーで動くものと、音の調整"
             },
             "reaction": {
                 ro: "Reacție la muzică",
@@ -1243,9 +1243,9 @@ Singleton {
                 ja: "高いほどゆっくり下がる"
             },
             "equalizerDesc": {
-                ro: "10 benzi, prin PipeWire. Reglajele sunt în panoul de redare",
-                en: "10 bands through PipeWire. The sliders are in the now playing panel",
-                ja: "PipeWire による 10 バンド。調整は再生パネルで"
+                ro: "10 benzi, prin PipeWire. Reglajele sunt în panoul Sunet, la Egalizator",
+                en: "10 bands through PipeWire. The sliders are in the Sound panel, under Equalizer",
+                ja: "PipeWire による 10 バンド。調整はサウンドパネルのイコライザーで"
             },
             "languageDesc": {
                 ro: "Limba interfeței și formatele de dată",
@@ -1443,9 +1443,9 @@ Singleton {
                 ja: "フォント"
             },
             "fontDesc": {
-                ro: "Orice font instalat. Gol înseamnă IBM Plex Sans",
-                en: "Any installed font. Empty means IBM Plex Sans",
-                ja: "インストール済みの任意のフォント。空欄なら IBM Plex Sans"
+                ro: "Orice font instalat. Gol înseamnă Noto Sans",
+                en: "Any installed font. Empty means Noto Sans",
+                ja: "インストール済みの任意のフォント。空欄なら Noto Sans"
             },
             "wsNumbers": {
                 ro: "Numere sub stele",
@@ -1461,6 +1461,116 @@ Singleton {
                 ro: "Resetează",
                 en: "Reset",
                 ja: "リセット"
+            },
+            "position": {
+                ro: "Poziția în melodie",
+                en: "Position in the song",
+                ja: "曲の再生位置"
+            },
+            "program": {
+                ro: "Program",
+                en: "Program",
+                ja: "プログラム"
+            },
+            "programs": {
+                ro: "Programe",
+                en: "Programs",
+                ja: "プログラム"
+            },
+            "output": {
+                ro: "Ieșire",
+                en: "Output",
+                ja: "出力"
+            },
+            "input": {
+                ro: "Intrare",
+                en: "Input",
+                ja: "入力"
+            },
+            "followDefault": {
+                ro: "Implicit",
+                en: "Default",
+                ja: "既定"
+            },
+            "defaultDevice": {
+                ro: "implicit",
+                en: "default",
+                ja: "既定"
+            },
+            "playsOn": {
+                ro: "Cântă pe",
+                en: "Plays on",
+                ja: "出力先"
+            },
+            "noPrograms": {
+                ro: "Niciun program nu redă sunet acum",
+                en: "No program is playing sound right now",
+                ja: "音を再生中のプログラムはありません"
+            },
+            "shuffle": {
+                ro: "Amestecă",
+                en: "Shuffle",
+                ja: "シャッフル"
+            },
+            "repeat": {
+                ro: "Repetă",
+                en: "Repeat",
+                ja: "リピート"
+            },
+            "sound": {
+                ro: "Sunet",
+                en: "Sound",
+                ja: "サウンド"
+            },
+            "playback": {
+                ro: "Redare",
+                en: "Playback",
+                ja: "再生"
+            },
+            "mixer": {
+                ro: "Mixaj",
+                en: "Mixer",
+                ja: "ミキサー"
+            },
+            "toggles": {
+                ro: "Comutatoare",
+                en: "Toggles",
+                ja: "切り替え"
+            },
+            "eqOnSystem": {
+                ro: "Se aplică pe tot sistemul; din Mixaj poți scoate un program de sub el",
+                en: "Applies to the whole system; take a program out of it from the Mixer",
+                ja: "システム全体に適用。ミキサーで個別のプログラムを外せます"
+            },
+            "eqOffNote": {
+                ro: "Oprit: sunetul trece neschimbat",
+                en: "Off: sound passes through unchanged",
+                ja: "オフ：音はそのまま出力されます"
+            },
+            "presets": {
+                ro: "Presetări",
+                en: "Presets",
+                ja: "プリセット"
+            },
+            "players": {
+                ro: "Playere",
+                en: "Players",
+                ja: "プレーヤー"
+            },
+            "nothingPlayingHint": {
+                ro: "Pornește muzica într-un player și apare aici",
+                en: "Start music in any player and it shows up here",
+                ja: "プレーヤーで音楽を再生するとここに表示されます"
+            },
+            "mixerDesc": {
+                ro: "Volumul fiecărui program și dispozitivul pe care cântă",
+                en: "Each program's volume and the device it plays on",
+                ja: "プログラムごとの音量と出力先"
+            },
+            "open": {
+                ro: "Deschide",
+                en: "Open",
+                ja: "開く"
             }
         })
 }

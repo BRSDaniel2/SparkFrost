@@ -7,7 +7,8 @@ License: GNU General Public License version 3; see LICENSE
 A top bar and menus in the visual language of Wuthering Waves' menus: three bar
 styles (a resonance line, the Terminal band, crystal shards), an animated star
 button that opens a Terminal menu with a customisable profile, a control
-center, now playing with equalizer, network, thermals, storage, GPU, calendar
+center, a sound panel (now playing, a mixer with per-program volume, meters and
+output device, a 10-band equalizer), network, thermals, storage, GPU, calendar
 with weather, notifications and settings laid out like Ryoku's QS Bar
 Settings. Effects run as shaders and render-thread animators. Interface in
 Romanian, English and Japanese.
@@ -15,3 +16,24 @@ Romanian, English and Japanese.
 SparkFrost is not affiliated with Kuro Games. No game assets are included; the
 palette, proportions and timings were measured from public screenshots and
 publicly datamined configuration, and only described here.
+
+Third-party: the line icons in common/Icons.qml follow the shapes of Lucide
+(https://lucide.dev), under the ISC License:
+
+  ISC License
+
+  Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part
+  of Feather (MIT). All other copyright (c) for Lucide are held by Lucide
+  Contributors 2022.
+
+  Permission to use, copy, modify, and/or distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+  SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER
+  RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+  CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+  CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

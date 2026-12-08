@@ -13,6 +13,8 @@ Item {
     readonly property bool hovered: mouse.containsMouse
 
     signal clicked(real centerX)
+    signal rightClicked(real centerX)
+    signal middleClicked
     signal scrolled(int delta)
 
     implicitWidth: row.implicitWidth + 12
@@ -49,7 +51,16 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked(root.mapToItem(null, root.width / 2, 0).x)
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        onClicked: mouse => {
+            const x = root.mapToItem(null, root.width / 2, 0).x;
+            if (mouse.button === Qt.RightButton)
+                root.rightClicked(x);
+            else if (mouse.button === Qt.MiddleButton)
+                root.middleClicked();
+            else
+                root.clicked(x);
+        }
         onWheel: wheel => root.scrolled(wheel.angleDelta.y > 0 ? 1 : -1)
     }
 }

@@ -1,78 +1,104 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Bluetooth
 import "../common"
 import "../services"
 
-// Control center: who and how long, now playing (the moment), quick
-// toggles, volume, notifications and a quiet line of system figures.
+// The control center in the language of the game's menus: who and how long,
+// now playing, quick toggles, sound (the general volume with the speakers'
+// live level, the output device and the programs playing, each with its own
+// volume), notifications and a quiet line of system figures. Each part
+// arrives a stagger step after the one above it.
 Column {
     id: root
 
     property bool powerOpen: false
     property string armed: ""
+    property bool devicesOpen: false
+    readonly property int fresh: Math.max(0, Notifs.count - ShellState.notifSeen)
+    // The programs are listed only while this panel is open.
+    readonly property bool live: ShellState.openPanel === "cc"
 
-    spacing: Theme.s4
+    spacing: 12
 
-    // ── Header
-    Item {
-        width: parent.width
-        height: 40
+    onLiveChanged: Mixer.use(root.live)
+    Component.onCompleted: {
+        if (root.live)
+            Mixer.use(true);
+    }
+    Component.onDestruction: {
+        if (root.live)
+            Mixer.use(false);
+    }
 
-        Column {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
+    // ── Title
+    PanelTitle {
+        width: root.width
+        title: I18n.t("controlCenter")
 
-            Txt {
-                text: Sys.user + "@" + Sys.hostname
-                weight: Font.Medium
-            }
-            Txt {
-                text: I18n.t("upFor") + " " + Sys.formatUptime(Sys.uptime)
-                mono: true
-                color: Theme.text3
+        GlyphBtn {
+            icon: "gear"
+            iconSize: 16
+            label: I18n.t("settings")
+            onClicked: ShellState.openSettings()
+        }
+        GlyphBtn {
+            icon: "lock"
+            iconSize: 16
+            label: I18n.t("lock")
+            onClicked: {
+                ShellState.close();
+                Quickshell.execDetached(["sh", "-c", "command -v hyprlock >/dev/null && exec hyprlock || exec loginctl lock-session"]);
             }
         }
-
-        Row {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Theme.s1
-
-            IconBtn {
-                icon: "gear"
-                label: I18n.t("settings")
-                onClicked: ShellState.openSettings()
-            }
-            IconBtn {
-                icon: "lock"
-                label: I18n.t("lock")
-                onClicked: {
-                    ShellState.close();
-                    Quickshell.execDetached(["sh", "-c", "command -v hyprlock >/dev/null && exec hyprlock || exec loginctl lock-session"]);
-                }
-            }
-            IconBtn {
-                icon: "power"
-                label: I18n.t("power")
-                active: root.powerOpen
-                onClicked: {
-                    root.powerOpen = !root.powerOpen;
-                    root.armed = "";
-                }
+        GlyphBtn {
+            icon: "power"
+            iconSize: 16
+            label: I18n.t("power")
+            active: root.powerOpen
+            onClicked: {
+                root.powerOpen = !root.powerOpen;
+                root.armed = "";
             }
         }
     }
 
-    // ── Power: two steps, like the game's confirm. First click arms, second runs.
+    Reveal {
+        width: root.width
+        order: 0
+
+        Row {
+            spacing: 8
+
+            Txt {
+                text: Sys.user + "@" + Sys.hostname
+                font.pixelSize: 13
+                weight: Font.Medium
+            }
+            Txt {
+                text: "·"
+                font.pixelSize: 13
+                color: Theme.text3
+            }
+            Txt {
+                text: I18n.cap(I18n.t("upFor"))
+                font.pixelSize: 12
+                color: Theme.gold
+            }
+            Txt {
+                text: Sys.formatUptime(Sys.uptime)
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    // ── Power: two steps, like the game's confirm. First press arms, second runs.
     Row {
         visible: root.powerOpen
-        width: parent.width
-        spacing: Theme.s2
+        width: root.width
+        spacing: 8
 
         Repeater {
             model: [
@@ -93,12 +119,13 @@ Column {
                 }
             ]
 
-            delegate: Btn {
+            delegate: QuickToggle {
                 required property var modelData
-                width: (root.width - 2 * Theme.s2) / 3
+                width: (root.width - 16) / 3
+                implicitHeight: 58
                 icon: modelData.icon
                 text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
-                primary: root.armed === modelData.key
+                on: root.armed === modelData.key
                 onClicked: {
                     if (root.armed === modelData.key)
                         Quickshell.execDetached(modelData.cmd);
@@ -109,371 +136,304 @@ Column {
         }
     }
 
-    // ── Now playing: the one rich element in the panel
-    Rectangle {
+    // ── Now playing
+    Reveal {
         visible: Media.present
-        width: parent.width
-        height: mediaCol.implicitHeight + 2 * Theme.s4
-        radius: Theme.rRow
-        color: Theme.well
-        border.width: 1
-        border.color: Theme.hairline
+        width: root.width
+        order: 1
 
-        Column {
-            id: mediaCol
-            anchors.fill: parent
-            anchors.margins: Theme.s4
-            spacing: Theme.s3
-
-            Item {
-                width: parent.width
-                height: 48
-
-                Cover {
-                    id: cover
-                    anchors.left: parent.left
-                    width: 48
-                    height: 48
-                }
-
-                MouseArea {
-                    anchors.left: cover.right
-                    anchors.right: controls.left
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: Theme.s3
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ShellState.toggle("media", ShellState.panelScreen, -1)
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width
-                        spacing: 2
-
-                        Txt {
-                            width: parent.width
-                            text: Media.title || I18n.t("nothingPlaying")
-                            weight: Font.Medium
-                        }
-                        Txt {
-                            width: parent.width
-                            text: Media.artist
-                            color: Theme.text2
-                        }
-                    }
-                }
-
-                Row {
-                    id: controls
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    IconBtn {
-                        icon: "prev"
-                        iconSize: 16
-                        label: I18n.t("previous")
-                        onClicked: Media.previous()
-                    }
-                    IconBtn {
-                        icon: Media.playing ? "pause" : "play"
-                        iconSize: 16
-                        iconColor: Theme.text1
-                        label: Media.playing ? I18n.t("pause") : I18n.t("play")
-                        onClicked: Media.toggle()
-                    }
-                    IconBtn {
-                        icon: "next"
-                        iconSize: 16
-                        label: I18n.t("next")
-                        onClicked: Media.next()
-                    }
-                }
-            }
-
-            // The waveform doubles as the progress line: played part lit.
-            Waveform {
-                width: parent.width
-                height: 44
-                levels: Cava.levels
-                stars: 13
-                color: Theme.text1
-                progress: Media.progress
-                Component.onCompleted: Cava.watch(true)
-                Component.onDestruction: Cava.watch(false)
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: mouse => Media.seek(mouse.x / width)
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: 16
-
-                Txt {
-                    anchors.left: parent.left
-                    text: Media.time(Media.position)
-                    mono: true
-                    color: Theme.text3
-                }
-                Txt {
-                    anchors.right: parent.right
-                    text: Media.time(Media.length)
-                    mono: true
-                    color: Theme.text3
-                }
-            }
+        MusicCard {
+            width: root.width
         }
     }
 
     // ── Quick toggles
-    Grid {
-        width: parent.width
-        columns: 3
-        spacing: Theme.s2
+    SectionLabel {
+        width: root.width
+        text: I18n.t("toggles")
+        order: 2
+    }
+    Reveal {
+        width: root.width
+        order: 3
 
-        Toggle {
-            icon: Net.wifiEnabled ? "wifi" : "wifiOff"
-            text: I18n.t("wifi")
-            on: Net.wifiEnabled
-            onClicked: Net.setWifi(!Net.wifiEnabled)
-        }
-        Toggle {
-            readonly property var adapter: Bluetooth.defaultAdapter
-            icon: "bluetooth"
-            text: I18n.t("bluetooth")
-            on: adapter?.enabled ?? false
-            usable: adapter !== null
-            onClicked: if (adapter)
-                adapter.enabled = !adapter.enabled
-        }
-        Toggle {
-            icon: Notifs.dnd ? "bellOff" : "bell"
-            text: I18n.t("dnd")
-            on: Notifs.dnd
-            onClicked: Notifs.toggleDnd()
-        }
-        Toggle {
-            icon: "sunset"
-            text: I18n.t("nightLight")
-            on: NightLight.active
-            usable: NightLight.available
-            onClicked: NightLight.toggle()
-        }
-        Toggle {
-            icon: "gamepad"
-            text: I18n.t("gameMode")
-            on: Hypr.gameMode
-            onClicked: Hypr.setGameMode(!Hypr.gameMode)
-        }
-        Toggle {
-            icon: Audio.micMuted ? "micOff" : "mic"
-            text: I18n.t("microphone")
-            on: !Audio.micMuted
-            onClicked: Audio.toggleMic()
+        Grid {
+            width: root.width
+            columns: 3
+            spacing: 8
+
+            QuickToggle {
+                width: (root.width - 16) / 3
+                icon: Net.wifiEnabled ? "wifi" : "wifiOff"
+                text: I18n.t("wifi")
+                on: Net.wifiEnabled
+                onClicked: Net.setWifi(!Net.wifiEnabled)
+            }
+            QuickToggle {
+                readonly property var adapter: Bluetooth.defaultAdapter
+                width: (root.width - 16) / 3
+                icon: "bluetooth"
+                text: I18n.t("bluetooth")
+                on: adapter?.enabled ?? false
+                usable: adapter !== null
+                onClicked: if (adapter)
+                    adapter.enabled = !adapter.enabled
+            }
+            QuickToggle {
+                width: (root.width - 16) / 3
+                icon: Notifs.dnd ? "bellOff" : "bell"
+                text: I18n.t("dnd")
+                on: Notifs.dnd
+                onClicked: Notifs.toggleDnd()
+            }
+            QuickToggle {
+                width: (root.width - 16) / 3
+                icon: "sunset"
+                text: I18n.t("nightLight")
+                on: NightLight.active
+                usable: NightLight.available
+                onClicked: NightLight.toggle()
+            }
+            QuickToggle {
+                width: (root.width - 16) / 3
+                icon: "gamepad"
+                text: I18n.t("gameMode")
+                on: Hypr.gameMode
+                onClicked: Hypr.setGameMode(!Hypr.gameMode)
+            }
+            QuickToggle {
+                width: (root.width - 16) / 3
+                icon: Audio.micMuted ? "micOff" : "mic"
+                text: I18n.t("microphone")
+                on: !Audio.micMuted
+                onClicked: Audio.toggleMic()
+            }
         }
     }
 
-    // ── Volume and brightness
-    Column {
-        width: parent.width
-        spacing: Theme.s3
+    // ── Sound
+    SectionLabel {
+        width: root.width
+        text: I18n.t("sound")
+        action: I18n.t("mixer")
+        order: 4
+        onActionClicked: ShellState.openSound("mix", ShellState.panelScreen, -1)
+    }
+    Reveal {
+        width: root.width
+        order: 5
 
-        Row {
-            width: parent.width
-            spacing: Theme.s3
+        Item {
+            width: root.width
+            height: 30
 
-            IconBtn {
+            Loader {
+                id: masterTap
+                active: Audio.sink !== null
+                source: Mixer.peakUrl
+                onLoaded: item.node = Qt.binding(() => Audio.sink)
+            }
+
+            GlyphBtn {
+                id: muteBtn
                 anchors.verticalCenter: parent.verticalCenter
                 icon: Audio.muted ? "volumeMute" : "volume"
+                iconSize: 18
+                alert: Audio.muted
                 label: I18n.t("mute")
                 onClicked: Audio.toggleMute()
             }
             Slider {
+                x: muteBtn.width + 6
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 32 - 40 - 2 * Theme.s3
-                label: I18n.t("volume")
+                width: parent.width - x - 40
                 from: 0
                 to: 100
-                value: Math.round(Audio.volume * 100)
+                wheelStep: 5
+                unit: "%"
+                label: I18n.t("volume")
+                value: Math.round(Math.min(1, Audio.volume) * 100)
+                level: masterTap.item?.peak ?? -1
+                muted: Audio.muted
                 onMoved: v => Audio.setVolume(v / 100)
             }
             Txt {
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                horizontalAlignment: Text.AlignRight
                 text: Math.round(Audio.volume * 100)
-                mono: true
-                color: Theme.text2
+                font.pixelSize: 14
+                weight: Font.Medium
+                color: Audio.muted ? Theme.text3 : Theme.text1
             }
         }
+    }
+    Reveal {
+        width: root.width
+        order: 6
 
-        Row {
-            visible: Brightness.available
-            width: parent.width
-            spacing: Theme.s3
+        Column {
+            width: root.width
+            spacing: 4
+
+            Row {
+                spacing: 8
+
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.t("playsOn")
+                    font.pixelSize: 12
+                    color: Theme.gold
+                }
+                Pill {
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: 22
+                    pad: 9
+                    icon: Mixer.kindIcon(Audio.sink)
+                    value: Mixer.shortName(Audio.sink)
+                    active: root.devicesOpen
+                    label: I18n.t("output") + " " + value
+                    onClicked: root.devicesOpen = !root.devicesOpen
+
+                    Icon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevronDown"
+                        size: 12
+                        color: Theme.text2
+                        rotation: root.devicesOpen ? 180 : 0
+
+                        Behavior on rotation {
+                            RotationAnimator {
+                                duration: Theme.t300
+                                easing.type: Easing.OutCubic
+                            }
+                        }
+                    }
+                }
+            }
+            DevicePicker {
+                width: root.width
+                shown: root.devicesOpen
+                devices: Mixer.sinks
+                current: Audio.sink
+                onPicked: device => {
+                    Mixer.setDefaultSink(device);
+                    root.devicesOpen = false;
+                }
+            }
+        }
+    }
+    Repeater {
+        model: Mixer.streams.slice(0, 3)
+
+        delegate: Reveal {
+            id: appItem
+            required property var modelData
+            required property int index
+            width: root.width
+            order: 7 + appItem.index
+
+            StreamRow {
+                width: root.width
+                stream: appItem.modelData
+                compact: true
+            }
+        }
+    }
+    Reveal {
+        visible: Mixer.streams.length > 3
+        width: root.width
+        order: 10
+
+        Txt {
+            text: "+" + (Mixer.streams.length - 3) + " · " + I18n.t("mixer")
+            font.pixelSize: 12
+            color: moreMouse.containsMouse ? Theme.select : Theme.gold
+
+            MouseArea {
+                id: moreMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: ShellState.openSound("mix", ShellState.panelScreen, -1)
+            }
+        }
+    }
+    Reveal {
+        visible: Brightness.available
+        width: root.width
+        order: 10
+
+        Item {
+            width: root.width
+            height: 30
 
             Icon {
+                id: sunIcon
+                x: 7
                 anchors.verticalCenter: parent.verticalCenter
-                width: 32
                 name: "sun"
-                color: Theme.text3
+                size: 18
+                color: Theme.text2
             }
             Slider {
+                x: 38
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 32 - 40 - 2 * Theme.s3
-                label: I18n.t("brightness")
+                width: parent.width - x - 40
                 from: 1
                 to: 100
+                wheelStep: 5
+                unit: "%"
+                label: I18n.t("brightness")
                 value: Math.round(Brightness.value * 100)
                 onMoved: v => Brightness.set(v / 100)
             }
             Txt {
+                anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 40
-                horizontalAlignment: Text.AlignRight
                 text: Math.round(Brightness.value * 100)
-                mono: true
-                color: Theme.text2
+                font.pixelSize: 14
+                weight: Font.Medium
             }
         }
     }
 
     // ── Notifications
-    Column {
+    SectionLabel {
         visible: Notifs.count > 0
-        width: parent.width
-        spacing: Theme.s2
+        width: root.width
+        text: I18n.t("notifications") + " · " + Notifs.count
+        action: I18n.t("clearAll")
+        order: 11
+        onActionClicked: Notifs.clearAll()
+    }
+    Repeater {
+        model: Notifs.all.slice(-4).reverse()
 
-        Item {
-            width: parent.width
-            height: 28
+        delegate: Reveal {
+            id: notifItem
+            required property var modelData
+            required property int index
+            width: root.width
+            order: 12 + notifItem.index
 
-            Txt {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                text: I18n.t("notifications") + "  " + Notifs.count
-                color: Theme.text2
-                font.pixelSize: Theme.fsMeta
-            }
-            Btn {
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                size: 28
-                text: I18n.t("clearAll")
-                onClicked: Notifs.clearAll()
-            }
-        }
-
-        Repeater {
-            model: Notifs.all.slice(-4).reverse()
-
-            delegate: NotifItem {
-                required property var modelData
+            NotifItem {
                 width: root.width
-                notification: modelData
+                notification: notifItem.modelData
+                fresh: notifItem.index < root.fresh
             }
         }
     }
 
     // ── Figures
-    Rectangle {
-        width: parent.width
-        height: 1
-        color: Theme.hairline
-    }
-    Row {
-        width: parent.width
-        spacing: Theme.s4
+    Reveal {
+        width: root.width
+        order: 16
 
         Txt {
-            text: I18n.t("cpu") + " " + Math.round(Sys.cpu * 100) + "%"
+            text: I18n.t("cpu") + " " + Math.round(Sys.cpu * 100) + "%    " + I18n.t("ram") + " " + Sys.formatBytes(Sys.memUsed, true) + " / " + Sys.formatBytes(Sys.memTotal, true) + (Thermals.cpu > 0 ? "    " + Math.round(Thermals.cpu) + " °C" : "")
             mono: true
-            color: Theme.text3
-        }
-        Txt {
-            text: I18n.t("ram") + " " + Sys.formatBytes(Sys.memUsed, true) + " / " + Sys.formatBytes(Sys.memTotal, true)
-            mono: true
-            color: Theme.text3
-        }
-        Txt {
-            visible: Thermals.cpu > 0
-            text: Math.round(Thermals.cpu) + " °C"
-            mono: true
-            color: Theme.text3
-        }
-    }
-
-    component Toggle: Rectangle {
-        id: tile
-
-        property string icon: ""
-        property string text: ""
-        property bool on: false
-        property bool usable: true
-
-        signal clicked
-
-        width: (parent.width - 2 * Theme.s2) / 3
-        height: 64
-        radius: Theme.rRow
-        opacity: tile.usable ? 1 : 0.45
-        color: tile.on ? Theme.alpha(Theme.raised, 0.95) : (mouse.containsMouse ? Theme.hover : Theme.alpha(Theme.deepest, 0.35))
-        border.width: tile.activeFocus ? 2 : 1
-        border.color: tile.activeFocus ? Theme.accent : (tile.on ? Theme.hairlineStrong : Theme.hairline)
-        scale: mouse.pressed ? 0.97 : 1
-        activeFocusOnTab: tile.usable
-        Accessible.role: Accessible.CheckBox
-        Accessible.name: tile.text
-        Accessible.checked: tile.on
-        Keys.onReturnPressed: tile.clicked()
-        Keys.onSpacePressed: tile.clicked()
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theme.fast
-            }
-        }
-        Behavior on scale {
-            NumberAnimation {
-                duration: Theme.fast
-            }
-        }
-
-        Rectangle {
-            visible: tile.on
-            x: tile.radius
-            y: 1
-            width: parent.width - 2 * tile.radius
-            height: 1
-            color: Theme.highlight
-        }
-
-        Icon {
-            x: Theme.s3
-            y: Theme.s3
-            name: tile.icon
-            color: tile.on ? Theme.accent : Theme.text3
-        }
-        Txt {
-            x: Theme.s3
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.s3 - 2
-            width: parent.width - 2 * Theme.s3
-            text: tile.text
-            font.pixelSize: Theme.fsMeta
-            color: tile.on ? Theme.text1 : Theme.text2
-        }
-
-        MouseArea {
-            id: mouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: tile.usable
-            cursorShape: Qt.PointingHandCursor
-            onClicked: tile.clicked()
+            font.pixelSize: 10
+            color: Theme.alpha(Theme.text2, 0.7)
         }
     }
 }

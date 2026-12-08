@@ -1,0 +1,182 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Services.Pipewire
+import "../common"
+
+// The mixer: every program playing sound, with its own volume and the
+// device it plays on; the output and input devices; moving one program to
+// another device. Volumes and the default devices go through Quickshell's
+// PipeWire binding. A move sets the program's target in PipeWire's default
+// metadata, as pavucontrol does through pipewire-pulse, and WirePlumber
+// re-links it; clearing the target lets it follow the default again.
+//
+// Nothing is bound while no view shows the mixer (use(true) / use(false)).
+Singleton {
+    id: root
+
+    property int users: 0
+    readonly property bool active: root.users > 0
+
+    readonly property var nodes: Pipewire.nodes.values
+    readonly property var sinks: root.nodes.filter(n => n.audio && n.isSink && !n.isStream)
+    readonly property var sources: root.nodes.filter(n => n.audio && !n.isSink && !n.isStream && !String(n.name).endsWith(".monitor"))
+    readonly property var streams: root.nodes.filter(n => n.audio && n.isStream && !n.isSink && !root.isOwn(n))
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property PwNode source: Pipewire.defaultAudioSource
+
+    // Stream → the device it plays on now, from the live links.
+    property var routes: new Map()
+
+    // Per-program meters load from here; a Quickshell without peak
+    // monitors fails this one file and the mixer simply shows no meters.
+    readonly property url peakUrl: Qt.resolvedUrl("PeakTap.qml")
+
+    function use(on) {
+        root.users = Math.max(0, root.users + (on ? 1 : -1));
+    }
+
+    // SparkFrost's own equalizer output is plumbing, not a program.
+    function isOwn(n) {
+        return String(n?.name ?? "").startsWith("effect_output.sparkfrost");
+    }
+
+    function setVolume(n, v) {
+        if (!n?.audio)
+            return;
+        n.audio.muted = false;
+        n.audio.volume = Math.max(0, Math.min(1.5, v));
+    }
+    function toggleMute(n) {
+        if (n?.audio)
+            n.audio.muted = !n.audio.muted;
+    }
+    function setDefaultSink(n) {
+        if (n)
+            Pipewire.preferredDefaultAudioSink = n;
+    }
+    function setDefaultSource(n) {
+        if (n)
+            Pipewire.preferredDefaultAudioSource = n;
+    }
+
+    // Send one program to a device; null lets it follow the default again.
+    function move(stream, device) {
+        if (!stream)
+            return;
+        const id = String(stream.id);
+        if (!device) {
+            Quickshell.execDetached(["sh", "-c", "pw-metadata -n default -d \"$1\" target.object >/dev/null; pw-metadata -n default -d \"$1\" target.node >/dev/null", "sh", id]);
+            return;
+        }
+        const serial = device.properties?.["object.serial"];
+        if (serial !== undefined && serial !== null && String(serial) !== "")
+            Quickshell.execDetached(["sh", "-c", "pw-metadata -n default -d \"$1\" target.node >/dev/null 2>&1; exec pw-metadata -n default \"$1\" target.object \"$2\" Spa:Id", "sh", id, String(serial)]);
+        else
+            Quickshell.execDetached(["sh", "-c", "pw-metadata -n default -d \"$1\" target.node >/dev/null 2>&1; exec pw-metadata -n default \"$1\" target.object \"$2\"", "sh", id, String(device.name)]);
+    }
+
+    function routeOf(stream) {
+        return stream ? (root.routes.get(stream) ?? null) : null;
+    }
+
+    function appName(n) {
+        const p = n?.properties ?? {};
+        return p["application.name"] || p["application.process.binary"] || n?.description || n?.nickname || n?.name || I18n.t("program");
+    }
+    // What the program is playing, when it says (a song, a tab, a file).
+    function mediaName(n) {
+        const p = n?.properties ?? {};
+        const m = String(p["media.name"] ?? "");
+        const app = root.appName(n);
+        if (m === "" || m === app || /^(playback|play ?stream|audio ?stream|output|audio|webrtc.*)$/i.test(m))
+            return "";
+        return m;
+    }
+    function appIcon(n) {
+        const p = n?.properties ?? {};
+        const tries = [p["application.icon-name"], p["application.process.binary"], String(p["application.name"] ?? "").toLowerCase()];
+        for (const name of tries) {
+            if (!name)
+                continue;
+            const path = Quickshell.iconPath(String(name), true);
+            if (path)
+                return path;
+        }
+        return "";
+    }
+
+    function deviceName(n) {
+        return n?.description || n?.nickname || n?.name || "";
+    }
+    // Short enough for a chip: drops the words every card repeats.
+    function shortName(n) {
+        let s = root.deviceName(n);
+        s = s.replace(/High Definition Audio Controller/i, "HDA").replace(/\bHD Audio Controller\b/i, "HDA").replace(/\b(Analog|Digital) Stereo\b/i, "").replace(/\b(Analog|Digital) Surround [0-9.]+\b/i, "").replace(/\bStereo\b/i, "").replace(/\s+/g, " ").trim();
+        if (s === "")
+            s = root.deviceName(n);
+        return s.length > 26 ? s.slice(0, 25).trim() + "…" : s;
+    }
+    function kind(n) {
+        const p = n?.properties ?? {};
+        const name = String(n?.name ?? "").toLowerCase();
+        const ff = String(p["device.form-factor"] ?? "").toLowerCase();
+        const bus = String(p["device.bus"] ?? p["device.api"] ?? "").toLowerCase();
+        if (name.startsWith("effect_input.sparkfrost"))
+            return "eq";
+        if (name.startsWith("bluez") || bus.includes("blue"))
+            return "bluetooth";
+        if (ff === "headphone" || ff === "headset" || name.includes("headphone") || name.includes("headset"))
+            return "headphones";
+        if (name.includes("hdmi") || name.includes("displayport") || ff === "tv")
+            return "screen";
+        return n?.isSink ? "speaker" : "mic";
+    }
+    function kindIcon(n) {
+        return ({
+                "eq": "equalizer",
+                "bluetooth": "bluetooth",
+                "headphones": "headphones",
+                "screen": "monitor",
+                "speaker": "speaker",
+                "mic": "mic"
+            })[root.kind(n)] ?? "speaker";
+    }
+
+    function refreshRoutes() {
+        const r = new Map();
+        for (let i = 0; i < trackers.count; i++) {
+            const t = trackers.objectAt(i);
+            if (!t?.node)
+                continue;
+            const groups = t.linkGroups;
+            for (let j = 0; j < (groups?.length ?? 0); j++) {
+                const g = groups[j];
+                if (g?.source === t.node && g.target) {
+                    r.set(t.node, g.target);
+                    break;
+                }
+            }
+        }
+        root.routes = r;
+    }
+
+    PwObjectTracker {
+        objects: root.active ? [...root.sinks, ...root.sources, ...root.streams] : []
+    }
+
+    Instantiator {
+        id: trackers
+        model: root.active ? root.streams : []
+        onObjectAdded: root.refreshRoutes()
+        onObjectRemoved: root.refreshRoutes()
+
+        delegate: PwNodeLinkTracker {
+            required property var modelData
+            node: modelData
+            onLinkGroupsChanged: root.refreshRoutes()
+        }
+    }
+}

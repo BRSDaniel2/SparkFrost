@@ -91,5 +91,12 @@ PanelWindow {
         function playPause(): void {
             Media.toggle();
         }
+        // The sound panel on a page: "play", "mix" or "eq"; again closes it.
+        function sound(tab: string): void {
+            if (ShellState.openPanel === "media" && ShellState.soundTab === tab)
+                ShellState.close();
+            else
+                ShellState.openSound(tab, ShellState.focusedScreen(), -1);
+        }
     }
 }
