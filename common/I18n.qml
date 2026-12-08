@@ -912,6 +912,246 @@ Singleton {
                 en: "ID",
                 ja: "ID"
             },
+            "tab_identity": {
+                ro: "Identitate",
+                en: "Identity",
+                ja: "プロフィール"
+            },
+            "identityDesc": {
+                ro: "Cine apare în meniul Terminal: portret, banner, nume și etichete",
+                en: "Who the Terminal menu shows: portrait, banner, name and tags",
+                ja: "ターミナルに表示される肖像、バナー、名前、タグ"
+            },
+            "secSurface": {
+                ro: "Suprafață",
+                en: "Surface",
+                ja: "表面"
+            },
+            "secColor": {
+                ro: "Culoare",
+                en: "Colour",
+                ja: "色"
+            },
+            "secType": {
+                ro: "Text",
+                en: "Type",
+                ja: "文字"
+            },
+            "secForm": {
+                ro: "Formă",
+                en: "Form",
+                ja: "形"
+            },
+            "secFigures": {
+                ro: "Cifre",
+                en: "Figures",
+                ja: "数値"
+            },
+            "secClock": {
+                ro: "Ceas și spații",
+                en: "Clock and workspaces",
+                ja: "時計とワークスペース"
+            },
+            "secReaction": {
+                ro: "Reacție la sunet",
+                en: "Sound reaction",
+                ja: "音への反応"
+            },
+            "secEq": {
+                ro: "Egalizator",
+                en: "Equalizer",
+                ja: "イコライザー"
+            },
+            "secMotion": {
+                ro: "Mișcare",
+                en: "Motion",
+                ja: "動き"
+            },
+            "secSmooth": {
+                ro: "Fluiditate",
+                en: "Smoothness",
+                ja: "滑らかさ"
+            },
+            "secPlace": {
+                ro: "Locație",
+                en: "Place",
+                ja: "場所"
+            },
+            "secNotifs": {
+                ro: "Notificări",
+                en: "Notifications",
+                ja: "通知"
+            },
+            "secPresets": {
+                ro: "Preseturi",
+                en: "Presets",
+                ja: "プリセット"
+            },
+            "secProfile": {
+                ro: "Profil",
+                en: "Profile",
+                ja: "プロフィール"
+            },
+            "secTags": {
+                ro: "Etichete",
+                en: "Tags",
+                ja: "タグ"
+            },
+            "secAbout": {
+                ro: "Despre",
+                en: "About",
+                ja: "紹介"
+            },
+            "styleLineDesc": {
+                ro: "O linie fină cu stele, ceasul ca emblemă",
+                en: "A hairline with stars, the clock as an emblem",
+                ja: "星の並ぶ細い線、時計は紋章"
+            },
+            "styleBandDesc": {
+                ro: "Banda din Terminal, cu taburi și capsule",
+                en: "The Terminal band, with tabs and pills",
+                ja: "タブとカプセルのターミナル帯"
+            },
+            "styleShardsDesc": {
+                ro: "Cioburi de gheață cu fațete și sclipiri",
+                en: "Ice shards with facets and glints",
+                ja: "面と煌めきのある氷の欠片"
+            },
+            "ambientFps": {
+                ro: "Cadre ambientale",
+                en: "Ambient frames",
+                ja: "アンビエントのフレーム"
+            },
+            "ambientFpsDesc": {
+                ro: "Câte cadre pe secundă desenează praful de stele; mai puține cruță procesorul",
+                en: "How many frames per second the stardust draws; fewer spare the CPU",
+                ja: "星屑の毎秒フレーム数。少ないほど軽い"
+            },
+            "profileName": {
+                ro: "Nume",
+                en: "Name",
+                ja: "名前"
+            },
+            "profileNameDesc": {
+                ro: "Gol înseamnă numele contului",
+                en: "Empty means the account name",
+                ja: "空欄ならアカウント名"
+            },
+            "avatar": {
+                ro: "Avatar",
+                en: "Avatar",
+                ja: "アバター"
+            },
+            "avatarDesc": {
+                ro: "O imagine pătrată; gol înseamnă ~/.face",
+                en: "A square image; empty means ~/.face",
+                ja: "正方形の画像。空欄なら ~/.face"
+            },
+            "banner": {
+                ro: "Banner",
+                en: "Banner",
+                ja: "バナー"
+            },
+            "bannerDesc": {
+                ro: "Imaginea din arcul portretului; gol înseamnă un cer de stele",
+                en: "The picture in the portrait arch; empty means a starry sky",
+                ja: "肖像のアーチの画像。空欄なら星空"
+            },
+            "generated": {
+                ro: "cer de stele",
+                en: "starry sky",
+                ja: "星空"
+            },
+            "profileId": {
+                ro: "ID",
+                en: "ID",
+                ja: "ID"
+            },
+            "profileIdDesc": {
+                ro: "Orice text; gol înseamnă un număr derivat din calculator",
+                en: "Any text; empty means a number derived from this computer",
+                ja: "任意の文字列。空欄ならこのPCから生成"
+            },
+            "titleTag": {
+                ro: "Eticheta de titlu",
+                en: "Title tag",
+                ja: "称号タグ"
+            },
+            "titleTagDesc": {
+                ro: "Capsula colorată de lângă nume; alege-i și tonul mai jos",
+                en: "The coloured capsule by the name; pick its tone below",
+                ja: "名前の横のカプセル。色は下で選択"
+            },
+            "ribbon": {
+                ro: "Panglică",
+                en: "Ribbon",
+                ja: "リボン"
+            },
+            "ribbonDesc": {
+                ro: "Textul de pe panglica de sub portret",
+                en: "The text on the ribbon under the portrait",
+                ja: "肖像の下のリボンの文字"
+            },
+            "bio": {
+                ro: "Bio",
+                en: "Bio",
+                ja: "署名"
+            },
+            "bioDesc": {
+                ro: "Un rând despre tine, de exemplu Discord-ul",
+                en: "A line about you, your Discord for example",
+                ja: "自己紹介の一行（例: Discord）"
+            },
+            "profileRows": {
+                ro: "Rânduri de profil",
+                en: "Profile rows",
+                ja: "プロフィールの行"
+            },
+            "rowLabel": {
+                ro: "Etichetă",
+                en: "Label",
+                ja: "ラベル"
+            },
+            "icon": {
+                ro: "Iconiță",
+                en: "Icon",
+                ja: "アイコン"
+            },
+            "choose": {
+                ro: "Alege…",
+                en: "Choose…",
+                ja: "選択…"
+            },
+            "tone_ice": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "tone_amethyst": {
+                ro: "Ametist",
+                en: "Amethyst",
+                ja: "紫晶"
+            },
+            "tone_gold": {
+                ro: "Aur",
+                en: "Gold",
+                ja: "金"
+            },
+            "tone_ember": {
+                ro: "Jar",
+                en: "Ember",
+                ja: "熾火"
+            },
+            "tone_storm": {
+                ro: "Furtună",
+                en: "Storm",
+                ja: "嵐"
+            },
+            "tone_jade": {
+                ro: "Jad",
+                en: "Jade",
+                ja: "翡翠"
+            },
             "inBar": {
                 ro: "În bară",
                 en: "In the bar",

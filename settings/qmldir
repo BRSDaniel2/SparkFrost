@@ -1,5 +1,13 @@
 # SparkFrost – settings
+BarPreview 1.0 BarPreview.qml
+FormCards 1.0 FormCards.qml
+IdentityPreview 1.0 IdentityPreview.qml
+ImagePick 1.0 ImagePick.qml
+RowsEditor 1.0 RowsEditor.qml
 SettingRow 1.0 SettingRow.qml
 SettingsCard 1.0 SettingsCard.qml
 SettingsPage 1.0 SettingsPage.qml
+SettingsSection 1.0 SettingsSection.qml
 SettingsWindow 1.0 SettingsWindow.qml
+ShortcutsEditor 1.0 ShortcutsEditor.qml
+ToneChips 1.0 ToneChips.qml
