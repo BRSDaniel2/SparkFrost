@@ -12,5 +12,7 @@ NotifItem 1.0 NotifItem.qml
 PanelHeader 1.0 PanelHeader.qml
 PanelHost 1.0 PanelHost.qml
 Panels 1.0 Panels.qml
+ProfileArch 1.0 ProfileArch.qml
 StoragePanel 1.0 StoragePanel.qml
+TerminalPanel 1.0 TerminalPanel.qml
 ThermalsPanel 1.0 ThermalsPanel.qml

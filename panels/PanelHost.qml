@@ -56,7 +56,8 @@ PanelWindow {
             "thermals": 360,
             "storage": 400,
             "gpu": 360,
-            "calendar": 760
+            "calendar": 760,
+            "terminal": 540
         })
     readonly property int panelWidth: win.widths[win.current] ?? 380
 
@@ -132,6 +133,8 @@ PanelWindow {
                         return gpu;
                     case "calendar":
                         return calendar;
+                    case "terminal":
+                        return terminal;
                     }
                     return null;
                 }
@@ -166,5 +169,9 @@ PanelWindow {
     Component {
         id: calendar
         CalendarPanel {}
+    }
+    Component {
+        id: terminal
+        TerminalPanel {}
     }
 }

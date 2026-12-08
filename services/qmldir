@@ -10,6 +10,7 @@ singleton Media 1.0 Media.qml
 singleton Net 1.0 Net.qml
 singleton NightLight 1.0 NightLight.qml
 singleton Notifs 1.0 Notifs.qml
+singleton Profile 1.0 Profile.qml
 singleton Storage 1.0 Storage.qml
 singleton Sys 1.0 Sys.qml
 singleton Thermals 1.0 Thermals.qml

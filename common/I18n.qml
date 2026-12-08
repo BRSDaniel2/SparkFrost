@@ -857,6 +857,61 @@ Singleton {
                 en: "Terminal",
                 ja: "ターミナル"
             },
+            "shortcuts": {
+                ro: "Scurtături",
+                en: "Shortcuts",
+                ja: "ショートカット"
+            },
+            "uptime": {
+                ro: "Activ de",
+                en: "Up for",
+                ja: "稼働時間"
+            },
+            "kernel": {
+                ro: "Kernel",
+                en: "Kernel",
+                ja: "カーネル"
+            },
+            "system": {
+                ro: "Sistem",
+                en: "System",
+                ja: "システム"
+            },
+            "host": {
+                ro: "Calculator",
+                en: "Host",
+                ja: "ホスト"
+            },
+            "noBio": {
+                ro: "Încă nu ai scris nimic despre tine",
+                en: "No signature yet",
+                ja: "まだ署名がありません"
+            },
+            "files": {
+                ro: "Fișiere",
+                en: "Files",
+                ja: "ファイル"
+            },
+            "music": {
+                ro: "Muzică",
+                en: "Music",
+                ja: "音楽"
+            },
+            "defaultTag": {
+                ro: "Rezonator",
+                en: "Resonator",
+                ja: "共鳴者"
+            },
+            "defaultRibbon": {
+                ro: "Gheață",
+                en: "Frost",
+                ja: "霜"
+            },
+            "idLabel": {
+                ro: "ID",
+                en: "ID",
+                ja: "ID"
+            },
             "inBar": {
                 ro: "În bară",
                 en: "In the bar",

@@ -16,16 +16,18 @@ ListRow 1.0 ListRow.qml
 Marker 1.0 Marker.qml
 Meter 1.0 Meter.qml
 Pill 1.0 Pill.qml
+Ribbon 1.0 Ribbon.qml
 Rule 1.0 Rule.qml
 SectionLabel 1.0 SectionLabel.qml
-Shard 1.0 Shard.qml
 Seg 1.0 Seg.qml
 singleton Settings 1.0 Settings.qml
+Shard 1.0 Shard.qml
 singleton ShellState 1.0 ShellState.qml
 Slider 1.0 Slider.qml
 Star 1.0 Star.qml
 Stepper 1.0 Stepper.qml
 singleton Theme 1.0 Theme.qml
+TitleTag 1.0 TitleTag.qml
 Txt 1.0 Txt.qml
 VSlider 1.0 VSlider.qml
 singleton WallAccent 1.0 WallAccent.qml
