@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATEGORY = "barstyles"
 
 # Development helpers that stay out of the product.
-SKIP_TOP = {"tools", "run.sh", "shell.qml"}
+SKIP_TOP = {"tools", "docs", "run.sh", "shell.qml"}
 # Store art: listed so the store can show it, never installed.
 ART = {"assets/preview.png"}
 

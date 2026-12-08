@@ -1,11 +1,17 @@
 SparkFrost Ryoku bar style
 
-Source: https://github.com/BRSDaniel2/ii-p3drovfx (sparkfrost/)
+Source: https://github.com/BRSDaniel2/sparkfrost
 Author: BRSDaniel
 License: GNU General Public License version 3; see LICENSE
 
-A frosted crystal bar and subshell for Ryoku: ice-plate islands on a resonance
-line, a constellation of workspaces, stardust and four-point stars that follow
-the music, and its own control center, now playing with equalizer, network,
-thermals, storage, GPU, calendar with weather, notifications and settings.
-Interface in Romanian, English and Japanese. No game assets are included.
+A top bar and menus in the visual language of Wuthering Waves' menus: three bar
+styles (a resonance line, the Terminal band, crystal shards), an animated star
+button that opens a Terminal menu with a customisable profile, a control
+center, now playing with equalizer, network, thermals, storage, GPU, calendar
+with weather, notifications and settings laid out like Ryoku's QS Bar
+Settings. Effects run as shaders and render-thread animators. Interface in
+Romanian, English and Japanese.
+
+SparkFrost is not affiliated with Kuro Games. No game assets are included; the
+palette, proportions and timings were measured from public screenshots and
+publicly datamined configuration, and only described here.
