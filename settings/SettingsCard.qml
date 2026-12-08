@@ -957,7 +957,6 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    last: true
                     index: 4
                     baseDelay: win.rowDelay
                     label: I18n.t("mixer")
@@ -969,6 +968,19 @@ Crystal {
                             ShellState.settingsOpen = false;
                             ShellState.openSound("mix", ShellState.focusedScreen(), -1);
                         }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("programArt") + (Object.keys(Settings.o.programArt ?? {}).length > 0 ? " · " + Object.keys(Settings.o.programArt).length : "")
+                    desc: I18n.t("programArtDesc")
+                    Btn {
+                        visible: Object.keys(Settings.o.programArt ?? {}).length > 0
+                        text: I18n.t("clearAllArt")
+                        icon: "trash"
+                        onClicked: Settings.o.programArt = ({})
                     }
                 }
             }

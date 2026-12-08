@@ -1576,6 +1576,26 @@ Singleton {
                 ro: "Adu fereastra în față",
                 en: "Bring the window to the front",
                 ja: "ウィンドウを前面に表示"
+            },
+            "pickArt": {
+                ro: "Alege o imagine sau un GIF pentru program (click dreapta o șterge)",
+                en: "Pick a picture or GIF for this program (right click removes it)",
+                ja: "このプログラムの画像やGIFを選ぶ（右クリックで削除）"
+            },
+            "programArt": {
+                ro: "Imaginile programelor",
+                en: "Programs' pictures",
+                ja: "プログラムの画像"
+            },
+            "programArtDesc": {
+                ro: "În Mixaj, un click pe miniatura unui program fără poză îi alege o imagine sau un GIF",
+                en: "In the Mixer, click the thumbnail of a program with no picture to give it a picture or GIF",
+                ja: "ミキサーで画像のないプログラムのサムネイルをクリックすると画像やGIFを設定できます"
+            },
+            "clearAllArt": {
+                ro: "Șterge-le",
+                en: "Remove them",
+                ja: "すべて削除"
             }
         })
 }

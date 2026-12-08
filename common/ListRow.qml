@@ -13,7 +13,8 @@ Item {
     property bool marker: true
     property bool hoverSelects: false
     property bool pressable: true
-    readonly property bool hovered: mouse.containsMouse
+    // A hover handler sees the pointer over the row's own buttons too.
+    readonly property bool hovered: hoverHandler.hovered
     readonly property bool lit: root.selected || (root.hoverSelects && root.hovered)
 
     signal clicked
@@ -59,6 +60,10 @@ Item {
                 duration: Theme.t200
             }
         }
+    }
+
+    HoverHandler {
+        id: hoverHandler
     }
 
     Sheen {

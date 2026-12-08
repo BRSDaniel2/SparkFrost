@@ -106,6 +106,11 @@ Panouri pentru `toggle`: `terminal`, `cc`, `media`, `network`, `thermals`,
   celelalte), pentru orice site cu player media: YouTube, YouTube Music,
   SoundCloud, Twitch, Spotify Web și altele. Dacă browserul nu trimite poza,
   pentru YouTube se ia miniatura clipului de la `i.ytimg.com`, după adresa lui.
+  Pozele animate (GIF, WebP animat) se mișcă, dar numai cât e panoul deschis.
+- **Imaginea ta pentru un program**: un joc sau Discord nu trimit nicio poză.
+  În Mixaj, un click pe miniatura lor îți alege o imagine sau un GIF; click
+  dreapta o șterge. Se păstrează în setări (`programArt`), după numele
+  programului.
 - **Egalizatorul** pornește o instanță PipeWire cu un filter-chain („SparkFrost
   EQ”) și mută ieșirea pe el; când îl oprești, revine ieșirea veche. Un program
   mutat din Mixaj direct pe difuzoare ocolește egalizatorul.

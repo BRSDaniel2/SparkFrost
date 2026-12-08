@@ -50,20 +50,17 @@ Item {
         anchors.margins: 1
         clip: true
 
-        Image {
+        Art {
             id: img
             anchors.fill: parent
             source: root.source
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            smooth: true
-            sourceSize.height: root.size * 2
+            loadHeight: root.size * 2
+            play: root.visible && ShellState.panelOpen && opacity > 0.5
             opacity: 0
             onStatusChanged: {
                 if (status !== Image.Ready)
                     return;
-                root.landscape = implicitWidth > implicitHeight * 1.25;
+                root.landscape = ratio > 1.25;
                 if (Theme.k > 0)
                     fadeIn.restart();
                 else

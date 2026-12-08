@@ -89,6 +89,9 @@ Singleton {
             property string eqPreset: "flat"
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             property string eqRestoreSink: ""
+            // Your own picture or GIF for a program that sends none (a game,
+            // a call), by program: { "discord": "/path/to/picture.gif" }.
+            property var programArt: ({})
 
             // Motion
             property real animSpeed: 100

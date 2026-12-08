@@ -92,6 +92,7 @@ Singleton {
             "headphones": "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
             "audioLines": "M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3",
             "app": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 9h18M9 21V9",
-            "arrowUpRight": "M7 7h10v10M7 17L17 7"
+            "arrowUpRight": "M7 7h10v10M7 17L17 7",
+            "image": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" + root.circle(9, 9, 2) + "M21 15l-3.09-3.09a2 2 0 0 0-2.82 0L6 21"
         })
 }

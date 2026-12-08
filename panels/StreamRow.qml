@@ -26,7 +26,9 @@ Item {
 
     // The player behind this sound, and what it says about its track.
     readonly property var player: Media.playerFor(root.stream)
-    readonly property string art: Media.artFor(root.player)
+    readonly property string playerArt: Media.artFor(root.player)
+    // The player's picture, else the one you chose for this program.
+    readonly property string art: root.playerArt || Mixer.customArt(root.stream)
     readonly property string name: I18n.cap(root.player && !Media.isBrowser(root.player) ? root.player.identity : Mixer.appName(root.stream))
     readonly property string title: root.player?.trackTitle || Mixer.mediaName(root.stream) || root.name
     readonly property string subtitle: {
@@ -121,6 +123,46 @@ Item {
                     size: 40
                     live: root.live
                     hovered: plate.lit
+                }
+                // A program that sends no picture gets yours: a click picks
+                // a picture or GIF, a right click forgets it.
+                Rectangle {
+                    anchors.fill: icon
+                    visible: pick.enabled && pick.containsMouse
+                    color: Theme.alpha(Theme.deepest, 0.62)
+                    border.width: 1
+                    border.color: Theme.khaki
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "image"
+                        size: 16
+                        color: Theme.select
+                    }
+                }
+                MouseArea {
+                    id: pick
+                    anchors.fill: icon
+                    enabled: root.playerArt === ""
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    Accessible.role: Accessible.Button
+                    Accessible.name: I18n.t("pickArt")
+                    onClicked: m => {
+                        if (m.button === Qt.RightButton) {
+                            Mixer.setCustomArt(root.stream, "");
+                            return;
+                        }
+                        picker.run(["sh", "-c", "if command -v zenity >/dev/null; then zenity --file-selection --file-filter='*.png *.jpg *.jpeg *.webp *.gif'; elif command -v kdialog >/dev/null; then kdialog --getopenfilename \"$HOME\" 'image/png image/jpeg image/webp image/gif'; fi"], out => {
+                            const path = String(out).trim();
+                            if (path !== "")
+                                Mixer.setCustomArt(root.stream, path);
+                        });
+                    }
+                }
+                Cmd {
+                    id: picker
                 }
                 Column {
                     x: icon.width + 12

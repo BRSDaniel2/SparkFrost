@@ -21,7 +21,7 @@ Item {
     property bool landscape: false
 
     function measure(img) {
-        root.landscape = img.implicitWidth > img.implicitHeight * 1.25;
+        root.landscape = img.ratio > 1.25;
     }
 
     function flash() {
@@ -99,13 +99,11 @@ Item {
             }
         }
 
-        Image {
+        Art {
             id: a
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            sourceSize.height: root.height * 2
+            loadHeight: 240
+            play: root.visible && ShellState.panelOpen && opacity > 0.5
             onStatusChanged: {
                 if (status !== Image.Ready || !root.front)
                     return;
@@ -114,14 +112,12 @@ Item {
                     fadeA.restart();
             }
         }
-        Image {
+        Art {
             id: b
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
             opacity: 0
-            sourceSize.height: root.height * 2
+            loadHeight: 240
+            play: root.visible && ShellState.panelOpen && opacity > 0.5
             onStatusChanged: {
                 if (status !== Image.Ready || root.front)
                     return;

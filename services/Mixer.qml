@@ -78,13 +78,46 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", "pw-metadata -n default -d \"$1\" target.node >/dev/null 2>&1; exec pw-metadata -n default \"$1\" target.object \"$2\"", "sh", id, String(device.name)]);
     }
 
+    // The name a program's own picture is kept under.
+    function programKey(n) {
+        const p = n?.properties ?? {};
+        return String(p["application.process.binary"] || p["application.name"] || n?.name || "").toLowerCase();
+    }
+    // The picture or GIF you chose for a program, as a URL, or "".
+    function customArt(n) {
+        const path = String(Settings.o.programArt?.[root.programKey(n)] ?? "");
+        if (path === "")
+            return "";
+        return path.startsWith("/") ? "file://" + encodeURI(path) : path;
+    }
+    function hasCustomArt(n) {
+        return root.customArt(n) !== "";
+    }
+    // Keep a picture for a program; "" forgets it.
+    function setCustomArt(n, path) {
+        const key = root.programKey(n);
+        if (key === "")
+            return;
+        const all = Object.assign({}, Settings.o.programArt ?? {});
+        if (path === "")
+            delete all[key];
+        else
+            all[key] = path;
+        Settings.o.programArt = all;
+    }
+
     function routeOf(stream) {
         return stream ? (root.routes.get(stream) ?? null) : null;
     }
 
+    // Some programs name their sound after a library (Discord says
+    // "WEBRTC VoiceEngine"); then the program's own file name says more.
     function appName(n) {
         const p = n?.properties ?? {};
-        return p["application.name"] || p["application.process.binary"] || n?.description || n?.nickname || n?.name || I18n.t("program");
+        const name = String(p["application.name"] ?? "");
+        const bin = String(p["application.process.binary"] ?? "");
+        const vague = name === "" || /^(webrtc ?voiceengine|alsa plug-in|audio ?stream|playback|output|pulseaudio|pipewire)/i.test(name);
+        return (vague ? (bin || name) : name) || n?.description || n?.nickname || n?.name || I18n.t("program");
     }
     // What the program is playing, when it says (a song, a tab, a file).
     function mediaName(n) {
