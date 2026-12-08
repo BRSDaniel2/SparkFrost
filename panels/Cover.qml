@@ -2,10 +2,11 @@ import QtQuick
 import "../common"
 import "../services"
 
-// Album art in a square frame with corner ticks, as the game frames a
-// portrait. Under the pointer the ticks open out; while the music plays a
-// line of light scans down the art; a new song cross-fades in under a
-// flare. With no art, a quiet star that breathes with the music.
+// Album art in a frame with corner ticks, as the game frames a portrait:
+// square for an album, 16:9 for a video's thumbnail (landscape tells the
+// card to widen it). Under the pointer the ticks open out; while the music
+// plays a line of light scans down the art; a new song cross-fades in under
+// a flare. With no art, a quiet star that breathes with the music.
 Item {
     id: root
 
@@ -16,6 +17,12 @@ Item {
     // Two layers, so a new cover fades in over the old one.
     property bool front: true
     property string shownArt: ""
+    // Latched when a picture has loaded, so a reload never flickers the size.
+    property bool landscape: false
+
+    function measure(img) {
+        root.landscape = img.implicitWidth > img.implicitHeight * 1.25;
+    }
 
     function flash() {
         sparks.burst();
@@ -40,8 +47,10 @@ Item {
             next.opacity = 0;
             next.source = Media.art;
             root.front = !root.front;
-            if (Media.art === "")
+            if (Media.art === "") {
                 cur.opacity = 0;
+                root.landscape = false;
+            }
         }
     }
 
@@ -68,7 +77,7 @@ Item {
             id: placeholder
             anchors.centerIn: parent
             visible: (root.front ? a : b).status !== Image.Ready
-            size: Math.round(root.width * 0.32)
+            size: Math.round(Math.min(root.width, root.height) * 0.32)
             color: Theme.alpha(Theme.text1, 0.55)
             glow: Media.playing ? 0.6 : 0
 
@@ -96,10 +105,14 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
-            sourceSize.width: root.width * 2
             sourceSize.height: root.height * 2
-            onStatusChanged: if (status === Image.Ready && root.front && opacity < 1)
-                fadeA.restart()
+            onStatusChanged: {
+                if (status !== Image.Ready || !root.front)
+                    return;
+                root.measure(a);
+                if (opacity < 1)
+                    fadeA.restart();
+            }
         }
         Image {
             id: b
@@ -108,10 +121,14 @@ Item {
             asynchronous: true
             cache: true
             opacity: 0
-            sourceSize.width: root.width * 2
             sourceSize.height: root.height * 2
-            onStatusChanged: if (status === Image.Ready && !root.front && opacity < 1)
-                fadeB.restart()
+            onStatusChanged: {
+                if (status !== Image.Ready || root.front)
+                    return;
+                root.measure(b);
+                if (opacity < 1)
+                    fadeB.restart();
+            }
         }
 
         OpacityAnimator {

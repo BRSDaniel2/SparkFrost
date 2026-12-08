@@ -1,0 +1,148 @@
+.pragma library
+
+// Pairing a program's sound (a PipeWire stream) with its media player
+// (MPRIS), and reading what a player says about where its track comes from.
+// Pure functions, so the pairing can be tested on its own.
+
+// One name per program, whatever its parts call it.
+const aliases = {
+    mozillafirefox: "firefox",
+    firefoxbin: "firefox",
+    firefoxesr: "firefox",
+    firefoxdeveloperedition: "firefox",
+    firefoxnightly: "firefox",
+    orgmozillafirefox: "firefox",
+    googlechrome: "chrome",
+    googlechromestable: "chrome",
+    googlechromebeta: "chrome",
+    googlechromeunstable: "chrome",
+    comgooglechrome: "chrome",
+    chromium: "chrome",
+    chromiumbrowser: "chrome",
+    orgchromiumchromium: "chrome",
+    bravebrowser: "brave",
+    combravebrowser: "brave",
+    vivaldistable: "vivaldi",
+    microsoftedge: "edge",
+    microsoftedgestable: "edge",
+    msedge: "edge",
+    zenbrowser: "zen",
+    appzenbrowserzen: "zen",
+    mpvmediaplayer: "mpv",
+    iompvmpv: "mpv",
+    vlcmediaplayer: "vlc",
+    orgvideolanvlc: "vlc",
+    comspotifyclient: "spotify"
+};
+
+// Last parts of reverse-DNS ids that say nothing about the program.
+const generic = ["client", "app", "desktop", "player", "browser", "stable", "bin"];
+
+const browsers = ["firefox", "chrome", "brave", "vivaldi", "edge", "zen", "librewolf", "floorp", "waterfox", "opera", "epiphany", "falkon", "qutebrowser"];
+
+function flat(s) {
+    return String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+// Every name a program goes by, reduced to one spelling.
+function keys(names) {
+    const out = [];
+    for (const raw of names) {
+        if (raw === undefined || raw === null || raw === "")
+            continue;
+        const s = String(raw).toLowerCase();
+        const whole = flat(s);
+        if (whole.length >= 3)
+            out.push(aliases[whole] ?? whole);
+        const parts = s.split(".").map(flat).filter(p => p !== "");
+        if (parts.length > 2) {
+            let last = parts[parts.length - 1];
+            if (generic.includes(last))
+                last = parts[parts.length - 2];
+            if (last.length >= 3)
+                out.push(aliases[last] ?? last);
+        }
+    }
+    return out;
+}
+
+// org.mpris.MediaPlayer2.firefox.instance_1_42 → "firefox"
+function busName(dbusName) {
+    const m = String(dbusName ?? "").match(/^org\.mpris\.MediaPlayer2\.([^.]+)/);
+    return m ? m[1] : "";
+}
+
+// The process id some players put in their bus name (Chromium: instance1234).
+function busPid(dbusName) {
+    const m = String(dbusName ?? "").match(/\.instance(?:_\d+_)?(\d+)$/);
+    return m ? Number(m[1]) : -1;
+}
+
+function best(a, b, weight) {
+    let score = 0;
+    for (const x of a) {
+        for (const y of b) {
+            if (x === y)
+                score = Math.max(score, weight);
+            else if (x.length >= 3 && y.length >= 3 && (x.startsWith(y) || y.startsWith(x)))
+                score = Math.max(score, weight - 1);
+        }
+    }
+    return score;
+}
+
+function streamKeys(props) {
+    const p = props ?? {};
+    return keys([p["application.name"], p["application.process.binary"], p["application.icon-name"], p["application.id"], p["pipewire.access.portal.app_id"], p["node.name"]]);
+}
+
+// How sure we are that this player makes this stream's sound; 0 = not it.
+// The player's own name and desktop entry count most; the bus name, which
+// every Chromium browser shares, least; the same process wins outright.
+function score(props, player) {
+    const s = streamKeys(props);
+    let v = best(s, keys([player.identity, player.desktopEntry]), 4);
+    v = Math.max(v, best(s, keys([busName(player.dbusName)]), 2));
+    const pid = Number((props ?? {})["application.process.id"] ?? -1);
+    if (pid > 0 && pid === busPid(player.dbusName))
+        v += 6;
+    return v;
+}
+
+// Index of the player behind a stream, or -1. Ties go to one that plays.
+function bestPlayer(props, players) {
+    let at = -1, top = 0;
+    for (let i = 0; i < players.length; i++) {
+        const v = score(props, players[i]) + (players[i].isPlaying ? 0.5 : 0);
+        if (v > top + 1e-9 && v >= 1.5) {
+            top = v;
+            at = i;
+        }
+    }
+    return at;
+}
+
+function isBrowser(names) {
+    return keys(names).some(k => browsers.includes(k));
+}
+
+// The video id in a YouTube address, or "".
+function youtubeId(url) {
+    const u = String(url ?? "");
+    let m = u.match(/^https?:\/\/(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);
+    if (!m)
+        m = u.match(/^https?:\/\/youtu\.be\/([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+}
+
+// A YouTube video's own thumbnail, for players that send no picture.
+function youtubeThumb(url) {
+    const id = youtubeId(url);
+    return id !== "" ? "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" : "";
+}
+
+// youtube.com, music.youtube.com, twitch.tv …, or "" for no web address.
+function site(url) {
+    const m = String(url ?? "").match(/^https?:\/\/(?:www\.)?([^/:?#]+)/i);
+    return m ? m[1].toLowerCase() : "";
+}

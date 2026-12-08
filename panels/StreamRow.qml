@@ -4,9 +4,13 @@ import QtQuick
 import "../common"
 import "../services"
 
-// One program playing sound: its icon and name, what it plays, its own
-// volume with a live meter of its sound under the fill, mute, and the device
-// it plays on. Choosing a device moves only this program; "Default" lets it
+// One program playing sound. When a media player stands behind it (a
+// YouTube tab in the browser, Spotify, mpv …), the row shows what it plays:
+// the video's thumbnail or the album's cover with the program's icon in the
+// corner, the title, the channel or artist and the site, LIVE for a
+// broadcast, and that player's own previous, play/pause, next and "bring to
+// front". Then its own volume with a live meter of its sound, mute, and the
+// device it plays on: choosing one moves only this program; "Default" lets it
 // follow the system's output again. Compact (control center): one line.
 Item {
     id: root
@@ -19,6 +23,19 @@ Item {
     readonly property bool muted: root.stream?.audio?.muted ?? false
     readonly property var route: Mixer.routeOf(root.stream)
     readonly property real peak: tap.item?.peak ?? -1
+
+    // The player behind this sound, and what it says about its track.
+    readonly property var player: Media.playerFor(root.stream)
+    readonly property string art: Media.artFor(root.player)
+    readonly property string name: I18n.cap(root.player && !Media.isBrowser(root.player) ? root.player.identity : Mixer.appName(root.stream))
+    readonly property string title: root.player?.trackTitle || Mixer.mediaName(root.stream) || root.name
+    readonly property string subtitle: {
+        if (!root.player)
+            return root.title === root.name ? "" : root.name;
+        const where = Media.siteFor(root.player) || root.player.identity || root.name;
+        return [root.player.trackArtist ?? "", where].filter(x => x !== "").join(" · ");
+    }
+    readonly property bool live: Media.isLive(root.player)
 
     implicitHeight: root.compact ? 30 : plate.implicitHeight
 
@@ -35,19 +52,20 @@ Item {
         visible: root.compact
         anchors.fill: parent
 
-        AppGlyph {
+        MediaThumb {
             id: cIcon
             anchors.verticalCenter: parent.verticalCenter
+            source: root.art
             node: root.stream
-            size: 18
-            live: root.peak > 0.02 && !root.muted
+            size: 20
+            badge: false
         }
         Txt {
             id: cName
             x: cIcon.width + 8
             anchors.verticalCenter: parent.verticalCenter
-            width: 92
-            text: Mixer.appName(root.stream)
+            width: 112 - cIcon.width
+            text: root.name
             font.pixelSize: 12
             weight: Font.Medium
             color: root.muted ? Theme.text3 : Theme.text1
@@ -93,24 +111,26 @@ Item {
 
             Item {
                 width: parent.width
-                height: 34
+                height: 44
 
-                AppGlyph {
+                MediaThumb {
                     id: icon
                     anchors.verticalCenter: parent.verticalCenter
+                    source: root.art
                     node: root.stream
-                    size: 26
-                    live: root.peak > 0.02 && !root.muted
+                    size: 40
+                    live: root.live
+                    hovered: plate.lit
                 }
                 Column {
                     x: icon.width + 12
                     width: parent.width - x - mute.width - pct.width - 16
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 1
+                    spacing: 2
 
                     Txt {
                         width: parent.width
-                        text: Mixer.appName(root.stream)
+                        text: root.title
                         font.pixelSize: 14
                         weight: Font.DemiBold
                         color: plate.lit ? Theme.select : Theme.text1
@@ -118,7 +138,7 @@ Item {
                     Txt {
                         visible: text !== ""
                         width: parent.width
-                        text: Mixer.mediaName(root.stream)
+                        text: root.subtitle
                         font.pixelSize: 11
                         color: Theme.text3
                     }
@@ -164,6 +184,41 @@ Item {
             Item {
                 width: parent.width
                 height: 24
+
+                Row {
+                    visible: root.player !== null && (root.player?.canControl ?? false)
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 0
+
+                    GlyphBtn {
+                        icon: "prev"
+                        iconSize: 12
+                        label: I18n.t("previous")
+                        opacity: root.player?.canGoPrevious ? 1 : 0.35
+                        onClicked: Media.previousFor(root.player)
+                    }
+                    GlyphBtn {
+                        icon: root.player?.isPlaying ? "pause" : "play"
+                        iconSize: 13
+                        label: root.player?.isPlaying ? I18n.t("pause") : I18n.t("play")
+                        onClicked: Media.toggleFor(root.player)
+                    }
+                    GlyphBtn {
+                        icon: "next"
+                        iconSize: 12
+                        label: I18n.t("next")
+                        opacity: root.player?.canGoNext ? 1 : 0.35
+                        onClicked: Media.nextFor(root.player)
+                    }
+                    GlyphBtn {
+                        visible: root.player?.canRaise ?? false
+                        icon: "arrowUpRight"
+                        iconSize: 13
+                        label: I18n.t("bringToFront")
+                        onClicked: Media.raise(root.player)
+                    }
+                }
 
                 Row {
                     anchors.verticalCenter: parent.verticalCenter

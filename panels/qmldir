@@ -9,6 +9,7 @@ GpuPanel 1.0 GpuPanel.qml
 HourlyChart 1.0 HourlyChart.qml
 InfoRow 1.0 InfoRow.qml
 MediaPanel 1.0 MediaPanel.qml
+MediaThumb 1.0 MediaThumb.qml
 MeterRow 1.0 MeterRow.qml
 MixerView 1.0 MixerView.qml
 MusicCard 1.0 MusicCard.qml

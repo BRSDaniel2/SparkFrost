@@ -88,13 +88,22 @@ Item {
                 height: 58
 
                 Cover {
-                    width: 58
+                    id: smallCover
+                    width: smallCover.landscape ? 103 : 58
                     height: 58
                     hovered: root.hovered
+
+                    Behavior on width {
+                        enabled: Theme.k > 0
+                        NumberAnimation {
+                            duration: Theme.t300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
 
                 TitleBlock {
-                    x: 72
+                    x: smallCover.width + 14
                     width: controls.x - x - 8
                     anchors.verticalCenter: parent.verticalCenter
                 }
@@ -166,14 +175,31 @@ Item {
                 }
 
                 Cover {
-                    width: 112
-                    height: 112
+                    id: bigCover
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: bigCover.landscape ? 176 : 112
+                    height: bigCover.landscape ? 99 : 112
                     hovered: root.hovered
+
+                    Behavior on width {
+                        enabled: Theme.k > 0
+                        NumberAnimation {
+                            duration: Theme.t300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Behavior on height {
+                        enabled: Theme.k > 0
+                        NumberAnimation {
+                            duration: Theme.t300
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
 
                 Column {
                     id: info
-                    x: 130
+                    x: bigCover.width + 18
                     width: parent.width - x
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 5
@@ -192,10 +218,19 @@ Item {
                         }
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: Media.source
+                            text: Media.site !== "" ? Media.source + " · " + Media.site : Media.source
                             font.pixelSize: 12
                             weight: Font.Medium
                             color: Theme.gold
+                        }
+                        Txt {
+                            visible: Media.live
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "LIVE"
+                            mono: true
+                            font.pixelSize: 10
+                            weight: Font.DemiBold
+                            color: Theme.badge
                         }
                     }
                     TitleBlock {

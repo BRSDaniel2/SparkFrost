@@ -1571,6 +1571,11 @@ Singleton {
                 ro: "Deschide",
                 en: "Open",
                 ja: "開く"
+            },
+            "bringToFront": {
+                ro: "Adu fereastra în față",
+                en: "Bring the window to the front",
+                ja: "ウィンドウを前面に表示"
             }
         })
 }

@@ -150,13 +150,28 @@ Column {
                         model: Media.players
 
                         delegate: Pill {
+                            id: chip
                             required property var modelData
-                            pad: 12
-                            icon: modelData.isPlaying ? "audioLines" : "music"
-                            value: modelData.identity || modelData.dbusName || "?"
-                            active: modelData === Media.player
-                            label: value
-                            onClicked: Media.choose(modelData)
+                            implicitHeight: 28
+                            pad: 8
+                            active: chip.modelData === Media.player
+                            label: chip.modelData.identity || chip.modelData.dbusName || "?"
+                            onClicked: Media.choose(chip.modelData)
+
+                            MediaThumb {
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: Media.artFor(chip.modelData)
+                                size: 18
+                                badge: false
+                                fallbackIcon: chip.modelData.isPlaying ? "audioLines" : "music"
+                            }
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: chip.label
+                                font.pixelSize: 13
+                                weight: Font.Medium
+                                color: chip.active ? Theme.select : Theme.text1
+                            }
                         }
                     }
                 }

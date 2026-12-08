@@ -137,6 +137,7 @@ Item {
         height: 16
 
         Txt {
+            visible: !Media.live
             anchors.left: parent.left
             text: Media.time(Media.position)
             mono: true
@@ -144,11 +145,54 @@ Item {
             color: Theme.text3
         }
         Txt {
+            visible: !Media.live
             anchors.right: parent.right
             text: Media.length > 0 ? Media.time(Media.length) : "—"
             mono: true
             font.pixelSize: 10
             color: Theme.text3
+        }
+        // A broadcast has no length: say so instead of 0:00.
+        Row {
+            visible: Media.live
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 5
+
+            Rectangle {
+                id: liveDot
+                anchors.verticalCenter: parent.verticalCenter
+                width: 6
+                height: 6
+                rotation: 45
+                antialiasing: true
+                color: Theme.badge
+
+                SequentialAnimation on opacity {
+                    running: Media.live && ShellState.panelOpen && Theme.k > 0
+                    loops: Animation.Infinite
+                    alwaysRunToEnd: true
+
+                    NumberAnimation {
+                        to: 0.35
+                        duration: Math.round(700 * Theme.k)
+                        easing.type: Easing.InOutSine
+                    }
+                    NumberAnimation {
+                        to: 1
+                        duration: Math.round(700 * Theme.k)
+                        easing.type: Easing.InOutSine
+                    }
+                }
+            }
+            Txt {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "LIVE"
+                mono: true
+                font.pixelSize: 10
+                weight: Font.DemiBold
+                color: Theme.badge
+            }
         }
     }
 }

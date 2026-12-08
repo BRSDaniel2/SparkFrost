@@ -4,9 +4,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import "MediaMatch.js" as Match
+import "../common"
 
 // The player worth showing: the one you picked, else the one playing, else
-// the first. Every player is listed too, so a view can offer the choice.
+// the first. Every player is listed too, so a view can offer the choice, and
+// a program's sound in the mixer can be paired with the player behind it
+// (a YouTube tab with the browser's player, Spotify with Spotify's).
 Singleton {
     id: root
 
@@ -23,7 +27,9 @@ Singleton {
     readonly property string title: root.player?.trackTitle ?? ""
     readonly property string artist: root.player?.trackArtist ?? ""
     readonly property string album: root.player?.trackAlbum ?? ""
-    readonly property string art: root.player?.trackArtUrl ?? ""
+    readonly property string art: root.artFor(root.player)
+    readonly property string site: root.siteFor(root.player)
+    readonly property bool live: root.isLive(root.player)
     readonly property string source: root.player?.identity ?? ""
     readonly property string desktopEntry: root.player?.desktopEntry ?? ""
     readonly property real length: root.player?.length ?? 0
@@ -49,6 +55,59 @@ Singleton {
 
     function choose(p) {
         root.manual = p;
+    }
+
+    // The player behind a program's sound, or null (a game, a call).
+    function playerFor(stream) {
+        if (!stream)
+            return null;
+        const list = root.players;
+        const i = Match.bestPlayer(stream.properties ?? {}, list.map(p => ({
+                        identity: p.identity,
+                        desktopEntry: p.desktopEntry,
+                        dbusName: p.dbusName,
+                        isPlaying: p.isPlaying
+                    })));
+        return i >= 0 ? list[i] : null;
+    }
+    // A player's picture: its own, else a YouTube video's thumbnail from the
+    // page address the browser sends.
+    function artFor(p) {
+        if (!p)
+            return "";
+        if (p.trackArtUrl)
+            return p.trackArtUrl;
+        return Match.youtubeThumb(p.metadata?.["xesam:url"]);
+    }
+    // youtube.com, twitch.tv …: where a browser's track plays.
+    function siteFor(p) {
+        return Match.site(p?.metadata?.["xesam:url"]);
+    }
+    // A stream with no end: a live broadcast, a radio.
+    function isLive(p) {
+        return !!p && p.isPlaying && (p.lengthSupported === false || !(p.length > 0));
+    }
+    function isBrowser(p) {
+        return !!p && Match.isBrowser([p.identity, p.desktopEntry, p.dbusName]);
+    }
+    function toggleFor(p) {
+        if (p?.canTogglePlaying)
+            p.togglePlaying();
+    }
+    function nextFor(p) {
+        if (p?.canGoNext)
+            p.next();
+    }
+    function previousFor(p) {
+        if (p?.canGoPrevious)
+            p.previous();
+    }
+    // Bring the player's window (the browser tab's window) to the front.
+    function raise(p) {
+        if (p?.canRaise) {
+            p.raise();
+            ShellState.close();
+        }
     }
     function toggle() {
         if (root.player?.canTogglePlaying)
