@@ -13,6 +13,17 @@ Item {
     readonly property bool roomy: gap.width > 72
     readonly property string mode: Settings.o.reaction
 
+    // While a panel is open the bar steps back, like the game muting the
+    // world under a menu.
+    opacity: ShellState.openPanel !== "" ? 0.4 : 1
+
+    Behavior on opacity {
+        OpacityAnimator {
+            duration: Theme.t300
+            easing.type: Easing.OutCubic
+        }
+    }
+
     Rule {
         visible: gap.line && gap.width > 12
         x: 0

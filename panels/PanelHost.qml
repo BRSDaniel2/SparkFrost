@@ -16,13 +16,21 @@ PanelWindow {
     readonly property bool shown: ShellState.openPanel !== "" && ShellState.panelScreen === win.targetScreen
     property string current: ""
 
-    onShownChanged: if (win.shown)
-        win.current = ShellState.openPanel
+    // Every opening, and every switch to another panel, plays the plate's
+    // opening: the flare, the frost growing in, the rim lights.
+    onShownChanged: {
+        if (win.shown) {
+            win.current = ShellState.openPanel;
+            frame.bloom();
+        }
+    }
     Connections {
         target: ShellState
         function onOpenPanelChanged() {
-            if (win.shown)
+            if (win.shown) {
                 win.current = ShellState.openPanel;
+                frame.bloom();
+            }
         }
     }
 
@@ -75,26 +83,27 @@ PanelWindow {
         }
 
         x: frame.wantedX
-        y: Theme.panelGap + (win.shown ? 0 : 8)
+        y: Theme.panelGap + (win.shown ? 0 : -8)
         width: win.panelWidth
         height: Math.min(content.implicitHeight + 2 * Theme.s4, win.height - 2 * Theme.panelGap)
         opacity: win.shown ? 1 : 0
         focus: win.shown
+        anchor: ShellState.anchorX < 0 ? 0.85 : Math.max(0.08, Math.min(0.92, (ShellState.anchorX - frame.x) / Math.max(1, frame.width)))
 
         Keys.onEscapePressed: ShellState.close()
 
+        // Open: 300 ms OutCubic from 8 px above; close: 200 ms InCubic.
+        // Both on the render thread.
         Behavior on opacity {
-            NumberAnimation {
-                duration: win.shown ? Theme.enter : Theme.fast
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curve
+            OpacityAnimator {
+                duration: win.shown ? Theme.t300 : Theme.t200
+                easing.type: win.shown ? Easing.OutCubic : Easing.InCubic
             }
         }
         Behavior on y {
-            NumberAnimation {
-                duration: Theme.enter
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curve
+            YAnimator {
+                duration: win.shown ? Theme.t300 : Theme.t200
+                easing.type: win.shown ? Easing.OutCubic : Easing.InCubic
             }
         }
         Behavior on x {
