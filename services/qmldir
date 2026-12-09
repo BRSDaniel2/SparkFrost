@@ -17,3 +17,4 @@ singleton Storage 1.0 Storage.qml
 singleton Sys 1.0 Sys.qml
 singleton Thermals 1.0 Thermals.qml
 singleton Weather 1.0 Weather.qml
+singleton SunetCava 1.0 SunetCava.qml

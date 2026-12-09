@@ -247,10 +247,9 @@ Item {
                 }
             }
 
-            WaveSeek {
+            TacetSeek {
                 width: parent.width
                 waveHeight: 44
-                stars: 15
             }
 
             Row {
