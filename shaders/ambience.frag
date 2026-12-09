@@ -1,8 +1,12 @@
 #version 440
-// SparkFrost: the life between the bar's islands, drawn on the GPU.
+// SparkFrost: the life between the bar's groups, drawn on the GPU.
 // kind: 0 stardust, 1 constellation, 2 rings, 3 rays, 4 crystals, 5 spectrum.
-// Everything is a pure function of time, the sound and a per-gap seed, so
-// nothing is kept between frames and no script runs per frame.
+// Over every mode but the plain spectrum: drifting dust and far bokeh, a
+// point of light running along the line, a glow that swells with the bass,
+// and on each beat a flattened shockwave and a burst of sparks from a point
+// the beat picks. Everything is a pure function of time, the sound, a beat
+// counter and a per-gap seed, so nothing is kept between frames and no
+// script runs per frame.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -23,6 +27,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 bandsB;
     vec4 bandsC;
     vec4 bandsD;
+    float beats;    // counts the beats, so each burst lands somewhere new
+    float bass;     // 0..1: the low bands, smoothed
 };
 
 const vec4 ICE = vec4(0.92, 0.96, 1.0, 1.0);
@@ -127,6 +133,10 @@ vec4 stars(vec2 p, float e, bool linked) {
             vec2 d = p - pos;
             col += vec4(1.0) * star4(d, r * (0.5 + 0.6 * b)) * b;
             col += accent * glint(d, r) * b;
+            // A lens streak across a bright star, longer on a beat.
+            col += mix(accent, ICE, 0.5) * exp(-d.y * d.y / 0.6) * exp(-abs(d.x) / (r * (4.0 + 6.0 * pulse))) * b * (0.16 + 0.42 * e);
+            // The biggest burn warm at the core.
+            col += warm * exp(-dot(d, d) / (r * r * 0.12)) * b * smoothstep(4.6, 6.0, r) * 0.5;
         }
         if (linked && k > -1 && b > 0.05 && prevB > 0.05) {
             vec2 pa = p - prevPos;
@@ -134,6 +144,10 @@ vec4 stars(vec2 p, float e, bool linked) {
             float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
             float dist = length(pa - ba * hh);
             col += accent * clamp(0.9 - dist, 0.0, 1.0) * min(b, prevB) * 0.6;
+            // A spark of light travels along the link.
+            float run = fract(time * 0.45 + hash11(c + float(k) + seed));
+            vec2 at = prevPos + ba * run;
+            col += mix(accent, ICE, 0.6) * exp(-dot(p - at, p - at) / 2.2) * min(b, prevB) * 0.9;
         }
         prevPos = pos;
         prevB = b;
@@ -223,15 +237,111 @@ vec4 spectrum(vec2 p) {
     float dy = abs(p.y - size.y * 0.5) - hh * 0.5;
     float cov = clamp(0.5 - max(dx, dy), 0.0, 1.0);
     vec4 c = abs(mod(i, 6.0) - 3.0) < 0.5 ? accent : ICE * 0.55;
-    return c * cov;
+    // A glinting cap on each bar, brighter the higher it reaches.
+    vec2 cap = vec2((i + 0.5) * bw, size.y * 0.5 - hh * 0.5);
+    float cg = glint(p - cap, 1.6 + 2.4 * v) * v;
+    return c * cov + mix(accent, ICE, 0.5) * cg * 0.8;
+}
+
+// Far off, a few soft discs out of focus drift slowly by.
+vec4 bokeh(vec2 p, float e) {
+    vec4 col = vec4(0.0);
+    float cw = 74.0;
+    float v = 3.0;
+    float c = floor((p.x + time * v) / cw);
+    for (int k = -1; k <= 1; k++) {
+        float cell = c + float(k);
+        float h1 = hash21(vec2(cell, seed + 51.0));
+        float h2 = hash21(vec2(cell + 2.3, seed + 53.0));
+        float h3 = hash21(vec2(cell + 4.1, seed + 57.0));
+        if (h3 > 0.42 + 0.3 * e)
+            continue;
+        vec2 c0 = vec2((cell + h1) * cw - time * v, mix(0.25, 0.75, h2) * size.y);
+        float r = mix(4.0, 9.0, h3) * (1.0 + 0.35 * pulse);
+        float d = length(p - c0);
+        float disc = smoothstep(r, r - 2.5, d) * 0.07 + smoothstep(r + 0.6, r - 0.4, d) * smoothstep(r - 1.6, r - 0.6, d) * 0.05;
+        col += mix(accent, warm, h1 * 0.6) * disc * (0.5 + e + 0.4 * pulse);
+    }
+    return col;
+}
+
+// Now and then a point of light runs along the line, a long tail behind it.
+vec4 runner(vec2 p, float e) {
+    float span = size.x + 120.0;
+    float head = fract(time * (0.08 + 0.1 * hash11(seed)) + hash11(seed + 2.0)) * span - 60.0;
+    float dx = p.x - head;
+    float dy = p.y - size.y * 0.5;
+    float core = exp(-dy * dy / 0.8) * exp(-max(dx, 0.0) / 3.0) * exp(-max(-dx, 0.0) / 46.0);
+    float bloom = exp(-dx * dx / 18.0 - dy * dy / 6.0) * 0.6;
+    return mix(accent, ICE, 0.55) * (core + bloom) * (0.16 + 0.55 * e + 0.3 * pulse) * (0.5 + 0.5 * idle);
+}
+
+// A glow along the line that swells with the bass, shaped by the bands.
+vec4 bassGlow(vec2 p) {
+    float u = p.x / max(size.x, 1.0);
+    float b = bass * (0.55 + 0.45 * band(u));
+    float dy = (p.y - size.y * 0.5) / max(size.y, 1.0);
+    return accent * exp(-dy * dy * 22.0) * b * 0.32;
+}
+
+// Where this beat lands on the line.
+vec2 beatPoint(float o) {
+    return vec2(mix(0.12, 0.88, hash21(vec2(beats * 1.37 + o * 7.1, seed))) * size.x, size.y * 0.5);
+}
+
+// A beat opens a flattened ring of light from its point.
+vec4 shock(vec2 p) {
+    if (pulse < 0.02)
+        return vec4(0.0);
+    float age = 1.0 - pulse;
+    vec2 d = (p - beatPoint(0.0)) * vec2(1.0, 2.4);
+    float rad = 4.0 + age * size.y * 2.2;
+    float ring = exp(-pow(length(d) - rad, 2.0) / (1.0 + 3.0 * age));
+    return mix(accent, ICE, 0.3) * ring * pulse * pulse * (0.45 + 0.5 * energy);
+}
+
+// And throws sparks: they fly out, slow down, drop a little and burn out
+// with the flash, each with a short streak behind it.
+vec4 sparks(vec2 p) {
+    if (pulse < 0.02)
+        return vec4(0.0);
+    float age = 1.0 - pulse;
+    float ease = 1.0 - (1.0 - age) * (1.0 - age);
+    vec4 col = vec4(0.0);
+    for (int o = 0; o < 2; o++) {
+        float O = float(o);
+        vec2 c0 = beatPoint(O);
+        if (abs(p.x - c0.x) > 64.0)
+            continue;
+        for (int k = 0; k < 8; k++) {
+            float K = float(k);
+            float a = hash21(vec2(beats + K * 1.91, seed + O * 3.3)) * 6.2832;
+            float sp = mix(12.0, 46.0, hash21(vec2(beats * 0.73 + K * 2.7, seed + O + 5.0)));
+            vec2 dir = vec2(cos(a), sin(a) * 0.6);
+            vec2 pos = c0 + dir * sp * ease + vec2(0.0, 7.0 * age * age);
+            vec2 tail = pos - dir * (3.0 + 7.0 * (1.0 - age));
+            vec2 pa = p - tail;
+            vec2 ba = pos - tail;
+            float hh = clamp(dot(pa, ba) / max(dot(ba, ba), 0.001), 0.0, 1.0);
+            float d = length(pa - ba * hh);
+            float w = mix(1.1, 0.5, age);
+            vec4 c = hash11(K * 3.1 + beats) < 0.4 ? warm : mix(accent, ICE, 0.6);
+            col += c * exp(-d * d / (w * w)) * (0.35 + 0.65 * hh) * pulse * pulse * 1.1;
+        }
+    }
+    return col;
 }
 
 void main() {
     vec2 p = qt_TexCoord0 * size;
     float e = energy;
     vec4 col = vec4(0.0);
-    if (kind < 4.5)
+    if (kind < 4.5) {
         col += dust(p, e);
+        col += bokeh(p, e);
+        col += runner(p, e);
+        col += bassGlow(p);
+    }
     if (kind < 0.5)
         col += stars(p, e, false);
     else if (kind < 1.5)
@@ -244,7 +354,11 @@ void main() {
         col += crystals(p, e);
     else
         col += spectrum(p);
-    // Melt into the islands at both ends.
+    if (kind < 4.5) {
+        col += shock(p);
+        col += sparks(p);
+    }
+    // Melt into the bar at both ends.
     col *= smoothstep(0.0, 18.0, p.x) * smoothstep(0.0, 18.0, size.x - p.x);
     fragColor = clamp(col, 0.0, 1.0) * qt_Opacity;
 }

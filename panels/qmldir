@@ -1,5 +1,6 @@
 # SparkFrost – panels
 AppGlyph 1.0 AppGlyph.qml
+ArtPane 1.0 ArtPane.qml
 CalendarPanel 1.0 CalendarPanel.qml
 ControlCenter 1.0 ControlCenter.qml
 Cover 1.0 Cover.qml

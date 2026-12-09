@@ -1596,6 +1596,136 @@ Singleton {
                 ro: "Șterge-le",
                 en: "Remove them",
                 ja: "すべて削除"
+            },
+            "eq_competitive": {
+                ro: "Competitiv (pași)",
+                en: "Competitive (footsteps)",
+                ja: "競技（足音）"
+            },
+            "eq_battleRoyale": {
+                ro: "Battle royale",
+                en: "Battle royale",
+                ja: "バトルロイヤル"
+            },
+            "eq_tactical": {
+                ro: "Tactic / milsim",
+                en: "Tactical / milsim",
+                ja: "タクティカル"
+            },
+            "eq_hero": {
+                ro: "Hero shooter",
+                en: "Hero shooter",
+                ja: "ヒーローシューター"
+            },
+            "eq_moba": {
+                ro: "MOBA",
+                en: "MOBA",
+                ja: "MOBA"
+            },
+            "eq_rpg": {
+                ro: "RPG / lume deschisă",
+                en: "RPG / open world",
+                ja: "RPG・オープンワールド"
+            },
+            "eq_racing": {
+                ro: "Curse",
+                en: "Racing",
+                ja: "レース"
+            },
+            "eq_horror": {
+                ro: "Horror",
+                en: "Horror",
+                ja: "ホラー"
+            },
+            "eq_fighting": {
+                ro: "Luptă",
+                en: "Fighting",
+                ja: "格闘"
+            },
+            "eq_rhythm": {
+                ro: "Ritm",
+                en: "Rhythm",
+                ja: "リズム"
+            },
+            "eq_mmo": {
+                ro: "MMO",
+                en: "MMO",
+                ja: "MMO"
+            },
+            "eq_strategy": {
+                ro: "Strategie",
+                en: "Strategy",
+                ja: "ストラテジー"
+            },
+            "eq_survival": {
+                ro: "Supraviețuire",
+                en: "Survival",
+                ja: "サバイバル"
+            },
+            "eq_voice": {
+                ro: "Voce / chat",
+                en: "Voice / chat",
+                ja: "ボイス・チャット"
+            },
+            "eq_custom": {
+                ro: "Personalizat",
+                en: "Custom",
+                ja: "カスタム"
+            },
+            "presetsMusic": {
+                ro: "Muzică",
+                en: "Music",
+                ja: "音楽"
+            },
+            "presetsGames": {
+                ro: "Jocuri",
+                en: "Games",
+                ja: "ゲーム"
+            },
+            "resetCustom": {
+                ro: "Resetează",
+                en: "Reset",
+                ja: "リセット"
+            },
+            "customHint": {
+                ro: "Mută o bară și curba devine a ta",
+                en: "Move a band and the curve becomes yours",
+                ja: "バンドを動かすと自分のカーブになります"
+            },
+            "game": {
+                ro: "Joc",
+                en: "Game",
+                ja: "ゲーム"
+            },
+            "nothingRunning": {
+                ro: "Nimic nu rulează",
+                en: "Nothing running",
+                ja: "何も実行されていません"
+            },
+            "nothingRunningHint": {
+                ro: "Pornește un joc sau muzica și apare aici",
+                en: "Start a game or music and it shows here",
+                ja: "ゲームか音楽を始めるとここに表示されます"
+            },
+            "unknownKind": {
+                ro: "Tip necunoscut: alege-l mai jos",
+                en: "Unknown kind: pick it below",
+                ja: "種類不明：下で選んでください"
+            },
+            "gameKind": {
+                ro: "Tip",
+                en: "Kind",
+                ja: "種類"
+            },
+            "recommended": {
+                ro: "Recomandat",
+                en: "Recommended",
+                ja: "おすすめ"
+            },
+            "headroom": {
+                ro: "Rezervă",
+                en: "Headroom",
+                ja: "ヘッドルーム"
             }
         })
 }

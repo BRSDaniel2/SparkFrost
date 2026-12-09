@@ -41,7 +41,8 @@ Crystal {
             "gpu": "GP-07",
             "terminal": "TM-00"
         })
-    readonly property int panelWidth: root.widths[root.current] ?? 412
+    // The equalizer page is laid out wide, its picture beside the bands.
+    readonly property int panelWidth: root.current === "media" && ShellState.soundTab === "eq" ? 860 : (root.widths[root.current] ?? 412)
     // Room on the left for the marker that sits outside a selected row.
     readonly property int padLeft: 32
     readonly property int padRight: 28
@@ -85,6 +86,13 @@ Crystal {
             duration: Theme.menu
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Theme.curve
+        }
+    }
+    Behavior on width {
+        enabled: root.shown && root.opacity > 0.99 && Theme.k > 0
+        NumberAnimation {
+            duration: Theme.t300
+            easing.type: Easing.OutCubic
         }
     }
     // A page that grows or shrinks (a tab, a list unfolding) eases there.

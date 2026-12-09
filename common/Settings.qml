@@ -15,17 +15,8 @@ Singleton {
     readonly property string path: root.dir + "/settings.json"
     property alias o: adapter
 
+    // The presets themselves are in services/EqPresets.js.
     readonly property list<real> eqFrequencies: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
-    readonly property var eqPresets: ({
-            "flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            "bass": [6, 5, 4, 2, 0, 0, 0, 0, 0, 0],
-            "treble": [0, 0, 0, 0, 0, 1, 2, 4, 5, 6],
-            "vocal": [-2, -1, 0, 2, 4, 4, 3, 1, 0, -1],
-            "pop": [-1, 1, 3, 4, 3, 0, -1, -1, 1, 2],
-            "rock": [4, 3, 2, 0, -1, -1, 1, 2, 3, 4],
-            "jazz": [3, 2, 1, 2, -1, -1, 0, 1, 2, 3],
-            "classic": [4, 3, 2, 1, -1, -1, 0, 2, 3, 4]
-        })
 
     function reset() {
         file.setText("{}");
@@ -88,6 +79,11 @@ Singleton {
             property bool eqEnabled: false
             property string eqPreset: "flat"
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            // Your own curve, the "custom" preset.
+            property list<real> eqCustom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            // The kind of game you set for a game, by Steam id or name:
+            // { "3513350": "rpg" }. Unset games use what GameList.js knows.
+            property var gameGenres: ({})
             property string eqRestoreSink: ""
             // Your own picture or GIF for a program that sends none (a game,
             // a call), by program: { "discord": "/path/to/picture.gif" }.

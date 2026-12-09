@@ -36,6 +36,9 @@ ShaderEffect {
     property vector4d bandsC: Qt.vector4d(0, 0, 0, 0)
     property vector4d bandsD: Qt.vector4d(0, 0, 0, 0)
 
+    property real beats: 0
+    property real bass: 0
+
     property real slowEnergy: 0
     property real lastBeat: 0
 
@@ -59,6 +62,7 @@ ShaderEffect {
         const now = Date.now();
         if (n > 0 && root.energy > 0.12 && root.energy > root.slowEnergy * 1.3 && now - root.lastBeat > 220) {
             root.lastBeat = now;
+            root.beats = (root.beats + 1) % 997;
             beat.restart();
         }
 
@@ -69,6 +73,8 @@ ShaderEffect {
         root.bandsB = Qt.vector4d(b[4], b[5], b[6], b[7]);
         root.bandsC = Qt.vector4d(b[8], b[9], b[10], b[11]);
         root.bandsD = Qt.vector4d(b[12], b[13], b[14], b[15]);
+        const lows = (b[0] + b[1] + b[2]) / 3;
+        root.bass = lows > root.bass ? lows : root.bass * 0.85 + lows * 0.15;
     }
 
     onLevelsChanged: root.feed()
@@ -81,6 +87,7 @@ ShaderEffect {
         onTriggered: {
             root.energy *= 0.8;
             root.slowEnergy *= 0.9;
+            root.bass *= 0.8;
         }
     }
 
@@ -111,7 +118,7 @@ ShaderEffect {
         uniform: "pulse"
         from: 1
         to: 0
-        duration: 700
+        duration: Math.max(1, Math.round(760 * Theme.k))
         easing.type: Easing.OutCubic
     }
 }

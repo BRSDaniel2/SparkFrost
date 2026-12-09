@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import "EqPresets.js" as Presets
 import "../common"
 
 // 10-band equalizer as a PipeWire filter-chain sink ("SparkFrost EQ").
@@ -13,6 +14,11 @@ import "../common"
 // output before. Gains change live through pw-cli; turning it off restores
 // the old output. The EQ's node and the default output go through
 // Quickshell's PipeWire binding, so no command output is parsed.
+//
+// A pre-amp in front of the bands takes away as much as the largest boost,
+// so lifting the footsteps never makes a gunshot clip. "custom" is your own
+// curve: moving a band starts it from what you hear, and it stays yours when
+// you try other presets.
 Singleton {
     id: root
 
@@ -60,15 +66,29 @@ Singleton {
         const g = Array.from(Settings.o.eqGains);
         g[band] = Math.round(value * 2) / 2;
         Settings.o.eqGains = g;
+        Settings.o.eqCustom = g.slice();
         Settings.o.eqPreset = "custom";
     }
 
     function applyPreset(name) {
-        const p = Settings.eqPresets[name];
+        const p = Presets.byKey(name);
         if (!p)
             return;
-        Settings.o.eqGains = p.slice();
+        const gains = p.key === "custom" ? Array.from(Settings.o.eqCustom) : p.gains;
+        Settings.o.eqGains = gains.slice();
         Settings.o.eqPreset = name;
+    }
+
+    // Your curve back to flat.
+    function resetCustom() {
+        Settings.o.eqCustom = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        if (Settings.o.eqPreset === "custom")
+            Settings.o.eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    }
+
+    readonly property real preampDb: Presets.preampDb(Settings.o.eqGains)
+    function preampLinear() {
+        return Math.pow(10, root.preampDb / 20);
     }
 
     function band(i, freq, gain) {
@@ -78,9 +98,10 @@ Singleton {
     }
 
     readonly property string config: {
-        const f = Settings.eqFrequencies;
+        const f = Presets.frequencies;
         const g = Settings.o.eqGains;
-        const nodes = [], links = [];
+        const nodes = [`{ type = builtin name = eq_pre label = mixer control = { "Gain 1" = ${root.preampLinear().toFixed(4)} } }`];
+        const links = [`{ output = "eq_pre:Out" input = "eq_band_1:In" }`];
         for (let i = 0; i < 10; i++) {
             nodes.push(root.band(i, f[i], g[i] ?? 0));
             if (i > 0)
@@ -101,6 +122,8 @@ context.modules = [
       filter.graph = {
         nodes = [ ${nodes.join("\n          ")} ]
         links = [ ${links.join(" ")} ]
+        inputs = [ "eq_pre:In 1" ]
+        outputs = [ "eq_band_10:Out" ]
       }
       audio.channels = 2
       audio.position = [ FL FR ]
@@ -117,7 +140,7 @@ context.modules = [
         if (!root.running || root.nodeId < 0)
             return;
         const g = Settings.o.eqGains;
-        const params = [];
+        const params = [`"eq_pre:Gain 1" ${root.preampLinear().toFixed(4)}`];
         for (let i = 0; i < 10; i++)
             params.push(`"eq_band_${i + 1}:Gain" ${Number(g[i] ?? 0).toFixed(2)}`);
         Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", `{ params = [ ${params.join(" ")} ] }`]);
