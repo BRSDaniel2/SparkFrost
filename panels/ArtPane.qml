@@ -282,7 +282,7 @@ Item {
             spacing: 5
 
             Repeater {
-                model: ["competitive", "battleRoyale", "tactical", "hero", "moba", "rpg", "racing", "horror", "fighting", "rhythm", "mmo", "strategy", "survival"]
+                model: ["shooter", "moba", "rpg", "racing", "horror", "fighting", "rhythm", "mmo", "strategy", "survival"]
 
                 delegate: Pill {
                     required property string modelData

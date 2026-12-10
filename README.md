@@ -28,10 +28,13 @@ steluță care coboară pe linia punctată; conținutul intră pe rând, liniile
 secțiunilor se trag din etichetă, iar diamantele se rotesc la locul lor. La
 hover, rândurile primesc selecția din joc (ramă kaki și marcajul -|•|-) și o
 rază de lumină; fiecare apăsare lasă o undă, un comutator pornit aruncă o
-scânteie, o piesă nouă vine cu un flare peste copertă. Pe undă, capul de redare
-merge odată cu melodia și pulsează pe bas, iar sub cursor stelele cresc și apare
-ora. Efectele sunt shadere și animatoare pe firul de randare; ce rulează singur
-(unda, scanarea copertei, contoarele) se oprește când panoul e închis.
+scânteie, o piesă nouă vine cu un flare peste copertă. Bara de progres e un rând
+de glife ca semnul Tacet din joc: ace care urmează basul, mediile, înaltele și
+volumul, un cap de redare făcut doar din lumină, istoria piesei păstrată în
+glifele redate și unde care pornesc din capul de redare la fiecare bătaie și
+aprind tot rândul. Același rând de glife e unda din bară. Efectele sunt shadere
+și animatoare pe firul de randare; ce rulează singur (unda, scanarea copertei,
+contoarele) se oprește când panoul e închis.
 
 ## În Ryoku (Bar Studio)
 

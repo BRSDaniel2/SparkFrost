@@ -16,10 +16,7 @@ const presets = [
     { key: "jazz", group: "music", gains: [3, 2, 1, 2, -1, -1, 0, 1, 2, 3] },
     { key: "classic", group: "music", gains: [4, 3, 2, 1, -1, -1, 0, 2, 3, 4] },
 
-    { key: "competitive", group: "game", gains: [-6, -4, -3, -3, 0, 0, 4, 4, 0, 0] },
-    { key: "battleRoyale", group: "game", gains: [-8, -6, -3, -1, 0, 0, 3, 4, 1, -1] },
-    { key: "tactical", group: "game", gains: [-3, -2, 0, 0, 0, 1, 3, 3, 1, 0] },
-    { key: "hero", group: "game", gains: [-2, -1, 0, 0, 0, 1, 2, 2, 0, 0] },
+    { key: "shooter", group: "game", gains: [-5, -3, -2, -1, 0, 1, 3, 4, 1, 0] },
     { key: "moba", group: "game", gains: [-2, -1, -1, 0, 0, 1, 2, 2, 0, 0] },
     { key: "rpg", group: "game", gains: [3, 3, 2, 1, 0, 0, 0, 1, 2, 1] },
     { key: "racing", group: "game", gains: [0, 0, 0, 0, 0, 1, 2, 1, 0, 0] },
@@ -34,8 +31,22 @@ const presets = [
     { key: "custom", group: "custom", gains: null }
 ];
 
+// Keys that older versions saved, and what they are now: the competitive,
+// battle royale, tactical and hero shooter curves became one.
+const renamed = {
+    competitive: "shooter",
+    battleRoyale: "shooter",
+    tactical: "shooter",
+    hero: "shooter"
+};
+
+function current(key) {
+    return renamed[key] ?? key;
+}
+
 function byKey(key) {
-    return presets.find(p => p.key === key) ?? null;
+    const k = current(key);
+    return presets.find(p => p.key === k) ?? null;
 }
 
 function inGroup(group) {

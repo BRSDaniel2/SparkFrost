@@ -17,22 +17,26 @@ layout(std140, binding = 0) uniform buf {
     float pad;   // where the track starts, px
     float span;  // the track's width, px
     float k;     // the reference's px in ours
-    vec4 b0;     // glyph brightness, 18 of them
+    float count; // glyphs in the row, up to 32
+    vec4 b0;     // glyph brightness, four to a vector
     vec4 b1;
     vec4 b2;
     vec4 b3;
     vec4 b4;
+    vec4 b5;
+    vec4 b6;
+    vec4 b7;
 };
 layout(binding = 1) uniform sampler2D src;
 
 float bright(int i) {
-    vec4 v = i < 4 ? b0 : (i < 8 ? b1 : (i < 12 ? b2 : (i < 16 ? b3 : b4)));
+    vec4 v = i < 16 ? (i < 8 ? (i < 4 ? b0 : b1) : (i < 12 ? b2 : b3)) : (i < 24 ? (i < 20 ? b4 : b5) : (i < 28 ? b6 : b7));
     int j = i - (i / 4) * 4;
     return j == 0 ? v.x : (j == 1 ? v.y : (j == 2 ? v.z : v.w));
 }
 
 int glyphAt(float x) {
-    return int(clamp(floor((x - pad) / (span / 18.0)), 0.0, 17.0));
+    return int(clamp(floor((x - pad) / (span / count)), 0.0, count - 1.0));
 }
 
 float sigmaOf(float b) {

@@ -21,17 +21,21 @@ layout(std140, binding = 0) uniform buf {
     float head;  // the playhead, px from the left
     float cy;    // the line, px from the top
     float line;  // the played line's thickness, px
-    vec4 b0;     // glyph brightness, 18 of them
+    float count; // glyphs in the row, up to 32
+    vec4 b0;     // glyph brightness, four to a vector
     vec4 b1;
     vec4 b2;
     vec4 b3;
     vec4 b4;
+    vec4 b5;
+    vec4 b6;
+    vec4 b7;
 };
 layout(binding = 1) uniform sampler2D glow;
 layout(binding = 2) uniform sampler2D src;
 
 float bright(int i) {
-    vec4 v = i < 4 ? b0 : (i < 8 ? b1 : (i < 12 ? b2 : (i < 16 ? b3 : b4)));
+    vec4 v = i < 16 ? (i < 8 ? (i < 4 ? b0 : b1) : (i < 12 ? b2 : b3)) : (i < 24 ? (i < 20 ? b4 : b5) : (i < 28 ? b6 : b7));
     int j = i - (i / 4) * 4;
     return j == 0 ? v.x : (j == 1 ? v.y : (j == 2 ? v.z : v.w));
 }
@@ -62,12 +66,12 @@ void main() {
     // The glow: the column's σ is the widest of the glyphs whose glow
     // reaches here, so a bright glyph's halo keeps its height over a dim
     // neighbour.
-    float step = span / 18.0;
+    float step = span / count;
     float g = (p.x - pad) / step - 0.5;
-    int i0 = int(clamp(floor(g), 0.0, 17.0));
+    int i0 = int(clamp(floor(g), 0.0, count - 1.0));
     float s = 0.0;
     for (int n = -1; n <= 2; n++) {
-        int i = int(clamp(float(i0 + n), 0.0, 17.0));
+        int i = int(clamp(float(i0 + n), 0.0, count - 1.0));
         float b = bright(i);
         if (b <= 0.02)
             continue;
@@ -91,7 +95,7 @@ void main() {
     }
 
     // Each glyph's faint 'lighter' fill under its own body.
-    int own = int(clamp(floor((p.x - pad) / step), 0.0, 17.0));
+    int own = int(clamp(floor((p.x - pad) / step), 0.0, count - 1.0));
     float bo = bright(own);
     if (bo > 0.02)
         col += vec3(1.0, 186.0 / 255.0, 100.0 / 255.0) * min(1.0, 0.4 * bo) * texture(src, qt_TexCoord0).a;

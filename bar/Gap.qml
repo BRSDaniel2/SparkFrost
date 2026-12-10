@@ -2,8 +2,8 @@ import QtQuick
 import "../common"
 import "../services"
 
-// A stretch of bar between groups, where the sound lives: the signature
-// waveform or the ambient stardust, optionally over a dotted hairline.
+// A stretch of bar between groups, where the sound lives: the Tacet wave
+// or the ambient stardust, optionally over a dotted hairline.
 Item {
     id: gap
 
@@ -31,15 +31,19 @@ Item {
         y: gap.lineY - 2
     }
 
-    Waveform {
+    TacetWave {
         anchors.fill: parent
         anchors.leftMargin: Theme.s4
         anchors.rightMargin: Theme.s4
         anchors.topMargin: 2
         anchors.bottomMargin: 2
         visible: gap.roomy && gap.mode === "wave"
+        // On the bar's hairline.
+        cy: gap.lineY + 0.5 - anchors.topMargin
         levels: Cava.levels
-        stars: Math.max(3, Math.min(9, Math.round(width / 34)))
+        playing: Media.playing
+        sensitivity: Settings.o.sensitivity / 100
+        debug: SunetCava.debug
     }
     Ambience {
         anchors.fill: parent

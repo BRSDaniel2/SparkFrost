@@ -77,6 +77,7 @@ Column {
             id: arch
             x: 12
             y: 12
+            play: ShellState.panelOpen
         }
         Ribbon {
             id: ribbon

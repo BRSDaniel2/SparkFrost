@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../services/EqPresets.js" as Presets
 
 // Every user choice, saved to ~/.config/sparkfrost/settings.json.
 // Edits to the file on disk are picked up live, and changes made in the
@@ -25,6 +26,23 @@ Singleton {
 
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.dir])
 
+    // Choices saved by older versions, in today's terms: the competitive,
+    // battle royale, tactical and hero shooter presets became "shooter".
+    function migrate() {
+        const old = ["competitive", "battleRoyale", "tactical", "hero"];
+        if (old.includes(adapter.eqPreset)) {
+            adapter.eqPreset = "shooter";
+            adapter.eqGains = Presets.byKey("shooter").gains.slice();
+        }
+        const kinds = adapter.gameGenres ?? {};
+        if (Object.keys(kinds).some(k => old.includes(kinds[k]))) {
+            const next = {};
+            for (const k of Object.keys(kinds))
+                next[k] = old.includes(kinds[k]) ? "shooter" : kinds[k];
+            adapter.gameGenres = next;
+        }
+    }
+
     Timer {
         id: firstWrite
         interval: 400
@@ -38,6 +56,7 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: root.migrate()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)
                 firstWrite.restart();

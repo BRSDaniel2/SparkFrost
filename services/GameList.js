@@ -6,32 +6,33 @@
 // environment) or by words in its executable, window class or title.
 // Genres are preset keys (see EqPresets.js).
 const games = [
-    // Competitive shooters: footsteps and positions first.
-    { appid: 730, name: "Counter-Strike 2", genre: "competitive", words: ["cs2", "counter-strike"] },
-    { appid: 359550, name: "Rainbow Six Siege", genre: "competitive", words: ["rainbowsix", "rainbow six"] },
-    { appid: 2073850, name: "THE FINALS", genre: "competitive", words: ["the finals"] },
-    { appid: 0, name: "VALORANT", genre: "competitive", words: ["valorant"] },
-    { appid: 2507950, name: "Delta Force", genre: "competitive", words: ["deltaforce", "delta force"] },
-    // Battle royale: long-range cues, vehicles.
-    { appid: 1172470, name: "Apex Legends", genre: "battleRoyale", words: ["r5apex", "apex legends"] },
-    { appid: 578080, name: "PUBG: BATTLEGROUNDS", genre: "battleRoyale", words: ["tslgame", "pubg"] },
-    { appid: 0, name: "Fortnite", genre: "battleRoyale", words: ["fortniteclient", "fortnite"] },
-    { appid: 0, name: "Call of Duty: Warzone", genre: "battleRoyale", words: ["warzone", "cod.exe"] },
-    // Tactical and milsim: footsteps, far shots, comms.
-    { appid: 0, name: "Escape from Tarkov", genre: "tactical", words: ["escapefromtarkov", "tarkov"] },
-    { appid: 594650, name: "Hunt: Showdown 1896", genre: "tactical", words: ["huntgame", "hunt: showdown", "hunt showdown"] },
-    { appid: 393380, name: "Squad", genre: "tactical", words: ["squadgame"] },
-    { appid: 107410, name: "Arma 3", genre: "tactical", words: ["arma3", "arma 3"] },
-    { appid: 1874880, name: "Arma Reforger", genre: "tactical", words: ["armareforger", "arma reforger"] },
-    { appid: 1144200, name: "Ready or Not", genre: "tactical", words: ["readyornot", "ready or not"] },
-    { appid: 581320, name: "Insurgency: Sandstorm", genre: "tactical", words: ["insurgencyclient", "insurgency"] },
-    { appid: 686810, name: "Hell Let Loose", genre: "tactical", words: ["hll-win64", "hell let loose"] },
-    { appid: 1517290, name: "Battlefield 2042", genre: "tactical", words: ["bf2042", "battlefield"] },
-    // Hero shooters: ability and voice callouts.
-    { appid: 2357570, name: "Overwatch 2", genre: "hero", words: ["overwatch"] },
-    { appid: 2767030, name: "Marvel Rivals", genre: "hero", words: ["marvel-win64", "marvel rivals"] },
-    { appid: 440, name: "Team Fortress 2", genre: "hero", words: ["tf_linux64", "tf_win64", "team fortress"] },
-    { appid: 553850, name: "HELLDIVERS 2", genre: "hero", words: ["helldivers"] },
+    // Shooters, all one kind for the equalizer: footsteps and positions
+    // first. Competitive ones.
+    { appid: 730, name: "Counter-Strike 2", genre: "shooter", words: ["cs2", "counter-strike"] },
+    { appid: 359550, name: "Rainbow Six Siege", genre: "shooter", words: ["rainbowsix", "rainbow six"] },
+    { appid: 2073850, name: "THE FINALS", genre: "shooter", words: ["the finals"] },
+    { appid: 0, name: "VALORANT", genre: "shooter", words: ["valorant"] },
+    { appid: 2507950, name: "Delta Force", genre: "shooter", words: ["deltaforce", "delta force"] },
+    // Battle royale.
+    { appid: 1172470, name: "Apex Legends", genre: "shooter", words: ["r5apex", "apex legends"] },
+    { appid: 578080, name: "PUBG: BATTLEGROUNDS", genre: "shooter", words: ["tslgame", "pubg"] },
+    { appid: 0, name: "Fortnite", genre: "shooter", words: ["fortniteclient", "fortnite"] },
+    { appid: 0, name: "Call of Duty: Warzone", genre: "shooter", words: ["warzone", "cod.exe"] },
+    // Tactical and milsim.
+    { appid: 0, name: "Escape from Tarkov", genre: "shooter", words: ["escapefromtarkov", "tarkov"] },
+    { appid: 594650, name: "Hunt: Showdown 1896", genre: "shooter", words: ["huntgame", "hunt: showdown", "hunt showdown"] },
+    { appid: 393380, name: "Squad", genre: "shooter", words: ["squadgame"] },
+    { appid: 107410, name: "Arma 3", genre: "shooter", words: ["arma3", "arma 3"] },
+    { appid: 1874880, name: "Arma Reforger", genre: "shooter", words: ["armareforger", "arma reforger"] },
+    { appid: 1144200, name: "Ready or Not", genre: "shooter", words: ["readyornot", "ready or not"] },
+    { appid: 581320, name: "Insurgency: Sandstorm", genre: "shooter", words: ["insurgencyclient", "insurgency"] },
+    { appid: 686810, name: "Hell Let Loose", genre: "shooter", words: ["hll-win64", "hell let loose"] },
+    { appid: 1517290, name: "Battlefield 2042", genre: "shooter", words: ["bf2042", "battlefield"] },
+    // Hero shooters.
+    { appid: 2357570, name: "Overwatch 2", genre: "shooter", words: ["overwatch"] },
+    { appid: 2767030, name: "Marvel Rivals", genre: "shooter", words: ["marvel-win64", "marvel rivals"] },
+    { appid: 440, name: "Team Fortress 2", genre: "shooter", words: ["tf_linux64", "tf_win64", "team fortress"] },
+    { appid: 553850, name: "HELLDIVERS 2", genre: "shooter", words: ["helldivers"] },
     // MOBA.
     { appid: 570, name: "Dota 2", genre: "moba", words: ["dota2", "dota 2"] },
     { appid: 1422450, name: "Deadlock", genre: "moba", words: ["deadlock", "project8"] },

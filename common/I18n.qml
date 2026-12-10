@@ -1043,9 +1043,9 @@ Singleton {
                 ja: "アバター"
             },
             "avatarDesc": {
-                ro: "O imagine pătrată; gol înseamnă ~/.face",
-                en: "A square image; empty means ~/.face",
-                ja: "正方形の画像。空欄なら ~/.face"
+                ro: "O imagine pătrată, și GIF; gol înseamnă ~/.face",
+                en: "A square image, a GIF too; empty means ~/.face",
+                ja: "正方形の画像（GIF可）。空欄なら ~/.face"
             },
             "banner": {
                 ro: "Banner",
@@ -1053,9 +1053,9 @@ Singleton {
                 ja: "バナー"
             },
             "bannerDesc": {
-                ro: "Imaginea din arcul portretului; gol înseamnă un cer de stele",
-                en: "The picture in the portrait arch; empty means a starry sky",
-                ja: "肖像のアーチの画像。空欄なら星空"
+                ro: "Imaginea din arcul portretului, și GIF; gol înseamnă un cer de stele",
+                en: "The picture in the portrait arch, a GIF too; empty means a starry sky",
+                ja: "肖像のアーチの画像（GIF可）。空欄なら星空"
             },
             "generated": {
                 ro: "cer de stele",
@@ -1597,25 +1597,10 @@ Singleton {
                 en: "Remove them",
                 ja: "すべて削除"
             },
-            "eq_competitive": {
-                ro: "Competitiv (pași)",
-                en: "Competitive (footsteps)",
-                ja: "競技（足音）"
-            },
-            "eq_battleRoyale": {
-                ro: "Battle royale",
-                en: "Battle royale",
-                ja: "バトルロイヤル"
-            },
-            "eq_tactical": {
-                ro: "Tactic / milsim",
-                en: "Tactical / milsim",
-                ja: "タクティカル"
-            },
-            "eq_hero": {
-                ro: "Hero shooter",
-                en: "Hero shooter",
-                ja: "ヒーローシューター"
+            "eq_shooter": {
+                ro: "Shootere",
+                en: "Shooters",
+                ja: "シューター"
             },
             "eq_moba": {
                 ro: "MOBA",

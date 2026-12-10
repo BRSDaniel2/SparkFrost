@@ -7,12 +7,16 @@ import "../services"
 // The portrait arch of the game's profile: a tall arch holding the banner
 // (or, without one, a living night sky with a beam of light), two thin
 // concentric frame lines, and the avatar in a gold-ringed circle over its foot.
+// The banner and the avatar can be GIFs or animated WebPs; they move.
 Item {
     id: root
 
     property string bannerUrl: Profile.bannerUrl
     property string avatarUrl: Profile.avatarUrl
     property string name: Profile.name
+    // A GIF or an animated WebP banner or avatar moves while this is true
+    // (the menu or the settings showing it is open).
+    property bool play: true
 
     implicitWidth: 164
     implicitHeight: 214
@@ -63,10 +67,17 @@ Item {
         }
     }
 
+    // Drawn through the arch as a layer, so a moving banner keeps moving.
     Item {
         id: art
         anchors.fill: parent
-        visible: false
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: mask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
 
         Rectangle {
             anchors.fill: parent
@@ -113,22 +124,13 @@ Item {
                 }
             }
         }
-        Image {
+        Art {
             anchors.fill: parent
             visible: root.bannerUrl !== ""
             source: root.bannerUrl
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            sourceSize.width: 400
+            loadHeight: 2 * root.height
+            play: root.play && root.visible
         }
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: art
-        maskEnabled: true
-        maskSource: mask
-        maskThresholdMin: 0.5
-        maskSpreadAtMin: 1.0
     }
     Shape {
         anchors.fill: parent
@@ -163,7 +165,13 @@ Item {
         Item {
             id: face
             anchors.fill: parent
-            visible: false
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: circle
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
 
             Rectangle {
                 anchors.fill: parent
@@ -186,22 +194,13 @@ Item {
                 weight: Font.DemiBold
                 color: Theme.text1
             }
-            Image {
+            Art {
                 anchors.fill: parent
                 visible: root.avatarUrl !== ""
                 source: root.avatarUrl
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                sourceSize.width: 200
+                loadHeight: 2 * avatar.height
+                play: root.play && root.visible
             }
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: face
-            maskEnabled: true
-            maskSource: circle
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
         }
         Rectangle {
             anchors.fill: parent

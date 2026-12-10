@@ -14,6 +14,7 @@ Item {
         x: 14
         y: 12
         scale: 0.86
+        play: ShellState.settingsOpen
         transformOrigin: Item.TopLeft
     }
     Ribbon {

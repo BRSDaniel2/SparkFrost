@@ -142,10 +142,10 @@ Item {
                 }
             }
 
-            WaveSeek {
+            TacetSeek {
                 width: parent.width
                 waveHeight: 26
-                stars: 13
+                bleed: 8
             }
         }
     }

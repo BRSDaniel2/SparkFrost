@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "GameList.js" as List
+import "EqPresets.js" as Presets
 import "../common"
 
 // The game being played, for the equalizer: its name, its kind (a preset
@@ -33,7 +34,7 @@ Singleton {
 
     readonly property string name: root.info.name || root.game?.name || ""
     // Yours if you set one for this game, else the known one.
-    readonly property string genre: Settings.o.gameGenres?.[root.game?.key ?? ""] ?? (root.game?.genre ?? "")
+    readonly property string genre: Presets.current(Settings.o.gameGenres?.[root.game?.key ?? ""] ?? (root.game?.genre ?? ""))
     // A tall picture suits the equalizer's half; the wide ones are fallbacks.
     readonly property string art: root.fileUrl(root.info.capsule || root.info.hero || root.info.header || "")
     readonly property string hero: root.fileUrl(root.info.hero || "")

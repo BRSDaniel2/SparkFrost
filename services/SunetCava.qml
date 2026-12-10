@@ -8,18 +8,19 @@ import Quickshell.Services.Pipewire
 import "SunetBands.js" as Bands
 import "../common"
 
-// The sound the Redare progress bar follows: its own cava, listening to the
-// monitor of the device the shown player plays on (a player can play on the
-// headset while the speakers are the default). It runs only while the
-// Redare page is on screen and the player plays; a pause or closing the
-// panel ends it. Without cava the bar still shows its quiet light, and the
-// log says once why.
+// The sound the music cards' progress lines follow: its own cava,
+// listening to the monitor of the device the shown player plays on (a
+// player can play on the headset while the speakers are the default). It
+// runs only while a line is on screen (the Redare page, the control
+// center's card) and the player plays; a pause or closing the panel ends
+// it. Without cava a line still shows its quiet light, and the log says
+// once why.
 Singleton {
     id: root
 
-    // Bars on screen (use(true) / use(false)).
+    // Lines on screen (use(true) while one shows, use(false) after).
     property int users: 0
-    readonly property bool shown: root.users > 0 && ShellState.openPanel === "media" && ShellState.soundTab === "play"
+    readonly property bool shown: root.users > 0
     readonly property bool wanted: root.shown && Media.playing && !root.missing
 
     // The newest frame's bands, 0..1 with the gains applied; null when none

@@ -58,6 +58,23 @@ function bands(levels, gains) {
     };
 }
 
+// The same bands from any number of levels (the shared feed may not have
+// 16): the first 3/16 are the bass, the next 6/16 the mids, the rest the
+// treble.
+function bandsOf(levels, gains) {
+    var n = levels ? levels.length : 0;
+    if (n === BARS)
+        return bands(levels, gains);
+    if (n < 3)
+        return { bass: 0, mid: 0, treb: 0, rms: 0 };
+    var a = Math.max(1, Math.round(n * 3 / 16)), b = Math.max(a + 1, Math.round(n * 9 / 16));
+    var g = gains || GAINS;
+    var bass = Math.min(1, mean(levels, 0, a - 1) * g.bass);
+    var mid = Math.min(1, mean(levels, a, b - 1) * g.mid);
+    var treb = Math.min(1, mean(levels, b, n - 1) * g.treb);
+    return { bass: bass, mid: mid, treb: treb, rms: 0.45 * bass + 0.35 * mid + 0.2 * treb };
+}
+
 // The reference changes a value by a share each frame at 60 frames a
 // second. For a frame of dt seconds this is the share that moves it the
 // same in the same time, so a 240 Hz screen looks as the reference does.

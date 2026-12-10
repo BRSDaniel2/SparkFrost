@@ -22,10 +22,7 @@ e curba ta.
 
 | Presetare | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | De ce |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Competitiv (pași) | −6 | −4 | −3 | −3 | 0 | 0 | +4 | +4 | 0 | 0 | Mediana celor cinci curbe numerice găsite: bas tăiat, 2–4 kHz ridicat. |
-| Battle royale | −8 | −6 | −3 | −1 | 0 | 0 | +3 | +4 | +1 | −1 | Cea mai adâncă tăiere de bas, împotriva exploziilor și vehiculelor. |
-| Tactic / milsim | −3 | −2 | 0 | 0 | 0 | +1 | +3 | +3 | +1 | 0 | Bas mai blând: pașii pe lemn și prin pereți sunt joși. |
-| Hero shooter | −2 | −1 | 0 | 0 | 0 | +1 | +2 | +2 | 0 | 0 | Ghidurile spun „fără bas greu, procesare minimă”. |
+| Shootere | −5 | −3 | −2 | −1 | 0 | +1 | +3 | +4 | +1 | 0 | O singură curbă pentru toate shooterele (competitive, battle royale, tactice, hero): mediana pe fiecare bandă a celor patru curbe de mai jos, rotunjită. Bas tăiat împotriva exploziilor și vehiculelor, 2–4 kHz ridicat pentru pași. |
 | MOBA | −2 | −1 | −1 | 0 | 0 | +1 | +2 | +2 | 0 | 0 | Bas ușor tăiat, claritate la 1–4 kHz pentru anunțuri. |
 | RPG / lume deschisă | +3 | +3 | +2 | +1 | 0 | 0 | 0 | +1 | +2 | +1 | V blând pentru imersiune; mijlocul rămâne pentru dialog. |
 | Curse | 0 | 0 | 0 | 0 | 0 | +1 | +2 | +1 | 0 | 0 | Mixajul din joc primează; turația motorului (200–600 Hz) nu se taie. |
@@ -37,10 +34,23 @@ e curba ta.
 | Supraviețuire | −3 | −2 | −1 | 0 | 0 | +1 | +3 | +3 | +1 | 0 | Pași și ambient, ca la shooterele PvP, dar mai blând. |
 | Voce / chat | −6 | −4 | −2 | −1 | 0 | +1 | +3 | +2 | 0 | 0 | Imită un filtru trece-sus; prezență la 2 kHz, nimic peste 5 kHz. |
 
+Shooterele aveau la început patru curbe, foarte apropiate între ele; au rămas
+una singură. Cele patru de pornire, din care s-a făcut mediana:
+
+| Curba de pornire | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | De ce |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Competitiv (pași) | −6 | −4 | −3 | −3 | 0 | 0 | +4 | +4 | 0 | 0 | Mediana celor cinci curbe numerice găsite: bas tăiat, 2–4 kHz ridicat. |
+| Battle royale | −8 | −6 | −3 | −1 | 0 | 0 | +3 | +4 | +1 | −1 | Cea mai adâncă tăiere de bas, împotriva exploziilor și vehiculelor. |
+| Tactic / milsim | −3 | −2 | 0 | 0 | 0 | +1 | +3 | +3 | +1 | 0 | Bas mai blând: pașii pe lemn și prin pereți sunt joși. |
+| Hero shooter | −2 | −1 | 0 | 0 | 0 | +1 | +2 | +2 | 0 | 0 | Ghidurile spun „fără bas greu, procesare minimă”. |
+
+O presetare salvată pe una dintre cele patru devine „Shootere” la prima
+pornire. Dacă vrei înapoi una dintre curbele vechi, pune-o în „Personalizat”.
+
 ## Rezerva împotriva distorsiunii (pre-amp)
 
 Înaintea benzilor e o atenuare egală cu cea mai mare creștere (de exemplu
-−4 dB la Competitiv). Astfel, sunetele tari, ca împușcăturile, nu distorsionează
+−4 dB la Shootere). Astfel, sunetele tari, ca împușcăturile, nu distorsionează
 când ridici pașii. Sursele recomandă cel puțin minus cea mai mare creștere, plus
 ~1 dB când două benzi vecine sunt ridicate. Valoarea apare în pagină ca
 „Rezervă”.
