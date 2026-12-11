@@ -8,10 +8,12 @@ import "../services/EqPresets.js" as Presets
 
 // The equalizer page of the sound panel, laid out as a menu in the game: on
 // the left the picture of what is running (the game, else the music), on the
-// right the response as a gold curve through the ten bands and the ten bands
-// as star sliders (double-click returns one to zero), which move to a picked
-// preset as a wave, and the presets: music, games (the one that suits the
-// game in front is marked, never applied by itself) and, last, your own.
+// right the response as a gold curve, what the ten bands do together as you
+// hear it (neighbours add up, so it is not the line through the sliders),
+// from the sub-bass to the air; the ten bands as star sliders (double-click
+// returns one to zero), which move to a picked preset as a wave; and the
+// presets: music, games (the one that suits the game in front is marked,
+// never applied by itself) and, last, your own.
 Item {
     id: root
 
@@ -153,10 +155,11 @@ Item {
                     Txt {
                         visible: Eq.preampDb < 0
                         width: parent.width
-                        text: I18n.t("headroom") + " " + Eq.preampDb.toFixed(1).replace("-", "−") + " dB"
+                        text: I18n.t("headroom") + " " + Eq.preampDb.toFixed(1).replace("-", "−") + " dB · " + I18n.t("equalLoud")
                         mono: true
                         font.pixelSize: 10
                         color: Theme.gold
+                        elide: Text.ElideRight
                     }
                 }
                 Pill {
@@ -213,25 +216,39 @@ Item {
                 }
 
                 readonly property real zeroY: height / 2
+                // Octaves across the box: band i at (i + 0.5) tenths, so
+                // the left edge is about 22 Hz and the right one 22 kHz.
                 function px(i) {
                     return (i + 0.5) * width / 10;
                 }
-                function py(g) {
-                    return curveBox.zeroY - g / 12 * (curveBox.height / 2 - 6);
+                function freqAt(bands) {
+                    return 31.25 * Math.pow(2, bands);
                 }
+                function py(g) {
+                    return Math.max(2, Math.min(curveBox.height - 2, curveBox.zeroY - g / 12 * (curveBox.height / 2 - 6)));
+                }
+                // The response on 48 points across the box, and at the ten
+                // band centres for the diamonds.
+                readonly property int samples: 48
+                readonly property var grid: {
+                    const f = [];
+                    for (let j = 0; j < curveBox.samples; j++)
+                        f.push(curveBox.freqAt(10 * j / (curveBox.samples - 1) - 0.5));
+                    return f;
+                }
+                readonly property var heard: Presets.responseDb(root.shownG, curveBox.grid)
+                readonly property var knots: Presets.responseDb(root.shownG, Presets.frequencies)
                 readonly property string line: {
-                    const g = root.shownG;
-                    const pts = [];
-                    for (let i = 0; i < 10; i++)
-                        pts.push([curveBox.px(i), curveBox.py(g[i] ?? 0)]);
-                    let d = `M 0 ${pts[0][1]} L ${pts[0][0]} ${pts[0][1]}`;
-                    for (let i = 0; i < 9; i++) {
-                        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(9, i + 2)];
+                    const n = curveBox.samples, pts = [];
+                    for (let j = 0; j < n; j++)
+                        pts.push([j * curveBox.width / (n - 1), curveBox.py(curveBox.heard[j] ?? 0)]);
+                    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+                    for (let i = 0; i < n - 1; i++) {
+                        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
                         const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
                         const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
                         d += ` C ${c1x} ${c1y} ${c2x} ${c2y} ${p2[0]} ${p2[1]}`;
                     }
-                    d += ` L ${curveBox.width} ${pts[9][1]}`;
                     return d;
                 }
 
@@ -286,7 +303,7 @@ Item {
                         required property int index
                         readonly property bool hot: bands.count > knot.index && (bands.itemAt(knot.index)?.hot ?? false)
                         x: curveBox.px(knot.index) - width / 2
-                        y: curveBox.py(root.shownG[knot.index] ?? 0) - height / 2
+                        y: curveBox.py(curveBox.knots[knot.index] ?? 0) - height / 2
                         width: 7
                         height: 7
                         rotation: 45
@@ -303,14 +320,10 @@ Item {
                     }
                 }
 
-                // The star ahead of the wave.
+                // The star ahead of the wave, riding the curve.
                 Star {
                     readonly property real at: root.front
-                    readonly property int i0: Math.min(8, Math.floor(at))
-                    readonly property real g: {
-                        const a = root.shownG[i0] ?? 0, b = root.shownG[i0 + 1] ?? 0, t = at - i0;
-                        return a + (b - a) * t;
-                    }
+                    readonly property real g: root.frontLight > 0.01 ? Presets.responseDb(root.shownG, [curveBox.freqAt(at)])[0] : 0
                     x: (at + 0.5) * curveBox.width / 10 - width / 2
                     y: curveBox.py(g) - height / 2
                     size: 16
@@ -321,11 +334,43 @@ Item {
                     visible: opacity > 0.01
                 }
 
+                // The two ends of what you hear.
+                Txt {
+                    anchors.left: parent.left
+                    anchors.bottom: parent.bottom
+                    text: I18n.t("eqSubBass")
+                    mono: true
+                    font.pixelSize: 9
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: 1
+                    color: Theme.text3
+                }
+                Txt {
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    text: I18n.t("eqAir")
+                    mono: true
+                    font.pixelSize: 9
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: 1
+                    color: Theme.text3
+                }
+
                 Sheen {
                     id: curveSheen
                     color: Qt.rgba(1, 0.95, 0.75, 0.18)
                 }
             }
+        }
+
+        // A curve of your own that lifts 2–5 kHz too far.
+        Txt {
+            visible: Eq.harsh
+            width: col.width
+            wrapMode: Text.Wrap
+            text: I18n.t("eqHarsh")
+            color: Theme.gold
+            font.pixelSize: 11
         }
 
         // ── The bands

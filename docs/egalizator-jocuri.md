@@ -1,65 +1,173 @@
-# Egalizatorul pentru jocuri
+# Egalizatorul
 
-Presetările pentru jocuri din `services/EqPresets.js`, de ce arată așa și de
-unde vin. Egalizatorul are 10 benzi (31, 63, 125, 250, 500, 1k, 2k, 4k, 8k,
-16k Hz). Nimic nu se aplică singur: SparkFrost recunoaște jocul din față și
-doar marchează presetarea potrivită („Recomandat”), iar „Personalizat”, ultima,
-e curba ta.
+Presetările din `services/EqPresets.js`, de ce arată așa, cum se aud când apeși
+pe ele și de unde vin. Egalizatorul are 10 benzi (31, 63, 125, 250, 500, 1k,
+2k, 4k, 8k, 16k Hz). Nimic nu se aplică singur: SparkFrost recunoaște jocul din
+față și doar marchează presetarea potrivită („Recomandat”), iar
+„Personalizat”, ultima, e curba ta.
+
+## Ce auzi e suma benzilor, nu glisoarele
+
+Benzile se suprapun: cele din mijloc au Q 1,0, iar rafturile de la capete
+(31 Hz și 16 kHz) Q 0,7. Două benzi vecine ridicate cu +4 dB dau aproape
++5 dB între ele, iar raftul de 31 Hz își pune creșterea întreagă sub 31 Hz.
+De aceea curba aurie din pagină nu mai e linia prin glisoare: e suma celor zece
+filtre, calculată cu aceleași formule ca PipeWire (`biquad.c`), de la
+**sub-bas** (~22 Hz, capătul din stânga) la **aer** (~22 kHz, în dreapta).
+Romburile stau pe curbă, la centrul fiecărei benzi. Presetările de mai jos sunt
+gândite pe această sumă.
 
 ## Ce se aude unde
 
 - **Pași:** „bufnitura” călcâiului stă pe la 100–500 Hz, iar detaliile care
   spun de unde vin pașii stau pe la 2–8 kHz. Urechea e cea mai sensibilă la
   2–5 kHz, iar sub ~80 Hz nu există indicii de direcție. De aceea tăierea
-  benzilor de 31/63 Hz nu costă nimic la poziționare.
-- **Împușcături:** detunătura stă pe la 250 Hz, pocnetul glonțului pe la 6 kHz.
-  Exploziile și vehiculele umplu basul și maschează în sus restul sunetelor,
-  ceea ce justifică tăierea basului în jocurile competitive.
+  sub-basului nu costă nimic la poziționare.
+- **Împușcături și explozii:** detunătura stă pe la 250 Hz, pocnetul glonțului
+  pe la 6 kHz. Exploziile și vehiculele umplu sub-basul și maschează în sus
+  restul sunetelor.
+- **Sus și jos:** crestătura urechii externe care spune dacă un sunet vine de
+  sus sau de jos stă în jur de 8 kHz.
 - **Voce:** cea mai importantă bandă pentru înțelegere e 2 kHz (1–4 kHz în
   general). Sibilanța stă la 5–10 kHz, deci acolo nu se ridică.
 
-## Presetările (dB)
+## Presetările de muzică (dB)
 
-| Presetare | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | De ce |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Shootere | −5 | −3 | −2 | −1 | 0 | +1 | +3 | +4 | +1 | 0 | O singură curbă pentru toate shooterele (competitive, battle royale, tactice, hero): mediana pe fiecare bandă a celor patru curbe de mai jos, rotunjită. Bas tăiat împotriva exploziilor și vehiculelor, 2–4 kHz ridicat pentru pași. |
-| MOBA | −2 | −1 | −1 | 0 | 0 | +1 | +2 | +2 | 0 | 0 | Bas ușor tăiat, claritate la 1–4 kHz pentru anunțuri. |
-| RPG / lume deschisă | +3 | +3 | +2 | +1 | 0 | 0 | 0 | +1 | +2 | +1 | V blând pentru imersiune; mijlocul rămâne pentru dialog. |
-| Curse | 0 | 0 | 0 | 0 | 0 | +1 | +2 | +1 | 0 | 0 | Mixajul din joc primează; turația motorului (200–600 Hz) nu se taie. |
-| Horror | +1 | +1 | 0 | 0 | 0 | +1 | +2 | +2 | +1 | 0 | Medii și înalte puțin ridicate; nu creșteri mari. |
-| Luptă | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Neutru: indiciile sonore sunt desenate pentru sincronizare. |
-| Ritm | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Plat, fără „îmbunătățiri”; calibrezi întârzierea din joc. |
-| MMO | +1 | +1 | 0 | 0 | 0 | +1 | +1 | +1 | 0 | −1 | Sesiuni lungi: fără înalte stridente. |
-| Strategie | −2 | −1 | −1 | 0 | 0 | +1 | +2 | +1 | 0 | 0 | Claritate pentru anunțurile unităților. |
-| Supraviețuire | −3 | −2 | −1 | 0 | 0 | +1 | +3 | +3 | +1 | 0 | Pași și ambient, ca la shooterele PvP, dar mai blând. |
-| Voce / chat | −6 | −4 | −2 | −1 | 0 | +1 | +3 | +2 | 0 | 0 | Imită un filtru trece-sus; prezență la 2 kHz, nimic peste 5 kHz. |
+Formele urmează presetările Apple Music (aceleași zece frecvențe), dar
+moderate: niciun studiu nu dă decibeli preferați pe gen, deci presetările de
+gen sunt convenții care trebuie să fie mici, distincte și cinstite față de
+curba reală. Mărimea basului vine din studiile Harman: 64% dintre ascultători
+preferă ținta Harman, 15% vor 4–6 dB mai mult bas, 21% vor 2 dB mai puțin.
 
-Shooterele aveau la început patru curbe, foarte apropiate între ele; au rămas
-una singură. Cele patru de pornire, din care s-a făcut mediana:
+| Presetare | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | Vârful sumei | Cum sună |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Plat | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Transparent: un filtru la 0 dB e identitate exactă. |
+| Bas | +4 | +4,5 | +2 | +0,5 | 0 | 0 | 0 | 0 | 0 | 0 | +5,4 dB la 64 Hz | Greutate clară sub 100 Hz, vocile nu se îngroașă. |
+| Înalte | 0 | 0 | 0 | 0 | 0 | 0 | +0,5 | +1,5 | +3,5 | +5 | +4,8 dB la 20 kHz | Aer și detaliu, fără asprimea de la 2–4 kHz. |
+| Voce | −2 | −2 | −1 | 0 | +0,5 | +2 | +2,5 | +1,5 | 0 | −0,5 | +3,6 dB la 1,9 kHz | Vocea în față, fără ton nazal și fără „s”-uri ascuțite. |
+| Pop | −0,5 | +1 | +1 | +0,5 | +1 | +2,5 | +2,5 | +1 | 0 | 0 | +3,7 dB la 1,1 kHz | Mijloc înainte, cu „punch” la 63–125 Hz. |
+| Rock | +3 | +3,5 | +2 | −0,5 | −1,5 | −0,5 | +1 | +2 | +3 | +3 | +4,3 dB la 65 Hz | „V” energic: tobă, chitară care mușcă la 4 kHz, cinele. |
+| Jazz | +2 | +2,5 | +2 | +1 | −0,5 | −1 | 0 | +1 | +2 | +2,5 | +3,3 dB la 68 Hz | Contrabas cald, mijloc relaxat, aer pe ride. |
+| Clasică | +3 | +2,5 | +1 | 0 | 0 | −1 | −1 | −0,5 | +0,5 | +1,5 | +3,0 dB sub 63 Hz | Plin jos, moale sus; bun la volum mic. |
 
-| Curba de pornire | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | De ce |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Competitiv (pași) | −6 | −4 | −3 | −3 | 0 | 0 | +4 | +4 | 0 | 0 | Mediana celor cinci curbe numerice găsite: bas tăiat, 2–4 kHz ridicat. |
-| Battle royale | −8 | −6 | −3 | −1 | 0 | 0 | +3 | +4 | +1 | −1 | Cea mai adâncă tăiere de bas, împotriva exploziilor și vehiculelor. |
-| Tactic / milsim | −3 | −2 | 0 | 0 | 0 | +1 | +3 | +3 | +1 | 0 | Bas mai blând: pașii pe lemn și prin pereți sunt joși. |
-| Hero shooter | −2 | −1 | 0 | 0 | 0 | +1 | +2 | +2 | 0 | 0 | Ghidurile spun „fără bas greu, procesare minimă”. |
+## Presetările pentru jocuri (dB)
 
-O presetare salvată pe una dintre cele patru devine „Shootere” la prima
-pornire. Dacă vrei înapoi una dintre curbele vechi, pune-o în „Personalizat”.
+Cea mai mare bibliotecă de presetări cu numere (SteelSeries Sonar, 331 de
+presetări de joc) arată că aproape toate împart aceeași „curbă a casei” și că
+genurile diferă de ea cu doar ±1–2 dB. Jocurile sunt mixate pe monitoare
+calibrate și normalizate la −24 LUFS, deci un egalizator de ascultare trebuie să
+facă o corecție mică și largă, după ce ai ales modul de ieșire din joc
+(Headphones, Night, HRTF).
 
-## Rezerva împotriva distorsiunii (pre-amp)
+| Presetare | 31 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | 16k | Vârful sumei | De ce |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Shootere | −8 | −3 | −1 | 0 | 0 | +0,5 | +2 | +3 | +2 | 0 | +4,1 dB la 3,9 kHz | Sub-basul tăiat contra exploziilor; corpul pașilor păstrat la 250 Hz; prezența împărțită pe 2 și 4 kHz; 8 kHz ridicat pentru sus/jos. |
+| MOBA | 0 | +1 | 0 | −1 | −0,5 | 0 | +1 | +1,5 | +2,5 | +2 | +3,0 dB la 7,7 kHz | Detaliu și aer, puțină greutate, 250 Hz curățat; nimeni nu taie basul la MOBA. |
+| RPG / lume deschisă | +3 | +3 | +2 | +1 | 0 | 0 | 0 | +1 | +2 | +1 | +3,9 dB la 66 Hz | „V” blând pentru imersiune; mijlocul rămâne pentru dialog. |
+| Curse | −1 | 0 | +1 | +1,5 | +1 | +1,5 | +1 | +1 | +0,5 | 0 | +2,3 dB la 1 kHz | Motorul (zeci–sute de Hz) și scârțâitul cauciucurilor (0,5–1,5 kHz). |
+| Horror | +1 | +2 | +1 | 0 | 0 | +1 | +2 | +2 | +1,5 | 0 | +3,1 dB la 3,8 kHz | Pași, șoapte și scârțâituri ușor ridicate; zumzetul de fond rămâne. |
+| Luptă | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Neutru: indiciile sonore sunt desenate pentru sincronizare. |
+| Ritm | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | Plat, fără „îmbunătățiri”; calibrezi întârzierea din joc. |
+| MMO | +1 | +2 | +0,5 | −1 | 0 | 0 | +0,5 | +1 | +1 | 0 | +2,1 dB la 63 Hz | Cea mai mică curbă, pentru sesiuni lungi: căldură ușoară, fără „noroi” la 250 Hz. |
+| Strategie | 0 | +1 | 0 | −1 | 0 | +0,5 | +1,5 | +1,5 | +1 | 0 | +2,2 dB la 3,8 kHz | Claritatea replicilor unităților la 2–4 kHz; basul nu se taie. |
+| Supraviețuire | −4 | −2 | −0,5 | +0,5 | +1 | +0,5 | +1,5 | +2 | +2 | +0,5 | +3,0 dB la 4 kHz | Un shooter mai blând: vântul tăiat jos, pașii pe lemn și metal la 500 Hz. |
+| Voce / chat | −12 | −4 | −2 | −1 | 0 | +1 | +3 | +3 | +1 | 0 | +4,3 dB la 2,2 kHz | Imită un filtru trece-sus (−10 dB la 20 Hz); consoanele la 2–4 kHz, sibilanța lăsată în pace. |
 
-Înaintea benzilor e o atenuare egală cu cea mai mare creștere (de exemplu
-−4 dB la Shootere). Astfel, sunetele tari, ca împușcăturile, nu distorsionează
-când ridici pașii. Sursele recomandă cel puțin minus cea mai mare creștere, plus
-~1 dB când două benzi vecine sunt ridicate. Valoarea apare în pagină ca
-„Rezervă”.
+Shooterele aveau la început patru curbe (competitiv, battle royale, tactic,
+hero). Diferențele dintre ele stau aproape numai sub 80 Hz, unde urechea nu mai
+judecă direcția, așa că au rămas una singură. O presetare salvată pe una dintre
+cele patru devine „Shootere” la prima pornire.
+
+## Rezerva (pre-amp): butoanele sună la fel de tare
+
+Înaintea benzilor e o atenuare, cu două roluri. Primul: nimic să nu
+distorsioneze. Pentru că benzile se adună, contează vârful sumei, nu cel mai
+mare glisor (regula AutoEq și Equalizer APO). Al doilea: o presetare să schimbe
+culoarea sunetului, nu volumul. Diferențe de ~0,5 dB se aud deja, așa că o
+rezervă care variază de la o presetare la alta transformă fiecare apăsare într-o
+schimbare de volum. Regula este:
+
+**pre-amp = −max(6 + ΔLUFS; vârful sumei + 0,5)**, rotunjit în jos la 0,5 dB.
+
+Rezerva e de 6 dB pentru toate presetările, inclusiv Plat. ΔLUFS e cât de mult
+mai tare face curba un zgomot roz, ponderat ca în LUFS (filtrul K din
+ITU BS.1770). Rezultatul: toate presetările ajung la 0…−0,4 LU de Plat și au cel
+puțin 1,5 dB între vârful sumei și zero. Pentru „Personalizat” valoarea se
+calculează pe loc, la fiecare bară mutată, și apare în pagină ca „Rezervă …
+· tărie egală”.
+
+| Presetare | Pre-amp | Presetare | Pre-amp |
+| --- | --- | --- | --- |
+| Plat, Luptă, Ritm | −6,0 dB | Shootere | −8,0 dB |
+| Bas | −7,0 dB | MOBA | −7,5 dB |
+| Înalte | −8,0 dB | RPG / lume deschisă | −7,5 dB |
+| Voce | −7,5 dB | Curse | −7,5 dB |
+| Pop | −8,0 dB | Horror | −8,0 dB |
+| Rock | −8,5 dB | MMO | −7,0 dB |
+| Jazz | −7,5 dB | Strategie | −7,5 dB |
+| Clasică | −6,5 dB | Supraviețuire | −8,0 dB |
+| | | Voce / chat | −8,0 dB |
+
+Prețul: cu egalizatorul pornit, la volum 100% ieșirea e cu 6–8,5 dB mai încetă
+decât fără el. Ridică volumul. Pe boxe cu amplificator propriu nu contează, iar
+pentru auz e mai degrabă un câștig.
+
+## Cum se aude o schimbare
+
+În PipeWire, un filtru își golește memoria de fiecare dată când i se schimbă
+câștigul. Asta e clicul: un filtru care avea +6 dB „în memorie” uită brusc, iar
+tranzitoriul sună zeci de milisecunde. Mai multe actualizări mici înseamnă mai
+multe clicuri, nu mai puține. De aceea alunecarea veche (pași de 0,75 dB la
+20 ms) era varianta cea mai proastă.
+
+Acum egalizatorul ține două lanțuri întregi de zece filtre, unul lângă altul,
+fiecare cu nivelul lui, și o schimbare nu atinge niciodată lanțul pe care îl
+auzi:
+
+1. Lanțul tăcut primește noile câștiguri dintr-o singură comandă.
+2. Timp de 100 ms se „liniștește” (raftul de 31 Hz sună cam 60 ms).
+3. Nivelurile celor două lanțuri se încrucișează. Nivelul nu sare nici el: e un
+   semnal netezit eșantion cu eșantion de două filtre de un pol (8 ms fiecare),
+   deci trecerea e un „S” moale de ~50 ms.
+
+Un buton schimbă timbrul în ~0,15 s, fără clic și fără salt de volum, iar barele
+din pagină se mișcă separat, ca animație. Ajung la sunet cel mult ~4 schimbări
+pe secundă: o bară trasă cu mouse-ul se aude cât o miști, iar ultima ei poziție
+se aude mereu.
+
+Măsurat în PipeWire 1.0.5 și 1.6.12, cu un ton de 63 Hz la −6 dBFS. Artefactul e
+energia de peste 4× frecvența tonului, care într-un filtru liniar nu există:
+
+| Cum se schimbă | Artefact la 63 Hz | Artefact la 1 kHz |
+| --- | --- | --- |
+| Alunecarea veche | −16…−27 dBFS | −25…−44 dBFS |
+| O singură comandă | −18…−31 dBFS | — |
+| Două lanțuri, nivel netezit (acum) | −71…−83 dBFS | −125…−142 dBFS |
+
+Nivelurile măsurate ale tonului pe fiecare presetare se potrivesc cu curba
+calculată în cod la 0,1 dB.
+
+Nodul `ramp` din PipeWire ar fi fost unealta firească, dar în versiunile
+publicate (cel puțin până la 1.6.12) își limitează toate setările la zero și dă
+doar liniște. Lanțurile folosesc numai noduri pe care le are orice PipeWire de
+la 1.0 încoace (`copy`, `linear`, `bq_raw`, `mult`, `mixer`). Un PipeWire care
+totuși nu le poate încărca primește lanțul simplu, unde o schimbare e o singură
+comandă.
 
 ## Atenție la auz
 
-Creșterile la 2–5 kHz fac sunetul să pară mai tare și obosesc mai repede.
-Ghidurile OMS/ITU (H.870) pentru ascultare sigură cer să ții volumul jos în
-sesiunile lungi. O curbă care scoate pașii în față nu e un motiv să dai mai tare.
+Standardul OMS–UIT pentru ascultare sigură (H.870) socotește o doză
+săptămânală: 80 dB(A) timp de 40 de ore pe săptămână pentru adulți. Ponderea A
+numără aproape integral banda de 2–4 kHz și aproape deloc basul. Pe zgomot roz,
++6 dB la 3 kHz cresc nivelul ponderat A cu 2,8 dB, adică la același volum timpul
+săptămânal permis scade la jumătate. +6 dB pe un raft de bas îl schimbă cu
+0,02 dB. Cu rezerva de mai sus, presetările rămân între −1,2 și +0,9 dB(A) față de
+Plat, deci aproape neutre ca doză.
+
+La „Personalizat”, pagina te avertizează când curba reală trece de +4 dB la
+2–5 kHz, unde urechea e cea mai sensibilă. Pragul e o deducție din sensibilitate
+și doză, nu un prag măsurat. O curbă care scoate pașii în față nu e un motiv să
+dai mai tare.
 
 ## Ce nu poate face un egalizator
 
@@ -67,22 +175,33 @@ Ploaia, muzica, vocile și pocnetul gloanțelor împart aceleași benzi cu pași
 (1–8 kHz). Pentru ele, Mixajul (volum pe program) sau setările din joc (CS2
 „Crisp”, Focused Mix în Apex, Night Mode în R6) sunt unealta potrivită.
 Ghidurile cer un singur spațializator (cel din joc), nu și surround virtual
-peste el.
+peste el. Egalizatorul din firmware-ul căștilor trebuie lăsat pe Flat: lucrează
+după lanțul PC-ului, unde rezerva nu-l mai protejează.
 
 ## Surse principale
 
-- Curbe pentru pași: [Centerpoint](https://centerpointgaming.com/best-eq-settings-footsteps.html),
+- Filtrele și aplicarea schimbărilor în PipeWire:
+  [biquad.c](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/master/spa/plugins/audioconvert/biquad.c),
+  [filter-graph.c](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/master/spa/plugins/filter-graph/filter-graph.c),
+  [plugin_builtin.c](https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/master/spa/plugins/filter-graph/plugin_builtin.c);
+  filtre care variază în timp: [Wishnick, DAFx-14](https://www.dafx14.fau.de/papers/dafx14_aaron_wishnick_time_varying_filters_for_.pdf).
+- Rezerva: [AutoEq peq.py](https://github.com/jaakkopasanen/AutoEq/blob/master/autoeq/peq.py),
+  [Equalizer APO](https://sourceforge.net/p/equalizerapo/wiki/Configuration%20reference/);
+  tăria: [ITU BS.1770](https://www.itu.int/rec/R-REC-BS.1770), [EBU R128](https://tech.ebu.ch/docs/r/r128v4_0.pdf).
+- Presetări de muzică: [luxtunes (valorile Apple Music)](https://raw.githubusercontent.com/metric-ambient/luxtunes/main/src/luxtunes/core/equalizer.py),
+  [AOSP](https://android.googlesource.com/platform/frameworks/av/+/refs/heads/main/media/libeffects/lvm/wrapper/Bundle/EffectBundle.h);
+  preferințe: [Acoustics Today (Harman)](https://acousticstoday.org/issues/2022AT/Spring2022/files/basic-html/page63.html).
+- Presetări de joc: [Arctis Sound Manager (presetările Sonar)](https://github.com/loteran/Arctis-Sound-Manager/tree/main/src/arctis_sound_manager/gui/presets),
+  [GANG IESD](https://www.audiogang.org/wp-content/uploads/2015/04/IESD-Mix-Ref-Levels-v03.02.pdf),
+  [Centerpoint](https://centerpointgaming.com/best-eq-settings-footsteps.html),
   [csdb.gg](https://csdb.gg/guides/audio-guide/),
-  [Joltfly](https://joltfly.com/best-eq-settings-for-footsteps-dominate-competitive-games/),
-  [EveZone (Tarkov)](https://evezone.evetech.co.za/deep-dives/best-audio-settings-tarkov-compressor-eq/),
-  [EA – Apex](https://forums.ea.com/discussions/apex-legends-general-discussion-en/improve-in-game-sounds---how-to/5676306).
-- Echilibrul joc/voce și presetări pe genuri: [SteelSeries](https://steelseries.com/blog/best-eq-settings-for-gaming),
-  [SteelSeries – echilibru](https://steelseries.com/blog/gaming-audio-balance-guide).
-- Sim racing: [Fanatec](https://fanatec.com/explorer/games/gaming-tips/best-audio-setups-for-sim-racing-headphones-vs-speakers).
-- Ritm: [osu! – offset](https://osu.ppy.sh/wiki/en/Client/Options/Offset_Wizard).
-- Voce: [iZotope](https://izotope.com/community/blog/how-to-eq-vocals).
-- Ascultare sigură: [ITU-T H.871](https://itu.int/net4/wsis/forum/2020/Files/View/DOC/e5521ec2ecc1ea119127d067e5f879f3/t-rec-h.871-201907-ipdf-e.pdf).
+  [SteelSeries – horror](https://steelseries.com/blog/horror-games-setup),
+  [Fanatec](https://fanatec.com/explorer/games/gaming-tips/best-audio-setups-for-sim-racing-headphones-vs-speakers),
+  [osu! – offset](https://osu.ppy.sh/wiki/en/Client/Options/Offset_Wizard).
+- Ascultare sigură: [OMS–UIT H.870](https://itu.int/en/ITU-D/Digital-Inclusion/Documents/Safe_listening_standard.pdf),
+  [OMS](https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening).
 
 Nicio sursă oficială (Riot, Valve, DICE) nu publică valori de egalizare.
-Curbele de mai sus sunt o sinteză a ghidurilor și a datelor de acustică,
-gândite ca punct de plecare. „Personalizat” e acolo ca să le ajustezi.
+Curbele de mai sus sunt o sinteză a ghidurilor, a presetărilor producătorilor și
+a datelor de acustică, gândite ca punct de plecare. „Personalizat” e acolo ca să
+le ajustezi.

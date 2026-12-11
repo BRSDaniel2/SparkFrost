@@ -1756,6 +1756,26 @@ Singleton {
                 ro: "Rezervă",
                 en: "Headroom",
                 ja: "ヘッドルーム"
+            },
+            "equalLoud": {
+                ro: "tărie egală",
+                en: "equal loudness",
+                ja: "音量そろえ"
+            },
+            "eqSubBass": {
+                ro: "sub-bas",
+                en: "sub-bass",
+                ja: "サブベース"
+            },
+            "eqAir": {
+                ro: "aer",
+                en: "air",
+                ja: "エア"
+            },
+            "eqHarsh": {
+                ro: "Peste +4 dB la 2–5 kHz, unde urechea e cea mai sensibilă: ai grijă la volum",
+                en: "Over +4 dB at 2–5 kHz, where the ear is most sensitive: mind the volume",
+                ja: "2–5 kHz が +4 dB を超えています。耳が最も敏感な帯域なので音量に注意"
             }
         })
 }

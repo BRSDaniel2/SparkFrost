@@ -15,10 +15,27 @@ import "../common"
 // the old output. The EQ's node and the default output go through
 // Quickshell's PipeWire binding, so no command output is parsed.
 //
-// A pre-amp in front of the bands takes away as much as the largest boost,
-// so lifting the footsteps never makes a gunshot clip. "custom" is your own
-// curve: moving a band starts it from what you hear, and it stays yours when
-// you try other presets.
+// The pre-amp (Presets.preampDb) gives every curve the same loudness and
+// keeps the peak of the bands' sum from clipping, so a preset changes the
+// colour of the sound, not its volume. "custom" is your own curve: moving a
+// band starts it from what you hear, and it stays yours when you try other
+// presets.
+//
+// How a change is heard. A PipeWire filter forgets what it was ringing with
+// whenever its gain changes, and that is the click; more, smaller steps only
+// click more often. So the EQ runs two whole chains side by side, each
+// behind its own level, and a change never touches the one you hear: the
+// silent chain takes the new gains in one command, rings in for 100 ms, then
+// the two levels cross. A level is not a step either: it is made a signal
+// and smoothed sample by sample (two one-pole filters, 8 ms each), so the
+// crossing is a soft S of about 50 ms and nothing clicks. These are nodes
+// every PipeWire since 1.0 has (PipeWire's own `ramp` node cannot be used:
+// in its releases up to 1.6.12 at least it clamps all its settings to zero);
+// one that cannot load them gets the plain chain, where a change is one
+// command as it is. Either
+// way at most about four changes a second reach the sound (a band being
+// dragged is heard as it moves, its last place always), and the bars on the
+// page move on their own time.
 Singleton {
     id: root
 
@@ -30,6 +47,15 @@ Singleton {
     readonly property string sinkName: "effect_input.sparkfrost_eq"
     readonly property var node: root.running ? (Pipewire.nodes.values.find(n => n.name === root.sinkName) ?? null) : null
     readonly property int nodeId: root.node?.id ?? -1
+
+    // The crossing graph failed to load once: the plain chain from then on.
+    // `crossing` is what the running filter was built with.
+    property bool plain: false
+    property bool crossing: false
+    readonly property int settleMs: 100
+    readonly property int crossMs: 150
+    // The smoothing of a level: two one-pole filters of 8 ms (at 48 kHz).
+    readonly property real pole: Math.exp(-1 / (0.008 * 48000))
 
     function sinkNamed(name) {
         return Pipewire.nodes.values.find(n => n.name === name && n.isSink && !n.isStream) ?? null;
@@ -86,27 +112,69 @@ Singleton {
             Settings.o.eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     }
 
-    readonly property real preampDb: Presets.preampDb(Settings.o.eqGains)
-    function preampLinear() {
-        return Math.pow(10, root.preampDb / 20);
+    // The curve as heard: its peak, loudness and 2–5 kHz height, and the
+    // pre-amp that follows from them.
+    readonly property var shape: Presets.analyse(Settings.o.eqGains)
+    readonly property real preampDb: Presets.preampFrom(root.shape)
+    readonly property bool harsh: Settings.o.eqPreset === "custom" && root.shape.presence > Presets.presenceLimit
+    // The pre-amp of some gains as the filter takes it: a factor, as text,
+    // the same text every time for the same gains.
+    function level(g) {
+        return Math.pow(10, Presets.preampDb(g) / 20).toFixed(5);
+    }
+    function now() {
+        return Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
     }
 
-    function band(i, freq, gain) {
-        const label = i === 0 ? "bq_lowshelf" : (i === 9 ? "bq_highshelf" : "bq_peaking");
-        const q = (i === 0 || i === 9) ? 0.7 : 1.0;
-        return `{ type = builtin name = eq_band_${i + 1} label = ${label} control = { "Freq" = ${freq.toFixed(1)} "Q" = ${q.toFixed(2)} "Gain" = ${Number(gain).toFixed(2)} } }`;
+    // ── The filter graph
+
+    function bands(chain, g) {
+        const f = Presets.frequencies, out = [];
+        for (let i = 0; i < 10; i++)
+            out.push(`{ type = builtin name = ${chain}_${i + 1} label = ${Presets.kindOf(i)} control = { "Freq" = ${f[i].toFixed(1)} "Q" = ${Presets.qOf(i).toFixed(2)} "Gain" = ${Number(g[i] ?? 0).toFixed(2)} } }`);
+        return out;
+    }
+    function series(chain) {
+        const out = [];
+        for (let i = 1; i < 10; i++)
+            out.push(`{ output = "${chain}_${i}:Out" input = "${chain}_${i + 1}:In" }`);
+        return out;
     }
 
-    readonly property string config: {
-        const f = Presets.frequencies;
-        const g = Settings.o.eqGains;
-        const nodes = [`{ type = builtin name = eq_pre label = mixer control = { "Gain 1" = ${root.preampLinear().toFixed(4)} } }`];
-        const links = [`{ output = "eq_pre:Out" input = "eq_band_1:In" }`];
-        for (let i = 0; i < 10; i++) {
-            nodes.push(root.band(i, f[i], g[i] ?? 0));
-            if (i > 0)
-                links.push(`{ output = "eq_band_${i}:Out" input = "eq_band_${i + 1}:In" }`);
-        }
+    // A chain's level as a signal: the input times 0 plus the level (a step
+    // at most once a block), smoothed by two one-pole filters into a soft
+    // S, by which the chain is multiplied.
+    function leveller(chain, value) {
+        const b0 = (1 - root.pole).toFixed(9), a1 = (-root.pole).toFixed(9);
+        const pole = `label = bq_raw config = { coefficients = [ { rate = 48000, b0 = ${b0}, b1 = 0.0, b2 = 0.0, a0 = 1.0, a1 = ${a1}, a2 = 0.0 } ] } control = { "b0" = ${b0} "b1" = 0.0 "b2" = 0.0 "a0" = 1.0 "a1" = ${a1} "a2" = 0.0 }`;
+        return [`{ type = builtin name = ${chain}_level label = linear control = { "Mult" = 0.0 "Add" = ${value} } }`, `{ type = builtin name = ${chain}_soft1 ${pole} }`, `{ type = builtin name = ${chain}_soft2 ${pole} }`, `{ type = builtin name = ${chain}_out label = mult }`];
+    }
+    function levelLinks(chain) {
+        return [`{ output = "eq_in:Out" input = "${chain}_level:In" }`, `{ output = "${chain}_level:Out" input = "${chain}_soft1:In" }`, `{ output = "${chain}_soft1:Out" input = "${chain}_soft2:In" }`, `{ output = "${chain}_10:Out" input = "${chain}_out:In 1" }`, `{ output = "${chain}_soft2:Out" input = "${chain}_out:In 2" }`];
+    }
+
+    // One chain behind a pre-amp; or, to cross, the input copied into chains
+    // a and b, each multiplied by its own smoothed level, and the two added.
+    // Chain a starts playing (rising from silence in a few tens of ms); b
+    // waits silent with the same gains.
+    function graph(g, cross) {
+        if (!cross)
+            return {
+                nodes: [`{ type = builtin name = eq_pre label = mixer control = { "Gain 1" = ${root.level(g)} } }`].concat(root.bands("a", g)),
+                links: [`{ output = "eq_pre:Out" input = "a_1:In" }`].concat(root.series("a")),
+                input: "eq_pre:In 1",
+                output: "a_10:Out"
+            };
+        return {
+            nodes: [`{ type = builtin name = eq_in label = copy }`].concat(root.bands("a", g), root.bands("b", g), root.leveller("a", root.level(g)), root.leveller("b", "0.0"), [`{ type = builtin name = eq_out label = mixer control = { "Gain 1" = 1.0 "Gain 2" = 1.0 } }`]),
+            links: [`{ output = "eq_in:Out" input = "a_1:In" }`, `{ output = "eq_in:Out" input = "b_1:In" }`].concat(root.series("a"), root.series("b"), root.levelLinks("a"), root.levelLinks("b"), [`{ output = "a_out:Out" input = "eq_out:In 1" }`, `{ output = "b_out:Out" input = "eq_out:In 2" }`]),
+            input: "eq_in:In",
+            output: "eq_out:Out"
+        };
+    }
+
+    function config(g, cross) {
+        const gr = root.graph(g, cross);
         const target = root.target !== "" ? `target.object = "${root.target}"` : "";
         return `context.properties = { log.level = 0 }
 context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert support.* = support/libspa-support }
@@ -120,10 +188,14 @@ context.modules = [
       node.description = "SparkFrost EQ"
       media.name = "SparkFrost EQ"
       filter.graph = {
-        nodes = [ ${nodes.join("\n          ")} ]
-        links = [ ${links.join(" ")} ]
-        inputs = [ "eq_pre:In 1" ]
-        outputs = [ "eq_band_10:Out" ]
+        nodes = [
+          ${gr.nodes.join("\n          ")}
+        ]
+        links = [
+          ${gr.links.join("\n          ")}
+        ]
+        inputs = [ "${gr.input}" ]
+        outputs = [ "${gr.output}" ]
       }
       audio.channels = 2
       audio.position = [ FL FR ]
@@ -135,37 +207,87 @@ context.modules = [
 `;
     }
 
-    // Gains go to the running filter without restarting it, and a change
-    // glides there instead of jumping: steps of at most 0.75 dB every 20 ms
-    // with an eased start and end (a jump of many dB in a biquad is heard as
-    // a click or a thump), so a whole preset arrives in a few hundred ms.
-    // The pre-amp follows each step. Small changes (a band dragged by half
-    // a dB) go in one step.
-    property var heard: null
-    property var rampFrom: []
-    property var rampTo: []
-    property int rampStep: 0
-    property int rampSteps: 1
+    // The graph is built for the gains of the moment it starts.
+    property var started: []
+    property string conf: ""
+    function start() {
+        root.crossing = !root.plain;
+        root.started = root.now();
+        root.conf = root.config(root.started, root.crossing);
+        chain.running = true;
+    }
+    onActiveChanged: {
+        if (root.active)
+            root.start();
+        else
+            chain.running = false;
+    }
 
-    function pushGains() {
+    // ── Hearing a change
+
+    // The gains the sound has, or is crossing to; the next ones, waiting for
+    // their turn (only the newest waits); and, of the two chains, which one
+    // plays and the gains each holds.
+    property var heard: null
+    property var next: null
+    property bool busy: false
+    property int playing: 0
+    property var held: [[], []]
+
+    function same(a, b) {
+        if (!a || !b || a.length !== b.length)
+            return false;
+        for (let i = 0; i < a.length; i++)
+            if (Math.abs(a[i] - b[i]) > 1e-6)
+                return false;
+        return true;
+    }
+
+    function hear() {
         if (!root.running || root.nodeId < 0)
             return;
-        const to = Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
-        const from = root.heard ?? to;
-        let big = 0;
-        for (let i = 0; i < 10; i++)
-            big = Math.max(big, Math.abs(to[i] - (from[i] ?? 0)));
-        root.rampFrom = from.slice();
-        root.rampTo = to;
-        root.rampSteps = Theme.k > 0 ? Math.max(1, Math.min(30, Math.ceil(big / 0.75))) : 1;
-        root.rampStep = 0;
-        ramp.restart();
+        root.next = root.now();
+        if (!root.busy)
+            root.step();
     }
-    function send(g) {
+
+    function step() {
+        const g = root.next;
+        root.next = null;
+        if (!g || root.same(g, root.heard))
+            return;
+        root.busy = true;
         root.heard = g;
-        const params = [`"eq_pre:Gain 1" ${Math.pow(10, Presets.preampDb(g) / 20).toFixed(4)}`];
+        if (!root.crossing) {
+            root.send([`"eq_pre:Gain 1" ${root.level(g)}`].concat(root.gainParams("a", g)));
+            pause.interval = 200;
+            pause.restart();
+            return;
+        }
+        // The silent chain takes the gains (unless it holds them already,
+        // still ringing true from before) and rings in before it is heard.
+        const idle = 1 - root.playing;
+        if (root.same(root.held[idle], g)) {
+            settle.interval = 1;
+        } else {
+            root.send(root.gainParams(idle === 0 ? "a" : "b", g));
+            const h = root.held.slice();
+            h[idle] = g;
+            root.held = h;
+            settle.interval = root.settleMs;
+        }
+        settle.restart();
+    }
+
+    function gainParams(chain, g) {
+        const out = [];
         for (let i = 0; i < 10; i++)
-            params.push(`"eq_band_${i + 1}:Gain" ${Number(g[i] ?? 0).toFixed(2)}`);
+            out.push(`"${chain}_${i + 1}:Gain" ${Number(g[i] ?? 0).toFixed(2)}`);
+        return out;
+    }
+
+    // One command: the filter applies all of it between two blocks of sound.
+    function send(params) {
         const line = `{ params = [ ${params.join(" ")} ] }`;
         if (cli.running)
             cli.write(`set-param ${root.nodeId} Props ${line}\n`);
@@ -173,25 +295,30 @@ context.modules = [
             Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", line]);
     }
 
+    // The two levels cross in one command; the smoothing does the rest.
     Timer {
-        id: ramp
-        interval: 20
-        repeat: true
-        triggeredOnStart: true
+        id: settle
         onTriggered: {
-            root.rampStep++;
-            const t = Math.min(1, root.rampStep / root.rampSteps), e = t * t * (3 - 2 * t);
-            const g = [];
-            for (let i = 0; i < 10; i++) {
-                const a = root.rampFrom[i] ?? 0, b = root.rampTo[i] ?? 0;
-                g.push(a + (b - a) * e);
-            }
-            root.send(g);
-            if (root.rampStep >= root.rampSteps)
-                ramp.stop();
+            const from = root.playing, to = 1 - from;
+            const name = ["a", "b"];
+            root.send([`"${name[from]}_level:Add" 0.0`, `"${name[to]}_level:Add" ${root.level(root.held[to])}`]);
+            root.playing = to;
+            // Until the chain going quiet is below hearing (about 100 dB
+            // down, and a block of sound more), it keeps its gains.
+            pause.interval = root.crossMs;
+            pause.restart();
         }
     }
-    // One pw-cli for every step, fed on its input.
+    Timer {
+        id: pause
+        onTriggered: {
+            root.busy = false;
+            if (root.next)
+                root.step();
+        }
+    }
+
+    // One pw-cli for every change, fed on its input.
     Process {
         id: cli
         command: ["pw-cli"]
@@ -199,27 +326,27 @@ context.modules = [
         running: root.running
     }
 
-    // The filter is up: make it the output and give it the current gains.
-    // On a new node only: the binding above runs again whenever PipeWire's
-    // node list changes (a program starts or stops), with the same node.
+    // The filter is up: make it the output, and catch up with whatever
+    // changed while it started. On a new node only: the binding above runs
+    // again whenever PipeWire's node list changes (a program starts or
+    // stops), with the same node.
     onNodeIdChanged: {
         if (root.nodeId < 0)
             return;
         watchdog.stop();
         root.failed = false;
         Pipewire.preferredDefaultAudioSink = root.node;
-        // It started with the current gains in its config.
-        root.heard = Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
-        root.pushGains();
+        settle.stop();
+        pause.stop();
+        root.busy = false;
+        root.next = null;
+        root.heard = root.started;
+        root.playing = 0;
+        root.held = [root.started, root.started];
+        root.hear();
     }
 
-    onGainsChanged: debounce.restart()
-
-    Timer {
-        id: debounce
-        interval: 80
-        onTriggered: root.pushGains()
-    }
+    onGainsChanged: root.hear()
 
     // No EQ node a few seconds after the start: the filter did not load.
     Timer {
@@ -233,16 +360,27 @@ context.modules = [
 
     Process {
         id: chain
-        running: root.active
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.config]
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.conf]
         onRunningChanged: {
             root.running = running;
             if (running)
                 watchdog.restart();
+            else {
+                settle.stop();
+                pause.stop();
+                root.busy = false;
+            }
         }
         onExited: (exitCode, exitStatus) => {
-            if (root.active && exitCode !== 0)
+            if (!root.active || exitCode === 0)
+                return;
+            // A PipeWire too old for the crossing graph: the plain chain.
+            if (root.crossing) {
+                root.plain = true;
+                Qt.callLater(root.start);
+            } else {
                 root.failed = true;
+            }
         }
     }
 
@@ -250,5 +388,7 @@ context.modules = [
         // A crash while the EQ was on leaves the output pointing at it.
         if (Settings.o.eqEnabled && Settings.o.eqRestoreSink !== "")
             root.target = Settings.o.eqRestoreSink;
+        if (root.active)
+            root.start();
     }
 }

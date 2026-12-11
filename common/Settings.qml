@@ -27,12 +27,18 @@ Singleton {
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.dir])
 
     // Choices saved by older versions, in today's terms: the competitive,
-    // battle royale, tactical and hero shooter presets became "shooter".
+    // battle royale, tactical and hero shooter presets became "shooter",
+    // and a named preset plays its curve as it is today (the values can
+    // change from one version to the next); only "custom" keeps yours.
     function migrate() {
         const old = ["competitive", "battleRoyale", "tactical", "hero"];
-        if (old.includes(adapter.eqPreset)) {
+        if (old.includes(adapter.eqPreset))
             adapter.eqPreset = "shooter";
-            adapter.eqGains = Presets.byKey("shooter").gains.slice();
+        const p = Presets.byKey(adapter.eqPreset);
+        if (p && p.gains) {
+            const g = Array.from(adapter.eqGains);
+            if (g.length !== p.gains.length || p.gains.some((v, i) => Math.abs(v - (Number(g[i]) || 0)) > 1e-9))
+                adapter.eqGains = p.gains.slice();
         }
         const kinds = adapter.gameGenres ?? {};
         if (Object.keys(kinds).some(k => old.includes(kinds[k]))) {
