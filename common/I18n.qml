@@ -190,6 +190,36 @@ Singleton {
                 en: "Apply",
                 ja: "適用"
             },
+            "cancel": {
+                ro: "Renunță",
+                en: "Cancel",
+                ja: "キャンセル"
+            },
+            "arrange": {
+                ro: "Aranjează",
+                en: "Arrange",
+                ja: "配置"
+            },
+            "arrangeAvatar": {
+                ro: "Aranjează avatarul",
+                en: "Arrange the avatar",
+                ja: "アバターを配置"
+            },
+            "arrangeBanner": {
+                ro: "Aranjează bannerul",
+                en: "Arrange the banner",
+                ja: "バナーを配置"
+            },
+            "arrangeHint": {
+                ro: "Trage poza ca s-o muți; rotița sau glisorul o măresc. Ce iese din chenar se vede estompat.",
+                en: "Drag the picture to move it; the wheel or the slider enlarges it. What falls outside the frame shows dimmed.",
+                ja: "ドラッグで移動、ホイールかスライダーで拡大。枠の外は暗く表示されます。"
+            },
+            "zoom": {
+                ro: "Mărire",
+                en: "Zoom",
+                ja: "拡大"
+            },
             "start": {
                 ro: "Pornește",
                 en: "Start",
@@ -791,6 +821,21 @@ Singleton {
                 ro: "Jar",
                 en: "Ember",
                 ja: "残り火"
+            },
+            "acc_custom": {
+                ro: "Personalizat",
+                en: "Custom",
+                ja: "カスタム"
+            },
+            "accentCustom": {
+                ro: "Culoarea ta",
+                en: "Your colour",
+                ja: "あなたの色"
+            },
+            "accentCustomDesc": {
+                ro: "Alege nuanța pe bandă sau scrie un cod hex",
+                en: "Pick a hue on the strip or type a hex code",
+                ja: "帯で色相を選ぶか16進コードを入力"
             },
             "hyprBlur": {
                 ro: "Reglează blur-ul în Hyprland",

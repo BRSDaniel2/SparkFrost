@@ -30,6 +30,16 @@ Singleton {
     readonly property string name: Settings.o.profileName !== "" ? Settings.o.profileName : (Sys.user !== "" ? Sys.user : "user")
     readonly property string avatarUrl: root.expand(Settings.o.avatar !== "" ? Settings.o.avatar : (root.hasFace ? "~/.face" : ""))
     readonly property string bannerUrl: root.expand(Settings.o.banner)
+    readonly property var avatarFrame: Settings.o.avatarFrame ?? ({
+            x: 0.5,
+            y: 0.5,
+            zoom: 1
+        })
+    readonly property var bannerFrame: Settings.o.bannerFrame ?? ({
+            x: 0.5,
+            y: 0.5,
+            zoom: 1
+        })
     readonly property string titleTag: Settings.o.titleTag !== "" ? Settings.o.titleTag : I18n.t("defaultTag")
     readonly property string ribbon: Settings.o.ribbon !== "" ? Settings.o.ribbon : I18n.t("defaultRibbon")
     readonly property string bio: Settings.o.bio

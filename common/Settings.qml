@@ -74,6 +74,8 @@ Singleton {
             property bool hyprBlur: true
             property real frost: 20
             property string accent: "ice"
+            // The colour for accent "custom", as #rrggbb.
+            property string accentCustom: "#9be7eb"
             property string wallpaper: ""
 
             // Bar: "line" (resonance line), "band" (Terminal band) or
@@ -120,6 +122,18 @@ Singleton {
             property string profileName: ""
             property string avatar: ""
             property string banner: ""
+            // How each picture sits in its frame: the point of the picture
+            // (0..1) at the middle, and how much it is enlarged.
+            property var avatarFrame: ({
+                    x: 0.5,
+                    y: 0.5,
+                    zoom: 1
+                })
+            property var bannerFrame: ({
+                    x: 0.5,
+                    y: 0.5,
+                    zoom: 1
+                })
             property string titleTag: ""
             property string tagTone: "ice"
             property string ribbon: ""

@@ -8,6 +8,7 @@ Cmd 1.0 Cmd.qml
 Crystal 1.0 Crystal.qml
 DiamondMark 1.0 DiamondMark.qml
 Field 1.0 Field.qml
+FramedArt 1.0 FramedArt.qml
 Glass 1.0 Glass.qml
 GlyphBtn 1.0 GlyphBtn.qml
 singleton I18n 1.0 I18n.qml

@@ -50,6 +50,8 @@ Singleton {
         const key = Settings.o.accent;
         if (key === "wallpaper" && WallAccent.ready)
             return WallAccent.color;
+        if (key === "custom" && /^#[0-9a-fA-F]{6}$/.test(String(Settings.o.accentCustom ?? "")))
+            return Settings.o.accentCustom;
         return root.accents[key] ?? root.accents["ice"];
     }
     readonly property color accentTrack: Qt.rgba(accent.r, accent.g, accent.b, 0.18)

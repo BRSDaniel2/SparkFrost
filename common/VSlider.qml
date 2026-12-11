@@ -16,6 +16,9 @@ Item {
     readonly property real ratio: (root.value - root.from) / (root.to - root.from)
     readonly property real zeroRatio: (0 - root.from) / (root.to - root.from)
     readonly property bool hot: mouse.containsMouse || mouse.pressed
+    readonly property bool pressed: mouse.pressed
+    // False when the owner animates the value itself.
+    property bool glide: true
 
     signal moved(real value)
 
@@ -34,9 +37,18 @@ Item {
     Keys.onUpPressed: root.set(root.value + root.step)
     Keys.onDownPressed: root.set(root.value - root.step)
 
+    // A value that arrives (a preset): a flash along the fill and sparks
+    // from the star.
+    function land() {
+        if (Theme.k <= 0 || root.dim)
+            return;
+        landSpark.burst();
+        landGlow.restart();
+    }
+
     property real shown: root.ratio
     Behavior on shown {
-        enabled: !mouse.pressed && Theme.k > 0
+        enabled: root.glide && !mouse.pressed && Theme.k > 0
         NumberAnimation {
             duration: Theme.t300
             easing.type: Easing.OutCubic
@@ -59,6 +71,7 @@ Item {
     }
 
     Rectangle {
+        id: fill
         readonly property real fillTop: (1 - Math.max(root.shown, root.zeroRatio)) * root.height
         readonly property real fillBottom: (1 - Math.min(root.shown, root.zeroRatio)) * root.height
         anchors.horizontalCenter: parent.horizontalCenter
@@ -66,6 +79,47 @@ Item {
         width: 2
         height: Math.max(0, fillBottom - fillTop)
         color: root.dim ? Theme.alpha(Theme.text1, 0.35) : Theme.text1
+    }
+    // The flash along the fill when a value lands.
+    Rectangle {
+        id: glowLine
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: fill.y - 3
+        width: 8
+        height: fill.height + 6
+        radius: 4
+        opacity: 0
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Theme.alpha(Theme.gold, 0)
+            }
+            GradientStop {
+                position: 0.5
+                color: Theme.alpha(Theme.gold, 0.55)
+            }
+            GradientStop {
+                position: 1
+                color: Theme.alpha(Theme.gold, 0)
+            }
+        }
+
+        SequentialAnimation {
+            id: landGlow
+            OpacityAnimator {
+                target: glowLine
+                from: 0
+                to: 1
+                duration: Math.max(1, Theme.t100)
+            }
+            OpacityAnimator {
+                target: glowLine
+                from: 1
+                to: 0
+                duration: Math.max(1, Theme.t500)
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
     Item {
@@ -108,6 +162,16 @@ Item {
                 }
             }
         }
+    }
+
+    Sparks {
+        id: landSpark
+        x: root.width / 2
+        y: thumb.y + thumb.height / 2
+        spread: 16
+        spark: 5
+        flareSize: 14
+        color: Theme.gold
     }
 
     Tag {

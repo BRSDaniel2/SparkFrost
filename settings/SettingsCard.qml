@@ -54,6 +54,26 @@ Crystal {
         }
     ]
     readonly property int tabIndex: Math.max(0, win.tabs.findIndex(t => t.key === ShellState.settingsTab))
+
+    // A picture chosen (or kept) for the profile: arrange it first; it is
+    // used only once applied. An emptied field goes back to the default.
+    property string framing: ""
+    property string framingPath: ""
+    function arrange(kind, path) {
+        const p = String(path ?? "").trim();
+        if (p === "") {
+            if (kind === "avatar")
+                Settings.o.avatar = "";
+            else
+                Settings.o.banner = "";
+            return;
+        }
+        win.framing = kind;
+        win.framingPath = p;
+        const current = kind === "avatar" ? Settings.o.avatar : Settings.o.banner;
+        const same = p === current || (kind === "avatar" && current === "" && p === "~/.face");
+        framer.open(kind, Profile.expand(p), same ? (kind === "avatar" ? Settings.o.avatarFrame : Settings.o.bannerFrame) : null);
+    }
     readonly property real rowDelay: win.fromOpen ? (Settings.o.openingStar ? 320 : 80) * Theme.k : 0
 
     cut: 16
@@ -500,11 +520,27 @@ Crystal {
                                 {
                                     label: I18n.t("acc_ember"),
                                     value: "ember"
+                                },
+                                {
+                                    label: I18n.t("acc_custom"),
+                                    value: "custom"
                                 }
                             ]
                             current: Settings.o.accent
                             onPicked: v => Settings.o.accent = v
                         }
+                    }
+                }
+
+                SettingRow {
+                    visible: Settings.o.accent === "custom"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("accentCustom")
+                    desc: I18n.t("accentCustomDesc")
+                    HuePick {
+                        value: Settings.o.accentCustom
+                        onPicked: hex => Settings.o.accentCustom = hex
                     }
                 }
 
@@ -726,10 +762,19 @@ Crystal {
                     baseDelay: win.rowDelay
                     label: I18n.t("avatar")
                     desc: I18n.t("avatarDesc")
-                    ImagePick {
-                        value: Settings.o.avatar
-                        placeholder: "~/.face"
-                        onPicked: path => Settings.o.avatar = path
+                    Row {
+                        spacing: 8
+
+                        ImagePick {
+                            value: Settings.o.avatar
+                            placeholder: "~/.face"
+                            onPicked: path => win.arrange("avatar", path)
+                        }
+                        Btn {
+                            visible: Profile.avatarUrl !== ""
+                            text: I18n.t("arrange")
+                            onClicked: win.arrange("avatar", Settings.o.avatar !== "" ? Settings.o.avatar : "~/.face")
+                        }
                     }
                 }
                 SettingRow {
@@ -737,10 +782,19 @@ Crystal {
                     baseDelay: win.rowDelay
                     label: I18n.t("banner")
                     desc: I18n.t("bannerDesc")
-                    ImagePick {
-                        value: Settings.o.banner
-                        placeholder: I18n.t("generated")
-                        onPicked: path => Settings.o.banner = path
+                    Row {
+                        spacing: 8
+
+                        ImagePick {
+                            value: Settings.o.banner
+                            placeholder: I18n.t("generated")
+                            onPicked: path => win.arrange("banner", path)
+                        }
+                        Btn {
+                            visible: Settings.o.banner !== ""
+                            text: I18n.t("arrange")
+                            onClicked: win.arrange("banner", Settings.o.banner)
+                        }
                     }
                 }
                 SettingRow {
@@ -1264,6 +1318,21 @@ Crystal {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    ImageFramer {
+        id: framer
+        anchors.fill: parent
+        z: 100
+        onApplied: frame => {
+            if (win.framing === "avatar") {
+                Settings.o.avatar = win.framingPath;
+                Settings.o.avatarFrame = frame;
+            } else {
+                Settings.o.banner = win.framingPath;
+                Settings.o.bannerFrame = frame;
             }
         }
     }

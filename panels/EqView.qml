@@ -8,10 +8,10 @@ import "../services/EqPresets.js" as Presets
 
 // The equalizer page of the sound panel, laid out as a menu in the game: on
 // the left the picture of what is running (the game, else the music), on the
-// right the response as a gold curve through the ten bands, which morphs when
-// a preset is picked, the ten bands as star sliders (double-click returns one
-// to zero) and the presets: music, games (the one that suits the game in
-// front is marked, never applied by itself) and, last, your own.
+// right the response as a gold curve through the ten bands and the ten bands
+// as star sliders (double-click returns one to zero), which move to a picked
+// preset as a wave, and the presets: music, games (the one that suits the
+// game in front is marked, never applied by itself) and, last, your own.
 Item {
     id: root
 
@@ -25,6 +25,8 @@ Item {
     readonly property bool live: ShellState.openPanel === "media"
     onLiveChanged: Mixer.use(root.live)
     Component.onCompleted: {
+        root.fromG = Array.from(Settings.o.eqGains);
+        root.toG = Array.from(Settings.o.eqGains);
         if (root.live)
             Mixer.use(true);
     }
@@ -33,38 +35,79 @@ Item {
             Mixer.use(false);
     }
 
-    // The curve morphs from what it showed to the new gains.
-    property var fromG: Array.from(Settings.o.eqGains)
-    property var toG: Array.from(Settings.o.eqGains)
-    property real mixT: 1
+    // New gains (a preset, a reset) arrive as a wave across the bands: each
+    // band sets off a little after the one on its left, overshoots a touch
+    // and settles, the curve and its diamonds with it; a star runs along the
+    // curve ahead of the wave, and each band that moves sparks as it lands.
+    // A band dragged by hand follows the hand at once.
+    // Set once, then only by the handler below: as bindings they would take
+    // the new gains before the wave could start from the old ones.
+    property var fromG: []
+    property var toG: []
+    property real wave: 1
+    // The last band sets off after this share of the wave.
+    readonly property real stagger: 0.5
+    property var landed: []
+
+    function local(i) {
+        return Math.max(0, Math.min(1, root.wave * (1 + root.stagger) - root.stagger * i / 9));
+    }
+    // A gentle overshoot (about 7 %), then home.
+    function settle(t) {
+        const c1 = 1.25, c3 = c1 + 1, u = t - 1;
+        return 1 + c3 * u * u * u + c1 * u * u;
+    }
     readonly property var shownG: {
         const out = [];
         for (let i = 0; i < 10; i++) {
             const a = root.fromG[i] ?? 0, b = root.toG[i] ?? 0;
-            out.push(a + (b - a) * root.mixT);
+            out.push(a + (b - a) * root.settle(root.local(i)));
         }
         return out;
+    }
+    // Where the wave front is, in bands (0 … 9), and how bright the star is.
+    readonly property real front: Math.min(9, 9 * root.wave * (1 + root.stagger) / root.stagger)
+    readonly property real frontLight: root.wave >= 1 ? 0 : Math.min(1, root.wave * 12) * Math.max(0, 1 - Math.max(0, root.wave - 0.3) / 0.25)
+
+    onWaveChanged: {
+        for (let i = 0; i < 10; i++) {
+            if (root.landed[i] || root.local(i) < 0.72)
+                continue;
+            root.landed[i] = true;
+            if (Math.abs((root.toG[i] ?? 0) - (root.fromG[i] ?? 0)) >= 1)
+                bands.itemAt(i)?.land();
+        }
     }
 
     Connections {
         target: Settings.o
         function onEqGainsChanged() {
+            let byHand = false;
+            for (let i = 0; i < bands.count; i++)
+                byHand = byHand || (bands.itemAt(i)?.pressed ?? false);
+            const next = Array.from(Settings.o.eqGains);
+            if (byHand || Theme.k <= 0) {
+                cascade.stop();
+                root.fromG = next;
+                root.toG = next;
+                root.wave = 1;
+                return;
+            }
             root.fromG = root.shownG.slice();
-            root.toG = Array.from(Settings.o.eqGains);
-            if (Theme.k > 0)
-                morph.restart();
-            else
-                root.mixT = 1;
+            root.toG = next;
+            root.landed = [];
+            cascade.restart();
+            curveSheen.play();
         }
     }
     NumberAnimation {
-        id: morph
+        id: cascade
         target: root
-        property: "mixT"
+        property: "wave"
         from: 0
         to: 1
-        duration: Math.max(1, Theme.t500)
-        easing.type: Easing.OutCubic
+        duration: Math.max(1, Math.round(950 * Theme.k))
+        easing.type: Easing.Linear
     }
 
     ArtPane {
@@ -260,6 +303,24 @@ Item {
                     }
                 }
 
+                // The star ahead of the wave.
+                Star {
+                    readonly property real at: root.front
+                    readonly property int i0: Math.min(8, Math.floor(at))
+                    readonly property real g: {
+                        const a = root.shownG[i0] ?? 0, b = root.shownG[i0 + 1] ?? 0, t = at - i0;
+                        return a + (b - a) * t;
+                    }
+                    x: (at + 0.5) * curveBox.width / 10 - width / 2
+                    y: curveBox.py(g) - height / 2
+                    size: 16
+                    stretchY: 1.5
+                    color: Theme.select
+                    glow: 1
+                    opacity: root.frontLight
+                    visible: opacity > 0.01
+                }
+
                 Sheen {
                     id: curveSheen
                     color: Qt.rgba(1, 0.95, 0.75, 0.18)
@@ -283,6 +344,10 @@ Item {
                         id: band
                         required property int index
                         readonly property bool hot: slider.hot
+                        readonly property bool pressed: slider.pressed
+                        function land() {
+                            slider.land();
+                        }
                         width: col.width / 10
                         spacing: 6
 
@@ -302,7 +367,9 @@ Item {
                             height: 112
                             dim: !root.on
                             label: I18n.t("band") + " " + (band.index + 1)
-                            value: Settings.o.eqGains[band.index] ?? 0
+                            // The wave moves it; the hand sets it.
+                            glide: false
+                            value: slider.pressed ? (Settings.o.eqGains[band.index] ?? 0) : (root.shownG[band.index] ?? 0)
                             onMoved: v => Eq.setGain(band.index, v)
                         }
                         Txt {

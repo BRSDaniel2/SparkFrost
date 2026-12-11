@@ -2,6 +2,8 @@
 BarPreview 1.0 BarPreview.qml
 FormCards 1.0 FormCards.qml
 IdentityPreview 1.0 IdentityPreview.qml
+HuePick 1.0 HuePick.qml
+ImageFramer 1.0 ImageFramer.qml
 ImagePick 1.0 ImagePick.qml
 RowsEditor 1.0 RowsEditor.qml
 SettingRow 1.0 SettingRow.qml

@@ -135,24 +135,81 @@ context.modules = [
 `;
     }
 
-    // Gains go to the running filter without restarting it.
+    // Gains go to the running filter without restarting it, and a change
+    // glides there instead of jumping: steps of at most 0.75 dB every 20 ms
+    // with an eased start and end (a jump of many dB in a biquad is heard as
+    // a click or a thump), so a whole preset arrives in a few hundred ms.
+    // The pre-amp follows each step. Small changes (a band dragged by half
+    // a dB) go in one step.
+    property var heard: null
+    property var rampFrom: []
+    property var rampTo: []
+    property int rampStep: 0
+    property int rampSteps: 1
+
     function pushGains() {
         if (!root.running || root.nodeId < 0)
             return;
-        const g = Settings.o.eqGains;
-        const params = [`"eq_pre:Gain 1" ${root.preampLinear().toFixed(4)}`];
+        const to = Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
+        const from = root.heard ?? to;
+        let big = 0;
+        for (let i = 0; i < 10; i++)
+            big = Math.max(big, Math.abs(to[i] - (from[i] ?? 0)));
+        root.rampFrom = from.slice();
+        root.rampTo = to;
+        root.rampSteps = Theme.k > 0 ? Math.max(1, Math.min(30, Math.ceil(big / 0.75))) : 1;
+        root.rampStep = 0;
+        ramp.restart();
+    }
+    function send(g) {
+        root.heard = g;
+        const params = [`"eq_pre:Gain 1" ${Math.pow(10, Presets.preampDb(g) / 20).toFixed(4)}`];
         for (let i = 0; i < 10; i++)
             params.push(`"eq_band_${i + 1}:Gain" ${Number(g[i] ?? 0).toFixed(2)}`);
-        Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", `{ params = [ ${params.join(" ")} ] }`]);
+        const line = `{ params = [ ${params.join(" ")} ] }`;
+        if (cli.running)
+            cli.write(`set-param ${root.nodeId} Props ${line}\n`);
+        else
+            Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", line]);
+    }
+
+    Timer {
+        id: ramp
+        interval: 20
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            root.rampStep++;
+            const t = Math.min(1, root.rampStep / root.rampSteps), e = t * t * (3 - 2 * t);
+            const g = [];
+            for (let i = 0; i < 10; i++) {
+                const a = root.rampFrom[i] ?? 0, b = root.rampTo[i] ?? 0;
+                g.push(a + (b - a) * e);
+            }
+            root.send(g);
+            if (root.rampStep >= root.rampSteps)
+                ramp.stop();
+        }
+    }
+    // One pw-cli for every step, fed on its input.
+    Process {
+        id: cli
+        command: ["pw-cli"]
+        stdinEnabled: true
+        running: root.running
     }
 
     // The filter is up: make it the output and give it the current gains.
-    onNodeChanged: {
-        if (!root.node)
+    // On a new node only: the binding above runs again whenever PipeWire's
+    // node list changes (a program starts or stops), with the same node.
+    onNodeIdChanged: {
+        if (root.nodeId < 0)
             return;
         watchdog.stop();
         root.failed = false;
         Pipewire.preferredDefaultAudioSink = root.node;
+        // It started with the current gains in its config.
+        root.heard = Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
         root.pushGains();
     }
 

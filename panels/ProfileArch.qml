@@ -7,12 +7,15 @@ import "../services"
 // The portrait arch of the game's profile: a tall arch holding the banner
 // (or, without one, a living night sky with a beam of light), two thin
 // concentric frame lines, and the avatar in a gold-ringed circle over its foot.
-// The banner and the avatar can be GIFs or animated WebPs; they move.
+// The banner and the avatar can be GIFs or animated WebPs; they move, and
+// they sit as arranged in Settings (a point at the middle and a zoom).
 Item {
     id: root
 
     property string bannerUrl: Profile.bannerUrl
     property string avatarUrl: Profile.avatarUrl
+    property var bannerFrame: Profile.bannerFrame
+    property var avatarFrame: Profile.avatarFrame
     property string name: Profile.name
     // A GIF or an animated WebP banner or avatar moves while this is true
     // (the menu or the settings showing it is open).
@@ -124,11 +127,11 @@ Item {
                 }
             }
         }
-        Art {
+        FramedArt {
             anchors.fill: parent
             visible: root.bannerUrl !== ""
             source: root.bannerUrl
-            loadHeight: 2 * root.height
+            frame: root.bannerFrame
             play: root.play && root.visible
         }
     }
@@ -194,11 +197,11 @@ Item {
                 weight: Font.DemiBold
                 color: Theme.text1
             }
-            Art {
+            FramedArt {
                 anchors.fill: parent
                 visible: root.avatarUrl !== ""
                 source: root.avatarUrl
-                loadHeight: 2 * avatar.height
+                frame: root.avatarFrame
                 play: root.play && root.visible
             }
         }
