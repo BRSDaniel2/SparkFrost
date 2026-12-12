@@ -83,6 +83,16 @@ Singleton {
             // The colour for accent "custom", as #rrggbb.
             property string accentCustom: "#9be7eb"
             property string wallpaper: ""
+            // A moving wallpaper SparkFrost draws itself (GIF or animated
+            // WebP; a still picture works too), behind every window. Off:
+            // your wallpaper tool keeps the desktop.
+            property bool wallMotion: false
+            property string wallMotionPath: ""
+            property string wallMotionFit: "cover"   // "cover" | "contain"
+            // A picture or GIF behind the panels' glass, and how much of it
+            // shows through (0..100).
+            property string panelArt: ""
+            property real panelArtOpacity: 30
 
             // Bar: "line" (resonance line), "band" (Terminal band) or
             // "shards" (crystal shards).
@@ -115,6 +125,37 @@ Singleton {
             // Your own picture or GIF for a program that sends none (a game,
             // a call), by program: { "discord": "/path/to/picture.gif" }.
             property var programArt: ({})
+            // The layer for each device the equalizer plays into, added to any
+            // preset, by device (sink) name: "off", "headphones", "nova7" or
+            // "speakers". A device without one gets what its name suggests.
+            // See docs/egalizator-jocuri.md.
+            property var eqLayers: ({})
+            // Nova 7: half of the AutoEq correction under every preset.
+            property bool eqNovaFix: false
+            // Speakers on a desk: -2 dB at 125 and 250 Hz.
+            property bool eqDeskDip: false
+            // More bass as the volume goes down from the level where it
+            // sounds right (eqLoudRef, the volume in dB, 0 = 100%).
+            property bool eqLoudness: false
+            property real eqLoudRef: -12
+
+            // Hearing (WHO-ITU H.870): a weekly sound dose estimated from what
+            // plays and how loud the device is at full scale.
+            property bool hearOn: true
+            property string hearMode: "adult"        // "adult" | "sensitive"
+            property real hearMaxSpl: 100           // dB(A) of a full-scale signal at 100%
+            // The highest volume allowed (1 = none) and, when locked, the hash
+            // of the PIN that unlocks it.
+            property real volCap: 1
+            property string volLock: ""
+
+            // Game mode: on by itself while a game's window is open, and
+            // what it turns off besides the shell's own motion.
+            property bool gameAuto: true
+            property bool gameHyprFx: true
+            property bool gameDnd: true
+            property bool gameHideBar: false
+            property string gameStats: "slow"        // "slow" | "off"
 
             // Motion
             property real animSpeed: 100

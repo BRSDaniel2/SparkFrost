@@ -16,11 +16,13 @@ Ryoku Settings → Bar Studio) sau singur, cu `qs -p`.
 | **Bară, în trei stiluri** | **Linie** (o linie de rezonanță cu spațiile de lucru ca stele și ceasul ca emblemă între două semilune), **Bandă** (banda din Terminal, cu taburi și capsule) sau **Cioburi** (plăci de gheață unghiulare cu ramă luminoasă, fațete și sclipiri). Toate arată fereastra activă, ceasul, data și vremea, CPU, temperatura, RAM, GPU, traficul, redarea, volumul, rețeaua și notificările. Între grupuri, praful de stele urmează muzica în 8 moduri. |
 | **Butonul-stea și Terminalul** | O stea aurie cu o semilună care se rotește într-un inel punctat. La click se deschide Terminalul, ca meniul ESC din joc: portretul tău într-un arc, peste un banner ales de tine; tag de titlu în șase tonuri, panglică, ID, bio, rânduri cu date reale, scurtături și butoanele de pornire. |
 | **Centru de control** | Ca meniurile din joc: cine și de cât timp, cardul de redare (copertă în ramă cu colțuri, unda-semnătură ca linie de progres, cu cap de redare), comutatoare (Wi-Fi, Bluetooth, Nu deranja, Lumină caldă, Mod joc, Microfon), sunetul (volumul general cu nivelul live, dispozitivul de ieșire, programele care cântă, fiecare cu volumul lui), luminozitate, notificări noi marcate cu rombul roșu. |
-| **Sunet** | Trei file. **Redare**: copertă mare, unda mare (click = salt, săgețile = ±5 s), amestecare, repetare, alegerea playerului. **Mixaj**: fiecare program cu volumul, un contor live al sunetului lui și dispozitivul pe care cântă (îl muți doar pe el sau îl lași pe „Implicit”); când în spatele sunetului e un player (un tab YouTube în browser, Spotify, mpv…), rândul arată ce cântă: miniatura clipului sau coperta albumului, titlul, canalul și site-ul, LIVE la transmisiuni, plus butoanele acelui player; ieșirile și microfoanele, cu cel implicit marcat. **Egalizator**: 10 benzi prin PipeWire și curba reală a sumei lor (ce auzi, de la sub-bas la aer); 8 presetări de muzică, 11 de jocuri (cea potrivită jocului din față e marcată) și „Personalizat”. Fiecare presetare sună la fel de tare, iar o schimbare trece fără clic, în ~0,15 s ([docs/egalizator-jocuri.md](docs/egalizator-jocuri.md)). |
+| **Sunet** | Trei file. **Redare**: copertă mare, unda mare (click = salt, săgețile = ±5 s), amestecare, repetare, alegerea playerului. **Mixaj**: fiecare program cu volumul, un contor live al sunetului lui și dispozitivul pe care cântă (îl muți doar pe el sau îl lași pe „Implicit”); când în spatele sunetului e un player (un tab YouTube în browser, Spotify, mpv…), rândul arată ce cântă: miniatura clipului sau coperta albumului, titlul, canalul și site-ul, LIVE la transmisiuni, plus butoanele acelui player; ieșirile și microfoanele, cu cel implicit marcat. **Egalizator**: 10 benzi prin PipeWire și curba reală a sumei lor (ce auzi, de la sub-bas la aer); 8 presetări de muzică, 11 de jocuri (cea potrivită jocului din față e marcată) și „Personalizat”. Fiecare presetare sună la fel de tare, iar o schimbare trece fără clic, în ~0,15 s; o corecție pentru ieșire (Nova 7, boxe, ținută pe fiecare dispozitiv), bas la volum mic și protecția auzului (doza OMS pe săptămână, volum maxim blocabil cu PIN) ([docs/egalizator-jocuri.md](docs/egalizator-jocuri.md)). |
 | **Rețea** | Tip, interfață, IP, viteza legăturii, trafic, **test de viteză**, **server DNS**. |
 | **Temperaturi, stocare, GPU** | CPU, GPU și NVMe față de limitele lor; memorie și discuri; încărcarea, VRAM-ul, frecvența și consumul plăcii video. |
 | **Calendar și vreme** | Luna, ora mare, vremea (Open-Meteo, fără cheie) și graficul pe următoarele ore. |
 | **Setări** | Așezate ca Ryoku QS Bar Settings: navigare cu kanji, bara live în previzualizare, secțiuni numerotate care se pliază. Pagini: Aspect, Bară (cu carduri de formă), Identitate (profilul din Terminal), Sunet, Limbă (**română, English, 日本語**), Animații, Vreme, Sistem. Totul se aplică imediat. |
+| **Fundal** | Opțional, un fundal animat desenat de SparkFrost (GIF sau WebP animat, pe fiecare ecran, pe loc în modul joc și cât o fereastră e pe tot ecranul) și o imagine sau un GIF pe sticla panourilor, sub conținut. |
+| **Mod joc** | Pornește singur cu un joc: oprește efectele, analiza sunetului și citirile dese, ține notificările urgente, iar bara poate dispărea ([docs/mod-joc.md](docs/mod-joc.md)). |
 
 Fiecare panou se deschide ca în joc: o stea-flare în punctul de unde coboară,
 bruma care crește din colțuri în 1,4 s, două lumini care aleargă pe contur și o
@@ -86,11 +88,24 @@ hl.bind("SUPER + N", hl.dsp.exec_cmd(sparkfrost .. " toggle cc"), { description 
 hl.bind("SUPER + M", hl.dsp.exec_cmd(sparkfrost .. " toggle media"), { description = "SparkFrost: sunet" })
 hl.bind("SUPER + V", hl.dsp.exec_cmd(sparkfrost .. " sound mix"), { description = "SparkFrost: mixaj" })
 hl.bind("SUPER + I", hl.dsp.exec_cmd(sparkfrost .. " settings"), { description = "SparkFrost: setări" })
+hl.bind("SUPER + G", hl.dsp.exec_cmd(sparkfrost .. " game toggle"), { description = "SparkFrost: mod joc" })
 ```
 
 Panouri pentru `toggle`: `terminal`, `cc`, `media`, `network`, `thermals`,
 `storage`, `gpu`, `calendar`. `sound` deschide panoul Sunet direct pe o filă:
-`play`, `mix` sau `eq`.
+`play`, `mix` sau `eq`. `game` pornește sau oprește modul joc: `on`, `off` sau
+`toggle`.
+
+## Mod joc
+
+Cât joci, SparkFrost lasă calculatorul jocului: fără animații și efecte proprii,
+fără analiza sunetului pentru bară, cu GIF-urile pe loc, cu citirile la 10 s în
+loc de 1–2 s, doar cu notificările urgente și, dacă vrei, fără bară; Hyprland
+rămâne fără animații, blur și umbre până la sfârșitul jocului. Pornește singur
+cât e deschisă fereastra unui joc. Bara desenează 0 cadre pe secundă în modul
+joc, iar în repaus, în afara lui, toate ornamentele lente se mișcă pe același
+ceas de 30 fps, nu la fiecare cadru al unui ecran de 240 Hz. Detalii și cum
+măsori pe calculatorul tău: [docs/mod-joc.md](docs/mod-joc.md).
 
 ## Bine de știut
 

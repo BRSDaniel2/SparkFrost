@@ -43,11 +43,14 @@ Singleton {
         return String(n?.name ?? "").startsWith("effect_output.sparkfrost");
     }
 
+    // An output device never above the highest volume (Hearing.qml); a
+    // program's own volume is relative to its device and stays free.
     function setVolume(n, v) {
         if (!n?.audio)
             return;
         n.audio.muted = false;
-        n.audio.volume = Math.max(0, Math.min(1.5, v));
+        const top = n.isSink && !n.isStream ? Audio.maxVolume : 1.5;
+        n.audio.volume = Math.max(0, Math.min(top, v));
     }
     function toggleMute(n) {
         if (n?.audio)

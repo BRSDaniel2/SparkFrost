@@ -19,6 +19,8 @@ Scope {
             required property ShellScreen modelData
 
             screen: win.modelData
+            // Game mode can take the bar away (Settings → Game mode).
+            visible: !(ShellState.quiet && Settings.o.gameHideBar)
             anchors {
                 top: true
                 left: true

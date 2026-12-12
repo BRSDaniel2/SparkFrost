@@ -15,10 +15,12 @@ import "bar"
 import "panels"
 import "notifications"
 import "settings"
+import "desktop"
 
 ShellRoot {
     id: root
 
+    Wallpaper {}
     Bar {}
     Panels {}
     Popups {}
@@ -31,6 +33,8 @@ ShellRoot {
         Sys.cpu;
         Weather.ready;
         WallAccent.ready;
+        GameMode.active;
+        Hearing.on;
     }
 
     // Keybinds: qs -p <path> ipc call sparkfrost toggle cc
@@ -51,6 +55,20 @@ ShellRoot {
         }
         function playPause(): void {
             Media.toggle();
+        }
+        // The sound panel on a page: "play", "mix" or "eq"; again closes it.
+        function sound(tab: string): void {
+            if (ShellState.openPanel === "media" && ShellState.soundTab === tab)
+                ShellState.close();
+            else
+                ShellState.openSound(tab, ShellState.focusedScreen(), -1);
+        }
+        // Game mode: "on", "off" or "toggle".
+        function game(mode: string): void {
+            if (mode === "toggle")
+                GameMode.toggle();
+            else
+                GameMode.set(mode === "on");
         }
     }
 }

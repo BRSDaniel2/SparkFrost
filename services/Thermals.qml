@@ -113,10 +113,11 @@ Singleton {
         id: sensors
     }
 
+    readonly property bool slow: ShellState.quiet && root.watchers === 0
     Timer {
-        interval: 2000
+        interval: root.slow ? 10000 : 2000
         repeat: true
-        running: root.active
+        running: root.active && !(root.slow && Settings.o.gameStats === "off")
         triggeredOnStart: true
         onTriggered: sensors.run(["sensors", "-j"], text => root.parse(text))
     }

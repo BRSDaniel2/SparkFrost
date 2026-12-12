@@ -150,24 +150,81 @@ calculată în cod la 0,1 dB.
 Nodul `ramp` din PipeWire ar fi fost unealta firească, dar în versiunile
 publicate (cel puțin până la 1.6.12) își limitează toate setările la zero și dă
 doar liniște. Lanțurile folosesc numai noduri pe care le are orice PipeWire de
-la 1.0 încoace (`copy`, `linear`, `bq_raw`, `mult`, `mixer`). Un PipeWire care
+la 1.0 încoace (`copy`, `linear`, `bq_raw`, `bq_highpass`, `bq_lowshelf`, `mult`, `mixer`). Un PipeWire care
 totuși nu le poate încărca primește lanțul simplu, unde o schimbare e o singură
 comandă.
 
-## Atenție la auz
+## Corecția pentru ieșire: Nova 7 și boxe
+
+Presetările sunt gândite pentru căști. Peste ele, egalizatorul pune un strat
+pentru dispozitivul în care cântă, înainte de calculul rezervei. Stratul se
+alege singur după numele dispozitivului și se poate schimba în Setări → Sunet →
+Ieșirea; alegerea se ține separat pentru fiecare dispozitiv, așa că trecerea de
+la căști la boxe își schimbă singură corecția.
+
+- **Arctis Nova 7:** măsurătorile arată bas deja în plus, o adâncitură la
+  250–400 Hz, una la ~4,5 kHz și un vârf în jur de 9 kHz. Pe Înalte și Rock,
+  banda de 8 kHz primește 1 dB mai puțin, ca să nu apese vârful. Opțional,
+  „Corecția de bază pentru Nova 7” pune sub orice presetare jumătate din
+  corecția AutoEq: `[-2, -1, -3.5, 1, 1, 0, 0, 2, -2.5, 2.5]`. E o estimare din
+  măsurătoarea RTINGS, de verificat după ureche. Egalizatorul din căști rămâne
+  pe Flat: lucrează după lanțul PC-ului, unde rezerva nu-l mai protejează.
+- **Boxe:** difuzoarele mici nu pot mișca destul aer jos. Raftul de 31 Hz nu
+  mai ridică nimic, banda de 63 Hz urcă cel mult +2 dB, iar un trece-sus
+  Butterworth la 55 Hz (12 dB/octavă) ține conul departe de lovituri. Opțiunea
+  „Boxe pe birou” scade 125 și 250 Hz cu 2 dB, pentru basul în plus pe care îl
+  adaugă biroul.
+- **Căști** (alte modele) sau **Fără**: presetarea rămâne cum e.
+
+Curba din pagină include stratul și trece-susul: e ce ajunge la ureche.
+
+## Bas la volum mic
+
+Când dai muzica mai încet, urechea pierde întâi basul: după curbele de egală
+tărie ISO 226, la 20 dB mai încet ai nevoie de ~+6 dB la 100 Hz și ~+8 dB la
+50 Hz ca balanța să rămână aceeași. Comutatorul „Bas la volum mic”, oprit
+implicit, adaugă un raft de joase la 135 Hz (Q 0,4) cu +0,525 dB pentru fiecare
+dB sub volumul de referință, până la +10 dB, în pași de 0,5 dB. Referința o
+alegi tu cu „Aici sună corect”. La 20 dB sub ea, raftul dă +9,5 dB la
+31,5 Hz, +6,3 la 100 Hz, +3,9 la 200 Hz și +1,3 la 500 Hz, adică urmărește
+ISO 226 de la 31,5 Hz la 4 kHz cu o eroare de ~0,2 dB.
+
+Volumul e cel din pavucontrol (o scară cubică): 50% înseamnă −18 dB, 25%
+înseamnă −36 dB. Cu egalizatorul pornit contează și volumul dispozitivului de
+după el. Raftul nu intră în rezervă: el doar dă înapoi ce a luat volumul, deci
+nu poate duce semnalul peste nivelul de la referință. Orice schimbare trece
+prin aceeași încrucișare fără clic; măsurat în PipeWire: 50% → +3 dB, 25% →
++10 dB, 100% → 0.
+
+## Protecția auzului
 
 Standardul OMS–UIT pentru ascultare sigură (H.870) socotește o doză
-săptămânală: 80 dB(A) timp de 40 de ore pe săptămână pentru adulți. Ponderea A
-numără aproape integral banda de 2–4 kHz și aproape deloc basul. Pe zgomot roz,
-+6 dB la 3 kHz cresc nivelul ponderat A cu 2,8 dB, adică la același volum timpul
-săptămânal permis scade la jumătate. +6 dB pe un raft de bas îl schimbă cu
-0,02 dB. Cu rezerva de mai sus, presetările rămân între −1,2 și +0,9 dB(A) față de
-Plat, deci aproape neutre ca doză.
+săptămânală: 80 dB(A) timp de 40 de ore pe săptămână pentru adulți (1,6 Pa²h),
+75 dB(A) în modul sensibil (0,51 Pa²h). SparkFrost o estimează și o arată în
+Setări → Sunet → Protecția auzului:
 
-La „Personalizat”, pagina te avertizează când curba reală trece de +4 dB la
-2–5 kHz, unde urechea e cea mai sensibilă. Pragul e o deducție din sensibilitate
-și doză, nu un prag măsurat. O curbă care scoate pașii în față nu e un motiv să
-dai mai tare.
+- **Cum se estimează:** din vârful live al semnalului care ajunge la căști sau
+  la boxe (după egalizator și după toate volumele), de patru ori pe secundă, și
+  din cât de tare e dispozitivul cu un semnal maxim la volum 100% (implicit
+  100 dB(A); căștile obișnuite dau 95–105 dB(A)). Vârful unui bloc ține locul
+  tăriei lui, așa că estimarea iese mai mare decât realitatea, niciodată mai
+  mică. Nu e o măsurătoare și nu apare niciodată ca „sigur”. Ultimele 7 zile se
+  țin în `~/.local/state/sparkfrost/hearing.json`.
+- **La 100%:** o notificare urgentă (trece și de „Nu deranja” și de modul
+  joc), un rând în centrul de control și butonul „Redu volumul” (−10 dB). Poți
+  continua.
+- **Volum maxim:** volumul nu poate trece de el, nici din tastatură, nici din
+  programe, nici din Mixaj pentru dispozitive. Se poate bloca cu un PIN de cel
+  puțin 4 cifre; fără el, limita nu se mai poate schimba.
+
+Egalizatorul intră în doză prin ponderea A, care numără aproape integral banda
+de 2–4 kHz și aproape deloc basul. Pe zgomot roz, +6 dB la 3 kHz cresc nivelul
+ponderat A cu 2,8 dB, adică la același volum timpul săptămânal permis scade la
+jumătate, în timp ce +6 dB pe un raft de bas îl schimbă cu 0,02 dB. Cu rezerva
+de mai sus, presetările rămân între −1,2 și +0,9 dB(A) față de Plat, deci
+aproape neutre ca doză. La „Personalizat”, pagina te avertizează când curba
+reală trece de +4 dB la 2–5 kHz, unde urechea e cea mai sensibilă (pragul e o
+deducție din sensibilitate și doză, nu un prag măsurat).
 
 ## Ce nu poate face un egalizator
 
@@ -198,6 +255,8 @@ după lanțul PC-ului, unde rezerva nu-l mai protejează.
   [SteelSeries – horror](https://steelseries.com/blog/horror-games-setup),
   [Fanatec](https://fanatec.com/explorer/games/gaming-tips/best-audio-setups-for-sim-racing-headphones-vs-speakers),
   [osu! – offset](https://osu.ppy.sh/wiki/en/Client/Options/Offset_Wizard).
+- Nova 7 și boxe: [AutoEq, Nova 7 (RTINGS, B&K 5128)](https://github.com/jaakkopasanen/AutoEq/tree/master/results/Rtings/Bruel%20%26%20Kjaer%205128%20over-ear/SteelSeries%20Arctis%20Nova%207),
+  [Genelec](https://www.genelec.com/calibration-acoustics); volum mic: [ISO 226:2023](https://webstore.ansi.org/preview-pages/ISO/preview_ISO+226-2023.pdf).
 - Ascultare sigură: [OMS–UIT H.870](https://itu.int/en/ITU-D/Digital-Inclusion/Documents/Safe_listening_standard.pdf),
   [OMS](https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening).
 

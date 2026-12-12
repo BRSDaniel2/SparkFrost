@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Effects
+import QtQuick.Shapes
 
 // An ice plate: two cut corners, a cooler lighter top fading into the glass,
 // a bright frost rim along the top edge, grain and frost along the edges, and
@@ -20,6 +22,11 @@ Item {
     property bool glowEdge: false
     // 0..1 along the top edge: where the panel opened from.
     property real anchor: 0.5
+    // A picture or GIF on the glass, under the plate's contents (Settings →
+    // Appearance), cut to the plate; it moves only while artPlay allows.
+    property url art: ""
+    property real artOpacity: 0.3
+    property bool artPlay: false
 
     function bloom() {
         if (Theme.k <= 0) {
@@ -60,9 +67,56 @@ Item {
 
     }
 
+    // The picture sits on the glass, under everything the plate holds:
+    // its strength is what the setting says, whatever the tint.
+    Item {
+        id: artBox
+        anchors.fill: parent
+        visible: root.art.toString() !== ""
+        opacity: root.artOpacity
+        layer.enabled: artBox.visible
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: artMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
+        }
+
+        Art {
+            anchors.fill: parent
+            source: root.art
+            loadHeight: Math.max(64, root.height * 2)
+            play: root.artPlay
+        }
+    }
+    Item {
+        id: artMask
+        anchors.fill: parent
+        visible: false
+        layer.enabled: artBox.visible
+
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: "transparent"
+                fillColor: "white"
+                startX: root.cut
+                startY: 0
+                PathLine { x: artMask.width; y: 0 }
+                PathLine { x: artMask.width; y: artMask.height - root.cut }
+                PathLine { x: artMask.width - root.cut; y: artMask.height }
+                PathLine { x: 0; y: artMask.height }
+                PathLine { x: 0; y: root.cut }
+                PathLine { x: root.cut; y: 0 }
+            }
+        }
+    }
+
     // Now and then a slow beam of light through the plate (12-30 s apart).
     SequentialAnimation {
-        running: root.sweep && root.visible
+        running: root.sweep && root.visible && Theme.k > 0
         loops: Animation.Infinite
 
         PauseAnimation {

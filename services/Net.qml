@@ -201,7 +201,7 @@ Singleton {
     }
 
     Timer {
-        interval: root.watchers > 0 ? 5000 : 30000
+        interval: root.watchers > 0 ? 5000 : (ShellState.quiet ? 120000 : 30000)
         repeat: true
         running: true
         triggeredOnStart: true

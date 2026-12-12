@@ -198,8 +198,8 @@ Column {
                 width: (root.width - 16) / 3
                 icon: "gamepad"
                 text: I18n.t("gameMode")
-                on: Hypr.gameMode
-                onClicked: Hypr.setGameMode(!Hypr.gameMode)
+                on: GameMode.active
+                onClicked: GameMode.toggle()
             }
             QuickToggle {
                 width: (root.width - 16) / 3
@@ -265,6 +265,32 @@ Column {
                 weight: Font.Medium
                 color: Audio.muted ? Theme.text3 : Theme.text1
             }
+        }
+    }
+    // The week's sound dose past 100% (Hearing.qml): say so, and offer a
+    // step down.
+    Item {
+        visible: Hearing.over
+        width: root.width
+        height: visible ? 26 : 0
+
+        Txt {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - lowerBtn.width - 8
+            text: I18n.t("hearOverCc").replace("%1", Math.round(Hearing.percent))
+            font.pixelSize: 12
+            color: Theme.badge
+            elide: Text.ElideRight
+        }
+        Pill {
+            id: lowerBtn
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            implicitHeight: 22
+            pad: 9
+            value: I18n.t("hearLower")
+            onClicked: Hearing.lower()
         }
     }
     Reveal {

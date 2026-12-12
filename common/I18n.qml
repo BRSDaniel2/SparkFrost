@@ -1776,6 +1776,456 @@ Singleton {
                 ro: "Peste +4 dB la 2–5 kHz, unde urechea e cea mai sensibilă: ai grijă la volum",
                 en: "Over +4 dB at 2–5 kHz, where the ear is most sensitive: mind the volume",
                 ja: "2–5 kHz が +4 dB を超えています。耳が最も敏感な帯域なので音量に注意"
+            },
+            "secBackdrop": {
+                ro: "Fundal",
+                en: "Background",
+                ja: "背景"
+            },
+            "wallMotion": {
+                ro: "Fundal animat",
+                en: "Moving wallpaper",
+                ja: "動く壁紙"
+            },
+            "wallMotionDesc": {
+                ro: "SparkFrost desenează singur fundalul: un GIF sau un WebP animat. Stă pe loc în modul joc și cât o fereastră e pe tot ecranul. Oprit, fundalul e al programului tău de wallpaper.",
+                en: "SparkFrost draws the wallpaper itself: a GIF or animated WebP. It stands still in game mode and while a window is full screen. Off, your wallpaper tool keeps the desktop.",
+                ja: "SparkFrost が壁紙を描きます（GIF・アニメWebP）。ゲームモード中と全画面表示中は止まります。オフなら壁紙ツールのまま。"
+            },
+            "wallMotionPath": {
+                ro: "Imaginea fundalului",
+                en: "Wallpaper picture",
+                ja: "壁紙の画像"
+            },
+            "wallMotionPathDesc": {
+                ro: "Culoarea de accent „din wallpaper” se ia din primul cadru.",
+                en: "The “from wallpaper” accent comes from its first frame.",
+                ja: "「壁紙から」のアクセントは最初のフレームから取ります。"
+            },
+            "pickGif": {
+                ro: "Alege un GIF",
+                en: "Pick a GIF",
+                ja: "GIFを選ぶ"
+            },
+            "wallMotionFit": {
+                ro: "Încadrare",
+                en: "Fit",
+                ja: "表示"
+            },
+            "fitCover": {
+                ro: "Umple",
+                en: "Fill",
+                ja: "全面"
+            },
+            "fitContain": {
+                ro: "Întreg",
+                en: "Whole",
+                ja: "全体"
+            },
+            "panelArt": {
+                ro: "Imagine pe panouri",
+                en: "Picture on the panels",
+                ja: "パネルの画像"
+            },
+            "panelArtDesc": {
+                ro: "O imagine sau un GIF pe sticla panourilor, sub conținut. Se mișcă doar cât panoul e deschis.",
+                en: "A picture or GIF on the panels' glass, under their contents. It moves only while the panel is open.",
+                ja: "パネルのガラスに、内容の下に画像やGIF。開いている間だけ動きます。"
+            },
+            "none": {
+                ro: "Niciuna",
+                en: "None",
+                ja: "なし"
+            },
+            "remove": {
+                ro: "Scoate",
+                en: "Remove",
+                ja: "外す"
+            },
+            "panelArtOpacity": {
+                ro: "Cât se vede imaginea",
+                en: "Picture strength",
+                ja: "画像の濃さ"
+            },
+            "panelArtOpacityDesc": {
+                ro: "Mai puțin lasă textul mai ușor de citit.",
+                en: "Less keeps the text easier to read.",
+                ja: "低いほど文字が読みやすくなります。"
+            },
+            "secOutput": {
+                ro: "Ieșirea",
+                en: "Output",
+                ja: "出力"
+            },
+            "eqLayer": {
+                ro: "Corecție pentru ieșire",
+                en: "Output correction",
+                ja: "出力の補正"
+            },
+            "noDevice": {
+                ro: "Nicio ieșire",
+                en: "No output",
+                ja: "出力なし"
+            },
+            "eqLayerChosen": {
+                ro: "aleasă de tine pentru ieșirea asta",
+                en: "your choice for this output",
+                ja: "この出力用に選択済み"
+            },
+            "eqLayerAuto": {
+                ro: "după nume:",
+                en: "from its name:",
+                ja: "名前から："
+            },
+            "layer_auto": {
+                ro: "Automat",
+                en: "Automatic",
+                ja: "自動"
+            },
+            "layer_off": {
+                ro: "Fără",
+                en: "None",
+                ja: "なし"
+            },
+            "layer_headphones": {
+                ro: "Căști",
+                en: "Headphones",
+                ja: "ヘッドホン"
+            },
+            "layer_nova7": {
+                ro: "Nova 7",
+                en: "Nova 7",
+                ja: "Nova 7"
+            },
+            "layer_speakers": {
+                ro: "Boxe",
+                en: "Speakers",
+                ja: "スピーカー"
+            },
+            "eqLayerLabel": {
+                ro: "Ieșire",
+                en: "Output",
+                ja: "出力"
+            },
+            "eqNovaFix": {
+                ro: "Corecția de bază pentru Nova 7",
+                en: "Base correction for the Nova 7",
+                ja: "Nova 7 の基本補正"
+            },
+            "eqNovaFixDesc": {
+                ro: "Jumătate din corecția AutoEq, sub orice presetare: mai puțin bas la 125 Hz, umple gaurile de la 250–400 Hz și 4 kHz. O estimare: verific-o după ureche. Egalizatorul din căști rămâne pe Flat.",
+                en: "Half of AutoEq's correction under every preset: less bass at 125 Hz, the dips at 250–400 Hz and 4 kHz filled. An estimate: check it by ear. Keep the headset's own EQ on Flat.",
+                ja: "全プリセットの下に AutoEq 補正の半分。推定値なので耳で確認を。ヘッドセット側のEQはFlatのまま。"
+            },
+            "eqDeskDip": {
+                ro: "Boxe pe birou",
+                en: "Speakers on a desk",
+                ja: "机の上のスピーカー"
+            },
+            "eqDeskDipDesc": {
+                ro: "−2 dB la 125 și 250 Hz, pentru basul în plus pe care îl adaugă biroul.",
+                en: "−2 dB at 125 and 250 Hz, for the extra bass a desk adds.",
+                ja: "机が足す低音のため125・250 Hzを−2 dB。"
+            },
+            "secLoud": {
+                ro: "Volum mic",
+                en: "Low volume",
+                ja: "小音量"
+            },
+            "eqLoudness": {
+                ro: "Bas la volum mic",
+                en: "Bass at low volume",
+                ja: "小音量で低音を補う"
+            },
+            "eqLoudnessDesc": {
+                ro: "Când dai mai încet, urechea pierde întâi basul. Egalizatorul îl dă înapoi treptat (până la +10 dB), ca muzica să sune la fel de plină. Oprit implicit.",
+                en: "Turned down, the ear loses the bass first. The equalizer gives it back gradually (up to +10 dB), so music sounds as full. Off by default.",
+                ja: "音量を下げると低音から聞こえにくくなります。最大+10 dBまで徐々に補います。既定はオフ。"
+            },
+            "eqLoudRef": {
+                ro: "Unde sună corect",
+                en: "Where it sounds right",
+                ja: "基準の音量"
+            },
+            "eqLoudRefDesc": {
+                ro: "Referința: %1. Acum: %2, bas %3 dB.",
+                en: "Reference: %1. Now: %2, bass %3 dB.",
+                ja: "基準：%1。現在：%2、低音 %3 dB。"
+            },
+            "eqLoudHere": {
+                ro: "Aici sună corect",
+                en: "It sounds right here",
+                ja: "ここが基準"
+            },
+            "eqLoudNow": {
+                ro: "Bas la volum mic",
+                en: "Low-volume bass",
+                ja: "小音量の低音"
+            },
+            "secHearing": {
+                ro: "Protecția auzului",
+                en: "Hearing",
+                ja: "聴覚の保護"
+            },
+            "hearOn": {
+                ro: "Doza de sunet",
+                en: "Sound dose",
+                ja: "音のばく露量"
+            },
+            "hearOnDesc": {
+                ro: "Estimează cât sunet asculți pe săptămână, după standardul OMS–UIT pentru ascultare sigură, și te anunță la 100%.",
+                en: "Estimates how much sound you listen to in a week, after the WHO-ITU safe listening standard, and tells you at 100%.",
+                ja: "WHO–ITU の安全な聴取基準で週の音量を推定し、100%で知らせます。"
+            },
+            "hearDose": {
+                ro: "Ultimele 7 zile",
+                en: "Last 7 days",
+                ja: "直近7日間"
+            },
+            "hearDoseDesc": {
+                ro: "O estimare din ce ajunge la căști sau boxe, după egalizator și volum. Tinde să fie mai mare decât realitatea, niciodată mai mică.",
+                en: "An estimate from what reaches the headphones or speakers, after the equalizer and the volume. It errs high, never low.",
+                ja: "イコライザーと音量の後で機器に届く音からの推定。実際より高めに出ます。"
+            },
+            "hearNoMeter": {
+                ro: "Contorul de sunet nu e disponibil în această versiune de Quickshell.",
+                en: "The sound meter is not available in this Quickshell version.",
+                ja: "このQuickshellではメーターを使えません。"
+            },
+            "hearLower": {
+                ro: "Redu volumul",
+                en: "Lower the volume",
+                ja: "音量を下げる"
+            },
+            "hearMode": {
+                ro: "Pentru cine",
+                en: "For whom",
+                ja: "対象"
+            },
+            "hearModeDesc": {
+                ro: "Adult: 80 dB(A) timp de 40 de ore pe săptămână. Sensibil (copii, urechi obosite): 75 dB(A).",
+                en: "Adult: 80 dB(A) for 40 hours a week. Sensitive (children, tired ears): 75 dB(A).",
+                ja: "大人：週40時間80 dB(A)。敏感：75 dB(A)。"
+            },
+            "hearAdult": {
+                ro: "Adult",
+                en: "Adult",
+                ja: "大人"
+            },
+            "hearSensitive": {
+                ro: "Sensibil",
+                en: "Sensitive",
+                ja: "敏感"
+            },
+            "hearMaxSpl": {
+                ro: "Cât de tare e la maxim",
+                en: "How loud at maximum",
+                ja: "最大音量の大きさ"
+            },
+            "hearMaxSplDesc": {
+                ro: "Nivelul unui sunet maxim la volum 100%. Căștile obișnuite dau 95–105 dB(A); dacă nu știi, lasă 100.",
+                en: "The level of a full-scale sound at 100% volume. Typical headphones give 95–105 dB(A); if unsure, leave 100.",
+                ja: "音量100%で最大の音のレベル。一般的なヘッドホンは95–105 dB(A)。不明なら100のまま。"
+            },
+            "volCap": {
+                ro: "Volum maxim",
+                en: "Highest volume",
+                ja: "最大音量"
+            },
+            "volCapDesc": {
+                ro: "Volumul nu poate trece de aici, nici din tastatură, nici din programe. 100% înseamnă fără limită.",
+                en: "The volume cannot go above this, from keys or programs. 100% means no limit.",
+                ja: "キーやアプリからもこれ以上にはなりません。100%で制限なし。"
+            },
+            "volCapLocked": {
+                ro: "Blocat cu PIN.",
+                en: "Locked with a PIN.",
+                ja: "PINでロック中。"
+            },
+            "volLock": {
+                ro: "Blochează volumul maxim",
+                en: "Lock the highest volume",
+                ja: "最大音量をロック"
+            },
+            "volUnlock": {
+                ro: "Deblochează volumul maxim",
+                en: "Unlock the highest volume",
+                ja: "最大音量のロック解除"
+            },
+            "volLockDesc": {
+                ro: "Un PIN de cel puțin 4 cifre; fără el, limita nu se mai poate schimba.",
+                en: "A PIN of at least 4 digits; without it the limit cannot be changed.",
+                ja: "4桁以上のPIN。これがないと上限を変えられません。"
+            },
+            "unlock": {
+                ro: "Deblochează",
+                en: "Unlock",
+                ja: "解除"
+            },
+            "pinWrong": {
+                ro: "PIN greșit.",
+                en: "Wrong PIN.",
+                ja: "PINが違います。"
+            },
+            "pinShort": {
+                ro: "PIN-ul are nevoie de cel puțin 4 cifre.",
+                en: "The PIN needs at least 4 digits.",
+                ja: "PINは4桁以上必要です。"
+            },
+            "hearDoseTitle": {
+                ro: "Doza de sunet a săptămânii: 100%",
+                en: "This week's sound dose: 100%",
+                ja: "今週の音の量：100%"
+            },
+            "hearDoseBody": {
+                ro: "Ai ascultat cât recomandă OMS pentru o săptămână la acest volum (estimare). Poți continua, dar urechile se odihnesc dacă dai mai încet.",
+                en: "You have listened to what the WHO suggests for a week at this volume (an estimate). You can go on, but your ears rest if you turn it down.",
+                ja: "この音量で1週間分を聞きました（推定）。続けられますが、下げると耳が休まります。"
+            },
+            "hearOverCc": {
+                ro: "Doza de sunet a săptămânii a ajuns la %1%",
+                en: "This week's sound dose is at %1%",
+                ja: "今週の音の量：%1%"
+            },
+            "tab_game": {
+                ro: "Mod joc",
+                en: "Game mode",
+                ja: "ゲームモード"
+            },
+            "gameDesc": {
+                ro: "Cât joci, SparkFrost se oprește din tot ce nu ți-ar lipsi, ca jocul să aibă tot procesorul și placa video.",
+                en: "While you play, SparkFrost stops everything you would not miss, so the game gets the whole CPU and GPU.",
+                ja: "プレイ中は不要な処理を止め、CPUとGPUをゲームに渡します。"
+            },
+            "secGameWhen": {
+                ro: "Când pornește",
+                en: "When it turns on",
+                ja: "いつ"
+            },
+            "gameNow": {
+                ro: "Mod joc acum",
+                en: "Game mode now",
+                ja: "今のゲームモード"
+            },
+            "gameNowAuto": {
+                ro: "Pornit singur: %1 rulează.",
+                en: "On by itself: %1 is running.",
+                ja: "自動でオン：%1 が実行中。"
+            },
+            "gameNowManual": {
+                ro: "Pornit de tine.",
+                en: "Turned on by you.",
+                ja: "手動でオン。"
+            },
+            "gameNowOff": {
+                ro: "Oprit.",
+                en: "Off.",
+                ja: "オフ。"
+            },
+            "gameAuto": {
+                ro: "Pornește singur cu un joc",
+                en: "On by itself with a game",
+                ja: "ゲームで自動オン"
+            },
+            "gameAutoDesc": {
+                ro: "Cât e deschisă fereastra unui joc (Steam, Proton, Wine sau unul cunoscut). Dacă îl oprești în timpul jocului, rămâne oprit până închizi jocul.",
+                en: "While a game's window is open (Steam, Proton, Wine or a known game). Turned off during a game, it stays off until the game closes.",
+                ja: "ゲームのウィンドウが開いている間。途中で切るとゲーム終了までオフ。"
+            },
+            "secGameWhat": {
+                ro: "Ce oprește",
+                en: "What it stops",
+                ja: "止めるもの"
+            },
+            "gameShell": {
+                ro: "Efectele SparkFrost",
+                en: "SparkFrost's effects",
+                ja: "SparkFrost の演出"
+            },
+            "gameShellDesc": {
+                ro: "Animațiile, praful de stele, unda barei, analiza sunetului, GIF-urile și secundele ceasului. Panourile se deschid instant.",
+                en: "Animations, the stardust, the bar's wave, the sound analysis, GIFs and the clock's seconds. Panels open at once.",
+                ja: "アニメーション・星くず・波形・音声解析・GIF・秒表示。パネルは即座に開きます。"
+            },
+            "always": {
+                ro: "mereu",
+                en: "always",
+                ja: "常に"
+            },
+            "gameHyprFx": {
+                ro: "Animațiile, blur-ul și umbrele Hyprland",
+                en: "Hyprland's animations, blur and shadows",
+                ja: "Hyprland のアニメ・ぼかし・影"
+            },
+            "gameHyprFxDesc": {
+                ro: "Revin exact cum erau din configurația ta când jocul se termină.",
+                en: "They come back exactly as your config has them when the game ends.",
+                ja: "終了時に設定どおり戻ります。"
+            },
+            "gameHyprFxRyoku": {
+                ro: "În Ryoku, de ele se ocupă modul joc al Ryoku.",
+                en: "In Ryoku, Ryoku's own game mode handles them.",
+                ja: "Ryoku では Ryoku のゲームモードが担当します。"
+            },
+            "gameDnd": {
+                ro: "Doar notificările urgente",
+                en: "Only urgent notifications",
+                ja: "緊急の通知のみ"
+            },
+            "gameDndDesc": {
+                ro: "Restul te așteaptă în centrul de control.",
+                en: "The rest wait for you in the control center.",
+                ja: "他はコントロールセンターで待ちます。"
+            },
+            "gameHideBar": {
+                ro: "Ascunde bara",
+                en: "Hide the bar",
+                ja: "バーを隠す"
+            },
+            "gameHideBarDesc": {
+                ro: "Cât e pornit modul joc. Combinațiile de taste și panourile merg în continuare.",
+                en: "While game mode is on. Keybinds and panels still work.",
+                ja: "ゲームモード中。キーとパネルは使えます。"
+            },
+            "gameStats": {
+                ro: "Procesor, temperaturi, GPU",
+                en: "CPU, temperatures, GPU",
+                ja: "CPU・温度・GPU"
+            },
+            "gameStatsDesc": {
+                ro: "Cât de des se citesc cât joci (normal: la 1–2 s). Un panou deschis le citește normal.",
+                en: "How often they are read while you play (normally every 1–2 s). An open panel reads them as usual.",
+                ja: "プレイ中の読み取り間隔（通常1–2秒）。開いたパネルは通常どおり。"
+            },
+            "gameStatsSlow": {
+                ro: "La 10 s",
+                en: "Every 10 s",
+                ja: "10秒ごと"
+            },
+            "gameStatsOff": {
+                ro: "Oprite",
+                en: "Off",
+                ja: "オフ"
+            },
+            "secGameCost": {
+                ro: "Consum",
+                en: "Cost",
+                ja: "負荷"
+            },
+            "gameCost": {
+                ro: "SparkFrost acum",
+                en: "SparkFrost now",
+                ja: "現在の SparkFrost"
+            },
+            "gameCostDesc": {
+                ro: "Procesorul folosit de shell, măsurat cât e deschisă pagina asta (pagina însăși costă puțin).",
+                en: "The CPU the shell uses, measured while this page is open (the page itself costs a little).",
+                ja: "このページ表示中に測ったシェルのCPU使用率（ページ自体も少し使います）。"
+            },
+            "ofCore": {
+                ro: "dintr-un nucleu",
+                en: "of one core",
+                ja: "1コア中"
             }
         })
 }

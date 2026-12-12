@@ -3,8 +3,9 @@ import QtQuick.Shapes
 import "../common"
 
 // The Terminal button: a gold four-point star with a crescent turning inside
-// a dotted ring. The ring and the crescent turn on the render thread; now and
-// then a glint crosses the star. Hover brightens it, a click sends a ripple
+// a dotted ring. The ring and the crescent turn on the ambient clock (the
+// same tick as the stardust, not every refresh of the screen); now and then
+// a glint crosses the star. Hover brightens it, a click sends a ripple
 // out and opens the Terminal menu.
 Item {
     id: root
@@ -13,6 +14,11 @@ Item {
     readonly property bool open: ShellState.openPanel === "terminal" && ShellState.panelScreen === root.screen
     readonly property bool alive: root.visible && Theme.k > 0
     readonly property color gold: "#F7E3A3"
+    onAliveChanged: AmbientClock.use(root.alive)
+    Component.onCompleted: if (root.alive)
+        AmbientClock.use(true)
+    Component.onDestruction: if (root.alive)
+        AmbientClock.use(false)
 
     implicitWidth: 36
     implicitHeight: 36
@@ -49,13 +55,8 @@ Item {
             }
         }
 
-        RotationAnimator on rotation {
-            from: 0
-            to: 360
-            duration: 26000
-            loops: Animation.Infinite
-            running: root.alive
-        }
+        // Once round in 26 s.
+        rotation: AmbientClock.t / 26 * 360 % 360
     }
 
     // The crescent, turning the other way.
@@ -76,13 +77,8 @@ Item {
             }
         }
 
-        RotationAnimator on rotation {
-            from: 360
-            to: 0
-            duration: 11000
-            loops: Animation.Infinite
-            running: root.alive
-        }
+        // The other way, once round in 11 s.
+        rotation: 360 - AmbientClock.t / 11 * 360 % 360
     }
 
     Star {

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../common"
 import "../services"
 
@@ -37,6 +38,10 @@ Crystal {
             icon: "wave"
         },
         {
+            key: "game",
+            icon: "gamepad"
+        },
+        {
             key: "language",
             icon: "language"
         },
@@ -59,6 +64,15 @@ Crystal {
     // used only once applied. An emptied field goes back to the default.
     property string framing: ""
     property string framingPath: ""
+    // What the volume lock last had to say (a wrong or short PIN).
+    property string pinNote: ""
+    // A volume in dB and as the percent pavucontrol shows: "−12 dB · 63%".
+    function db(v) {
+        if (!isFinite(v))
+            return "—";
+        const pct = Math.round(Math.pow(10, v / 60) * 100);
+        return (v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(/\.0$/, "") + " dB · " + pct + "%";
+    }
     function arrange(kind, path) {
         const p = String(path ?? "").trim();
         if (p === "") {
@@ -298,6 +312,8 @@ Crystal {
                 return identityPage;
             case "sound":
                 return soundPage;
+            case "game":
+                return gamePage;
             case "language":
                 return languagePage;
             case "motion":
@@ -575,6 +591,90 @@ Crystal {
                         text: Settings.o.font
                         placeholderText: "IBM Plex Sans"
                         onEditingFinished: Settings.o.font = text.trim()
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "04"
+                title: I18n.t("secBackdrop")
+                kana: "背景"
+
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wallMotion")
+                    desc: I18n.t("wallMotionDesc")
+                    OnOff {
+                        current: Settings.o.wallMotion
+                        onPicked: v => Settings.o.wallMotion = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.wallMotion
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wallMotionPath")
+                    desc: I18n.t("wallMotionPathDesc")
+                    Row {
+                        spacing: 8
+                        ImagePick {
+                            value: Settings.o.wallMotionPath
+                            placeholder: I18n.t("pickGif")
+                            onPicked: path => Settings.o.wallMotionPath = path
+                        }
+                        Seg {
+                            label: I18n.t("wallMotionFit")
+                            options: [
+                                {
+                                    label: I18n.t("fitCover"),
+                                    value: "cover"
+                                },
+                                {
+                                    label: I18n.t("fitContain"),
+                                    value: "contain"
+                                }
+                            ]
+                            current: Settings.o.wallMotionFit
+                            onPicked: v => Settings.o.wallMotionFit = v
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 9
+                    baseDelay: win.rowDelay
+                    label: I18n.t("panelArt")
+                    desc: I18n.t("panelArtDesc")
+                    Row {
+                        spacing: 8
+                        ImagePick {
+                            value: Settings.o.panelArt
+                            placeholder: I18n.t("none")
+                            onPicked: path => Settings.o.panelArt = path
+                        }
+                        Btn {
+                            visible: Settings.o.panelArt !== ""
+                            text: I18n.t("remove")
+                            icon: "trash"
+                            onClicked: Settings.o.panelArt = ""
+                        }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    visible: Settings.o.panelArt !== ""
+                    index: 10
+                    baseDelay: win.rowDelay
+                    label: I18n.t("panelArtOpacity")
+                    desc: I18n.t("panelArtOpacityDesc")
+                    ValueSlider {
+                        from: 5
+                        to: 80
+                        step: 5
+                        value: Settings.o.panelArtOpacity
+                        unit: "%"
+                        label: I18n.t("panelArtOpacity")
+                        onMoved: v => Settings.o.panelArtOpacity = v
                     }
                 }
             }
@@ -1037,6 +1137,369 @@ Crystal {
                         onClicked: Settings.o.programArt = ({})
                     }
                 }
+            }
+
+            SettingsSection {
+                number: "03"
+                title: I18n.t("secOutput")
+                kana: "出力"
+
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("eqLayer")
+                    desc: (Eq.device?.description || Eq.deviceName || I18n.t("noDevice")) + " · " + (Eq.layerChosen ? I18n.t("eqLayerChosen") : I18n.t("eqLayerAuto") + " " + I18n.t("layer_" + Eq.autoLayer))
+                    Stepper {
+                        label: I18n.t("eqLayer")
+                        options: ["auto", "off", "headphones", "nova7", "speakers"].map(k => ({
+                                    label: k === "auto" ? I18n.t("layer_auto") : I18n.t("layer_" + k),
+                                    value: k
+                                }))
+                        current: Eq.layerChosen ? Eq.deviceLayer : "auto"
+                        onPicked: v => Eq.setLayer(v)
+                    }
+                }
+                SettingRow {
+                    visible: Eq.deviceLayer === "nova7"
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("eqNovaFix")
+                    desc: I18n.t("eqNovaFixDesc")
+                    OnOff {
+                        current: Settings.o.eqNovaFix
+                        onPicked: v => Settings.o.eqNovaFix = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    visible: Eq.deviceLayer === "speakers"
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("eqDeskDip")
+                    desc: I18n.t("eqDeskDipDesc")
+                    OnOff {
+                        current: Settings.o.eqDeskDip
+                        onPicked: v => Settings.o.eqDeskDip = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "04"
+                title: I18n.t("secLoud")
+                kana: "小音量"
+
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("eqLoudness")
+                    desc: I18n.t("eqLoudnessDesc")
+                    OnOff {
+                        current: Settings.o.eqLoudness
+                        onPicked: v => Settings.o.eqLoudness = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    visible: Settings.o.eqLoudness
+                    index: 9
+                    baseDelay: win.rowDelay
+                    label: I18n.t("eqLoudRef")
+                    desc: I18n.t("eqLoudRefDesc").replace("%1", win.db(Settings.o.eqLoudRef)).replace("%2", win.db(Eq.volumeDb)).replace("%3", "+" + Eq.loudDb.toFixed(1))
+                    Btn {
+                        text: I18n.t("eqLoudHere")
+                        icon: "check"
+                        onClicked: Eq.setLoudReference()
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "05"
+                title: I18n.t("secHearing")
+                kana: "聴覚"
+
+                SettingRow {
+                    index: 10
+                    baseDelay: win.rowDelay
+                    label: I18n.t("hearOn")
+                    desc: I18n.t("hearOnDesc")
+                    OnOff {
+                        current: Settings.o.hearOn
+                        onPicked: v => Settings.o.hearOn = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.hearOn
+                    index: 11
+                    baseDelay: win.rowDelay
+                    label: I18n.t("hearDose")
+                    desc: Hearing.measuring ? I18n.t("hearDoseDesc") : I18n.t("hearNoMeter")
+                    Row {
+                        spacing: 10
+                        // No "safe" colour: the estimate cannot promise that.
+                        Meter {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 160
+                            thickness: 6
+                            ratio: Math.min(1, Hearing.percent / 100)
+                            level: Hearing.over ? 2 : (Hearing.percent >= 80 ? 1 : 0)
+                        }
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Math.round(Hearing.percent) + "%"
+                            mono: true
+                            color: Hearing.over ? Theme.badge : Theme.text1
+                        }
+                        Btn {
+                            visible: Hearing.over
+                            text: I18n.t("hearLower")
+                            onClicked: Hearing.lower()
+                        }
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.hearOn
+                    index: 12
+                    baseDelay: win.rowDelay
+                    label: I18n.t("hearMode")
+                    desc: I18n.t("hearModeDesc")
+                    Seg {
+                        label: I18n.t("hearMode")
+                        options: [
+                            {
+                                label: I18n.t("hearAdult"),
+                                value: "adult"
+                            },
+                            {
+                                label: I18n.t("hearSensitive"),
+                                value: "sensitive"
+                            }
+                        ]
+                        current: Settings.o.hearMode
+                        onPicked: v => Settings.o.hearMode = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.hearOn
+                    index: 13
+                    baseDelay: win.rowDelay
+                    label: I18n.t("hearMaxSpl")
+                    desc: I18n.t("hearMaxSplDesc")
+                    ValueSlider {
+                        from: 80
+                        to: 120
+                        step: 1
+                        value: Settings.o.hearMaxSpl
+                        unit: " dB"
+                        label: I18n.t("hearMaxSpl")
+                        onMoved: v => Settings.o.hearMaxSpl = v
+                    }
+                }
+                SettingRow {
+                    index: 14
+                    baseDelay: win.rowDelay
+                    label: I18n.t("volCap")
+                    desc: Hearing.locked ? I18n.t("volCapLocked") : I18n.t("volCapDesc")
+                    ValueSlider {
+                        enabled: !Hearing.locked
+                        opacity: Hearing.locked ? 0.5 : 1
+                        from: 10
+                        to: 100
+                        step: 5
+                        value: Math.round(Settings.o.volCap * 100)
+                        unit: "%"
+                        label: I18n.t("volCap")
+                        onMoved: v => Hearing.setCap(v / 100)
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 15
+                    baseDelay: win.rowDelay
+                    label: Hearing.locked ? I18n.t("volUnlock") : I18n.t("volLock")
+                    desc: win.pinNote !== "" ? win.pinNote : I18n.t("volLockDesc")
+                    Row {
+                        spacing: 8
+                        Field {
+                            id: pin
+                            width: 120
+                            echoMode: TextInput.Password
+                            inputMethodHints: Qt.ImhDigitsOnly
+                            placeholderText: "PIN"
+                            onAccepted: lockBtn.clicked()
+                        }
+                        Btn {
+                            id: lockBtn
+                            text: Hearing.locked ? I18n.t("unlock") : I18n.t("lock")
+                            icon: "lock"
+                            onClicked: {
+                                const ok = Hearing.locked ? Hearing.unlock(pin.text) : Hearing.lock(pin.text);
+                                win.pinNote = ok ? "" : (Hearing.locked ? I18n.t("pinWrong") : I18n.t("pinShort"));
+                                pin.text = "";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: gamePage
+
+        SettingsPage {
+            title: I18n.t("tab_game")
+            desc: I18n.t("gameDesc")
+            kana: "ゲーム"
+
+            SettingsSection {
+                number: "01"
+                title: I18n.t("secGameWhen")
+                kana: "いつ"
+
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameNow")
+                    desc: GameMode.auto ? I18n.t("gameNowAuto").replace("%1", GameMode.gameWindow?.name || "") : (GameMode.manual ? I18n.t("gameNowManual") : I18n.t("gameNowOff"))
+                    OnOff {
+                        current: GameMode.active
+                        onPicked: v => GameMode.set(v)
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameAuto")
+                    desc: I18n.t("gameAutoDesc")
+                    OnOff {
+                        current: Settings.o.gameAuto
+                        onPicked: v => Settings.o.gameAuto = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "02"
+                title: I18n.t("secGameWhat")
+                kana: "なに"
+
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameShell")
+                    desc: I18n.t("gameShellDesc")
+                    Txt {
+                        text: I18n.t("always")
+                        mono: true
+                        font.pixelSize: Theme.fsMeta
+                        color: Theme.gold
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameHyprFx")
+                    desc: Host.inRyoku ? I18n.t("gameHyprFxRyoku") : I18n.t("gameHyprFxDesc")
+                    OnOff {
+                        current: Settings.o.gameHyprFx
+                        onPicked: v => Settings.o.gameHyprFx = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameDnd")
+                    desc: I18n.t("gameDndDesc")
+                    OnOff {
+                        current: Settings.o.gameDnd
+                        onPicked: v => Settings.o.gameDnd = v
+                    }
+                }
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameHideBar")
+                    desc: I18n.t("gameHideBarDesc")
+                    OnOff {
+                        current: Settings.o.gameHideBar
+                        onPicked: v => Settings.o.gameHideBar = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameStats")
+                    desc: I18n.t("gameStatsDesc")
+                    Seg {
+                        label: I18n.t("gameStats")
+                        options: [
+                            {
+                                label: I18n.t("gameStatsSlow"),
+                                value: "slow"
+                            },
+                            {
+                                label: I18n.t("gameStatsOff"),
+                                value: "off"
+                            }
+                        ]
+                        current: Settings.o.gameStats
+                        onPicked: v => Settings.o.gameStats = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
+                title: I18n.t("secGameCost")
+                kana: "負荷"
+
+                SettingRow {
+                    last: true
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameCost")
+                    desc: I18n.t("gameCostDesc")
+                    CpuNow {}
+                }
+            }
+        }
+    }
+
+    // SparkFrost's own share of one CPU core, from /proc/self/stat (utime and
+    // stime, in ticks of 1/100 s), every 2 s while it is on screen.
+    component CpuNow: Txt {
+        id: cpu
+
+        property real ticks: -1
+        property real at: 0
+        property real share: -1
+
+        text: cpu.share < 0 ? "…" : cpu.share.toFixed(1) + "% · " + I18n.t("ofCore")
+        mono: true
+        color: Theme.text1
+
+        FileView {
+            id: selfStat
+            path: "/proc/self/stat"
+        }
+        Timer {
+            interval: 2000
+            repeat: true
+            running: cpu.visible
+            triggeredOnStart: true
+            onTriggered: {
+                selfStat.reload();
+                const f = (selfStat.text().split(") ")[1] ?? "").split(" ");
+                const t = Number(f[11]) + Number(f[12]);
+                const now = Date.now();
+                if (cpu.ticks >= 0 && isFinite(t) && now > cpu.at)
+                    cpu.share = (t - cpu.ticks) / 100 / ((now - cpu.at) / 1000) * 100;
+                cpu.ticks = t;
+                cpu.at = now;
             }
         }
     }

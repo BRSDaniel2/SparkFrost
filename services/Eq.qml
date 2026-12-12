@@ -112,32 +112,105 @@ Singleton {
             Settings.o.eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     }
 
-    // The curve as heard: its peak, loudness and 2–5 kHz height, and the
-    // pre-amp that follows from them.
-    readonly property var shape: Presets.analyse(Settings.o.eqGains)
+    // ── The device the equalizer plays into, and its layer
+
+    // With the EQ on, the device after it; otherwise the system output.
+    readonly property string deviceName: Settings.o.eqEnabled ? (root.target || Settings.o.eqRestoreSink) : Audio.sinkName
+    readonly property var device: root.sinkNamed(root.deviceName)
+    readonly property string autoLayer: Presets.layerFor(root.deviceName, root.device?.description ?? "", root.device?.properties?.["device.form-factor"] ?? "")
+    // Yours for this device if you chose one, else what its name suggests.
+    readonly property string deviceLayer: Settings.o.eqLayers?.[root.deviceName] ?? root.autoLayer
+    readonly property bool layerChosen: (Settings.o.eqLayers?.[root.deviceName] ?? "") !== ""
+    readonly property var layerOpts: ({
+            novaFix: Settings.o.eqNovaFix,
+            deskDip: Settings.o.eqDeskDip,
+            preset: Settings.o.eqPreset
+        })
+    readonly property int highpass: Presets.highpassOf(root.deviceLayer)
+    function setLayer(layer) {
+        const all = Object.assign({}, Settings.o.eqLayers ?? {});
+        if (layer === "auto")
+            delete all[root.deviceName];
+        else
+            all[root.deviceName] = layer;
+        Settings.o.eqLayers = all;
+    }
+    function layeredOf(g) {
+        return Presets.layered(g, root.deviceLayer, root.layerOpts);
+    }
+    PwObjectTracker {
+        objects: root.device ? [root.device] : []
+    }
+
+    // ── Bass at low volume
+
+    // The listening volume in dB (0 = 100%): the output's own, and with the
+    // EQ on the device's after it. Quickshell's volume is the cubic one of
+    // pavucontrol: the gain is its cube, 60·log10 in dB.
+    readonly property real volumeDb: {
+        const a = Audio.sink?.audio;
+        if (!a || a.muted)
+            return -Infinity;
+        let db = 60 * Math.log10(Math.max(1e-4, a.volume));
+        const d = root.device?.audio;
+        if (Settings.o.eqEnabled && d && root.device !== Audio.sink)
+            db += d.muted ? -Infinity : 60 * Math.log10(Math.max(1e-4, d.volume));
+        return db;
+    }
+    readonly property real loudDb: Settings.o.eqLoudness ? Presets.loudnessDb(root.volumeDb, Settings.o.eqLoudRef) : 0
+    // "It sounds right here": the volume of now becomes the reference.
+    function setLoudReference() {
+        Settings.o.eqLoudRef = isFinite(root.volumeDb) ? Math.round(root.volumeDb * 2) / 2 : 0;
+    }
+
+    // The curve as heard (the layer and the high-pass included; the bass at
+    // low volume is not, since it only gives back what the volume took):
+    // its peak, loudness and 2–5 kHz height, and the pre-amp from them.
+    readonly property var shape: Presets.analyse(root.layeredOf(Settings.o.eqGains), {
+        highpass: root.highpass
+    })
     readonly property real preampDb: Presets.preampFrom(root.shape)
     readonly property bool harsh: Settings.o.eqPreset === "custom" && root.shape.presence > Presets.presenceLimit
-    // The pre-amp of some gains as the filter takes it: a factor, as text,
-    // the same text every time for the same gains.
-    function level(g) {
-        return Math.pow(10, Presets.preampDb(g) / 20).toFixed(5);
-    }
+
+    // What a chain plays, as one list: the ten layered gains, the high-pass
+    // (Hz, 0 = none) and the bass at low volume (dB).
     function now() {
-        return Array.from(Settings.o.eqGains).map(v => Number(v) || 0);
+        const s = root.layeredOf(Settings.o.eqGains);
+        s.push(root.highpass);
+        s.push(root.loudDb);
+        return s;
+    }
+    readonly property var goal: root.now()
+    onGoalChanged: root.hear()
+    // The pre-amp of a chain's list as the filter takes it: a factor, as
+    // text, the same text every time for the same list.
+    function level(s) {
+        return Math.pow(10, Presets.preampDb(s.slice(0, 10), {
+            highpass: s[10] ?? 0
+        }) / 20).toFixed(5);
     }
 
     // ── The filter graph
 
-    function bands(chain, g) {
+    // A chain: the ten bands, the high-pass (0 Hz: no filter at all) and the
+    // low shelf for the bass at low volume, in series.
+    function bands(chain, s) {
         const f = Presets.frequencies, out = [];
         for (let i = 0; i < 10; i++)
-            out.push(`{ type = builtin name = ${chain}_${i + 1} label = ${Presets.kindOf(i)} control = { "Freq" = ${f[i].toFixed(1)} "Q" = ${Presets.qOf(i).toFixed(2)} "Gain" = ${Number(g[i] ?? 0).toFixed(2)} } }`);
+            out.push(`{ type = builtin name = ${chain}_${i + 1} label = ${Presets.kindOf(i)} control = { "Freq" = ${f[i].toFixed(1)} "Q" = ${Presets.qOf(i).toFixed(2)} "Gain" = ${Number(s[i] ?? 0).toFixed(2)} } }`);
+        // Q 0 is the plain Butterworth high-pass everywhere: PipeWire 1.6
+        // takes 0 as its default Q of 0.707, while 1.0 reads a high-pass's
+        // Q as a resonance in dB (0.707 there would lift 63 Hz back up).
+        out.push(`{ type = builtin name = ${chain}_hp label = bq_highpass control = { "Freq" = ${Number(s[10] ?? 0).toFixed(1)} "Q" = 0.0 } }`);
+        out.push(`{ type = builtin name = ${chain}_loud label = bq_lowshelf control = { "Freq" = ${Presets.loudFreq.toFixed(1)} "Q" = ${Presets.loudQ.toFixed(2)} "Gain" = ${Number(s[11] ?? 0).toFixed(2)} } }`);
         return out;
     }
     function series(chain) {
         const out = [];
         for (let i = 1; i < 10; i++)
             out.push(`{ output = "${chain}_${i}:Out" input = "${chain}_${i + 1}:In" }`);
+        out.push(`{ output = "${chain}_10:Out" input = "${chain}_hp:In" }`);
+        out.push(`{ output = "${chain}_hp:Out" input = "${chain}_loud:In" }`);
         return out;
     }
 
@@ -150,7 +223,7 @@ Singleton {
         return [`{ type = builtin name = ${chain}_level label = linear control = { "Mult" = 0.0 "Add" = ${value} } }`, `{ type = builtin name = ${chain}_soft1 ${pole} }`, `{ type = builtin name = ${chain}_soft2 ${pole} }`, `{ type = builtin name = ${chain}_out label = mult }`];
     }
     function levelLinks(chain) {
-        return [`{ output = "eq_in:Out" input = "${chain}_level:In" }`, `{ output = "${chain}_level:Out" input = "${chain}_soft1:In" }`, `{ output = "${chain}_soft1:Out" input = "${chain}_soft2:In" }`, `{ output = "${chain}_10:Out" input = "${chain}_out:In 1" }`, `{ output = "${chain}_soft2:Out" input = "${chain}_out:In 2" }`];
+        return [`{ output = "eq_in:Out" input = "${chain}_level:In" }`, `{ output = "${chain}_level:Out" input = "${chain}_soft1:In" }`, `{ output = "${chain}_soft1:Out" input = "${chain}_soft2:In" }`, `{ output = "${chain}_loud:Out" input = "${chain}_out:In 1" }`, `{ output = "${chain}_soft2:Out" input = "${chain}_out:In 2" }`];
     }
 
     // One chain behind a pre-amp; or, to cross, the input copied into chains
@@ -163,7 +236,7 @@ Singleton {
                 nodes: [`{ type = builtin name = eq_pre label = mixer control = { "Gain 1" = ${root.level(g)} } }`].concat(root.bands("a", g)),
                 links: [`{ output = "eq_pre:Out" input = "a_1:In" }`].concat(root.series("a")),
                 input: "eq_pre:In 1",
-                output: "a_10:Out"
+                output: "a_loud:Out"
             };
         return {
             nodes: [`{ type = builtin name = eq_in label = copy }`].concat(root.bands("a", g), root.bands("b", g), root.leveller("a", root.level(g)), root.leveller("b", "0.0"), [`{ type = builtin name = eq_out label = mixer control = { "Gain 1" = 1.0 "Gain 2" = 1.0 } }`]),
@@ -279,10 +352,12 @@ context.modules = [
         settle.restart();
     }
 
-    function gainParams(chain, g) {
+    function gainParams(chain, s) {
         const out = [];
         for (let i = 0; i < 10; i++)
-            out.push(`"${chain}_${i + 1}:Gain" ${Number(g[i] ?? 0).toFixed(2)}`);
+            out.push(`"${chain}_${i + 1}:Gain" ${Number(s[i] ?? 0).toFixed(2)}`);
+        out.push(`"${chain}_hp:Freq" ${Number(s[10] ?? 0).toFixed(1)}`);
+        out.push(`"${chain}_loud:Gain" ${Number(s[11] ?? 0).toFixed(2)}`);
         return out;
     }
 
@@ -346,7 +421,6 @@ context.modules = [
         root.hear();
     }
 
-    onGainsChanged: root.hear()
 
     // No EQ node a few seconds after the start: the filter did not load.
     Timer {

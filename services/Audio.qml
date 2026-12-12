@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import "../common"
 
 // Default output and input through PipeWire.
 Singleton {
@@ -17,10 +18,12 @@ Singleton {
     readonly property bool micMuted: root.source?.audio?.muted ?? false
     readonly property string sinkName: root.sink?.name ?? ""
 
+    // Never above the highest volume set in Settings → Sound (Hearing.qml).
+    readonly property real maxVolume: Settings.o.volCap < 1 ? Math.max(0.1, Settings.o.volCap) : 1.5
     function setVolume(v) {
         if (root.sink?.audio) {
             root.sink.audio.muted = false;
-            root.sink.audio.volume = Math.max(0, Math.min(1.5, v));
+            root.sink.audio.volume = Math.max(0, Math.min(root.maxVolume, v));
         }
     }
     function toggleMute() {

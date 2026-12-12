@@ -56,9 +56,9 @@ Singleton {
             Quickshell.execDetached(["hyprctl", "--batch", `keyword decoration:blur:enabled 1 ; keyword decoration:blur:size ${size} ; keyword decoration:blur:passes 3`]);
     }
 
-    // Game mode. Inside Ryoku it is the shell's own (Toggles.gameMode), which
-    // the rest of the desktop follows. On its own: no animations, blur or
-    // shadows while it is on.
+    // Game mode by hand. Inside Ryoku it is the shell's own
+    // (Toggles.gameMode), which the rest of the desktop follows. What it
+    // does in SparkFrost, and when it comes on by itself: GameMode.qml.
     readonly property bool gameMode: Host.inRyoku ? Host.ryoku.gameMode : root.ownGameMode
     property bool ownGameMode: false
 
@@ -69,20 +69,31 @@ Singleton {
             return;
         }
         root.ownGameMode = on;
-        // Inside Ryoku without the bridge, turning it off reloads the user's
-        // own config, which brings back exactly what they had.
-        if (!on && !ShellState.standalone) {
-            Quickshell.execDetached(["ryoku", "wm", "act", "config.reload"]);
+    }
+
+    // Hyprland without animations, blur and shadows while a game plays.
+    // Coming back reloads your own config, which brings back exactly what
+    // you had (and our layer rules after it).
+    property bool calmOn: false
+    function calm(on) {
+        if (on === root.calmOn)
+            return;
+        root.calmOn = on;
+        if (!on) {
+            if (ShellState.standalone)
+                Quickshell.execDetached(["hyprctl", "reload"]);
+            else
+                Quickshell.execDetached(["ryoku", "wm", "act", "config.reload"]);
             return;
         }
+        root.applyCalm();
+    }
+    function applyCalm() {
         root.lastApply = Date.now();
-        const v = on ? "false" : "true";
         if (root.lua)
-            Quickshell.execDetached(["hyprctl", "eval", `hl.config({ animations = { enabled = ${v} }, decoration = { blur = { enabled = ${v} }, shadow = { enabled = ${v} } } })`]);
-        else {
-            const n = on ? 0 : 1;
-            Quickshell.execDetached(["hyprctl", "--batch", `keyword animations:enabled ${n} ; keyword decoration:blur:enabled ${n} ; keyword decoration:shadow:enabled ${n}`]);
-        }
+            Quickshell.execDetached(["hyprctl", "eval", "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })"]);
+        else
+            Quickshell.execDetached(["hyprctl", "--batch", "keyword animations:enabled 0 ; keyword decoration:blur:enabled 0 ; keyword decoration:shadow:enabled 0"]);
     }
 
     function applyAll() {
@@ -104,8 +115,9 @@ Singleton {
             if (event.name !== "configreloaded" || !root.probed || Date.now() - root.lastApply < 1500)
                 return;
             root.applyLayerRules();
-            if (root.ownGameMode && !Host.inRyoku)
-                root.setGameMode(true);
+            root.applyBlurSize();
+            if (root.calmOn)
+                root.applyCalm();
         }
     }
 

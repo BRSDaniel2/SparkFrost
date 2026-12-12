@@ -156,7 +156,7 @@ Singleton {
     Timer {
         interval: 1000
         repeat: true
-        running: root.playing
+        running: root.playing && (!ShellState.quiet || ShellState.panelOpen)
         onTriggered: root.player?.positionChanged()
     }
 }

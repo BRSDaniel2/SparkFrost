@@ -35,7 +35,7 @@ Item {
 
     SystemClock {
         id: clock
-        precision: Settings.o.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: Settings.o.showSeconds && !ShellState.quiet ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     // ── Emblem

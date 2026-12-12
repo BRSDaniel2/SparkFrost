@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     property int watchers: 0
-    readonly property bool wanted: Media.playing && (Settings.o.reaction !== "off" || root.watchers > 0)
+    readonly property bool wanted: Media.playing && ((Settings.o.reaction !== "off" && !ShellState.quiet) || root.watchers > 0)
 
     readonly property bool bridged: Host.inRyoku
     readonly property var levels: root.bridged ? Host.ryoku.levels : root.ownLevels

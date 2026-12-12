@@ -161,6 +161,24 @@ Item {
                         color: Theme.gold
                         elide: Text.ElideRight
                     }
+                    // The layer of the device it plays into, and the bass
+                    // given back at low volume; a click opens their settings.
+                    Txt {
+                        width: parent.width
+                        text: I18n.t("eqLayerLabel") + ": " + I18n.t("layer_" + Eq.deviceLayer) + (Eq.loudDb > 0 ? " · " + I18n.t("eqLoudNow") + " +" + Eq.loudDb.toFixed(1) + " dB" : "")
+                        mono: true
+                        font.pixelSize: 10
+                        color: layerMouse.containsMouse ? Theme.select : Theme.text3
+                        elide: Text.ElideRight
+
+                        MouseArea {
+                            id: layerMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: ShellState.openSettings("sound")
+                        }
+                    }
                 }
                 Pill {
                     id: power
@@ -236,8 +254,14 @@ Item {
                         f.push(curveBox.freqAt(10 * j / (curveBox.samples - 1) - 0.5));
                     return f;
                 }
-                readonly property var heard: Presets.responseDb(root.shownG, curveBox.grid)
-                readonly property var knots: Presets.responseDb(root.shownG, Presets.frequencies)
+                // With the layer of the device it plays into and its
+                // high-pass: what reaches the ear.
+                readonly property var played: Eq.layeredOf(root.shownG)
+                readonly property var extra: ({
+                        highpass: Eq.highpass
+                    })
+                readonly property var heard: Presets.responseDb(curveBox.played, curveBox.grid, curveBox.extra)
+                readonly property var knots: Presets.responseDb(curveBox.played, Presets.frequencies, curveBox.extra)
                 readonly property string line: {
                     const n = curveBox.samples, pts = [];
                     for (let j = 0; j < n; j++)
@@ -323,7 +347,7 @@ Item {
                 // The star ahead of the wave, riding the curve.
                 Star {
                     readonly property real at: root.front
-                    readonly property real g: root.frontLight > 0.01 ? Presets.responseDb(root.shownG, [curveBox.freqAt(at)])[0] : 0
+                    readonly property real g: root.frontLight > 0.01 ? Presets.responseDb(curveBox.played, [curveBox.freqAt(at)], curveBox.extra)[0] : 0
                     x: (at + 0.5) * curveBox.width / 10 - width / 2
                     y: curveBox.py(g) - height / 2
                     size: 16

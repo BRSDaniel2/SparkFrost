@@ -18,6 +18,8 @@ Singleton {
     readonly property var all: root.bridged ? Host.ryoku.notifications : (loader.item?.trackedNotifications.values ?? [])
     readonly property int count: root.all.length
     readonly property bool dnd: root.bridged ? Host.ryoku.dnd : Settings.o.dnd
+    // Do not disturb, or a game playing (Settings → Game mode).
+    readonly property bool hush: root.dnd || (ShellState.quiet && Settings.o.gameDnd)
 
     function setDnd(on) {
         if (root.bridged) {
@@ -69,7 +71,7 @@ Singleton {
             onNotification: notification => {
                 notification.tracked = true;
                 notification.closed.connect(() => root.dismissPopup(notification));
-                if (!root.dnd || notification.urgency === NotificationUrgency.Critical)
+                if (!root.hush || notification.urgency === NotificationUrgency.Critical)
                     root.popups = [notification, ...root.popups].slice(0, 4);
             }
         }

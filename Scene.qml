@@ -10,6 +10,7 @@ import "bar"
 import "panels"
 import "notifications"
 import "settings"
+import "desktop"
 
 // SparkFrost as a Ryoku bar style. Ryoku's Frame loads this scene once per
 // monitor and sets modelData to that monitor. Each scene draws the bar and
@@ -23,6 +24,8 @@ PanelWindow {
     readonly property bool primary: win.modelData !== null && Quickshell.screens.length > 0 && win.modelData.name === Quickshell.screens[0].name
 
     screen: win.modelData
+    // Game mode can take the bar away (Settings → Game mode).
+    visible: !(ShellState.quiet && Settings.o.gameHideBar)
     anchors {
         top: true
         left: true
@@ -42,6 +45,8 @@ PanelWindow {
         Sys.cpu;
         Weather.ready;
         WallAccent.ready;
+        GameMode.active;
+        Hearing.on;
     }
     Component.onDestruction: ShellState.unregisterBar(win)
 
@@ -62,6 +67,13 @@ PanelWindow {
         active: win.primary
 
         Popups {}
+    }
+
+    // The moving wallpaper, once for every screen (it makes its own windows).
+    LazyLoader {
+        active: win.primary
+
+        Wallpaper {}
     }
 
     LazyLoader {
@@ -90,6 +102,13 @@ PanelWindow {
         }
         function playPause(): void {
             Media.toggle();
+        }
+        // Game mode: "on", "off" or "toggle".
+        function game(mode: string): void {
+            if (mode === "toggle")
+                GameMode.toggle();
+            else
+                GameMode.set(mode === "on");
         }
         // The sound panel on a page: "play", "mix" or "eq"; again closes it.
         function sound(tab: string): void {

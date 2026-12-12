@@ -92,9 +92,22 @@ ShaderEffect {
     }
 
     // The clock: at 60 fps a render-thread animator; below that (30 by
-    // default) a cheap timer, so the bar draws fewer frames at rest.
+    // default) the shared ambient clock, the same tick as the bar's other
+    // ornaments, so the bar draws that many frames at rest and no more.
     readonly property int fps: Math.max(10, Settings.o.ambientFps)
     readonly property bool alive: root.visible && Theme.k > 0
+    readonly property bool ticking: root.alive && root.fps < 60
+    onTickingChanged: AmbientClock.use(root.ticking)
+    Component.onCompleted: if (root.ticking)
+        AmbientClock.use(true)
+    Component.onDestruction: if (root.ticking)
+        AmbientClock.use(false)
+    Binding {
+        target: root
+        property: "time"
+        value: AmbientClock.t
+        when: root.ticking
+    }
 
     UniformAnimator {
         target: root
@@ -104,12 +117,6 @@ ShaderEffect {
         duration: 3600000
         loops: Animation.Infinite
         running: root.alive && root.fps >= 60
-    }
-    Timer {
-        interval: Math.round(1000 / root.fps)
-        repeat: true
-        running: root.alive && root.fps < 60
-        onTriggered: root.time = (root.time + interval / 1000) % 3600
     }
 
     UniformAnimator {

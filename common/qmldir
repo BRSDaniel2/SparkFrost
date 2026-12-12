@@ -44,3 +44,4 @@ TitleTag 1.0 TitleTag.qml
 Txt 1.0 Txt.qml
 VSlider 1.0 VSlider.qml
 singleton WallAccent 1.0 WallAccent.qml
+singleton AmbientClock 1.0 AmbientClock.qml

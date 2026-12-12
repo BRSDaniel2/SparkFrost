@@ -110,8 +110,9 @@ Singleton {
     readonly property int panelGap: 8
 
     // ── Motion, on the game's own tokens: 50/100/200/300/500/1000 ms, mostly
-    // OutCubic, all scaled by the speed setting.
-    readonly property real k: Settings.o.motion ? 100 / Math.max(25, Settings.o.animSpeed) : 0
+    // OutCubic, all scaled by the speed setting. 0 (no motion at all) with
+    // animations off and in game mode: every endless effect checks it.
+    readonly property real k: Settings.o.motion && !ShellState.quiet ? 100 / Math.max(25, Settings.o.animSpeed) : 0
     readonly property int t50: Math.round(50 * k)
     readonly property int t100: Math.round(100 * k)
     readonly property int t200: Math.round(200 * k)

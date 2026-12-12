@@ -100,13 +100,15 @@ Item {
                         color: Theme.accent
                     }
 
-                    RotationAnimator on rotation {
-                        from: 0
-                        to: 360
-                        duration: 9000
-                        loops: Animation.Infinite
-                        running: ws.active && root.visible && Theme.k > 0
-                    }
+                    // Once round in 9 s, on the ambient clock (see
+                    // AmbientClock.qml), only for the workspace in front.
+                    readonly property bool turning: ws.active && root.visible && Theme.k > 0
+                    onTurningChanged: AmbientClock.use(turning)
+                    Component.onCompleted: if (turning)
+                        AmbientClock.use(true)
+                    Component.onDestruction: if (turning)
+                        AmbientClock.use(false)
+                    rotation: turning ? AmbientClock.t / 9 * 360 % 360 : 0
                 }
                 Star {
                     anchors.centerIn: parent

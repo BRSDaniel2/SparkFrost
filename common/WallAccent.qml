@@ -17,6 +17,10 @@ Singleton {
     function refresh() {
         if (!root.wanted)
             return;
+        if (Settings.o.wallMotion && Settings.o.wallMotionPath !== "") {
+            root.pick(Settings.o.wallMotionPath);
+            return;
+        }
         if (Settings.o.wallpaper !== "") {
             root.pick(Settings.o.wallpaper);
             return;
@@ -57,12 +61,20 @@ Singleton {
             root.ready = false;
             root.refresh();
         }
+        function onWallMotionChanged() {
+            root.ready = false;
+            root.refresh();
+        }
+        function onWallMotionPathChanged() {
+            root.ready = false;
+            root.refresh();
+        }
     }
 
     Timer {
         interval: 60000
         repeat: true
-        running: root.wanted
+        running: root.wanted && !ShellState.quiet
         onTriggered: root.refresh()
     }
 

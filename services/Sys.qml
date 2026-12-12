@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../common"
 
 // CPU, memory, network throughput and uptime from /proc, once a second.
 // No shell forks: FileView reloads the files in place.
@@ -104,9 +105,12 @@ Singleton {
         root.uptime = Number(uptimeFile.text().split(" ")[0] ?? 0);
     }
 
+    // In game mode (ShellState.quiet) every 10 s, or not at all with
+    // gameStats "off", unless a panel that shows the numbers is open.
+    readonly property bool slow: ShellState.quiet && !ShellState.panelOpen
     Timer {
-        interval: 1000
-        running: true
+        interval: root.slow ? 10000 : 1000
+        running: !(root.slow && Settings.o.gameStats === "off")
         repeat: true
         triggeredOnStart: true
         onTriggered: root.tick()

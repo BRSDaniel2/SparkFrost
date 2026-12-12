@@ -28,7 +28,8 @@ Singleton {
     readonly property bool available: root.vendor !== ""
 
     property int watchers: 0
-    readonly property bool active: root.available && (root.watchers > 0 || Settings.o.statGpu || Settings.o.tempSensor === "gpu")
+    readonly property bool slow: ShellState.quiet && root.watchers === 0
+    readonly property bool active: root.available && (root.watchers > 0 || Settings.o.statGpu || Settings.o.tempSensor === "gpu") && !(root.slow && Settings.o.gameStats === "off")
 
     function watch(on) {
         root.watchers = Math.max(0, root.watchers + (on ? 1 : -1));
@@ -71,10 +72,15 @@ Singleton {
     // for every reading. It stops when nothing shows GPU data.
     readonly property bool nvWanted: root.active && root.vendor === "nvidia"
     onNvWantedChanged: nvLoop.running = root.nvWanted
+    // A new period needs a new loop: stop it, the retry below starts it.
+    onSlowChanged: {
+        if (nvLoop.running)
+            nvLoop.running = false;
+    }
 
     Process {
         id: nvLoop
-        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", "2"]
+        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", root.slow ? "10" : "2"]
         stdout: SplitParser {
             onRead: line => root.parseNvidia(line)
         }
@@ -102,7 +108,7 @@ Singleton {
     }
 
     Timer {
-        interval: 2000
+        interval: root.slow ? 10000 : 2000
         repeat: true
         running: root.active && root.vendor === "amd"
         triggeredOnStart: true
