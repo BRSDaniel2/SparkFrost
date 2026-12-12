@@ -70,7 +70,9 @@ Crystal {
     anchor: ShellState.anchorX < 0 ? 0.85 : Math.max(0.08, Math.min(0.92, (ShellState.anchorX - root.x) / Math.max(1, root.width)))
 
     // Open: 300 ms OutCubic from 8 px above; close: 200 ms InCubic.
-    // Both on the render thread.
+    // Both on the render thread. Nothing may hide or unload this plate's
+    // window as a direct result of these values: PanelHost hides it from a
+    // timer once the fade has landed (see the note there).
     Behavior on opacity {
         OpacityAnimator {
             duration: root.shown ? Theme.t300 : Theme.t200

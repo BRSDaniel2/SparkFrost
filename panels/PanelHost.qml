@@ -24,8 +24,34 @@ PanelWindow {
             win.current = ShellState.openPanel;
             frame.bloom();
             ShellState.panelEpoch++;
-        } else if (win.current === "cc") {
+            return;
+        }
+        if (win.current === "cc")
             ShellState.notifSeen = Notifs.count;
+        win.lingering = true;
+        linger.tries = 0;
+        linger.interval = Theme.t200 + 60;
+        linger.restart();
+    }
+
+    // While the plate fades out the window stays up, and it hides from this
+    // timer, never from inside the fade. The fade runs on the render thread
+    // (OpacityAnimator). When an Animator's last write-back hides the window
+    // it runs in, Qt goes on to use the animator controller that the hide
+    // has just cleared: a segfault in QQuickAnimatorProxyJob::updateState.
+    // So the timer waits until the fade's last value has landed, then hides.
+    property bool lingering: false
+    Timer {
+        id: linger
+        property int tries: 0
+        onTriggered: {
+            if (win.shown || frame.opacity <= 0.01 || linger.tries >= 20) {
+                win.lingering = false;
+                return;
+            }
+            linger.tries++;
+            linger.interval = 50;
+            linger.restart();
         }
     }
     Connections {
@@ -50,7 +76,7 @@ PanelWindow {
     }
 
     screen: win.targetScreen
-    visible: win.shown || frame.opacity > 0.01
+    visible: win.shown || win.lingering
     anchors {
         top: true
         left: true
