@@ -21,7 +21,7 @@ Item {
     readonly property string dateText: I18n.shortDate(clock.date)
     readonly property string weatherText: Weather.ready ? Math.round(Weather.temp) + "°" : ""
 
-    implicitWidth: root.look === "emblem" ? 216 : (root.look === "row" ? rowContent.implicitWidth + 12 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 24)
+    implicitWidth: root.look === "emblem" ? emblem.textW + 84 : (root.look === "row" ? rowContent.implicitWidth + 12 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 24)
     implicitHeight: root.look === "row" ? 30 : 46
 
     activeFocusOnTab: true
@@ -39,11 +39,46 @@ Item {
     }
 
     // ── Emblem
+    // The time over the date, centred on the bar's line between two pairs of
+    // crescents. The crescents are sized from the text, so the date never
+    // reaches past them, and the line meets the emblem at their widest point.
     Item {
+        id: emblem
+
+        readonly property real c: width / 2
+        readonly property real cy: root.lineY
+        // The wider of the two lines, in 8 px steps so the emblem keeps its
+        // width as the minutes and degrees change.
+        readonly property real textW: Math.ceil(Math.max(emblemTime.implicitWidth, emblemDate.implicitWidth) / 8) * 8
+        // Measured on the glyphs that show, not on the line boxes: the time's
+        // figures, a gap, the date's capitals and room for its comma.
+        readonly property real capT: timeMetrics.capitalHeight || timeMetrics.ascent * 0.7
+        readonly property real capD: dateMetrics.capitalHeight || dateMetrics.ascent * 0.7
+        readonly property real gap: 5
+        readonly property real blockH: capT + gap + capD + 2
+        readonly property real blockTop: cy - blockH / 2
+        // Inner crescents: tips just past the text, 9 px of bulge; the outer
+        // pair echoes them 10 px further out and stays inside the bar.
+        readonly property real a: textW / 2 + 5
+        readonly property real h: Math.min(cy - 3, blockH / 2 + 6)
+
+        // A mirrored pair: tips at ±a, bulging b further out at the centre.
+        function pair(a, b, h) {
+            const c = emblem.c, y = emblem.cy;
+            return `M ${c - a} ${y - h} Q ${c - a - 2 * b} ${y} ${c - a} ${y + h} M ${c + a} ${y - h} Q ${c + a + 2 * b} ${y} ${c + a} ${y + h}`;
+        }
+
         visible: root.look === "emblem"
         anchors.fill: parent
 
-        readonly property real cx: width / 2
+        FontMetrics {
+            id: timeMetrics
+            font: emblemTime.font
+        }
+        FontMetrics {
+            id: dateMetrics
+            font: emblemDate.font
+        }
 
         Shape {
             anchors.fill: parent
@@ -55,10 +90,7 @@ Item {
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 PathSvg {
-                    readonly property real c: root.width / 2
-                    readonly property real t: root.lineY - 18
-                    readonly property real b: root.lineY + 24
-                    path: `M ${c - 48} ${t} Q ${c - 74} ${root.lineY + 3} ${c - 48} ${b} M ${c + 48} ${t} Q ${c + 74} ${root.lineY + 3} ${c + 48} ${b}`
+                    path: emblem.pair(emblem.a, 9, emblem.h)
                 }
             }
             ShapePath {
@@ -66,16 +98,14 @@ Item {
                 strokeWidth: 1
                 fillColor: "transparent"
                 PathSvg {
-                    readonly property real c: root.width / 2
-                    readonly property real t: root.lineY - 22
-                    readonly property real b: root.lineY + 28
-                    path: `M ${c - 58} ${t} Q ${c - 90} ${root.lineY + 3} ${c - 58} ${b} M ${c + 58} ${t} Q ${c + 90} ${root.lineY + 3} ${c + 58} ${b}`
+                    path: emblem.pair(emblem.a + 10, 13, emblem.h + 3)
                 }
             }
         }
+        // Where the bar's line meets the emblem.
         Rectangle {
             x: 2
-            y: root.lineY - 3
+            y: emblem.cy - 3
             width: 6
             height: 6
             rotation: 45
@@ -84,7 +114,7 @@ Item {
         }
         Rectangle {
             x: root.width - 8
-            y: root.lineY - 3
+            y: emblem.cy - 3
             width: 6
             height: 6
             rotation: 45
@@ -92,16 +122,18 @@ Item {
             color: Theme.alpha(Theme.text1, 0.6)
         }
         Txt {
+            id: emblemTime
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.lineY - height / 2
+            y: emblem.blockTop + emblem.capT - baselineOffset
             text: root.timeText
             font.pixelSize: 21
             weight: Font.DemiBold
             color: root.open ? Theme.select : Theme.text1
         }
         Txt {
+            id: emblemDate
             anchors.horizontalCenter: parent.horizontalCenter
-            y: root.lineY + 13
+            y: emblem.blockTop + emblem.capT + emblem.gap + emblem.capD - baselineOffset
             text: root.weatherText !== "" ? root.dateText + "  ·  " + root.weatherText : root.dateText
             font.pixelSize: 11
             weight: Font.Medium
