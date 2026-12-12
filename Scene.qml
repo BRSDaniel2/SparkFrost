@@ -110,6 +110,10 @@ PanelWindow {
             else
                 GameMode.set(mode === "on");
         }
+        // Whether game mode is on now: "on" or "off".
+        function gameState(): string {
+            return GameMode.active ? "on" : "off";
+        }
         // The sound panel on a page: "play", "mix" or "eq"; again closes it.
         function sound(tab: string): void {
             if (ShellState.openPanel === "media" && ShellState.soundTab === tab)

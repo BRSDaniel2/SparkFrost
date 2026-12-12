@@ -2163,9 +2163,9 @@ Singleton {
                 ja: "終了時に設定どおり戻ります。"
             },
             "gameHyprFxRyoku": {
-                ro: "În Ryoku, de ele se ocupă modul joc al Ryoku.",
-                en: "In Ryoku, Ryoku's own game mode handles them.",
-                ja: "Ryoku では Ryoku のゲームモードが担当します。"
+                ro: "În Ryoku pornește, pentru joc, modul joc al Ryoku, care se ocupă de ele; se oprește odată cu jocul.",
+                en: "In Ryoku it turns on Ryoku's own game mode for the game, which handles them; it ends with the game.",
+                ja: "Ryoku ではゲーム中だけ Ryoku のゲームモードをオンにします（終了で戻ります）。"
             },
             "gameDnd": {
                 ro: "Doar notificările urgente",

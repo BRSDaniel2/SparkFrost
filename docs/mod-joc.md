@@ -32,12 +32,14 @@ Cât e deschisă fereastra unui joc: un joc Steam sau Proton (clasa ferestrei
 `steam_app_<id>`), unul pornit prin Wine sau gamescope, ori unul din lista de
 jocuri cunoscute. Contează fereastra deschisă, nu doar cea din față, ca un
 alt-tab să nu schimbe aspectul desktopului înainte și înapoi. Dacă îl oprești
-în timpul jocului, rămâne oprit până închizi jocul; următorul joc îl pornește
-din nou.
+în timpul jocului, rămâne oprit până închizi jocul; dacă îl pornești din nou,
+revine la automat și se oprește odată cu jocul. Următorul joc îl pornește din
+nou.
 
 În Ryoku, comutatorul „Mod joc” e al Ryoku, iar de animațiile, blur-ul și
-umbrele Hyprland se ocupă modul joc al Ryoku. Pornit singur, cu un joc,
-SparkFrost își liniștește doar propria parte.
+umbrele Hyprland se ocupă modul joc al Ryoku. Cu opțiunea „Animațiile, blur-ul
+și umbrele Hyprland” pornită, SparkFrost pornește modul joc al Ryoku cât ține
+jocul și îl oprește la final, doar dacă el l-a pornit.
 
 ## În repaus, în afara modului joc
 

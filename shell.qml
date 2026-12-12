@@ -70,5 +70,9 @@ ShellRoot {
             else
                 GameMode.set(mode === "on");
         }
+        // Whether game mode is on now: "on" or "off".
+        function gameState(): string {
+            return GameMode.active ? "on" : "off";
+        }
     }
 }

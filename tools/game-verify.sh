@@ -22,15 +22,27 @@ for c in qs pgrep awk pw-dump pipewire; do need "$c"; done
 
 say "# SparkFrost game mode check, $(date)"
 
-# The running shell and its config path, for the IPC call.
-qspid=$(pgrep -x quickshell | head -1)
+# The running shell (Ryoku's is `qs -c shell`; on its own, `qs -p <path>`),
+# and how to reach it for the IPC call.
+qspid=$(pgrep -fx 'qs -c shell' | head -1)
+[ -n "$qspid" ] || qspid=$(pgrep -fx 'quickshell -c shell' | head -1)
+[ -n "$qspid" ] || qspid=$(pgrep -f 'qs -p .*sparkfrost' | head -1)
+[ -n "$qspid" ] || qspid=$(pgrep -x quickshell | head -1)
 [ -n "$qspid" ] || qspid=$(pgrep -x qs | head -1)
 [ -n "$qspid" ] || { say "SparkFrost (quickshell) is not running."; exit 1; }
-qspath=$(tr '\0' '\n' < /proc/"$qspid"/cmdline | sed -n '/^-p$/{n;p;q}; /^--path$/{n;p;q}')
+cmdline=$(tr '\0' '\n' < /proc/"$qspid"/cmdline)
+qspath=$(printf '%s\n' "$cmdline" | sed -n '/^-p$/{n;p;q}; /^--path$/{n;p;q}')
+qsconf=$(printf '%s\n' "$cmdline" | sed -n '/^-c$/{n;p;q}; /^--config$/{n;p;q}')
 hypid=$(pgrep -x Hyprland | head -1)
-say "shell pid $qspid (path: ${qspath:-default}), Hyprland pid ${hypid:-?}"
+say "shell pid $qspid (path: ${qspath:-none}, config: ${qsconf:-none}), Hyprland pid ${hypid:-?}"
 ipc() {
-    if [ -n "$qspath" ]; then qs -p "$qspath" ipc call sparkfrost "$@"; else qs ipc call sparkfrost "$@"; fi
+    if [ -n "$qspath" ]; then
+        qs -p "$qspath" ipc call sparkfrost "$@"
+    elif [ -n "$qsconf" ]; then
+        qs -c "$qsconf" ipc call sparkfrost "$@"
+    else
+        qs ipc call sparkfrost "$@"
+    fi
 }
 
 ticks() { awk '{print $14 + $15}' /proc/"$1"/stat 2>/dev/null || echo 0; }
@@ -55,6 +67,10 @@ measure() {
     say "$(printf '%-12s shell %6s%%  Hyprland %6s%%  %s' "$label" "$shell" "$hypr" "$g")"
 }
 
+# As it was before, put back at the end (during a game, "on" means automatic).
+was=$(ipc gameState 2>/dev/null | tr -d '"[:space:]')
+say "game mode at the start: ${was:-unknown}"
+
 say ""
 say "## ${secs} s each, CPU as % of one core"
 ipc game off >/dev/null 2>&1
@@ -66,6 +82,10 @@ measure "game mode"
 ipc game off >/dev/null 2>&1
 sleep 3
 measure "normal again"
+if [ "$was" = "on" ]; then
+    ipc game on >/dev/null 2>&1
+    say "game mode put back on"
+fi
 
 say ""
 say "## Equalizer"
