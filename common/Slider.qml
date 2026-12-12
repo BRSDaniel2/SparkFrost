@@ -79,10 +79,12 @@ Item {
         Repeater {
             model: 11
 
+            // Placed from the slider's own size: a Repeater's delegate has no
+            // parent yet while its bindings first run.
             delegate: Rectangle {
                 required property int index
                 x: Math.round(index / 10 * (root.width - 1))
-                anchors.verticalCenter: parent.verticalCenter
+                y: Math.round((root.height - height) / 2)
                 width: 1
                 height: index % 5 === 0 ? 7 : 4
                 color: Theme.alpha(Theme.text1, index % 5 === 0 ? 0.42 : 0.26)
