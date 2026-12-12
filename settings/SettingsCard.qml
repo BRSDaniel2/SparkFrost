@@ -826,6 +826,36 @@ Crystal {
                     }
                 }
             }
+
+            SettingsSection {
+                number: "04"
+                title: I18n.t("secTray")
+                kana: "常駐"
+
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("trayButton")
+                    desc: I18n.t("trayButtonDesc")
+                    OnOff {
+                        current: Settings.o.trayButton
+                        onPicked: v => Settings.o.trayButton = v
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    visible: Settings.o.trayButton
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("trayPassive")
+                    desc: I18n.t("trayPassiveDesc")
+                    OnOff {
+                        current: Settings.o.trayPassive
+                        onPicked: v => Settings.o.trayPassive = v
+                    }
+                }
+            }
         }
     }
 

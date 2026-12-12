@@ -105,6 +105,10 @@ Singleton {
             property bool statGpu: true
             property bool statNet: true
             property string tempSensor: "cpu"
+            // The tray: programs that keep running in the background
+            // (Vesktop, Steam, …), listed in a small panel off the bar.
+            property bool trayButton: true
+            property bool trayPassive: true
 
             // Sound reaction and equalizer
             property string reaction: "stardust"

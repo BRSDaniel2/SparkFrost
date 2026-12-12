@@ -64,6 +64,39 @@ Row {
         }
     }
 
+    // The programs running in the background (the tray), in a small panel.
+    // A gold diamond while one of them asks for attention.
+    BarItem {
+        visible: Settings.o.trayButton && Tray.count > 0
+        anchors.verticalCenter: parent.verticalCenter
+        active: root.isOpen("tray")
+        label: I18n.t("tray") + " · " + Tray.count
+        onClicked: x => ShellState.toggle("tray", root.screen, x)
+
+        Item {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 18
+            height: 18
+
+            Icon {
+                anchors.centerIn: parent
+                name: "tray"
+                size: 16
+                color: root.isOpen("tray") ? Theme.select : Theme.text2
+            }
+            Rectangle {
+                visible: Tray.attention
+                x: 13
+                y: -1
+                width: 6
+                height: 6
+                rotation: 45
+                antialiasing: true
+                color: Theme.gold
+            }
+        }
+    }
+
     BarItem {
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("network")

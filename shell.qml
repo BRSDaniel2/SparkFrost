@@ -70,6 +70,17 @@ ShellRoot {
             else
                 GameMode.set(mode === "on");
         }
+        // The programs in the tray, as JSON: name, id, status (0 idle,
+        // 1 active, 2 asks for attention), whether it has a menu, icon.
+        function tray(): string {
+            return JSON.stringify(Tray.items.map(i => ({
+                        name: Tray.nameOf(i),
+                        id: i.id,
+                        status: i.status,
+                        menu: i.hasMenu,
+                        icon: Tray.iconOf(i).slice(0, 80)
+                    })));
+        }
         // Whether game mode is on now: "on" or "off".
         function gameState(): string {
             return GameMode.active ? "on" : "off";

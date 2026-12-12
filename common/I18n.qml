@@ -2226,6 +2226,66 @@ Singleton {
                 ro: "dintr-un nucleu",
                 en: "of one core",
                 ja: "1コア中"
+            },
+            "tray": {
+                ro: "Aplicații în fundal",
+                en: "Background apps",
+                ja: "バックグラウンドのアプリ"
+            },
+            "trayEmpty": {
+                ro: "Nicio aplicație în fundal.",
+                en: "No apps in the background.",
+                ja: "バックグラウンドのアプリはありません。"
+            },
+            "trayHint": {
+                ro: "Clic: deschide · clic dreapta: meniul aplicației · clic mijlociu: a doua acțiune.",
+                en: "Click: open · right click: the app's menu · middle click: its second action.",
+                ja: "クリック：開く・右クリック：アプリのメニュー・中クリック：第2の操作。"
+            },
+            "trayMenu": {
+                ro: "Meniu",
+                en: "Menu",
+                ja: "メニュー"
+            },
+            "trayAttention": {
+                ro: "Cere atenție",
+                en: "Needs attention",
+                ja: "要確認"
+            },
+            "trayIdle": {
+                ro: "Inactivă",
+                en: "Idle",
+                ja: "待機中"
+            },
+            "trayBack": {
+                ro: "Înapoi",
+                en: "Back",
+                ja: "戻る"
+            },
+            "secTray": {
+                ro: "Tava",
+                en: "Tray",
+                ja: "トレイ"
+            },
+            "trayButton": {
+                ro: "Aplicații în fundal",
+                en: "Background apps",
+                ja: "バックグラウンドのアプリ"
+            },
+            "trayButtonDesc": {
+                ro: "Un buton în bară care deschide lista programelor din fundal (Vesktop, Steam, …). Apare doar când există vreunul.",
+                en: "A bar button that opens the list of programs in the background (Vesktop, Steam, …). It shows only when there is one.",
+                ja: "バックグラウンドのプログラム（Vesktop、Steam など）の一覧を開くバーのボタン。ある時だけ表示されます。"
+            },
+            "trayPassive": {
+                ro: "Și cele inactive",
+                en: "Idle ones too",
+                ja: "待機中も表示"
+            },
+            "trayPassiveDesc": {
+                ro: "Arată și programele care se declară inactive.",
+                en: "Also list programs that report themselves idle.",
+                ja: "待機中と申告するプログラムも表示します。"
             }
         })
 }

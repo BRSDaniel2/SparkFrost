@@ -20,3 +20,4 @@ singleton Weather 1.0 Weather.qml
 singleton SunetCava 1.0 SunetCava.qml
 singleton GameMode 1.0 GameMode.qml
 singleton Hearing 1.0 Hearing.qml
+singleton Tray 1.0 Tray.qml

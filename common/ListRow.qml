@@ -13,11 +13,15 @@ Item {
     property bool marker: true
     property bool hoverSelects: false
     property bool pressable: true
+    // Rows that answer the right and middle buttons too (the tray's).
+    property int acceptedButtons: Qt.LeftButton
     // A hover handler sees the pointer over the row's own buttons too.
     readonly property bool hovered: hoverHandler.hovered
     readonly property bool lit: root.selected || (root.hoverSelects && root.hovered)
 
     signal clicked
+    signal rightClicked
+    signal middleClicked
 
     implicitHeight: 56
 
@@ -87,12 +91,17 @@ Item {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton
+        acceptedButtons: root.acceptedButtons
         cursorShape: root.pressable ? Qt.PointingHandCursor : Qt.ArrowCursor
         onClicked: mouse => {
             if (root.pressable)
                 ripple.burst(mouse.x, mouse.y);
-            root.clicked();
+            if (mouse.button === Qt.RightButton)
+                root.rightClicked();
+            else if (mouse.button === Qt.MiddleButton)
+                root.middleClicked();
+            else
+                root.clicked();
         }
         z: -1
     }

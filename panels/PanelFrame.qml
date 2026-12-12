@@ -28,7 +28,8 @@ Crystal {
             "storage": 432,
             "gpu": 392,
             "calendar": 792,
-            "terminal": 572
+            "terminal": 572,
+            "tray": 360
         })
     // The plate's corner code, as the game prints one on its screens.
     readonly property var codes: ({
@@ -39,7 +40,8 @@ Crystal {
             "thermals": "TH-05",
             "storage": "ST-06",
             "gpu": "GP-07",
-            "terminal": "TM-00"
+            "terminal": "TM-00",
+            "tray": "TR-08"
         })
     // The equalizer page is laid out wide, its picture beside the bands.
     readonly property int panelWidth: root.current === "media" && ShellState.soundTab === "eq" ? 860 : (root.widths[root.current] ?? 412)
@@ -253,6 +255,8 @@ Crystal {
                     return calendar;
                 case "terminal":
                     return terminal;
+                case "tray":
+                    return tray;
                 }
                 return null;
             }
@@ -319,5 +323,9 @@ Crystal {
     Component {
         id: terminal
         TerminalPanel {}
+    }
+    Component {
+        id: tray
+        TrayPanel {}
     }
 }
