@@ -82,14 +82,24 @@ Column {
 
                         Image {
                             id: picture
+
+                            // Each place the icon may be, until one loads.
+                            property int attempt: 0
+                            readonly property var places: Tray.iconsOf(app.modelData)
+
                             anchors.fill: parent
-                            source: Tray.iconOf(app.modelData)
+                            source: picture.places[picture.attempt] ?? ""
                             sourceSize.width: 48
                             sourceSize.height: 48
                             asynchronous: true
                             smooth: true
                             mipmap: true
                             visible: status === Image.Ready
+                            onPlacesChanged: picture.attempt = 0
+                            onStatusChanged: {
+                                if (status === Image.Error && picture.attempt < picture.places.length - 1)
+                                    picture.attempt++;
+                            }
                         }
                         Rectangle {
                             visible: picture.status !== Image.Ready

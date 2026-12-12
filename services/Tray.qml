@@ -39,13 +39,19 @@ Singleton {
         return id.length > 0 ? id.charAt(0).toUpperCase() + id.slice(1) : "?";
     }
 
-    // Some programs send "name?path=/dir": the icon is a file in that folder.
-    function iconOf(item) {
+    // Some programs send "name?path=/dir": the icon is a file in that folder,
+    // usually without its extension (Steam: steam_tray_mono, a .png). The
+    // places to try, in order.
+    function iconsOf(item) {
         const icon = item?.icon ?? "";
         if (!icon.includes("?path="))
-            return icon;
+            return icon === "" ? [] : [icon];
         const parts = icon.split("?path=");
-        return "file://" + parts[1] + "/" + parts[0].slice(parts[0].lastIndexOf("/") + 1);
+        const file = "file://" + parts[1] + "/" + parts[0].slice(parts[0].lastIndexOf("/") + 1);
+        return [file + ".png", file + ".svg", file, icon];
+    }
+    function iconOf(item) {
+        return root.iconsOf(item)[0] ?? "";
     }
 
     // Menu labels mark their shortcut letter with "_" ("_Quit"); "__" is a
