@@ -61,6 +61,18 @@ nu sunt limitate de ecran), bara singură, 5 s:
 | Acum, în repaus | ~47 cadre/s (30 de la ceasul comun, restul sclipiri scurte și citiri) | ~137 cadre/s (bara reacționează la muzică) |
 | Acum, în modul joc | **0 cadre/s** | **0 cadre/s** |
 
+Pe calculatorul țintă (Ryoku, Hyprland 0.57, PipeWire 1.6.12, două monitoare de
+240 și 60 Hz, RTX 2070, Warframe pornit pe tot ecranul), cu `tools/game-verify.sh`,
+20 s fiecare. „Shell” e tot procesul Ryoku, cu bara SparkFrost în el:
+
+| | Shell (CPU, % dintr-un nucleu) | Hyprland |
+| --- | --- | --- |
+| Normal | 32,3% (prima rulare: 31,5%) | 23,4% |
+| Mod joc | **7,0%** (prima rulare: 6,9%) | **11,9%** |
+| Normal din nou | 32,2% (prima rulare: 48,5%) | 23,1% |
+
+Placa video a rămas la 91–94%, cât cerea jocul: shell-ul nu se vedea acolo.
+
 ## Cum măsori pe calculatorul tău
 
 ```sh
