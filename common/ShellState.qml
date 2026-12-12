@@ -26,8 +26,8 @@ Singleton {
     // The sound panel's page: "play" (now playing), "mix" (mixer) or "eq".
     property string soundTab: "play"
     // Game mode, as the shell's own work sees it (services/GameMode.qml
-    // sets it): no motion of its own (Theme.k is 0), no sound analysis for
-    // the bar, pictures stand still and the readings slow down. What a
+    // sets it): no endless motion (Theme.live is false), no sound analysis
+    // for the bar, pictures stand still and the readings slow down. What a
     // panel you open needs still runs while it is open.
     property bool quiet: false
     // How many notifications there were when the control center last closed:

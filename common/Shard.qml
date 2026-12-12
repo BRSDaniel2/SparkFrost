@@ -117,7 +117,7 @@ Item {
         opacity: 0.55
 
         SequentialAnimation {
-            running: root.visible && root.glint && Theme.k > 0
+            running: root.visible && root.glint && Theme.live
             loops: Animation.Infinite
 
             PauseAnimation {

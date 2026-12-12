@@ -102,7 +102,7 @@ Item {
 
                     // Once round in 9 s, on the ambient clock (see
                     // AmbientClock.qml), only for the workspace in front.
-                    readonly property bool turning: ws.active && root.visible && Theme.k > 0
+                    readonly property bool turning: ws.active && root.visible && Theme.live
                     onTurningChanged: AmbientClock.use(turning)
                     Component.onCompleted: if (turning)
                         AmbientClock.use(true)

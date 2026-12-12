@@ -34,7 +34,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root.animated && root.play && Theme.k > 0
+        active: root.animated && root.play && Theme.live
 
         sourceComponent: AnimatedImage {
             source: root.source

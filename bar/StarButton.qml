@@ -12,7 +12,7 @@ Item {
 
     property var screen: null
     readonly property bool open: ShellState.openPanel === "terminal" && ShellState.panelScreen === root.screen
-    readonly property bool alive: root.visible && Theme.k > 0
+    readonly property bool alive: root.visible && Theme.live
     readonly property color gold: "#F7E3A3"
     onAliveChanged: AmbientClock.use(root.alive)
     Component.onCompleted: if (root.alive)

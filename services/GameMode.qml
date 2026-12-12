@@ -10,8 +10,9 @@ import "../common"
 // `qs ipc call sparkfrost game on`), or by itself while a game's window is
 // open (Settings → Game mode). While it is on the shell leaves the machine
 // to the game:
-// - no motion of its own: Theme.k is 0, so every endless effect stops,
-//   panels open at once and pictures stand still;
+// - no endless motion: Theme.live is false, so the stardust, the turning
+//   rings, glints and GIFs stand still (a panel you open still opens as
+//   usual: game mode never changes how long an animation lasts);
 // - no sound analysis for the bar (cava stops);
 // - readings every 10 s instead of every 1–2 s, or none (gameStats), except
 //   while a panel that shows them is open;

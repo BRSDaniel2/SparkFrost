@@ -10,7 +10,7 @@ Setări → Mod joc.
 
 | Ce | În repaus | În modul joc |
 | --- | --- | --- |
-| Animațiile și efectele SparkFrost (praful de stele, inelele care se rotesc, sclipirile, raza de lumină pe plăci) | ceasul ambiental, 30 fps | oprite: bara desenează 0 cadre |
+| Efectele care nu se opresc niciodată (praful de stele, inelele care se rotesc, sclipirile, raza de lumină pe plăci) | ceasul ambiental, 30 fps | oprite: bara desenează 0 cadre; un panou pe care îl deschizi se deschide ca de obicei |
 | Unda barei și reacția la muzică (cava) | cât cântă muzica | oprite (un panou deschis o primește în continuare) |
 | GIF-urile (profil, panouri, fundal animat) | se mișcă cât se văd | stau pe loc |
 | Ceasul | cu secunde, dacă ai ales | doar minutele |

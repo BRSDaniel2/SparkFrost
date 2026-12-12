@@ -110,15 +110,21 @@ Singleton {
     readonly property int panelGap: 8
 
     // ── Motion, on the game's own tokens: 50/100/200/300/500/1000 ms, mostly
-    // OutCubic, all scaled by the speed setting. 0 (no motion at all) with
-    // animations off and in game mode: every endless effect checks it.
-    readonly property real k: Settings.o.motion && !ShellState.quiet ? 100 / Math.max(25, Settings.o.animSpeed) : 0
-    readonly property int t50: Math.round(50 * k)
-    readonly property int t100: Math.round(100 * k)
-    readonly property int t200: Math.round(200 * k)
-    readonly property int t300: Math.round(300 * k)
-    readonly property int t500: Math.round(500 * k)
-    readonly property int t1000: Math.round(1000 * k)
+    // OutCubic, all scaled by the speed setting; 0 with animations off. The
+    // tokens never go below 1 ms: a render-thread animator of 0 ms is a known
+    // way to crash Qt (a panel opening with one did, on Qt 6.12.1).
+    readonly property real k: Settings.o.motion ? 100 / Math.max(25, Settings.o.animSpeed) : 0
+    // Whether endless effects run (the stardust, the turning rings, glints,
+    // GIFs, the bar's wave): not with animations off, nor in game mode. Game
+    // mode leaves k alone, so panels still open as usual and no animation
+    // changes its length when a game starts or ends.
+    readonly property bool live: k > 0 && !ShellState.quiet
+    readonly property int t50: Math.max(1, Math.round(50 * k))
+    readonly property int t100: Math.max(1, Math.round(100 * k))
+    readonly property int t200: Math.max(1, Math.round(200 * k))
+    readonly property int t300: Math.max(1, Math.round(300 * k))
+    readonly property int t500: Math.max(1, Math.round(500 * k))
+    readonly property int t1000: Math.max(1, Math.round(1000 * k))
     readonly property int fast: t200
     readonly property int menu: t300
     readonly property int enter: t300

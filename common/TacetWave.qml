@@ -32,7 +32,7 @@ Item {
     property real cy: root.height / 2
     readonly property real middle: root.width / 2
 
-    readonly property bool alive: root.visible && root.animate && root.width > 0 && Theme.k > 0
+    readonly property bool alive: root.visible && root.animate && root.width > 0 && Theme.live
     property bool settled: false
 
     property var st: null

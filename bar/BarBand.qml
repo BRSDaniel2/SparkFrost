@@ -65,7 +65,7 @@ Item {
             }
 
             SequentialAnimation {
-                running: beamBox.visible && bar.visible && Theme.k > 0
+                running: beamBox.visible && bar.visible && Theme.live
                 loops: Animation.Infinite
 
                 PauseAnimation {

@@ -17,7 +17,7 @@ Item {
     property real cut: 8
     property color tint: Theme.glass
     property color tintTop: Theme.glassTop
-    property bool sweep: Settings.o.lightSweep && Theme.k > 0
+    property bool sweep: Settings.o.lightSweep && Theme.live
     property bool frosted: true
     property bool glowEdge: false
     // 0..1 along the top edge: where the panel opened from.
@@ -116,7 +116,7 @@ Item {
 
     // Now and then a slow beam of light through the plate (12-30 s apart).
     SequentialAnimation {
-        running: root.sweep && root.visible && Theme.k > 0
+        running: root.sweep && root.visible && Theme.live
         loops: Animation.Infinite
 
         PauseAnimation {

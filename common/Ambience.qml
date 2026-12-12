@@ -95,7 +95,7 @@ ShaderEffect {
     // default) the shared ambient clock, the same tick as the bar's other
     // ornaments, so the bar draws that many frames at rest and no more.
     readonly property int fps: Math.max(10, Settings.o.ambientFps)
-    readonly property bool alive: root.visible && Theme.k > 0
+    readonly property bool alive: root.visible && Theme.live
     readonly property bool ticking: root.alive && root.fps < 60
     onTickingChanged: AmbientClock.use(root.ticking)
     Component.onCompleted: if (root.ticking)

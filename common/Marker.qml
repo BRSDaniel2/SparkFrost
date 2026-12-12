@@ -26,7 +26,7 @@ Item {
     Rectangle { x: 17; y: 5.5; width: 5; height: 1; color: root.color }
 
     SequentialAnimation {
-        running: root.live && root.visible && Theme.k > 0
+        running: root.live && root.visible && Theme.live
         loops: Animation.Infinite
         onRunningChanged: {
             if (!running)

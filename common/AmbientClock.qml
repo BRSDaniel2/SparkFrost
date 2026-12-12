@@ -26,7 +26,7 @@ Singleton {
     Timer {
         interval: Math.round(1000 / root.fps)
         repeat: true
-        running: root.users > 0 && Theme.k > 0
+        running: root.users > 0 && Theme.live
         onTriggered: root.t = (root.t + interval / 1000) % 3600
     }
 }

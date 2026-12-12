@@ -2143,9 +2143,9 @@ Singleton {
                 ja: "SparkFrost の演出"
             },
             "gameShellDesc": {
-                ro: "Animațiile, praful de stele, unda barei, analiza sunetului, GIF-urile și secundele ceasului. Panourile se deschid instant.",
-                en: "Animations, the stardust, the bar's wave, the sound analysis, GIFs and the clock's seconds. Panels open at once.",
-                ja: "アニメーション・星くず・波形・音声解析・GIF・秒表示。パネルは即座に開きます。"
+                ro: "Praful de stele, inelele care se rotesc, sclipirile, unda barei, analiza sunetului, GIF-urile și secundele ceasului. Un panou pe care îl deschizi se deschide ca de obicei.",
+                en: "The stardust, the turning rings, glints, the bar's wave, the sound analysis, GIFs and the clock's seconds. A panel you open opens as usual.",
+                ja: "星くず・回るリング・きらめき・波形・音声解析・GIF・秒表示。開いたパネルは通常どおり。"
             },
             "always": {
                 ro: "mereu",
