@@ -144,5 +144,15 @@ viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
 
 ## Altele
 
-- Quickshell 0.3.2 e compilat pentru Qt 6.12.0 și rulează pe 6.12.1. Merită
-  recompilat când apare pachetul refăcut.
+- Quickshell 0.3.2 era compilat pentru Qt 6.12.0 și rula pe 6.12.1.
+  **Făcut pe 13 decembrie:**
+  - recompilat pe PC din rețeta Arch, ca 0.3.2-2, ca un `pacman -Syu` să nu
+    aducă înapoi pachetul vechi (0.3.2-1.1);
+  - avertismentul a dispărut;
+  - shell-ul nu mai cade la deschideri și închideri rapide ale centrului de
+    control.
+
+  Tot atunci, shell-ul nu mai mută sunetul între noduri:
+  - egalizatorul își păstrează filtrul după o cădere sau o reîncărcare;
+  - mixerul nu mai are bucla de legături;
+  - contoarele de nivel pe program sunt opționale.
