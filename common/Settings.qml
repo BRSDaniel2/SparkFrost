@@ -105,6 +105,9 @@ Singleton {
             property bool statGpu: true
             property bool statNet: true
             property string tempSensor: "cpu"
+            // How much of the wallpaper's palette the whole shell takes when
+            // the accent comes from the wallpaper (0..100).
+            property real paletteFollow: 70
             // The tray: programs that keep running in the background
             // (Vesktop, Steam, …), listed in a small panel off the bar.
             property bool trayButton: true

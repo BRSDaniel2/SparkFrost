@@ -2316,6 +2316,21 @@ Singleton {
                 ro: "VPN",
                 en: "VPN",
                 ja: "VPN"
+            },
+            "paletteFollow": {
+                ro: "Cât preia din wallpaper",
+                en: "How much of the wallpaper",
+                ja: "壁紙の色をどれだけ使うか"
+            },
+            "paletteFollowDesc": {
+                ro: "Tot shell-ul se mulează pe culorile wallpaperului: panouri, text, iconițe, titluri, rame și linii. 0 păstrează culorile jocului.",
+                en: "The whole shell takes the wallpaper's colours: panels, text, icons, titles, rims and lines. 0 keeps the game's colours.",
+                ja: "パネル、文字、アイコン、見出し、縁と線まで壁紙の色に合わせます。0でゲームの色のまま。"
+            },
+            "paletteWaiting": {
+                ro: "Se așteaptă paleta wallpaperului (Ryoku sau matugen).",
+                en: "Waiting for the wallpaper's palette (Ryoku or matugen).",
+                ja: "壁紙のパレットを待っています（Ryoku または matugen）。"
             }
         })
 }

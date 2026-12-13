@@ -63,7 +63,7 @@ Crystal {
     art: Settings.o.panelArt !== "" ? "file://" + encodeURI(Settings.o.panelArt) : ""
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
-    tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
+    tintTop: Theme.panelTop
     x: root.wantedX
     y: Theme.panelGap + (root.shown ? 0 : -8)
     width: root.panelWidth

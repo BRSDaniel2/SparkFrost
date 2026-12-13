@@ -549,6 +549,23 @@ Crystal {
                 }
 
                 SettingRow {
+                    visible: Settings.o.accent === "wallpaper"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("paletteFollow")
+                    desc: WallAccent.ready ? I18n.t("paletteFollowDesc") : I18n.t("paletteWaiting")
+                    ValueSlider {
+                        from: 0
+                        to: 100
+                        step: 5
+                        value: Settings.o.paletteFollow
+                        unit: "%"
+                        label: I18n.t("paletteFollow")
+                        onMoved: v => Settings.o.paletteFollow = v
+                    }
+                }
+
+                SettingRow {
                     visible: Settings.o.accent === "custom"
                     index: 4
                     baseDelay: win.rowDelay

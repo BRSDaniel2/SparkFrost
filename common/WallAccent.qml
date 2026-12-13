@@ -3,9 +3,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
-// "From wallpaper" accent: finds the current wallpaper (the path set in
-// Settings, else swww or hyprpaper) and asks matugen for its primary color.
+// "From wallpaper" colours. Inside Ryoku its theme daemon writes the whole
+// palette of the current wallpaper (Material roles: primary, tertiary, the
+// surfaces, the text) to ~/.cache/ryoku/colors.json on every change; that is
+// read as it is, so SparkFrost agrees with the rest of the desktop. Alone,
+// SparkFrost finds the wallpaper (the path set in Settings, else swww or
+// hyprpaper) and asks matugen for the same roles.
 Singleton {
     id: root
 
@@ -13,9 +18,38 @@ Singleton {
     property bool ready: false
     property string source: ""
     readonly property bool wanted: Settings.o.accent === "wallpaper"
+    // role (camelCase, as Ryoku writes them) → "#rrggbb"
+    property var roles: ({})
+    readonly property bool fromRyoku: ryokuColors.loaded && (root.ryokuRoles.primary ?? "") !== ""
+    property var ryokuRoles: ({})
+
+    FileView {
+        id: ryokuColors
+        path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/ryoku/colors.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.readRyoku()
+    }
+    function readRyoku() {
+        try {
+            root.ryokuRoles = JSON.parse(ryokuColors.text() || "{}") ?? {};
+        } catch (e) {
+            root.ryokuRoles = {};
+        }
+        if (root.fromRyoku) {
+            root.roles = root.ryokuRoles;
+            root.color = root.ryokuRoles.primary;
+            root.ready = true;
+        }
+    }
+    // matugen names its roles in snake_case: on_surface → onSurface.
+    function camel(key) {
+        return String(key).replace(/_([a-z])/g, (m, c) => c.toUpperCase());
+    }
 
     function refresh() {
-        if (!root.wanted)
+        if (!root.wanted || root.fromRyoku)
             return;
         if (Settings.o.wallMotion && Settings.o.wallMotionPath !== "") {
             root.pick(Settings.o.wallMotionPath);
@@ -42,7 +76,15 @@ Singleton {
                 const colors = data.colors ?? {};
                 // matugen 2+: colors.primary.dark ; older: colors.dark.primary
                 const hex = colors.primary?.dark?.color ?? colors.primary?.dark ?? colors.dark?.primary ?? "";
+                const roles = {};
+                const flat = colors.dark && typeof colors.dark === "object" && !colors.dark.color ? colors.dark : null;
+                for (const key of Object.keys(flat ?? colors)) {
+                    const v = flat ? flat[key] : (colors[key]?.dark?.color ?? colors[key]?.dark);
+                    if (/^#[0-9a-fA-F]{6}$/.test(String(v)))
+                        roles[root.camel(key)] = String(v);
+                }
                 if (/^#[0-9a-fA-F]{6}$/.test(String(hex))) {
+                    root.roles = roles;
                     root.color = hex;
                     root.ready = true;
                 }
