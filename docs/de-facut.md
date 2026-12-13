@@ -97,6 +97,39 @@ pui pe el ce vrei.
 - Egalizatorul: jocul recunoscut și presetul genului aplicat singur, apoi
   presetul tău înapoi la închiderea jocului.
 
+## 8. Steaua și taburile din stânga barei: mai multe detalii și mai multă viață
+
+Cerut pe 13 decembrie, cu captura barei: steaua (butonul Terminal) și
+spațiile de lucru de lângă ea (1–6) sunt prea simple, fără efecte și fără
+viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
+
+- **Steaua, ca în poză:**
+  - disc întunecat în spate;
+  - inel subțire auriu și un inel de puncte mici, cu romburi la stânga,
+    la dreapta și jos;
+  - steaua aurie cu miez alb, cu dâre de lumină pe brațe și cu cele două
+    cozi în spirală;
+  - o lună mică ce se rotește pe inelul interior;
+  - strălucire care respiră și scântei care se rotesc în jur.
+  - La trecerea mouse-ului se aprinde și se învârte mai repede, iar la clic
+    face o undă de șoc și o explozie de scântei. Poate să bată pe muzică.
+- **Spațiile de lucru (stelele de pe fir):**
+  - spațiile goale ca romburi mici, cele cu ferestre ca stele mici cu
+    halou;
+  - puncte sub stea pentru numărul de ferestre;
+  - spațiul activ cu inel dublu, semilună care se rotește și strălucire;
+  - la schimbare, lumina aleargă pe fir de la vechiul spațiu la cel nou,
+    iar steaua nouă se aprinde;
+  - pe fir trece din când în când o lumină, iar stelele sclipesc;
+  - opțional, iconițele aplicațiilor din fiecare spațiu.
+  - **Cifre:** obișnuite, romane, japoneze sau deloc.
+  - **Stilul „tab-uri”:** aceleași lucruri, cu ramă cu colțuri tăiate.
+- **Totul reglabil** din Setări → Bară:
+  - culoare, inele, cozi, scântei;
+  - viteză, strălucire, muzică;
+  - un nivel general de viață: liniștit, viu, spectaculos.
+  - În modul joc totul stă pe loc, ca acum.
+
 ## Altele
 
 - Quickshell 0.3.2 e compilat pentru Qt 6.12.0 și rulează pe 6.12.1. Merită
