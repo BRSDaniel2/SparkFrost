@@ -39,8 +39,12 @@ Singleton {
     }
 
     // SparkFrost's own equalizer output is plumbing, not a program.
+    // The shell's own streams are not programs: the EQ's output, and the
+    // level meters Quickshell opens (the hearing dose, the reactive effects),
+    // which PipeWire lists as "Quickshell Peak Detect" recordings.
     function isOwn(n) {
-        return String(n?.name ?? "").startsWith("effect_output.sparkfrost");
+        const name = String(n?.name ?? "");
+        return name.startsWith("effect_output.sparkfrost") || String(n?.properties?.["application.name"] ?? "") === "Quickshell Peak Detect" || (name === "quickshell" && String(n?.properties?.["media.name"] ?? "") === "Peak detect");
     }
 
     // An output device never above the highest volume (Hearing.qml); a
