@@ -28,21 +28,49 @@ verifică pe PC înainte să fie bifat.
 - De verificat: cum se alege sursa între artă de joc și coperta melodiei,
   memorarea pozei, încadrarea, rezoluția.
 
-## 3. Profil și banner
+## 3. Profil și banner, cu poze și GIF-uri de pe PC
 
 - De refăcut sistemul de profil (nume, avatar, banner) din meniul Terminal.
-  Ai spus că trebuia refăcut azi și a rămas.
-- Alegerea pozelor: reparat pe 13 decembrie (setările se dau la o parte cât
-  e deschis selectorul). De verificat cu un clic real pe PC.
+- **Poze și GIF-uri de pe PC.** Acum se pot pune practic doar de pe net, iar
+  tu vrei și din PC.
+  - Alegerea mergea prin zenity, care se deschidea sub setări, deci nu putea
+    fi folosit. Reparația din 13 decembrie dă setările la o parte, dar nu e
+    verificată cu un clic real.
+  - Soluția sigură: un explorator de poze chiar în setări, fără program
+    extern. Are miniaturi pentru PNG, JPG, WebP și GIF (animate), din
+    Imagini, Descărcări și Videoclipuri sau orice dosar.
+  - Mai are o cale scrisă de mână și locurile folosite recent.
+  - După alegere urmează aranjarea (încadrarea) și „Aplică”. Linkul de pe
+    net rămâne o opțiune, nu singura.
 
-## 4. Tag-uri și personalizare
+## 4. Tag-ul cu gheață: unic, cu efecte și animații proprii
 
-- Sistemul de tag-uri (eticheta de sub nume) mult mai personalizabil. Ce s-ar
-  putea schimba: textul, forma, culorile (inclusiv din wallpaper), animația
-  (strălucire, puls, curgere), viteza, intensitatea.
-- Același nivel de personalizare și pentru alte părți, mai ales animațiile.
-- Întrebare pentru tine: la ce tag te referi exact și ce anume vrei să poți
-  schimba la el.
+Tag-ul de sub nume (tonul „ice”, cu gheață) trebuie să devină mult mai
+personalizabil. Tu vrei să poți crea un tag unic, cu animații unice, și să
+pui pe el ce vrei.
+
+- **Conținut:** orice text, plus o iconiță, un emoji sau o poză/GIF mică
+  lângă el.
+- **Formă:** panglică, romb, capsulă, ciob de gheață, cu colțuri tăiate.
+- **Culori:**
+  - tonuri gata făcute (gheață, aur, ...);
+  - culoare proprie sau degrade;
+  - din wallpaper.
+- **Contur și strălucire.**
+- **Sistem de efecte pe straturi**, combinabile, fiecare cu viteză,
+  intensitate și culoare:
+  - cristale de gheață care cresc pe margini;
+  - o lumină care trece peste;
+  - scântei;
+  - puls;
+  - degrade care curge;
+  - aurora;
+  - text în val;
+  - glitch.
+- **Atelier de tag-uri în Setări → Identitate:** se vede pe viu și poți
+  salva mai multe tag-uri proprii și alege între ele.
+- Același nivel de personalizare, mai ales la animații, și pentru alte părți
+  ale shell-ului.
 
 ## 5. Culorile după wallpaper
 
