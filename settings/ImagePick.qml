@@ -1,10 +1,11 @@
 import QtQuick
 import "../common"
 
-// A path field for an image, with a button that opens the system's file
-// picker (zenity or kdialog, whichever is installed). While the picker is
-// open the settings step aside: they sit above every window and hold the
-// keyboard, so the picker would otherwise open underneath them.
+// A path field for an image (a path or a link can be typed or pasted), with
+// a button that opens the picture browser right in the settings
+// (PictureBrowser): pictures and GIFs from the computer as thumbnails. When
+// it is used outside the settings card, it falls back to the system's file
+// window (zenity or kdialog), with the settings stepping aside meanwhile.
 Row {
     id: root
 
@@ -14,6 +15,14 @@ Row {
     signal picked(string path)
 
     spacing: 8
+
+    // The settings card that holds the browser, found up the parents.
+    function host() {
+        let p = root.parent;
+        while (p && typeof p.browsePictures !== "function")
+            p = p.parent;
+        return p;
+    }
 
     Field {
         id: field
@@ -27,10 +36,14 @@ Row {
     }
     Btn {
         text: I18n.t("choose")
+        icon: "image"
         onClicked: {
+            const card = root.host();
+            if (card) {
+                card.browsePictures(path => root.picked(path));
+                return;
+            }
             ShellState.settingsAside = true;
-            // Starts in Pictures (or Imagini) when there is one; $1 is the
-            // title, $2 the filter's name.
             dialog.run(["sh", "-c", 'dir="$HOME/Pictures"; [ -d "$HOME/Imagini" ] && dir="$HOME/Imagini"; [ -d "$dir" ] || dir="$HOME"; ' + 'if command -v zenity >/dev/null; then zenity --file-selection --title="$1" --filename="$dir/" --file-filter="$2 | *.png *.jpg *.jpeg *.webp *.gif *.PNG *.JPG *.JPEG *.WEBP *.GIF"; ' + 'elif command -v kdialog >/dev/null; then kdialog --title "$1" --getopenfilename "$dir" "image/png image/jpeg image/webp image/gif"; fi', "sh", I18n.t("chooseImage"), I18n.t("images")], out => {
                 ShellState.settingsAside = false;
                 const path = String(out).trim();

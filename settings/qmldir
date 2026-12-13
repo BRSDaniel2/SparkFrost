@@ -14,3 +14,4 @@ SettingsWindow 1.0 SettingsWindow.qml
 ShortcutsEditor 1.0 ShortcutsEditor.qml
 ToneChips 1.0 ToneChips.qml
 StarPreview 1.0 StarPreview.qml
+PictureBrowser 1.0 PictureBrowser.qml

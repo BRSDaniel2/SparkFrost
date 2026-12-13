@@ -5,6 +5,11 @@ verifică pe PC înainte să fie bifat.
 
 ## 1. Simetrie și suprapuneri în shell
 
+> **Făcut pe 13 decembrie (bara):** grupul din dreapta se strânge acum pe
+> etape și nu mai intră peste ceas, în toate cele trei stiluri; titlul
+> ferestrei se oprește la aceeași distanță de ceas. Rămâne trecerea prin
+> panouri și setări.
+
 - **Bara (stilul Linie):** grupul din dreapta (procesor, temperatură, RAM,
   GPU, rețea, ce cântă, volum, tava, rețea, clopoțel) crește spre stânga fără
   limită și ajunge peste ceas.
@@ -29,6 +34,10 @@ verifică pe PC înainte să fie bifat.
   memorarea pozei, încadrarea, rezoluția.
 
 ## 3. Profil și banner, cu poze și GIF-uri de pe PC
+
+> **Făcut pe 13 decembrie:** butonul „Alege” deschide un explorator de poze
+> chiar în setări, cu miniaturi, dosare, locuri rapide, cale scrisă și
+> GIF-uri care se mișcă sub mouse. Rămâne de verificat cu tine pe PC.
 
 - De refăcut sistemul de profil (nume, avatar, banner) din meniul Terminal.
 - **Poze și GIF-uri de pe PC.** Acum se pot pune practic doar de pe net, iar
@@ -98,6 +107,9 @@ pui pe el ce vrei.
   presetul tău înapoi la închiderea jocului.
 
 ## 8. Steaua și taburile din stânga barei: mai multe detalii și mai multă viață
+
+> **Făcut pe 13 decembrie** și verificat pe PC. Totul se reglează din Setări
+> → Bară → 05 Steaua și 06 Spațiile de lucru.
 
 Cerut pe 13 decembrie, cu captura barei: steaua (butonul Terminal) și
 spațiile de lucru de lângă ea (1–6) sunt prea simple, fără efecte și fără

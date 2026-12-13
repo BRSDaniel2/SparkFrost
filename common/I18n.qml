@@ -2621,6 +2621,81 @@ Singleton {
                 ro: "Firul strălucește pe basul a ce asculți.",
                 en: "The thread glows on the bass of what plays.",
                 ja: "糸が再生中の低音に合わせて光ります。"
+            },
+            "pbTitle": {
+                ro: "Alege o poză sau un GIF de pe calculator",
+                en: "Choose a picture or a GIF from the computer",
+                ja: "パソコンから画像または GIF を選択"
+            },
+            "pbPictures": {
+                ro: "Imagini",
+                en: "Pictures",
+                ja: "ピクチャ"
+            },
+            "pbDownloads": {
+                ro: "Descărcări",
+                en: "Downloads",
+                ja: "ダウンロード"
+            },
+            "pbVideos": {
+                ro: "Videoclipuri",
+                en: "Videos",
+                ja: "ビデオ"
+            },
+            "pbDesktop": {
+                ro: "Birou",
+                en: "Desktop",
+                ja: "デスクトップ"
+            },
+            "pbWallpapers": {
+                ro: "Wallpapere",
+                en: "Wallpapers",
+                ja: "壁紙"
+            },
+            "pbScreenshots": {
+                ro: "Capturi",
+                en: "Screenshots",
+                ja: "スクリーンショット"
+            },
+            "pbHome": {
+                ro: "Acasă",
+                en: "Home",
+                ja: "ホーム"
+            },
+            "pbSort": {
+                ro: "Ordine",
+                en: "Order",
+                ja: "並び順"
+            },
+            "pbNewest": {
+                ro: "Cele mai noi",
+                en: "Newest",
+                ja: "新しい順"
+            },
+            "pbSystem": {
+                ro: "Fereastra sistemului",
+                en: "System window",
+                ja: "システムのウィンドウ"
+            },
+            "pbUp": {
+                ro: "Un dosar mai sus",
+                en: "Up a folder",
+                ja: "上のフォルダー"
+            },
+            "pbPath": {
+                ro: "Calea unui dosar sau a unei poze",
+                en: "The path of a folder or a picture",
+                ja: "フォルダーまたは画像のパス"
+            },
+            "pbEmpty": {
+                ro: "Nicio poză sau dosar aici",
+                en: "No pictures or folders here",
+                ja: "ここには画像もフォルダーもありません"
+            },
+            "pbHint": {
+                ro: "Un clic alege poza, dublu clic sau „Alege” o folosește. GIF-urile se mișcă sub mouse.",
+                en: "A click selects a picture; a double click or “Choose” uses it. GIFs move under the pointer.",
+                ja: "クリックで選択、ダブルクリックか「選択」で使用。GIF はポインターの下で動きます。"
             }
         })
 }

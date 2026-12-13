@@ -73,6 +73,11 @@ Crystal {
         const pct = Math.round(Math.pow(10, v / 60) * 100);
         return (v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(/\.0$/, "") + " dB · " + pct + "%";
     }
+    // The picture browser, for every "Choose" button in these pages
+    // (ImagePick finds it here): cb gets the chosen file's path.
+    function browsePictures(cb) {
+        browser.open(cb);
+    }
     function arrange(kind, path) {
         const p = String(path ?? "").trim();
         if (p === "") {
@@ -2185,6 +2190,12 @@ Crystal {
                 }
             }
         }
+    }
+
+    PictureBrowser {
+        id: browser
+        anchors.fill: parent
+        z: 99
     }
 
     ImageFramer {

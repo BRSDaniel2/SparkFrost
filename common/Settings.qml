@@ -230,6 +230,8 @@ Singleton {
                     y: 0.5,
                     zoom: 1
                 })
+            // Folders pictures were last chosen from, newest first (5).
+            property list<string> recentPicDirs: []
             property string titleTag: ""
             property string tagTone: "ice"
             property string ribbon: ""
