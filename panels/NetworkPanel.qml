@@ -62,6 +62,12 @@ Column {
             value: Net.signal + "%"
         }
         InfoRow {
+            visible: Net.vpns.length > 0
+            width: parent.width
+            label: I18n.t("vpn")
+            value: Net.vpns.join(", ")
+        }
+        InfoRow {
             width: parent.width
             label: I18n.t("traffic")
             value: "↓ " + Sys.formatRate(Sys.rxRate) + "   ↑ " + Sys.formatRate(Sys.txRate)

@@ -2306,6 +2306,16 @@ Singleton {
                 ro: "Când e recunoscut un joc, egalizatorul trece pe presetul genului lui; la închiderea jocului revine presetul tău.",
                 en: "When a game is recognized, the equalizer switches to its kind's preset; when the game closes, yours comes back.",
                 ja: "ゲームを認識するとそのジャンルのプリセットに切り替え、終了すると元に戻します。"
+            },
+            "cable": {
+                ro: "Cablu",
+                en: "Cable",
+                ja: "有線"
+            },
+            "vpn": {
+                ro: "VPN",
+                en: "VPN",
+                ja: "VPN"
             }
         })
 }

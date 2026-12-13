@@ -162,12 +162,19 @@ Column {
             columns: 3
             spacing: 8
 
+            // Wi-Fi where there is a card; on a cable only, the connection
+            // itself, which opens the network panel.
             QuickToggle {
                 width: (root.width - 16) / 3
-                icon: Net.wifiEnabled ? "wifi" : "wifiOff"
-                text: I18n.t("wifi")
-                on: Net.wifiEnabled
-                onClicked: Net.setWifi(!Net.wifiEnabled)
+                icon: Net.hasWifi ? (Net.wifiEnabled ? "wifi" : "wifiOff") : (Net.connected ? "ethernet" : "netOff")
+                text: Net.hasWifi ? I18n.t("wifi") : I18n.t("cable")
+                on: Net.hasWifi ? Net.wifiEnabled : Net.connected
+                onClicked: {
+                    if (Net.hasWifi)
+                        Net.setWifi(!Net.wifiEnabled);
+                    else
+                        ShellState.toggle("network", ShellState.panelScreen, ShellState.anchorX);
+                }
             }
             QuickToggle {
                 readonly property var adapter: Bluetooth.defaultAdapter

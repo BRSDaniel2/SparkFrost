@@ -21,6 +21,10 @@ Singleton {
     property int signal: 0
     property int linkSpeed: 0       // Mbit/s
     property bool wifiEnabled: true
+    // A Wi-Fi card exists (a desktop on a cable often has none).
+    property bool hasWifi: false
+    // Tunnels that are up: Tailscale, WireGuard, VPNs. Names only.
+    property var vpns: []
     property string dnsProvider: "dhcp"   // dhcp | cloudflare | google | quad9 | custom
     property string dnsServers: ""
 
@@ -64,9 +68,14 @@ Singleton {
 
     function refresh() {
         devices.run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"], text => {
-            let found = null;
+            let found = null, wifiCard = false;
+            const tunnels = [];
             for (const line of String(text).split("\n")) {
                 const f = root.fields(line);
+                if (f.length >= 4 && /^(tun|wireguard|vpn)$/.test(f[1]) && f[2].startsWith("connected"))
+                    tunnels.push(f[0]);
+                if (f.length >= 2 && f[1] === "wifi")
+                    wifiCard = true;
                 if (f.length < 4 || !/^(ethernet|wifi)$/.test(f[1]))
                     continue;
                 if (f[2].startsWith("connected") && (!found || (found.type === "wifi" && f[1] === "ethernet")))
@@ -76,6 +85,8 @@ Singleton {
                         conn: f[3]
                     };
             }
+            root.hasWifi = wifiCard;
+            root.vpns = tunnels;
             root.connected = found !== null;
             root.device = found?.dev ?? "";
             root.type = found?.type ?? "";
@@ -198,10 +209,28 @@ Singleton {
     FileView {
         id: speedFile
         printErrors: false
+        // Read on the spot: the path has just changed and reload() alone
+        // would still give the old device's speed, or nothing.
+        blockAllReads: true
+    }
+
+    // NetworkManager says when anything changes (a cable, a network, a
+    // VPN); a burst of lines becomes one refresh a moment later.
+    Process {
+        command: ["nmcli", "monitor"]
+        running: true
+        stdout: SplitParser {
+            onRead: _ => changed.restart()
+        }
+    }
+    Timer {
+        id: changed
+        interval: 700
+        onTriggered: root.refresh()
     }
 
     Timer {
-        interval: root.watchers > 0 ? 5000 : (ShellState.quiet ? 120000 : 30000)
+        interval: root.watchers > 0 ? 5000 : (ShellState.quiet ? 120000 : 60000)
         repeat: true
         running: true
         triggeredOnStart: true

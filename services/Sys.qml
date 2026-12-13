@@ -118,18 +118,30 @@ Singleton {
 
     FileView {
         id: stat
+        // reload() then text() must give this moment's numbers, not the
+        // last tick's: rates are bytes over the time between two ticks.
+        blockAllReads: true
         path: "/proc/stat"
     }
     FileView {
         id: meminfo
+        // reload() then text() must give this moment's numbers, not the
+        // last tick's: rates are bytes over the time between two ticks.
+        blockAllReads: true
         path: "/proc/meminfo"
     }
     FileView {
         id: netdev
+        // reload() then text() must give this moment's numbers, not the
+        // last tick's: rates are bytes over the time between two ticks.
+        blockAllReads: true
         path: "/proc/net/dev"
     }
     FileView {
         id: uptimeFile
+        // reload() then text() must give this moment's numbers, not the
+        // last tick's: rates are bytes over the time between two ticks.
+        blockAllReads: true
         path: "/proc/uptime"
     }
     FileView {
