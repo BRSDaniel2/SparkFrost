@@ -48,6 +48,12 @@ Singleton {
     // The newest EQ sink: an older one can only be a leftover (see the chain).
     readonly property var node: root.running ? Pipewire.nodes.values.filter(n => n.name === root.sinkName).reduce((best, n) => (!best || n.id > best.id) ? n : best, null) : null
     readonly property int nodeId: root.node?.id ?? -1
+    // The filter's other end, its playback stream: the changes go there.
+    // Sent to the sink, PipeWire answers with a "Props" that carries the
+    // filter's controls but no volume, and Quickshell reads that as volume 0
+    // (the bar and the control center showed 0 while it played at 100).
+    readonly property var outNode: root.running ? Pipewire.nodes.values.filter(n => n.name === "effect_output.sparkfrost_eq").reduce((best, n) => (!best || n.id > best.id) ? n : best, null) : null
+    readonly property int controlId: root.outNode?.id ?? root.nodeId
 
     // The crossing graph failed to load once: the plain chain from then on.
     // `crossing` is what the running filter was built with.
@@ -366,9 +372,9 @@ context.modules = [
     function send(params) {
         const line = `{ params = [ ${params.join(" ")} ] }`;
         if (cli.running)
-            cli.write(`set-param ${root.nodeId} Props ${line}\n`);
+            cli.write(`set-param ${root.controlId} Props ${line}\n`);
         else
-            Quickshell.execDetached(["pw-cli", "s", String(root.nodeId), "Props", line]);
+            Quickshell.execDetached(["pw-cli", "s", String(root.controlId), "Props", line]);
     }
 
     // The two levels cross in one command; the smoothing does the rest.
