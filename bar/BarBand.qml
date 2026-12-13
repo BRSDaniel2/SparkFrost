@@ -11,6 +11,9 @@ Item {
 
     property var screen: null
     readonly property real bandH: 46
+    // The window title and the right group keep at least this far from the
+    // clock, the same on both sides.
+    readonly property real clockGap: 26
     readonly property real cy: bar.bandH / 2
 
     implicitHeight: Theme.barHeight
@@ -108,7 +111,7 @@ Item {
         id: title
         x: sep.x + 14
         y: bar.cy - height / 2
-        maxWidth: Math.max(120, bar.width * 0.15)
+        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - 30)
     }
 
     ClockEmblem {
@@ -127,6 +130,7 @@ Item {
         anchors.rightMargin: 8
         y: bar.cy - height / 2
         screen: bar.screen
+        squeeze: fit.level
     }
     Stats {
         id: stats
@@ -135,6 +139,14 @@ Item {
         y: bar.cy - height / 2
         screen: bar.screen
         look: "pills"
+        squeeze: fit.level
+    }
+    BarFit {
+        id: fit
+        stats: stats
+        status: status
+        room: bar.width - 8 - (clock.x + clock.width + bar.clockGap)
+        between: 14
     }
 
     Gap {

@@ -9,7 +9,8 @@ Row {
     property real maxWidth: 260
 
     spacing: 8
-    visible: title.text !== ""
+    // Hidden when the bar leaves it no room worth having.
+    visible: title.text !== "" && root.maxWidth >= 40
 
     Marker {
         anchors.verticalCenter: parent.verticalCenter
@@ -18,7 +19,7 @@ Row {
     Txt {
         id: title
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, root.maxWidth)
+        width: Math.min(implicitWidth, Math.max(0, root.maxWidth))
         elide: Text.ElideRight
         text: ToplevelManager.activeToplevel?.title ?? ""
         font.pixelSize: 13

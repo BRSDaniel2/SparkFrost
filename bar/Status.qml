@@ -4,10 +4,30 @@ import "../services"
 
 // Now playing, volume, network, notifications and the control center, as
 // bare line icons. Unread notifications show a red diamond on the bell.
+// When the bar is short of room (see BarFit) the song's title gets shorter
+// (levels 1 and 5) and then only its marker stays (7).
 Row {
     id: root
 
     property var screen: null
+    property int squeeze: 0
+
+    function titleCap(level) {
+        return level >= 7 ? 0 : (level >= 5 ? 60 : (level >= 1 ? 120 : 170));
+    }
+    // The width the row would take at a squeeze level: every item at its
+    // own width, the song's title cut to that level's length.
+    function widthAt(level) {
+        const items = [vol, tray, net, bell, cc].filter(i => i.visible);
+        let w = 0;
+        for (let i = 0; i < items.length; i++)
+            w += items[i].implicitWidth + (i > 0 ? root.spacing : 0);
+        if (media.visible) {
+            const cap = root.titleCap(level);
+            w += root.spacing + 12 + marker.implicitWidth + (cap > 0 ? 6 + Math.min(title.implicitWidth, cap) : 0);
+        }
+        return w;
+    }
 
     spacing: 4
 
@@ -16,6 +36,7 @@ Row {
     }
 
     BarItem {
+        id: media
         visible: Media.present && Media.title !== ""
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("media")
@@ -23,12 +44,15 @@ Row {
         onClicked: x => ShellState.toggle("media", root.screen, x)
 
         Marker {
+            id: marker
             anchors.verticalCenter: parent.verticalCenter
             color: Media.playing ? Theme.khaki : Theme.text3
         }
         Txt {
+            id: title
+            visible: root.titleCap(root.squeeze) > 0
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, 170)
+            width: Math.min(implicitWidth, root.titleCap(root.squeeze))
             elide: Text.ElideRight
             text: Media.title
             font.pixelSize: 13
@@ -37,6 +61,7 @@ Row {
     }
 
     BarItem {
+        id: vol
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("volume") + " " + Math.round(Audio.volume * 100) + "%"
         onClicked: x => ShellState.toggle("cc", root.screen, x)
@@ -67,6 +92,7 @@ Row {
     // The programs running in the background (the tray), in a small panel.
     // A gold diamond while one of them asks for attention.
     BarItem {
+        id: tray
         visible: Settings.o.trayButton && Tray.count > 0
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("tray")
@@ -98,6 +124,7 @@ Row {
     }
 
     BarItem {
+        id: net
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("network")
         label: I18n.t("network")
@@ -112,6 +139,7 @@ Row {
     }
 
     BarItem {
+        id: bell
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("notifications")
         onClicked: x => ShellState.toggle("cc", root.screen, x)
@@ -138,6 +166,7 @@ Row {
     }
 
     BarItem {
+        id: cc
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("cc")
         label: I18n.t("controlCenter")

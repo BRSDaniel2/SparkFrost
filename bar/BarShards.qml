@@ -12,6 +12,8 @@ Item {
     readonly property real topY: 4
     readonly property real shardH: 42
     readonly property real cy: bar.topY + bar.shardH / 2
+    // The shards on both sides keep at least this far from the clock's.
+    readonly property real clockGap: 22
 
     implicitHeight: Theme.barHeight
 
@@ -43,7 +45,9 @@ Item {
         }
         WindowTitle {
             anchors.verticalCenter: parent.verticalCenter
-            maxWidth: Math.max(120, bar.width * 0.13)
+            // The left shard ends 28 px after the row; the title stops
+            // where that would reach the clock's gap.
+            maxWidth: Math.min(Math.max(120, bar.width * 0.13), s2.x - bar.clockGap - 28 - (leftRow.x + x) - 30)
         }
     }
 
@@ -81,6 +85,7 @@ Item {
         anchors.rightMargin: 20
         y: bar.cy - height / 2
         screen: bar.screen
+        squeeze: fit.level
     }
     Shard {
         id: s3
@@ -98,6 +103,15 @@ Item {
         y: bar.cy - height / 2
         screen: bar.screen
         look: "bare"
+        squeeze: fit.level
+    }
+    // Both right shards: 44 and 46 px of frame, 12 between, 6 to the edge.
+    BarFit {
+        id: fit
+        stats: stats
+        status: status
+        room: bar.width - (s2.x + s2.width + bar.clockGap)
+        between: 44 + 12 + 46 + 6
     }
 
     Gap {

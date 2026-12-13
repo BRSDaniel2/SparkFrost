@@ -9,18 +9,48 @@ import "../services"
 //   "pills": each in a capsule with a 2 px border;
 //   "bare":  bare icons and figures.
 // Figures stay ivory; only a hot reading changes colour, with its own icon.
+//
+// When the bar is short of room (see BarFit), it gives up in steps: first
+// the dotted rules (level 2), then the GPU (3), the temperature (4), the
+// memory (6) and the network (8). The processor always stays.
 Row {
     id: root
 
     property var screen: null
     property string look: "ruler"
+    property int squeeze: 0
 
     readonly property int tempLevel: Theme.severity(Thermals.barValue, Thermals.barLimit)
-    readonly property var shown: [Settings.o.statCpu ? "cpu" : "", Settings.o.statTemp && Thermals.barValue > 0 ? "temp" : "", Settings.o.statRam ? "ram" : "", Settings.o.statGpu && Gpu.available ? "gpu" : "", Settings.o.statNet ? "net" : ""].filter(k => k !== "")
+    readonly property var wanted: [Settings.o.statCpu ? "cpu" : "", Settings.o.statTemp && Thermals.barValue > 0 ? "temp" : "", Settings.o.statRam ? "ram" : "", Settings.o.statGpu && Gpu.available ? "gpu" : "", Settings.o.statNet ? "net" : ""].filter(k => k !== "")
+    readonly property var shown: root.keysAt(root.squeeze)
+    readonly property string lookNow: root.look === "ruler" && root.squeeze >= 2 ? "bare" : root.look
+    // Each figure's own width, measured even while it is hidden.
+    readonly property var natural: ({
+            cpu: cpuEntry.itemW,
+            temp: tempEntry.itemW,
+            ram: ramEntry.itemW,
+            gpu: gpuEntry.itemW,
+            net: netEntry.itemW
+        })
 
-    spacing: root.look === "pills" ? 8 : (root.look === "ruler" ? 2 : 6)
+    function keysAt(level) {
+        return root.wanted.filter(k => !(k === "gpu" && level >= 3) && !(k === "temp" && level >= 4) && !(k === "ram" && level >= 6) && !(k === "net" && level >= 8));
+    }
+    // The width the figures would take at a squeeze level.
+    function widthAt(level) {
+        const keys = root.keysAt(level);
+        const look = root.look === "ruler" && level >= 2 ? "bare" : root.look;
+        const gap = look === "pills" ? 8 : (look === "ruler" ? 2 + 16 + 2 : 6);
+        let w = 0;
+        for (let i = 0; i < keys.length; i++)
+            w += root.natural[keys[i]] + (i > 0 ? gap : 0);
+        return w;
+    }
+
+    spacing: root.lookNow === "pills" ? 8 : (root.lookNow === "ruler" ? 2 : 6)
 
     Entry {
+        id: cpuEntry
         host: root
         key: "cpu"
         panel: "thermals"
@@ -29,6 +59,7 @@ Row {
         label: I18n.t("cpu") + " " + value
     }
     Entry {
+        id: tempEntry
         host: root
         key: "temp"
         panel: "thermals"
@@ -39,6 +70,7 @@ Row {
         label: I18n.t("temperature") + " " + value
     }
     Entry {
+        id: ramEntry
         host: root
         key: "ram"
         panel: "storage"
@@ -47,6 +79,7 @@ Row {
         label: I18n.t("memory") + " " + value
     }
     Entry {
+        id: gpuEntry
         host: root
         key: "gpu"
         panel: "gpu"
@@ -55,6 +88,7 @@ Row {
         label: I18n.t("gpu") + " " + value
     }
     Entry {
+        id: netEntry
         host: root
         key: "net"
         panel: "network"
@@ -79,6 +113,7 @@ Row {
         property color valueColor: Theme.text1
         property string label: ""
         readonly property int place: (entry.host?.shown.indexOf(entry.key) ?? -1)
+        readonly property real itemW: entry.host?.look === "pills" ? pill.implicitWidth : item.implicitWidth
         readonly property bool open: ShellState.openPanel === entry.panel && ShellState.panelScreen === entry.host?.screen
 
         function toggle(x) {
@@ -89,13 +124,14 @@ Row {
         spacing: 2
 
         Rule {
-            visible: entry.host?.look === "ruler" && entry.place > 0
+            visible: entry.host?.lookNow === "ruler" && entry.place > 0
             anchors.verticalCenter: parent.verticalCenter
             width: 16
             color: Theme.alpha(Theme.text1, 0.26)
         }
 
         Pill {
+            id: pill
             visible: entry.host?.look === "pills"
             anchors.verticalCenter: parent.verticalCenter
             icon: entry.icon
@@ -124,6 +160,7 @@ Row {
         }
 
         BarItem {
+            id: item
             visible: entry.host?.look !== "pills"
             anchors.verticalCenter: parent.verticalCenter
             active: entry.open
