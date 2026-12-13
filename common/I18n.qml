@@ -2726,6 +2726,16 @@ Singleton {
                 ro: "Nume",
                 en: "Name",
                 ja: "名前"
+            },
+            "peakMeters": {
+                ro: "Contoare de nivel",
+                en: "Level meters",
+                ja: "レベルメーター"
+            },
+            "peakMetersDesc": {
+                ro: "Un contor viu pentru fiecare program în mixer și în centrul de control. Fiecare deschide un flux de captură; cu Quickshell 0.3.2 pot face shell-ul să cadă când apar și dispar des, de aceea sunt oprite de la început.",
+                en: "A live meter for each program in the mixer and the control center. Each one opens a capture stream; with Quickshell 0.3.2 they can crash the shell when they come and go often, so they start off.",
+                ja: "ミキサーとコントロールセンターのプログラムごとのライブメーター。それぞれがキャプチャーストリームを開くため、Quickshell 0.3.2 では頻繁に出入りするとシェルが落ちることがあり、初期設定ではオフです。"
             }
         })
 }

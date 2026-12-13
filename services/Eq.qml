@@ -297,10 +297,17 @@ context.modules = [
         chain.running = true;
     }
     onActiveChanged: {
-        if (root.active)
+        if (root.active) {
             root.start();
-        else
+        } else {
             chain.running = false;
+            // A filter this shell kept from before (see the chain) is not
+            // its own process: it is stopped by name.
+            stopper.run(["sh", "-c", 'f="${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf"; pkill -f "^pipewire -c $f\\$"; true']);
+        }
+    }
+    Cmd {
+        id: stopper
     }
 
     // ── Hearing a change
@@ -425,6 +432,13 @@ context.modules = [
         root.heard = root.started;
         root.playing = 0;
         root.held = [root.started, root.started];
+        // A filter kept from before may hold other gains or play its other
+        // chain: set all of it to what this shell believes, in one command
+        // (a filter just started holds these already, so nothing moves).
+        if (root.crossing)
+            root.send(root.gainParams("a", root.started).concat(root.gainParams("b", root.started)).concat([`"a_level:Add" ${root.level(root.started)}`, `"b_level:Add" 0.0`]));
+        else
+            root.send([`"eq_pre:Gain 1" ${root.level(root.started)}`].concat(root.gainParams("a", root.started)));
         root.hear();
     }
 
@@ -442,10 +456,14 @@ context.modules = [
     Process {
         id: chain
         // The filter runs as its own small PipeWire process. One the shell
-        // lost (a crash, a reload) keeps running with its sink, and a second
-        // sink of the same name would take the changes meant for this one:
-        // every earlier one stops first.
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; pkill -f \"^pipewire -c $f\\$\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.conf]
+        // lost (a crash) keeps running with its sink. When it was built with
+        // this very graph it is kept: this process only waits on it, and the
+        // sound never leaves the EQ sink. Stopping and starting the filter
+        // moves every playing program off the sink and back, and Quickshell
+        // 0.3.2 has crashed in that churn, right after its own restart.
+        // Otherwise every earlier one stops first (a second sink of the same
+        // name would take the changes meant for this one).
+        command: ["sh", "-c", 'f="${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf"; p=$(pgrep -f "^pipewire -c $f\\$" | head -1); ' + 'if [ -n "$p" ] && printf "%s" "$1" | cmp -s - "$f"; then exec tail --pid="$p" -f /dev/null; fi; ' + 'pkill -f "^pipewire -c $f\\$"; printf "%s" "$1" > "$f" && exec pipewire -c "$f"', "sh", root.conf]
         onRunningChanged: {
             root.running = running;
             if (running)
@@ -500,7 +518,9 @@ context.modules = [
 
     // Quickshell leaves a process running when the shell is reloaded or
     // another bar style takes over: this one stops with the shell.
-    Component.onDestruction: chain.running = false
+    // On a reload the filter is left running: the next shell finds the same
+    // graph and keeps it (see the chain), so the sound does not move off the
+    // EQ sink and back. Turning the EQ off still stops it.
 
     Component.onCompleted: {
         // A crash while the EQ was on leaves the output pointing at it.

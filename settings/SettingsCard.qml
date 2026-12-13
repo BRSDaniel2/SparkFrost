@@ -1568,6 +1568,17 @@ Crystal {
                         onPicked: v => Settings.o.eqGameAuto = v
                     }
                 }
+
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("peakMeters")
+                    desc: I18n.t("peakMetersDesc")
+                    OnOff {
+                        current: Settings.o.peakMeters
+                        onPicked: v => Settings.o.peakMeters = v
+                    }
+                }
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay

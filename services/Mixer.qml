@@ -24,7 +24,9 @@ Singleton {
     // info arriving while the control center opened and closed in a second).
     property bool active: false
     // The per-program meters start only once the mixer has been on for a
-    // moment: a panel opened and closed at once never creates them.
+    // moment: a panel opened and closed at once never creates them. Each is
+    // a capture stream of its own, so they are off unless Settings → Sound
+    // → Level meters turns them on.
     property bool metersOn: false
 
     readonly property var nodes: Pipewire.nodes.values
@@ -65,10 +67,13 @@ Singleton {
             root.metersOn = false;
         }
     }
+    // Turning the meters on or off in the settings takes effect at once.
+    readonly property bool metersWanted: Settings.o.peakMeters
+    onMetersWantedChanged: root.metersOn = root.metersWanted && root.active && root.users > 0
     Timer {
         id: meterDelay
         interval: 700
-        onTriggered: root.metersOn = root.active && root.users > 0
+        onTriggered: root.metersOn = root.active && root.users > 0 && Settings.o.peakMeters
     }
 
     // SparkFrost's own equalizer output is plumbing, not a program.
@@ -236,8 +241,12 @@ Singleton {
         root.routes = r;
     }
 
+    // Every audio node while the mixer is on. Whether a node carries audio
+    // is known before it is bound; the lists above also read properties
+    // that only binding fills in, and feeding them back here made a binding
+    // loop (seen in the log right before the PipeWire crashes).
     PwObjectTracker {
-        objects: root.active ? [...root.sinks, ...root.sources, ...root.streams] : []
+        objects: root.active ? root.nodes.filter(n => n.audio) : []
     }
 
     Instantiator {

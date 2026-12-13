@@ -168,6 +168,11 @@ Singleton {
             // A recognized game plays its kind's preset; when it closes the
             // preset you had comes back (unless you picked another meanwhile).
             property bool eqGameAuto: true
+            // A live level meter for each program in the mixer and the
+            // control center. Each meter is a capture stream; Quickshell
+            // 0.3.2 has crashed when many of them come and go, so they are
+            // off unless turned on.
+            property bool peakMeters: false
             property string eqGamePreset: ""     // the one a game put on
             property string eqBeforeGame: ""     // yours, to come back to
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
