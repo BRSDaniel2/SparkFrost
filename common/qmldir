@@ -45,3 +45,7 @@ Txt 1.0 Txt.qml
 VSlider 1.0 VSlider.qml
 singleton WallAccent 1.0 WallAccent.qml
 singleton AmbientClock 1.0 AmbientClock.qml
+Glow 1.0 Glow.qml
+StarGlyph 1.0 StarGlyph.qml
+singleton StarTones 1.0 StarTones.qml
+singleton Lively 1.0 Lively.qml

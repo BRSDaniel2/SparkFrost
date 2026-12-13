@@ -801,17 +801,6 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsNumbers")
-                    desc: I18n.t("wsNumbersDesc")
-                    OnOff {
-                        current: Settings.o.wsNumbers
-                        onPicked: v => Settings.o.wsNumbers = v
-                    }
-                }
-
-                SettingRow {
-                    index: 3
-                    baseDelay: win.rowDelay
                     label: I18n.t("clockFormat")
                     desc: I18n.t("clockFormatDesc")
                     Seg {
@@ -870,6 +859,362 @@ Crystal {
                     OnOff {
                         current: Settings.o.trayPassive
                         onPicked: v => Settings.o.trayPassive = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "05"
+                title: I18n.t("secStar")
+                kana: "星"
+
+                StarPreview {}
+
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("lively")
+                    desc: I18n.t("livelyDesc")
+                    Seg {
+                        label: I18n.t("lively")
+                        options: [
+                            {
+                                label: I18n.t("lvCalm"),
+                                value: "calm"
+                            },
+                            {
+                                label: I18n.t("lvLively"),
+                                value: "lively"
+                            },
+                            {
+                                label: I18n.t("lvVivid"),
+                                value: "vivid"
+                            },
+                            {
+                                label: I18n.t("lvCustom"),
+                                value: "custom"
+                            }
+                        ]
+                        current: Lively.current
+                        onPicked: v => Lively.apply(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starLook")
+                    desc: I18n.t("starLookDesc")
+                    Seg {
+                        label: I18n.t("starLook")
+                        options: [
+                            {
+                                label: I18n.t("lookGold"),
+                                value: "gold"
+                            },
+                            {
+                                label: I18n.t("lookIce"),
+                                value: "ice"
+                            },
+                            {
+                                label: I18n.t("lookSilver"),
+                                value: "silver"
+                            },
+                            {
+                                label: I18n.t("lookAccent"),
+                                value: "accent"
+                            },
+                            {
+                                label: I18n.t("lookAurora"),
+                                value: "aurora"
+                            }
+                        ]
+                        current: Settings.o.starLook
+                        onPicked: v => Settings.o.starLook = v
+                    }
+                }
+
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starSize")
+                    desc: I18n.t("starSizeDesc")
+                    ValueSlider {
+                        from: 30
+                        to: 46
+                        step: 1
+                        value: Settings.o.starSize
+                        unit: " px"
+                        label: I18n.t("starSize")
+                        onMoved: v => Settings.o.starSize = Math.round(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starRings")
+                    desc: I18n.t("starRingsDesc")
+                    Seg {
+                        label: I18n.t("starRings")
+                        options: [
+                            {
+                                label: I18n.t("ringsBoth"),
+                                value: "both"
+                            },
+                            {
+                                label: I18n.t("ringsDots"),
+                                value: "dots"
+                            },
+                            {
+                                label: I18n.t("ringsLine"),
+                                value: "line"
+                            },
+                            {
+                                label: I18n.t("ringsNone"),
+                                value: "none"
+                            }
+                        ]
+                        current: Settings.o.starRings
+                        onPicked: v => Settings.o.starRings = v
+                    }
+                }
+
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starDisc")
+                    desc: I18n.t("starDiscDesc")
+                    OnOff {
+                        current: Settings.o.starDisc
+                        onPicked: v => Settings.o.starDisc = v
+                    }
+                }
+
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starTails")
+                    desc: I18n.t("starTailsDesc")
+                    OnOff {
+                        current: Settings.o.starTails
+                        onPicked: v => Settings.o.starTails = v
+                    }
+                }
+
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starMotes")
+                    desc: I18n.t("starMotesDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 8
+                        step: 1
+                        value: Settings.o.starMotes
+                        unit: ""
+                        label: I18n.t("starMotes")
+                        onMoved: v => Settings.o.starMotes = Math.round(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starGlow")
+                    desc: I18n.t("starGlowDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 100
+                        step: 5
+                        value: Settings.o.starGlow
+                        unit: "%"
+                        label: I18n.t("starGlow")
+                        onMoved: v => Settings.o.starGlow = Math.round(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 9
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starSpeed")
+                    desc: I18n.t("starSpeedDesc")
+                    ValueSlider {
+                        from: 25
+                        to: 300
+                        step: 5
+                        value: Settings.o.starSpeed
+                        unit: "%"
+                        label: I18n.t("starSpeed")
+                        onMoved: v => Settings.o.starSpeed = Math.round(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 10
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starGlint")
+                    desc: I18n.t("starGlintDesc")
+                    OnOff {
+                        current: Settings.o.starGlint
+                        onPicked: v => Settings.o.starGlint = v
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    index: 11
+                    baseDelay: win.rowDelay
+                    label: I18n.t("starMusic")
+                    desc: I18n.t("starMusicDesc")
+                    OnOff {
+                        current: Settings.o.starMusic
+                        onPicked: v => Settings.o.starMusic = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "06"
+                title: I18n.t("secSpaces")
+                kana: "作業"
+
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsLook")
+                    desc: I18n.t("wsLookDesc")
+                    Seg {
+                        label: I18n.t("wsLook")
+                        options: [
+                            {
+                                label: I18n.t("wsAuto"),
+                                value: "auto"
+                            },
+                            {
+                                label: I18n.t("wsStars"),
+                                value: "stars"
+                            },
+                            {
+                                label: I18n.t("wsTabs"),
+                                value: "tabs"
+                            }
+                        ]
+                        current: Settings.o.wsLook
+                        onPicked: v => Settings.o.wsLook = v
+                    }
+                }
+
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsMin")
+                    desc: I18n.t("wsMinDesc")
+                    ValueSlider {
+                        from: 1
+                        to: 10
+                        step: 1
+                        value: Settings.o.wsMin
+                        unit: ""
+                        label: I18n.t("wsMin")
+                        onMoved: v => Settings.o.wsMin = Math.round(v)
+                    }
+                }
+
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsNumerals")
+                    desc: I18n.t("wsNumeralsDesc")
+                    Seg {
+                        label: I18n.t("wsNumerals")
+                        options: [
+                            {
+                                label: "1 2 3",
+                                value: "arabic"
+                            },
+                            {
+                                label: "I II III",
+                                value: "roman"
+                            },
+                            {
+                                label: "一 二 三",
+                                value: "kanji"
+                            },
+                            {
+                                label: I18n.t("ringsNone"),
+                                value: "none"
+                            }
+                        ]
+                        current: Settings.o.wsNumbers ? Settings.o.wsNumerals : "none"
+                        onPicked: v => { Settings.o.wsNumerals = v; Settings.o.wsNumbers = v !== "none"; }
+                    }
+                }
+
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsWindows")
+                    desc: I18n.t("wsWindowsDesc")
+                    OnOff {
+                        current: Settings.o.wsWindows
+                        onPicked: v => Settings.o.wsWindows = v
+                    }
+                }
+
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsApps")
+                    desc: I18n.t("wsAppsDesc")
+                    OnOff {
+                        current: Settings.o.wsApps
+                        onPicked: v => Settings.o.wsApps = v
+                    }
+                }
+
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsTrail")
+                    desc: I18n.t("wsTrailDesc")
+                    OnOff {
+                        current: Settings.o.wsTrail
+                        onPicked: v => Settings.o.wsTrail = v
+                    }
+                }
+
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsFlow")
+                    desc: I18n.t("wsFlowDesc")
+                    OnOff {
+                        current: Settings.o.wsFlow
+                        onPicked: v => Settings.o.wsFlow = v
+                    }
+                }
+
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsTwinkle")
+                    desc: I18n.t("wsTwinkleDesc")
+                    OnOff {
+                        current: Settings.o.wsTwinkle
+                        onPicked: v => Settings.o.wsTwinkle = v
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    index: 9
+                    baseDelay: win.rowDelay
+                    label: I18n.t("wsMusic")
+                    desc: I18n.t("wsMusicDesc")
+                    OnOff {
+                        current: Settings.o.wsMusic
+                        onPicked: v => Settings.o.wsMusic = v
                     }
                 }
             }

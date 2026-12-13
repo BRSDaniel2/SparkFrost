@@ -36,8 +36,10 @@ Item {
         }
         Workspaces {
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: height / 2 - lineY
             screen: bar.screen
             look: "stars"
+            compact: true
         }
         WindowTitle {
             anchors.verticalCenter: parent.verticalCenter

@@ -113,6 +113,43 @@ Singleton {
             property bool trayButton: true
             property bool trayPassive: true
 
+            // The Terminal star at the left of the bar (Settings → Bar →
+            // Star). Its look: "gold" (the game's), "ice", "silver",
+            // "accent" (the theme's colour) or "aurora" (drifting hues).
+            property string starLook: "gold"
+            property int starSize: 40
+            property bool starDisc: true
+            // "both", "dots" (the ring of fine dots), "line" or "none".
+            property string starRings: "both"
+            property bool starTails: true
+            // Sparks circling the star, 0..8 (0 also stops the light
+            // running round the dots).
+            property int starMotes: 4
+            property real starGlow: 70
+            // How fast everything turns, in % of the usual pace; the
+            // workspaces follow it too.
+            property real starSpeed: 100
+            property bool starGlint: true
+            property bool starMusic: true
+            // The workspaces next to it. wsLook: "auto" (as the bar style
+            // has it), "stars" or "tabs".
+            property string wsLook: "auto"
+            // Shown even when empty: 1 to this one.
+            property int wsMin: 6
+            // "arabic", "roman", "kanji" or "none".
+            property string wsNumerals: "arabic"
+            // A dot under each workspace for every window on it.
+            property bool wsWindows: true
+            // The program's icon in place of the star.
+            property bool wsApps: false
+            // A comet's tail along the thread when you switch.
+            property bool wsTrail: true
+            // A light travelling along the thread now and then.
+            property bool wsFlow: true
+            property bool wsTwinkle: true
+            // The thread glows on the beat.
+            property bool wsMusic: true
+
             // Sound reaction and equalizer
             property string reaction: "stardust"
             property real ambience: 60

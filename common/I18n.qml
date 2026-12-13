@@ -2331,6 +2331,296 @@ Singleton {
                 ro: "Se așteaptă paleta wallpaperului (Ryoku sau matugen).",
                 en: "Waiting for the wallpaper's palette (Ryoku or matugen).",
                 ja: "壁紙のパレットを待っています（Ryoku または matugen）。"
+            },
+            "secStar": {
+                ro: "Steaua",
+                en: "Star",
+                ja: "星"
+            },
+            "secSpaces": {
+                ro: "Spațiile de lucru",
+                en: "Workspaces",
+                ja: "ワークスペース"
+            },
+            "lively": {
+                ro: "Cât de viu",
+                en: "How lively",
+                ja: "にぎやかさ"
+            },
+            "livelyDesc": {
+                ro: "O singură alegere pentru toate efectele de mai jos. Schimbi ceva de mână și devine „Personalizat”.",
+                en: "One choice for all the effects below. Change any of them by hand and it reads “Custom”.",
+                ja: "下のすべての効果をまとめて選びます。個別に変えると「カスタム」になります。"
+            },
+            "lvCalm": {
+                ro: "Liniștit",
+                en: "Calm",
+                ja: "静か"
+            },
+            "lvLively": {
+                ro: "Viu",
+                en: "Lively",
+                ja: "いきいき"
+            },
+            "lvVivid": {
+                ro: "Spectaculos",
+                en: "Vivid",
+                ja: "華やか"
+            },
+            "lvCustom": {
+                ro: "Personalizat",
+                en: "Custom",
+                ja: "カスタム"
+            },
+            "starLook": {
+                ro: "Culoare",
+                en: "Colour",
+                ja: "色"
+            },
+            "starLookDesc": {
+                ro: "Aur, ca steaua din joc; gheață; argint; culoarea temei (a wallpaperului, dacă tema îl urmează) sau auroră, cu nuanțe care curg încet.",
+                en: "Gold, like the game's star; ice; silver; the theme's colour (the wallpaper's, when the theme follows it); or aurora, with slowly drifting hues.",
+                ja: "ゲームの星のような金、氷、銀、テーマの色（壁紙に合わせている時は壁紙の色）、またはゆっくり移ろうオーロラ。"
+            },
+            "lookGold": {
+                ro: "Aur",
+                en: "Gold",
+                ja: "金"
+            },
+            "lookIce": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "lookSilver": {
+                ro: "Argint",
+                en: "Silver",
+                ja: "銀"
+            },
+            "lookAccent": {
+                ro: "Accent",
+                en: "Accent",
+                ja: "アクセント"
+            },
+            "lookAurora": {
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "starSize": {
+                ro: "Mărime",
+                en: "Size",
+                ja: "大きさ"
+            },
+            "starSizeDesc": {
+                ro: "Diametrul stelei din bară, în pixeli.",
+                en: "The star's diameter in the bar, in pixels.",
+                ja: "バーの星の直径（ピクセル）。"
+            },
+            "starRings": {
+                ro: "Inele",
+                en: "Rings",
+                ja: "リング"
+            },
+            "starRingsDesc": {
+                ro: "Inelul de puncte fine, inelul subțire, amândouă sau niciunul.",
+                en: "The ring of fine dots, the thin ring, both or neither.",
+                ja: "細かな点の輪、細い輪、両方、またはなし。"
+            },
+            "ringsBoth": {
+                ro: "Amândouă",
+                en: "Both",
+                ja: "両方"
+            },
+            "ringsDots": {
+                ro: "Puncte",
+                en: "Dots",
+                ja: "点"
+            },
+            "ringsLine": {
+                ro: "Linie",
+                en: "Line",
+                ja: "線"
+            },
+            "ringsNone": {
+                ro: "Fără",
+                en: "None",
+                ja: "なし"
+            },
+            "starDisc": {
+                ro: "Disc întunecat",
+                en: "Dark disc",
+                ja: "暗い円盤"
+            },
+            "starDiscDesc": {
+                ro: "Discul din spatele stelei, ca la emblema din joc.",
+                en: "The disc behind the star, as on the game's emblem.",
+                ja: "ゲームの紋章のような、星の後ろの円盤。"
+            },
+            "starTails": {
+                ro: "Cozi în spirală",
+                en: "Swirling tails",
+                ja: "渦巻く尾"
+            },
+            "starTailsDesc": {
+                ro: "Cele două cozi care se răsucesc pe lângă brațele stelei.",
+                en: "The two tails that curl along the star's arms.",
+                ja: "星の腕に沿って巻く二本の尾。"
+            },
+            "starMotes": {
+                ro: "Scântei în jur",
+                en: "Circling sparks",
+                ja: "周りを回る火花"
+            },
+            "starMotesDesc": {
+                ro: "Câte scântei se rotesc în jurul stelei. La 0 se oprește și lumina care aleargă pe inelul de puncte.",
+                en: "How many sparks circle the star. At 0 the light running round the ring of dots stops too.",
+                ja: "星の周りを回る火花の数。0 にすると点の輪を走る光も止まります。"
+            },
+            "starGlow": {
+                ro: "Strălucire",
+                en: "Glow",
+                ja: "輝き"
+            },
+            "starGlowDesc": {
+                ro: "Cât de tare strălucește haloul stelei și al spațiului de lucru activ.",
+                en: "How strongly the halo of the star and of the workspace in front shines.",
+                ja: "星と前面のワークスペースの光輪の強さ。"
+            },
+            "starSpeed": {
+                ro: "Viteză",
+                en: "Speed",
+                ja: "速さ"
+            },
+            "starSpeedDesc": {
+                ro: "Cât de repede se mișcă inelele, luna, scânteile și lumina de pe fir.",
+                en: "How fast the rings, the moon, the sparks and the light on the thread move.",
+                ja: "輪、月、火花、糸の光が動く速さ。"
+            },
+            "starGlint": {
+                ro: "Sclipiri",
+                en: "Glints",
+                ja: "きらめき"
+            },
+            "starGlintDesc": {
+                ro: "Din când în când trece o sclipire albă peste stea.",
+                en: "Now and then a white glint flares across the star.",
+                ja: "ときどき白いきらめきが星を横切ります。"
+            },
+            "starMusic": {
+                ro: "Bate pe muzică",
+                en: "Beats with the music",
+                ja: "音楽に合わせて脈打つ"
+            },
+            "starMusicDesc": {
+                ro: "Haloul, punctele și steaua pulsează pe basul a ce asculți.",
+                en: "The halo, the dots and the star pulse on the bass of what plays.",
+                ja: "光輪、点、星が再生中の低音に合わせて脈打ちます。"
+            },
+            "wsLook": {
+                ro: "Aspect",
+                en: "Look",
+                ja: "見た目"
+            },
+            "wsLookDesc": {
+                ro: "Stele pe un fir de lumină sau tab-uri cu cifre. „Automat” ia ce are stilul barei.",
+                en: "Stars on a thread of light, or tabs with numerals. “Automatic” follows the bar style.",
+                ja: "光の糸の上の星、または数字のタブ。「自動」はバーのスタイルに従います。"
+            },
+            "wsAuto": {
+                ro: "Automat",
+                en: "Automatic",
+                ja: "自動"
+            },
+            "wsStars": {
+                ro: "Stele",
+                en: "Stars",
+                ja: "星"
+            },
+            "wsTabs": {
+                ro: "Tab-uri",
+                en: "Tabs",
+                ja: "タブ"
+            },
+            "wsMin": {
+                ro: "Câte se văd",
+                en: "How many show",
+                ja: "表示する数"
+            },
+            "wsMinDesc": {
+                ro: "Spațiile de la 1 până la acesta se văd chiar și goale.",
+                en: "Workspaces from 1 up to this one show even when empty.",
+                ja: "1 からこの番号までのワークスペースは空でも表示されます。"
+            },
+            "wsNumerals": {
+                ro: "Cifre",
+                en: "Numerals",
+                ja: "数字"
+            },
+            "wsNumeralsDesc": {
+                ro: "Sub fiecare spațiu: cifre obișnuite, romane, japoneze sau deloc.",
+                en: "Under each workspace: ordinary, Roman or Japanese numerals, or none.",
+                ja: "各ワークスペースの下に：算用数字、ローマ数字、漢数字、またはなし。"
+            },
+            "wsWindows": {
+                ro: "Ferestre",
+                en: "Windows",
+                ja: "ウィンドウ"
+            },
+            "wsWindowsDesc": {
+                ro: "Un punct sub fiecare spațiu pentru fiecare fereastră de pe el; la cel activ, ferestrele se rotesc pe inel.",
+                en: "A dot under each workspace for every window on it; on the one in front the windows ride round the ring.",
+                ja: "各ワークスペースの下にウィンドウごとの点。前面のものは輪の上を回ります。"
+            },
+            "wsApps": {
+                ro: "Iconițele programelor",
+                en: "Program icons",
+                ja: "アプリのアイコン"
+            },
+            "wsAppsDesc": {
+                ro: "În locul stelei, iconița programului de pe acel spațiu.",
+                en: "The icon of the program on that workspace in place of the star.",
+                ja: "星の代わりに、そのワークスペースのアプリのアイコン。"
+            },
+            "wsTrail": {
+                ro: "Coadă de cometă",
+                en: "Comet's tail",
+                ja: "彗星の尾"
+            },
+            "wsTrailDesc": {
+                ro: "La schimbare, inelul alunecă pe fir cu o coadă de lumină, iar steaua nouă se aprinde.",
+                en: "When you switch, the ring glides along the thread with a tail of light and the new star flares up.",
+                ja: "切り替えると輪が光の尾を引いて糸を滑り、新しい星が輝きます。"
+            },
+            "wsFlow": {
+                ro: "Lumină pe fir",
+                en: "Light on the thread",
+                ja: "糸を走る光"
+            },
+            "wsFlowDesc": {
+                ro: "Din când în când trece o lumină de-a lungul firului.",
+                en: "Now and then a light travels along the thread.",
+                ja: "ときどき光が糸を走ります。"
+            },
+            "wsTwinkle": {
+                ro: "Sclipire",
+                en: "Twinkle",
+                ja: "瞬き"
+            },
+            "wsTwinkleDesc": {
+                ro: "Stelele și romburile sclipesc încet, fiecare în ritmul ei.",
+                en: "The stars and diamonds twinkle softly, each at its own pace.",
+                ja: "星とひし形がそれぞれの速さで静かに瞬きます。"
+            },
+            "wsMusic": {
+                ro: "Firul bate pe muzică",
+                en: "The thread beats with the music",
+                ja: "糸が音楽に合わせて光る"
+            },
+            "wsMusicDesc": {
+                ro: "Firul strălucește pe basul a ce asculți.",
+                en: "The thread glows on the bass of what plays.",
+                ja: "糸が再生中の低音に合わせて光ります。"
             }
         })
 }
