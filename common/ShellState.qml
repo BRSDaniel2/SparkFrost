@@ -14,6 +14,10 @@ Singleton {
     property var panelScreen: null
     property real anchorX: 0
     property bool settingsOpen: false
+    // Settings step aside while the system's file picker is open: they sit
+    // on a layer above every window and hold the keyboard, so the picker
+    // would open underneath them, out of reach.
+    property bool settingsAside: false
     property var settingsScreen: null
     property string settingsTab: "appearance"
     // Bumped by the panel host at every opening and every switch between

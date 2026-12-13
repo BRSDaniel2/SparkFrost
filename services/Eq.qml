@@ -45,7 +45,8 @@ Singleton {
     property bool failed: false
     property string target: ""
     readonly property string sinkName: "effect_input.sparkfrost_eq"
-    readonly property var node: root.running ? (Pipewire.nodes.values.find(n => n.name === root.sinkName) ?? null) : null
+    // The newest EQ sink: an older one can only be a leftover (see the chain).
+    readonly property var node: root.running ? Pipewire.nodes.values.filter(n => n.name === root.sinkName).reduce((best, n) => (!best || n.id > best.id) ? n : best, null) : null
     readonly property int nodeId: root.node?.id ?? -1
 
     // The crossing graph failed to load once: the plain chain from then on.
@@ -434,7 +435,11 @@ context.modules = [
 
     Process {
         id: chain
-        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.conf]
+        // The filter runs as its own small PipeWire process. One the shell
+        // lost (a crash, a reload) keeps running with its sink, and a second
+        // sink of the same name would take the changes meant for this one:
+        // every earlier one stops first.
+        command: ["sh", "-c", "f=\"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf\"; pkill -f \"^pipewire -c $f\\$\"; printf '%s' \"$1\" > \"$f\" && exec pipewire -c \"$f\"", "sh", root.conf]
         onRunningChanged: {
             root.running = running;
             if (running)
@@ -457,6 +462,39 @@ context.modules = [
             }
         }
     }
+
+    // ── The game's own preset
+    // With eqGameAuto, a recognized game plays its kind's preset; when it
+    // closes, the preset you had comes back, unless you chose another one
+    // while it ran.
+    readonly property string gamePreset: Settings.o.eqGameAuto && Games.present ? Games.genre : ""
+    onGamePresetChanged: root.followGame()
+    function followGame() {
+        const want = root.gamePreset;
+        if (want !== "" && Presets.byKey(want)) {
+            if (Settings.o.eqGamePreset === "")
+                Settings.o.eqBeforeGame = Settings.o.eqPreset;
+            if (Settings.o.eqPreset !== want)
+                root.applyPreset(want);
+            Settings.o.eqGamePreset = want;
+        } else if (Settings.o.eqGamePreset !== "") {
+            if (Settings.o.eqPreset === Settings.o.eqGamePreset && Settings.o.eqBeforeGame !== "")
+                root.applyPreset(Settings.o.eqBeforeGame);
+            Settings.o.eqGamePreset = "";
+            Settings.o.eqBeforeGame = "";
+        }
+    }
+    // Windows are listed a moment after the shell starts: a game that ended
+    // while the shell was down gives your preset back only after that.
+    Timer {
+        interval: 4000
+        running: true
+        onTriggered: root.followGame()
+    }
+
+    // Quickshell leaves a process running when the shell is reloaded or
+    // another bar style takes over: this one stops with the shell.
+    Component.onDestruction: chain.running = false
 
     Component.onCompleted: {
         // A crash while the EQ was on leaves the output pointing at it.

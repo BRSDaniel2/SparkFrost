@@ -119,6 +119,11 @@ Singleton {
             property real smoothing: 60
             property bool eqEnabled: false
             property string eqPreset: "flat"
+            // A recognized game plays its kind's preset; when it closes the
+            // preset you had comes back (unless you picked another meanwhile).
+            property bool eqGameAuto: true
+            property string eqGamePreset: ""     // the one a game put on
+            property string eqBeforeGame: ""     // yours, to come back to
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             // Your own curve, the "custom" preset.
             property list<real> eqCustom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

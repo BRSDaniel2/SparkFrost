@@ -1143,6 +1143,16 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
+                    label: I18n.t("eqGameAuto")
+                    desc: I18n.t("eqGameAutoDesc")
+                    OnOff {
+                        current: Settings.o.eqGameAuto
+                        onPicked: v => Settings.o.eqGameAuto = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
                     label: I18n.t("mixer")
                     desc: I18n.t("mixerDesc")
                     Btn {

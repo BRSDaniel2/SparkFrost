@@ -12,7 +12,7 @@ import "../services"
 PanelWindow {
     id: win
 
-    readonly property bool open: ShellState.settingsOpen
+    readonly property bool open: ShellState.settingsOpen && !ShellState.settingsAside
 
     screen: ShellState.settingsScreen ?? ShellState.focusedScreen()
     visible: win.open || scrim.opacity > 0.01

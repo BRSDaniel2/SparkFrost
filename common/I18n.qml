@@ -2286,6 +2286,26 @@ Singleton {
                 ro: "Arată și programele care se declară inactive.",
                 en: "Also list programs that report themselves idle.",
                 ja: "待機中と申告するプログラムも表示します。"
+            },
+            "chooseImage": {
+                ro: "Alege o imagine",
+                en: "Choose an image",
+                ja: "画像を選択"
+            },
+            "images": {
+                ro: "Imagini",
+                en: "Images",
+                ja: "画像"
+            },
+            "eqGameAuto": {
+                ro: "Presetul jocului, singur",
+                en: "The game's preset, by itself",
+                ja: "ゲームのプリセットを自動で"
+            },
+            "eqGameAutoDesc": {
+                ro: "Când e recunoscut un joc, egalizatorul trece pe presetul genului lui; la închiderea jocului revine presetul tău.",
+                en: "When a game is recognized, the equalizer switches to its kind's preset; when the game closes, yours comes back.",
+                ja: "ゲームを認識するとそのジャンルのプリセットに切り替え、終了すると元に戻します。"
             }
         })
 }

@@ -24,8 +24,23 @@ Singleton {
     readonly property string windowTitle: root.toplevel?.title ?? ""
 
     readonly property var focused: root.detect(root.windowClass, root.windowTitle, "", -1)
+    // Any game whose window is open, in front or not: a panel opened over a
+    // game takes the focus from it, and the game is still the one playing.
+    // Titles are read only for windows that look like games, so other
+    // windows retitling themselves cost nothing here.
+    readonly property var opened: {
+        const all = ToplevelManager.toplevels.values;
+        for (let i = 0; i < all.length; i++) {
+            const cls = all[i]?.appId ?? "";
+            const looks = /^steam_app_|\.exe$|^wine|gamescope/i.test(cls);
+            const g = root.detect(cls, looks ? (all[i]?.title ?? "") : "", "", -1);
+            if (g)
+                return g;
+        }
+        return null;
+    }
     property var sounding: null
-    readonly property var game: root.focused ?? root.sounding
+    readonly property var game: root.focused ?? root.opened ?? root.sounding
     readonly property bool present: root.game !== null
 
     // appid → { name, capsule, hero, header, logo }, from Steam's files.

@@ -24,20 +24,8 @@ Singleton {
     id: root
 
     // A game's window is open (not only in front, so alt-tabbing out does
-    // not flip the desktop's look back and forth). Titles are read only for
-    // windows that look like games, so other windows retitling themselves
-    // cost nothing here.
-    readonly property var gameWindow: {
-        const all = ToplevelManager.toplevels.values;
-        for (let i = 0; i < all.length; i++) {
-            const cls = all[i]?.appId ?? "";
-            const looks = /^steam_app_|\.exe$|^wine|gamescope/i.test(cls);
-            const g = Games.detect(cls, looks ? (all[i]?.title ?? "") : "", "", -1);
-            if (g)
-                return g;
-        }
-        return null;
-    }
+    // not flip the desktop's look back and forth).
+    readonly property var gameWindow: Games.opened
     readonly property bool gameOpen: root.gameWindow !== null
     // Turned off by hand while a game runs: it stays off until that game
     // closes, then the next game turns it on again.
@@ -89,6 +77,21 @@ Singleton {
     onCalmChanged: Hypr.calm(root.calm)
 
     property bool ryokuByUs: false
+    // Ryoku's own toggle (its deck, a key) turned game mode off while we had
+    // it on for a game: that is the user saying no for this game, as the
+    // control center's toggle does. Without this the automatic mode kept the
+    // shell still until the game closed. Our own turning off clears ryokuByUs
+    // first, so it does not count.
+    Connections {
+        target: Hypr
+        function onGameModeChanged() {
+            if (Hypr.gameMode || !root.ryokuByUs)
+                return;
+            root.ryokuByUs = false;
+            if (root.gameOpen)
+                root.declined = true;
+        }
+    }
     readonly property bool ryokuWanted: Host.inRyoku && Settings.o.gameHyprFx && root.wanted
     onRyokuWantedChanged: {
         if (root.ryokuWanted && !Hypr.gameMode) {
