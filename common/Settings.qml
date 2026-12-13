@@ -105,6 +105,12 @@ Singleton {
             property bool statGpu: true
             property bool statNet: true
             property string tempSensor: "cpu"
+            // The drives in the bar (SSD, NVMe, HDD), each with how full it
+            // is; named by kind ("kind") or by their own name ("name").
+            // hiddenDrives: the ones left out, by device name ("sdb").
+            property bool statDrives: true
+            property string driveLabel: "kind"
+            property list<string> hiddenDrives: []
             // How much of the wallpaper's palette the whole shell takes when
             // the accent comes from the wallpaper (0..100).
             property real paletteFollow: 70

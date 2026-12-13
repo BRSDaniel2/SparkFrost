@@ -8,7 +8,7 @@ import QtQuick
 //   2 the figures without their dotted rules
 //   3 no GPU            4 no temperature
 //   5 the song's title short (60 px)
-//   6 no memory         7 only the song's marker
+//   6 no memory         7 only the song's marker, no drives
 //   8 no network
 // It squeezes at once when the group no longer fits and lets go one level
 // only when that level fits with 24 px to spare, so figures whose width

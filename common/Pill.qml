@@ -14,6 +14,8 @@ Rectangle {
     property bool active: false
     property string label: root.value
     property real pad: 11
+    // The value holds a little markup (<font color=…>) for its colours.
+    property bool rich: false
 
     signal clicked(real centerX)
     signal scrolled(int delta)
@@ -51,6 +53,7 @@ Rectangle {
         Txt {
             visible: root.value !== ""
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: root.rich ? Text.StyledText : Text.PlainText
             text: root.value
             color: root.active ? Theme.select : root.valueColor
             weight: Font.Medium

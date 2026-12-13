@@ -6,7 +6,9 @@ import Quickshell
 import "../common"
 
 // Drives and their mounted filesystems, from lsblk and df.
-// Each drive: { name, model, size, kind, fs, mounts, used, total, free, isRoot }
+// Each drive: { name, model, size, kind, short, label, fs, mounts, used,
+// total, free, percent, isRoot }. short is "NVMe", "SSD", "HDD" or "USB";
+// label the name given to its first filesystem ("Games", "Stocare").
 Singleton {
     id: root
 
@@ -22,7 +24,7 @@ Singleton {
 
     function refresh() {
         df.run(["df", "-B1", "--output=source,target,size,used,avail", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"], dfText => {
-            lsblk.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,MODEL,SIZE,TYPE,ROTA,TRAN,FSTYPE,MOUNTPOINTS"], lsText => root.build(dfText, lsText));
+            lsblk.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,MODEL,SIZE,TYPE,ROTA,TRAN,FSTYPE,LABEL,MOUNTPOINTS"], lsText => root.build(dfText, lsText));
         });
     }
 
@@ -60,13 +62,15 @@ Singleton {
         for (const disk of data.blockdevices ?? []) {
             if (disk.type !== "disk" || /^(zram|loop|sr)/.test(disk.name))
                 continue;
-            const fs = [], mounts = [];
+            const fs = [], mounts = [], labels = [];
             let used = 0, total = 0, free = 0, isRoot = false;
             const walk = node => {
                 const points = (node.mountpoints ?? []).filter(m => m);
                 if (node.fstype && points.length > 0) {
                     if (!fs.includes(node.fstype))
                         fs.push(node.fstype);
+                    if (node.label && !labels.includes(node.label))
+                        labels.push(node.label);
                     for (const m of points) {
                         mounts.push(m);
                         if (m === "/")
@@ -92,6 +96,9 @@ Singleton {
                 model: String(disk.model ?? "").trim() || disk.name,
                 size: Number(disk.size ?? 0),
                 kind: kind,
+                short: tran === "nvme" ? "NVMe" : (tran === "usb" ? "USB" : (rota ? "HDD" : "SSD")),
+                label: labels.length > 0 ? String(labels[0]) : "",
+                percent: total > 0 ? used / total * 100 : 0,
                 fs: fs.join(" + ").toUpperCase(),
                 mounts: mounts.filter((m, i, a) => !m.startsWith("/.") && a.indexOf(m) === i),
                 used: used,

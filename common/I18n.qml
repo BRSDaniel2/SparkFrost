@@ -2696,6 +2696,36 @@ Singleton {
                 ro: "Un clic alege poza, dublu clic sau „Alege” o folosește. GIF-urile se mișcă sub mouse.",
                 en: "A click selects a picture; a double click or “Choose” uses it. GIFs move under the pointer.",
                 ja: "クリックで選択、ダブルクリックか「選択」で使用。GIF はポインターの下で動きます。"
+            },
+            "drivesBtn": {
+                ro: "Discuri",
+                en: "Drives",
+                ja: "ドライブ"
+            },
+            "sysDrive": {
+                ro: "Sistem",
+                en: "System",
+                ja: "システム"
+            },
+            "barDrives": {
+                ro: "Discurile din bară",
+                en: "Drives in the bar",
+                ja: "バーのドライブ"
+            },
+            "barDrivesDesc": {
+                ro: "Ce discuri apar în bară, fiecare cu cât e de plin, și cum se numesc: după tip (SSD, NVMe, HDD) sau după numele lor. De la 90% în sus procentul apare în roșu.",
+                en: "Which drives show in the bar, each with how full it is, and how they are named: by kind (SSD, NVMe, HDD) or by their own name. From 90% up the figure turns red.",
+                ja: "バーに表示するドライブと使用率、名前の付け方（種類：SSD、NVMe、HDD、または固有の名前）。90% 以上は赤で表示。"
+            },
+            "labelKind": {
+                ro: "Tip",
+                en: "Kind",
+                ja: "種類"
+            },
+            "labelName": {
+                ro: "Nume",
+                en: "Name",
+                ja: "名前"
             }
         })
 }

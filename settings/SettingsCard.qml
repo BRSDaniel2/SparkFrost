@@ -751,6 +751,10 @@ Crystal {
                                     label: I18n.t("ram")
                                 },
                                 {
+                                    key: "statDrives",
+                                    label: I18n.t("drivesBtn")
+                                },
+                                {
                                     key: "statGpu",
                                     label: I18n.t("gpu")
                                 },
@@ -771,8 +775,55 @@ Crystal {
                 }
 
                 SettingRow {
-                    last: true
+                    visible: Settings.o.statDrives
                     index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("barDrives")
+                    desc: I18n.t("barDrivesDesc")
+                    Column {
+                        spacing: 8
+
+                        Flow {
+                            width: 420
+                            spacing: 6
+                            Repeater {
+                                model: Storage.drives.filter(d => d.total > 0)
+                                delegate: Btn {
+                                    required property var modelData
+                                    readonly property bool shown: !(Settings.o.hiddenDrives ?? []).includes(modelData.name)
+                                    text: (modelData.isRoot ? I18n.t("sysDrive") + " · " : (modelData.label ? modelData.label + " · " : "")) + modelData.short + " " + Math.round(modelData.percent) + "%"
+                                    selected: shown
+                                    icon: shown ? "check" : ""
+                                    onClicked: {
+                                        const list = (Settings.o.hiddenDrives ?? []).filter(n => n !== modelData.name);
+                                        if (shown)
+                                            list.push(modelData.name);
+                                        Settings.o.hiddenDrives = list;
+                                    }
+                                }
+                            }
+                        }
+                        Seg {
+                            label: I18n.t("barDrives")
+                            options: [
+                                {
+                                    label: I18n.t("labelKind"),
+                                    value: "kind"
+                                },
+                                {
+                                    label: I18n.t("labelName"),
+                                    value: "name"
+                                }
+                            ]
+                            current: Settings.o.driveLabel
+                            onPicked: v => Settings.o.driveLabel = v
+                        }
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("tempSensor")
                     desc: I18n.t("tempSensorDesc")

@@ -10,9 +10,13 @@ import "../services"
 //   "bare":  bare icons and figures.
 // Figures stay ivory; only a hot reading changes colour, with its own icon.
 //
+// The drives (SSD, NVMe, HDD) show how full each one is, in the warning
+// colour from 90% up; a click opens the storage panel.
+//
 // When the bar is short of room (see BarFit), it gives up in steps: first
 // the dotted rules (level 2), then the GPU (3), the temperature (4), the
-// memory (6) and the network (8). The processor always stays.
+// memory (6), the drives (7) and the network (8). The processor always
+// stays.
 Row {
     id: root
 
@@ -21,7 +25,30 @@ Row {
     property int squeeze: 0
 
     readonly property int tempLevel: Theme.severity(Thermals.barValue, Thermals.barLimit)
-    readonly property var wanted: [Settings.o.statCpu ? "cpu" : "", Settings.o.statTemp && Thermals.barValue > 0 ? "temp" : "", Settings.o.statRam ? "ram" : "", Settings.o.statGpu && Gpu.available ? "gpu" : "", Settings.o.statNet ? "net" : ""].filter(k => k !== "")
+    readonly property var wanted: [Settings.o.statCpu ? "cpu" : "", Settings.o.statTemp && Thermals.barValue > 0 ? "temp" : "", Settings.o.statRam ? "ram" : "", Settings.o.statDrives && root.barDrives.length > 0 ? "drives" : "", Settings.o.statGpu && Gpu.available ? "gpu" : "", Settings.o.statNet ? "net" : ""].filter(k => k !== "")
+
+    // The drives that show: mounted ones, less those left out.
+    readonly property var barDrives: Storage.drives.filter(d => d.total > 0 && !(Settings.o.hiddenDrives ?? []).includes(d.name))
+    readonly property bool watchDrives: Settings.o.statDrives && !ShellState.quiet
+    onWatchDrivesChanged: Storage.watch(root.watchDrives)
+    Component.onCompleted: if (root.watchDrives)
+        Storage.watch(true)
+    Component.onDestruction: if (root.watchDrives)
+        Storage.watch(false)
+
+    function driveTag(d) {
+        if (Settings.o.driveLabel === "name")
+            return d.isRoot ? I18n.t("sysDrive") : (d.label || d.short);
+        return d.short;
+    }
+    function esc(t) {
+        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    readonly property string drivesText: root.barDrives.map(d => {
+        const pct = Math.round(d.percent);
+        const tag = '<font color="' + Theme.gold + '">' + root.esc(root.driveTag(d)) + "</font>&nbsp;";
+        return tag + (pct >= 90 ? '<font color="' + Theme.severityColor(2) + '">' + pct + "%</font>" : pct + "%");
+    }).join("&nbsp;&nbsp;")
     readonly property var shown: root.keysAt(root.squeeze)
     readonly property string lookNow: root.look === "ruler" && root.squeeze >= 2 ? "bare" : root.look
     // Each figure's own width, measured even while it is hidden.
@@ -29,12 +56,13 @@ Row {
             cpu: cpuEntry.itemW,
             temp: tempEntry.itemW,
             ram: ramEntry.itemW,
+            drives: drivesEntry.itemW,
             gpu: gpuEntry.itemW,
             net: netEntry.itemW
         })
 
     function keysAt(level) {
-        return root.wanted.filter(k => !(k === "gpu" && level >= 3) && !(k === "temp" && level >= 4) && !(k === "ram" && level >= 6) && !(k === "net" && level >= 8));
+        return root.wanted.filter(k => !(k === "gpu" && level >= 3) && !(k === "temp" && level >= 4) && !(k === "ram" && level >= 6) && !(k === "drives" && level >= 7) && !(k === "net" && level >= 8));
     }
     // The width the figures would take at a squeeze level.
     function widthAt(level) {
@@ -79,6 +107,16 @@ Row {
         label: I18n.t("memory") + " " + value
     }
     Entry {
+        id: drivesEntry
+        host: root
+        key: "drives"
+        panel: "storage"
+        icon: "drive"
+        rich: true
+        value: root.drivesText
+        label: I18n.t("drivesBtn") + " " + root.barDrives.map(d => root.driveTag(d) + " " + Math.round(d.percent) + "%").join(", ")
+    }
+    Entry {
         id: gpuEntry
         host: root
         key: "gpu"
@@ -112,6 +150,7 @@ Row {
         property color iconColor: Theme.gold
         property color valueColor: Theme.text1
         property string label: ""
+        property bool rich: false
         readonly property int place: (entry.host?.shown.indexOf(entry.key) ?? -1)
         readonly property real itemW: entry.host?.look === "pills" ? pill.implicitWidth : item.implicitWidth
         readonly property bool open: ShellState.openPanel === entry.panel && ShellState.panelScreen === entry.host?.screen
@@ -136,6 +175,7 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             icon: entry.icon
             value: entry.value
+            rich: entry.rich
             iconColor: entry.iconColor
             valueColor: entry.valueColor
             active: entry.open
@@ -175,6 +215,7 @@ Row {
             }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: entry.rich ? Text.StyledText : Text.PlainText
                 text: entry.value
                 weight: Font.Medium
                 font.pixelSize: 13
