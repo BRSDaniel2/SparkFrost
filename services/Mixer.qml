@@ -18,7 +18,14 @@ Singleton {
     id: root
 
     property int users: 0
-    readonly property bool active: root.users > 0
+    // On as soon as a view asks; off only a while after the last one goes,
+    // so flipping through panels does not bind and unbind every PipeWire
+    // node each time. Quickshell 0.3.2 crashed once on that churn (a node's
+    // info arriving while the control center opened and closed in a second).
+    property bool active: false
+    // The per-program meters start only once the mixer has been on for a
+    // moment: a panel opened and closed at once never creates them.
+    property bool metersOn: false
 
     readonly property var nodes: Pipewire.nodes.values
     readonly property var sinks: root.nodes.filter(n => n.audio && n.isSink && !n.isStream)
@@ -36,6 +43,32 @@ Singleton {
 
     function use(on) {
         root.users = Math.max(0, root.users + (on ? 1 : -1));
+        if (root.users > 0) {
+            letGo.stop();
+            root.active = true;
+        } else {
+            letGo.restart();
+        }
+    }
+
+    Timer {
+        id: letGo
+        interval: 2500
+        onTriggered: if (root.users === 0)
+            root.active = false
+    }
+    onActiveChanged: {
+        if (root.active) {
+            meterDelay.restart();
+        } else {
+            meterDelay.stop();
+            root.metersOn = false;
+        }
+    }
+    Timer {
+        id: meterDelay
+        interval: 700
+        onTriggered: root.metersOn = root.active && root.users > 0
     }
 
     // SparkFrost's own equalizer output is plumbing, not a program.

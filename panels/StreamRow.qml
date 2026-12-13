@@ -44,7 +44,7 @@ Item {
     // The meter: PwNodePeakMonitor, loaded on demand.
     Loader {
         id: tap
-        active: root.stream !== null && root.visible
+        active: root.stream !== null && root.visible && Mixer.metersOn
         source: Mixer.peakUrl
         onLoaded: item.node = Qt.binding(() => root.stream)
     }

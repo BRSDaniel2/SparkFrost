@@ -236,7 +236,7 @@ Column {
 
             Loader {
                 id: masterTap
-                active: Audio.sink !== null
+                active: Audio.sink !== null && Mixer.metersOn
                 source: Mixer.peakUrl
                 onLoaded: item.node = Qt.binding(() => Audio.sink)
             }

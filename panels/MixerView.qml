@@ -160,7 +160,7 @@ Column {
 
         Loader {
             id: tap
-            active: lr.node !== null && lr.visible
+            active: lr.node !== null && lr.visible && Mixer.metersOn
             source: Mixer.peakUrl
             onLoaded: item.node = Qt.binding(() => lr.node)
         }
