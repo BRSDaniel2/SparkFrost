@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../common"
+import "../services"
 
 // A moving wallpaper SparkFrost draws itself (Settings → Appearance): a GIF
 // or an animated WebP (a still picture works too) behind every window, one
@@ -24,8 +24,7 @@ Scope {
             id: win
 
             required property ShellScreen modelData
-            readonly property var monitor: Hyprland.monitorFor(win.modelData)
-            readonly property bool covered: win.monitor?.activeWorkspace?.hasFullscreen ?? false
+            readonly property bool covered: Compositor.hasFullscreen(win.modelData?.name ?? "")
 
             screen: win.modelData
             anchors {

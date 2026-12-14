@@ -2077,7 +2077,6 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    last: true
                     label: I18n.t("ambientFps")
                     desc: I18n.t("ambientFpsDesc")
                     Seg {
@@ -2088,6 +2087,18 @@ Crystal {
                                 }))
                         current: Settings.o.ambientFps
                         onPicked: v => Settings.o.ambientFps = v
+                    }
+                }
+
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    last: true
+                    label: I18n.t("idleRest")
+                    desc: I18n.t("idleRestDesc")
+                    OnOff {
+                        current: Settings.o.idleRest
+                        onPicked: v => Settings.o.idleRest = v
                     }
                 }
             }

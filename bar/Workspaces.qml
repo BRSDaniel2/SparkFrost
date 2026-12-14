@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Hyprland
 import "../common"
 import "../services"
 
@@ -40,29 +39,60 @@ Item {
     readonly property string shape: Settings.o.wsLook === "stars" || Settings.o.wsLook === "tabs" ? Settings.o.wsLook : root.look
     readonly property bool tabs: root.shape === "tabs"
 
-    readonly property int activeId: Hyprland.monitorFor(root.screen)?.activeWorkspace?.id ?? (Hyprland.focusedWorkspace?.id ?? 1)
-    readonly property var spaces: Hyprland.workspaces.values.filter(w => w.id > 0)
-    readonly property int maxId: root.spaces.reduce((m, w) => Math.max(m, w.id), 0)
-    // By workspace id: n windows (-1 when Hyprland does not say), urgent,
-    // and each window's program.
-    readonly property var info: {
-        const m = {};
-        for (const w of root.spaces) {
-            const list = w.toplevels?.values ?? null;
-            const apps = [];
-            if (list)
-                for (const t of list)
-                    apps.push(String(t?.wayland?.appId ?? t?.lastIpcObject?.class ?? ""));
-            m[w.id] = {
-                n: list ? list.length : -1,
-                urgent: w.urgent === true,
-                apps: apps
-            };
-        }
-        return m;
-    }
-    readonly property int count: Math.max(Math.max(1, Math.min(10, Settings.o.wsMin)), root.maxId, root.activeId)
+    // The compositor's workspaces, whichever compositor it is (Compositor.qml):
+    // each screen's own where workspaces belong to an output (niri), all of
+    // them where they are shared (Hyprland, Sway).
+    readonly property string output: root.screen?.name ?? Compositor.focusedOutput
+    readonly property var spaces: Compositor.workspacesOn(root.output).filter(w => w.index > 0)
+    readonly property int activeIndex: Compositor.activeOn(root.output)?.index ?? 1
 
+    // The slots the bar shows, in order. Numbered workspaces (Hyprland, Sway,
+    // Ryoku's fixed model) show 1..n with the empty ones filled in, at least
+    // Settings → Bar → Workspaces → How many; otherwise (niri) exactly the
+    // list the compositor keeps. Rebuilt only when what it shows changes (a
+    // window retitling changes nothing here), like Ryoku's own bars.
+    property var slots: []
+    property string signature: ""
+    function rebuild() {
+        let list;
+        if (Compositor.fixed) {
+            const byIndex = {};
+            let max = 0;
+            for (const w of root.spaces) {
+                if (byIndex[w.index] === undefined)
+                    byIndex[w.index] = w;
+                max = Math.max(max, w.index);
+            }
+            const n = Math.max(Math.max(1, Math.min(10, Settings.o.wsMin)), max, root.activeIndex);
+            list = [];
+            for (let i = 1; i <= n; i++)
+                list.push(byIndex[i] ?? {
+                    index: i,
+                    empty: true,
+                    windows: 0,
+                    urgent: false,
+                    apps: []
+                });
+        } else {
+            list = root.spaces.slice().sort((a, b) => a.index - b.index);
+        }
+        const sig = list.map(w => [w.id ?? "", w.index, w.empty ? 0 : 1, w.windows, w.urgent ? 1 : 0, (w.apps || []).join(",")].join(":")).join("|");
+        if (sig !== root.signature) {
+            root.signature = sig;
+            root.slots = list;
+        }
+    }
+    onSpacesChanged: root.rebuild()
+    onActiveIndexChanged: root.rebuild()
+    Connections {
+        target: Settings.o
+        function onWsMinChanged() {
+            root.rebuild();
+        }
+    }
+    readonly property int count: Math.max(1, root.slots.length)
+    // Where the workspace in front sits among the slots.
+    readonly property int activeSlot: Math.max(0, root.slots.findIndex(w => w.index === root.activeIndex))
     readonly property bool numerals: Settings.o.wsNumbers && Settings.o.wsNumerals !== "none"
     readonly property bool windowDots: Settings.o.wsWindows
     readonly property bool apps: Settings.o.wsApps
@@ -118,6 +148,7 @@ Item {
             root.beat = 0;
     }
     Component.onCompleted: {
+        root.rebuild();
         if (root.alive)
             AmbientClock.use(true);
         if (root.listening)
@@ -155,7 +186,7 @@ Item {
     // Where the ring (or the frame) was when the workspace changed: the
     // comet's tail runs from there to wherever the ring is now.
     property real trailFrom: 0
-    onActiveIdChanged: {
+    onActiveSlotChanged: {
         root.trailFrom = mark.x + mark.width / 2;
         if (Settings.o.wsTrail && Theme.k > 0) {
             trailFade.restart();
@@ -182,7 +213,7 @@ Item {
                     color: Theme.alpha(Theme.text1, 0.14)
                 }
                 GradientStop {
-                    position: Math.max(0, Math.min(1, (root.activeId - 1) / Math.max(1, root.count - 1)))
+                    position: Math.max(0, Math.min(1, root.activeSlot / Math.max(1, root.count - 1)))
                     color: Theme.alpha(root.tone.ring, 0.6)
                 }
                 GradientStop {
@@ -296,10 +327,17 @@ Item {
         delegate: Item {
             id: ws
             required property int index
-            readonly property int wsId: ws.index + 1
-            readonly property bool active: ws.wsId === root.activeId
-            readonly property var space: root.info[ws.wsId] ?? null
-            readonly property int windows: ws.space ? ws.space.n : 0
+            readonly property var slot: root.slots[ws.index] ?? ({
+                    index: ws.index + 1,
+                    empty: true,
+                    windows: 0,
+                    urgent: false,
+                    apps: []
+                })
+            readonly property int wsId: ws.slot.index
+            readonly property bool active: ws.index === root.activeSlot
+            readonly property var space: ws.slot.empty ? null : ws.slot
+            readonly property int windows: ws.space ? ws.space.windows : 0
             readonly property bool used: ws.space !== null && ws.windows !== 0
             readonly property bool urgent: ws.space?.urgent ?? false
             readonly property string icon: root.apps && ws.space && ws.space.apps.length > 0 ? root.iconOf(ws.space.apps[0]) : ""
@@ -311,7 +349,7 @@ Item {
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: I18n.t("workspace") + " " + ws.wsId
-            Keys.onReturnPressed: Hypr.focusWorkspace(ws.wsId)
+            Keys.onReturnPressed: Compositor.focusWorkspace(ws.slot)
 
             // ── Stars
             Item {
@@ -494,7 +532,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Hypr.focusWorkspace(ws.wsId)
+                onClicked: Compositor.focusWorkspace(ws.slot)
             }
         }
     }
@@ -503,7 +541,7 @@ Item {
     Item {
         id: mark
         z: -1
-        readonly property int slot: Math.max(0, Math.min(root.count - 1, root.activeId - 1))
+        readonly property int slot: Math.max(0, Math.min(root.count - 1, root.activeSlot))
         x: mark.slot * root.step + (root.step - mark.width) / 2
         y: root.tabs ? (root.height - mark.height) / 2 : root.lineY - mark.height / 2
         width: root.tabs ? root.step - 4 : 30
@@ -517,8 +555,8 @@ Item {
             }
         }
 
-        readonly property var space: root.info[root.activeId] ?? null
-        readonly property int windows: mark.space ? Math.max(0, mark.space.n) : 0
+        readonly property var space: root.slots[root.activeSlot] && !root.slots[root.activeSlot].empty ? root.slots[root.activeSlot] : null
+        readonly property int windows: mark.space ? Math.max(0, mark.space.windows) : 0
         readonly property string icon: root.apps && mark.space && mark.space.apps.length > 0 ? root.iconOf(mark.space.apps[0]) : ""
 
         // ·· Stars: the Terminal star's little sister.
@@ -771,6 +809,6 @@ Item {
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => Hypr.cycleWorkspace(event.angleDelta.y > 0 ? -1 : 1)
+        onWheel: event => Compositor.cycleWorkspace(event.angleDelta.y > 0 ? -1 : 1, root.output)
     }
 }

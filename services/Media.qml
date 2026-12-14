@@ -159,4 +159,11 @@ Singleton {
         running: root.playing && (!ShellState.quiet || ShellState.panelOpen)
         onTriggered: root.player?.positionChanged()
     }
+
+    // For the rest at idle (AmbientClock), which lives in common.
+    Binding {
+        target: ShellState
+        property: "playing"
+        value: root.playing
+    }
 }

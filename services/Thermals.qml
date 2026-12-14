@@ -3,9 +3,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../common"
 
-// Temperatures from lm_sensors (`sensors -j`), plus the GPU from Gpu.
+// Temperatures, plus the GPU from Gpu. The bar's reading comes straight from
+// the kernel (hwmon files, found once at start), so nothing is started every
+// two seconds; lm_sensors (`sensors -j`) runs only while the thermals panel is
+// open, for its full list, or where no hwmon sensor is found.
 Singleton {
     id: root
 
@@ -113,12 +117,75 @@ Singleton {
         id: sensors
     }
 
+    // ── The bar's reading, from hwmon
+    property string cpuPath: ""
+    property string nvmePath: ""
+    Cmd {
+        id: finder
+    }
+    Component.onCompleted: finder.run(["sh", "-c", 'for h in /sys/class/hwmon/hwmon*; do n=$(cat "$h/name" 2>/dev/null); for t in "$h"/temp*_input; do [ -f "$t" ] || continue; l=$(cat "${t%_input}_label" 2>/dev/null); echo "$n|$l|$t"; done; done'], text => root.pickPaths(String(text)))
+    function pickPaths(text) {
+        const rows = text.split("\n").filter(l => l.indexOf("|") > 0).map(l => {
+            const p = l.split("|");
+            return {
+                name: p[0],
+                label: p[1],
+                path: p.slice(2).join("|")
+            };
+        });
+        const cpu = rows.find(r => r.name === "k10temp" && /Tctl|Tdie/.test(r.label)) ?? rows.find(r => r.name === "coretemp" && /Package/.test(r.label)) ?? rows.find(r => r.name === "zenpower" && /Tdie|Tctl/.test(r.label)) ?? rows.find(r => ["k10temp", "coretemp", "zenpower", "cpu_thermal", "acpitz"].includes(r.name));
+        const nvme = rows.find(r => r.name === "nvme" && /Composite/.test(r.label)) ?? rows.find(r => r.name === "nvme");
+        root.cpuPath = cpu ? cpu.path : "";
+        root.nvmePath = nvme ? nvme.path : "";
+    }
+    FileView {
+        id: cpuFile
+        path: root.cpuPath
+        blockAllReads: true
+    }
+    FileView {
+        id: nvmeFile
+        path: root.nvmePath
+        blockAllReads: true
+    }
+    function readQuick() {
+        if (root.cpuPath !== "") {
+            cpuFile.reload();
+            const v = Number(String(cpuFile.text()).trim()) / 1000;
+            if (isFinite(v) && v > 0)
+                root.cpu = v;
+        }
+        if (root.nvmePath !== "") {
+            nvmeFile.reload();
+            const v = Number(String(nvmeFile.text()).trim()) / 1000;
+            if (isFinite(v) && v > 0) {
+                const d = root.drives.slice();
+                if (d.length > 0)
+                    d[0] = Object.assign({}, d[0], {
+                        value: v
+                    });
+                else
+                    d.push({
+                        name: "NVMe",
+                        value: v,
+                        limit: 70
+                    });
+                root.drives = d;
+            }
+        }
+    }
+
     readonly property bool slow: ShellState.quiet && root.watchers === 0
     Timer {
         interval: root.slow ? 10000 : 2000
         repeat: true
         running: root.active && !(root.slow && Settings.o.gameStats === "off")
         triggeredOnStart: true
-        onTriggered: sensors.run(["sensors", "-j"], text => root.parse(text))
+        onTriggered: {
+            if (root.watchers > 0 || root.cpuPath === "")
+                sensors.run(["sensors", "-j"], text => root.parse(text));
+            else
+                root.readQuick();
+        }
     }
 }

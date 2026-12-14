@@ -223,6 +223,9 @@ Singleton {
             property bool motion: true
             // Frames per second of the ambient layer (stardust, twinkle).
             property int ambientFps: 30
+            // The ambient layer stands still after a minute with no input,
+            // and while every screen shows a window full screen.
+            property bool idleRest: true
 
             // Identity, shown in the Terminal menu. Empty means a default:
             // the account name, ~/.face, a generated banner.

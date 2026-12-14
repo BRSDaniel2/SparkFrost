@@ -59,7 +59,12 @@ Singleton {
             root.pick(Settings.o.wallpaper);
             return;
         }
-        finder.run(["sh", "-c", "(swww query 2>/dev/null | sed -n 's/.*image: //p' | head -n1) ; (hyprctl hyprpaper listactive 2>/dev/null | sed -n 's/^[^=]*= *//p' | head -n1)"], text => {
+        // swww (or awww) on any compositor, plus whatever the compositor's
+        // own backend knows (hyprpaper under Hyprland).
+        const probes = ["(swww query 2>/dev/null || awww query 2>/dev/null) | sed -n 's/.*image: //p' | head -n1"];
+        if (ShellState.wallpaperProbe !== "")
+            probes.push(ShellState.wallpaperProbe);
+        finder.run(["sh", "-c", probes.map(p => "(" + p + ")").join(" ; ")], text => {
             const path = String(text).split("\n").map(s => s.trim()).find(s => s.startsWith("/")) ?? "";
             if (path !== "")
                 root.pick(path);

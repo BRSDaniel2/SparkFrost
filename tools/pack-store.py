@@ -31,6 +31,14 @@ CATEGORY = "barstyles"
 
 # Development helpers that stay out of the product.
 SKIP_TOP = {"tools", "docs", "run.sh", "shell.qml"}
+# The compositor backends SparkFrost uses only on its own. Inside Ryoku it
+# talks to Ryoku's neutral Wm (services/wm/RyokuWm.qml) on every compositor.
+SKIP_FILES = {"services/wm/HyprlandWm.qml"}
+# What Ryoku's compatibility check (ryoku/wm/compat.go) looks for: a store
+# item holding any of it is refused on niri and Wayfire. The package must
+# hold none, not even in a comment.
+FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland"]
+SCANNED = {".qml", ".js", ".sh", ".py", ".json", ""}
 # Store art: listed so the store can show it, never installed.
 ART = {"assets/preview.png"}
 
@@ -40,7 +48,7 @@ def product_files():
     for path in sorted(ROOT.rglob("*")):
         rel = path.relative_to(ROOT).as_posix()
         parts = rel.split("/")
-        if parts[0] in SKIP_TOP or "__pycache__" in parts:
+        if parts[0] in SKIP_TOP or rel in SKIP_FILES or "__pycache__" in parts:
             continue
         if any(part.startswith(".") for part in parts):
             continue
@@ -86,8 +94,11 @@ def main():
     product.mkdir(parents=True)
 
     files = []
+    foreign = []
     for rel, path in product_files():
         data = path.read_bytes()
+        if path.suffix in SCANNED and any(n in data for n in FOREIGN):
+            foreign.append(rel)
         target = product / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -100,6 +111,9 @@ def main():
             "sha256": hashlib.sha256(data).hexdigest(),
             "install": rel not in ART,
         })
+
+    if foreign:
+        sys.exit("Hyprland-only text in the package (Ryoku would refuse it on niri and Wayfire): " + ", ".join(foreign))
 
     sources = {f["source"] for f in files}
     if "Scene.qml" not in sources:
@@ -137,9 +151,11 @@ def main():
         "lastUpdated": datetime.date.today().isoformat(),
         "official": False,
         "license": entry["license"],
-        "windowManager": entry["windowManager"],
-        "windowManagerReason": entry["windowManagerReason"],
     }
+    # Every compositor Ryoku runs, unless the entry names one.
+    if entry.get("windowManager"):
+        row["windowManager"] = entry["windowManager"]
+        row["windowManagerReason"] = entry.get("windowManagerReason", "")
     (out / CATEGORY / "registry.json").write_bytes(encode({"schema": 1, CATEGORY: [row]}))
 
     installed = sum(1 for f in files if f["install"])

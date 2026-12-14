@@ -138,7 +138,9 @@ Singleton {
     // GIFs, the bar's wave): not with animations off, nor in game mode. Game
     // mode leaves k alone, so panels still open as usual and no animation
     // changes its length when a game starts or ends.
-    readonly property bool live: k > 0 && !ShellState.quiet
+    // Endless motion is allowed: not in game mode, and not at rest (see
+    // AmbientClock: away from the PC with nothing playing, or no bar visible).
+    readonly property bool live: k > 0 && !ShellState.quiet && !AmbientClock.resting
     readonly property int t50: Math.max(1, Math.round(50 * k))
     readonly property int t100: Math.max(1, Math.round(100 * k))
     readonly property int t200: Math.max(1, Math.round(200 * k))

@@ -18,7 +18,10 @@ need() { command -v "$1" >/dev/null 2>&1 || required+=("$1  ($2)"); }
 want() { command -v "$1" >/dev/null 2>&1 || optional+=("$1  ($2)"); }
 
 need qs "pachetul quickshell / quickshell-git"
-need hyprctl "Hyprland"
+# Un compozitor cu layer-shell: Hyprland, niri sau Sway au și spațiile de lucru.
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}${NIRI_SOCKET:-}${SWAYSOCK:-}${I3SOCK:-}" ]; then
+    optional+=("Hyprland, niri sau Sway  (pe alt compozitor bara merge, dar fără spații de lucru dacă nu are ext-workspace)")
+fi
 want nmcli "networkmanager: panoul de rețea și DNS"
 want sensors "lm_sensors: temperaturi"
 want cava "cava: unda și praful de stele pe muzică"

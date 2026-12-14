@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 // Which panel is open, on which screen, and under which bar item.
 Singleton {
@@ -38,8 +37,7 @@ Singleton {
     // the ones above that count are new.
     property int notifSeen: 0
 
-    // Bar windows register here so a click on the bar does not count as
-    // "outside" for the panel's focus grab.
+    // The bar windows of every screen.
     property var barWindows: []
     // SparkFrost normally runs as a Ryoku bar style, inside the Ryoku shell,
     // which owns notifications, the compositor settings and the audio feed.
@@ -48,8 +46,17 @@ Singleton {
     // first frame.
     property bool standalone: false
 
+    // The output in focus and the command that names the wallpaper, both
+    // kept up to date by Compositor (services), which knows the compositor.
+    property string focusedOutput: ""
+    property string wallpaperProbe: ""
+    // A window full screen on every screen: no bar can be seen.
+    property bool covered: false
+    // Something plays (Media keeps it up to date).
+    property bool playing: false
+
     function focusedScreen() {
-        const name = Hyprland.focusedMonitor?.name ?? "";
+        const name = root.focusedOutput;
         const screens = Quickshell.screens;
         for (let i = 0; i < screens.length; i++) {
             if (screens[i].name === name)

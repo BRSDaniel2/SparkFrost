@@ -2,7 +2,7 @@
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QSG_RENDER_LOOP=threaded
 
-// SparkFrost: a frosted crystal shell for Hyprland, inspired by the quiet
+// SparkFrost: a frosted crystal shell for Wayland compositors (Hyprland, niri, Sway), inspired by the quiet
 // menus of resonance games: ice glass, starlight and sound.
 // Run it with:  qs -p /path/to/sparkfrost
 
@@ -29,7 +29,7 @@ ShellRoot {
     // Touch the services the bar needs from the first frame.
     Component.onCompleted: {
         ShellState.standalone = true;
-        Hypr.probed;
+        Compositor.kind;
         Sys.cpu;
         Weather.ready;
         WallAccent.ready;

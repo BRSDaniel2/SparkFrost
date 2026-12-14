@@ -2736,6 +2736,16 @@ Singleton {
                 ro: "Un contor viu pentru fiecare program în mixer și în centrul de control. Fiecare deschide un flux de captură; cu Quickshell 0.3.2 pot face shell-ul să cadă când apar și dispar des, de aceea sunt oprite de la început.",
                 en: "A live meter for each program in the mixer and the control center. Each one opens a capture stream; with Quickshell 0.3.2 they can crash the shell when they come and go often, so they start off.",
                 ja: "ミキサーとコントロールセンターのプログラムごとのライブメーター。それぞれがキャプチャーストリームを開くため、Quickshell 0.3.2 では頻繁に出入りするとシェルが落ちることがあり、初期設定ではオフです。"
+            },
+            "idleRest": {
+                ro: "Pauză când nu ești la PC",
+                en: "Rest when you are away",
+                ja: "離席中は止める"
+            },
+            "idleRestDesc": {
+                ro: "După un minut fără mouse și tastatură (sau cu ecranul blocat ori stins) și cât fiecare ecran are o fereastră pe tot ecranul, stelele, praful și inelele stau pe loc. Pornesc din nou la prima mișcare. Bara nu mai consumă aproape nimic cât nu o vezi.",
+                en: "After a minute without mouse or keyboard (or with the screen locked or off), and while every screen shows a window full screen, the stars, the dust and the rings stand still. They move again at your first touch. The bar costs next to nothing while nobody sees it.",
+                ja: "マウスとキーボードが1分間使われない時（画面ロックや消灯中も）、またはすべての画面が全画面表示の時は、星やちり、輪が止まります。操作すると再び動きます。"
             }
         })
 }

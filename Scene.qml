@@ -41,7 +41,7 @@ PanelWindow {
 
     Component.onCompleted: {
         ShellState.registerBar(win);
-        Hypr.probed;
+        Compositor.kind;
         Sys.cpu;
         Weather.ready;
         WallAccent.ready;

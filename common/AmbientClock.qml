@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 // One clock for every slow ornament that never stops (the stardust, the
 // Terminal star's ring and crescent, the active workspace's ring): they all
@@ -22,6 +23,19 @@ Singleton {
     function use(on) {
         root.users = Math.max(0, root.users + (on ? 1 : -1));
     }
+
+    // At rest every endless motion stands still (Theme.live goes false): a
+    // minute with no input from you (or the screen locked or off) while
+    // nothing plays, or a window full screen on every screen. Music keeps it
+    // moving, since the bar dances to it. Like Ryoku's own bars, nothing
+    // redraws while nobody can see it move. Settings → Animations.
+    IdleMonitor {
+        id: idle
+        enabled: Settings.o.idleRest
+        respectInhibitors: true
+        timeout: 60
+    }
+    readonly property bool resting: Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
 
     Timer {
         interval: Math.round(1000 / root.fps)

@@ -35,7 +35,18 @@ Singleton {
             root.declined = false;
     }
 
-    readonly property bool manual: Hypr.gameMode
+    // Game mode by hand. Inside Ryoku it is the shell's own (Toggles.gameMode),
+    // which the rest of the desktop follows; on its own, SparkFrost keeps it.
+    readonly property bool manual: Host.inRyoku ? Host.ryoku.gameMode : root.ownManual
+    property bool ownManual: false
+    function setManual(on) {
+        if (Host.inRyoku) {
+            if (Host.ryoku.gameMode !== on)
+                Host.ryoku.toggleGame();
+            return;
+        }
+        root.ownManual = on;
+    }
     // A game is open and you have not turned it off for this game.
     readonly property bool wanted: Settings.o.gameAuto && root.gameOpen && !root.declined
     readonly property bool auto: root.wanted && !root.manual
@@ -50,11 +61,11 @@ Singleton {
         if (on) {
             root.declined = false;
             if (!(Settings.o.gameAuto && root.gameOpen))
-                Hypr.setGameMode(true);
+                root.setManual(true);
         } else {
             root.ryokuByUs = false;
             if (root.manual)
-                Hypr.setGameMode(false);
+                root.setManual(false);
             if (root.gameOpen)
                 root.declined = true;
         }
@@ -69,12 +80,13 @@ Singleton {
         value: root.active
     }
 
-    // Hyprland's own effects. On its own SparkFrost turns them off itself.
-    // Inside Ryoku they belong to Ryoku's game mode: with a game open it is
-    // turned on for the game and off again when the game closes (only if we
-    // were the ones who turned it on).
+    // The compositor's own effects. On its own SparkFrost turns them off
+    // itself where it can (Hyprland). Inside Ryoku they belong to Ryoku's game
+    // mode, on every compositor: with a game open it is turned on for the game
+    // and off again when the game closes (only if we were the ones who turned
+    // it on).
     readonly property bool calm: root.active && Settings.o.gameHyprFx && !Host.inRyoku
-    onCalmChanged: Hypr.calm(root.calm)
+    onCalmChanged: Compositor.calm(root.calm)
 
     property bool ryokuByUs: false
     // Ryoku's own toggle (its deck, a key) turned game mode off while we had
@@ -82,10 +94,9 @@ Singleton {
     // control center's toggle does. Without this the automatic mode kept the
     // shell still until the game closed. Our own turning off clears ryokuByUs
     // first, so it does not count.
-    Connections {
-        target: Hypr
-        function onGameModeChanged() {
-            if (Hypr.gameMode || !root.ryokuByUs)
+    onManualChanged: {
+        if (Host.inRyoku) {
+            if (root.manual || !root.ryokuByUs)
                 return;
             root.ryokuByUs = false;
             if (root.gameOpen)
@@ -94,13 +105,13 @@ Singleton {
     }
     readonly property bool ryokuWanted: Host.inRyoku && Settings.o.gameHyprFx && root.wanted
     onRyokuWantedChanged: {
-        if (root.ryokuWanted && !Hypr.gameMode) {
+        if (root.ryokuWanted && !root.manual) {
             root.ryokuByUs = true;
-            Hypr.setGameMode(true);
+            root.setManual(true);
         } else if (!root.ryokuWanted && root.ryokuByUs) {
             root.ryokuByUs = false;
-            if (Hypr.gameMode)
-                Hypr.setGameMode(false);
+            if (root.manual)
+                root.setManual(false);
         }
     }
 }

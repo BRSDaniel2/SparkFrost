@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../common"
 import "../services"
 
@@ -77,25 +76,30 @@ PanelWindow {
 
     screen: win.targetScreen
     visible: win.shown || win.lingering
+    // The whole screen under the bar: while a panel is open a click anywhere
+    // outside its plate lands here and closes it, on every compositor (no
+    // compositor-specific focus grab). While it fades out, only the plate
+    // takes input, so clicks go straight through to what is behind.
     anchors {
         top: true
+        bottom: true
         left: true
         right: true
     }
-    implicitHeight: Math.min((win.targetScreen?.height ?? 1080) - 64, 900)
     exclusiveZone: 0
     color: "transparent"
     WlrLayershell.namespace: "sparkfrost-panel"
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: win.shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region {
-        item: frame
+        item: win.shown ? catcher : frame
     }
 
-    HyprlandFocusGrab {
-        active: win.shown
-        windows: [win, ...ShellState.barWindows]
-        onCleared: ShellState.close()
+    MouseArea {
+        id: catcher
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: ShellState.close()
     }
 
     PanelFrame {
@@ -103,7 +107,7 @@ PanelWindow {
         current: win.current
         shown: win.shown
         areaWidth: win.width
-        areaHeight: win.height
+        areaHeight: Math.min(win.height, (win.targetScreen?.height ?? 1080) - 64, 900)
         focus: win.shown
 
         Keys.onEscapePressed: ShellState.close()

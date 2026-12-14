@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Wayland
 import "../common"
+import "../services"
 
 // The focused window, after a sound-wave marker.
 Row {
@@ -21,7 +22,9 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, Math.max(0, root.maxWidth))
         elide: Text.ElideRight
-        text: ToplevelManager.activeToplevel?.title ?? ""
+        // The compositor's own word where it has one (Ryoku, Hyprland, niri),
+        // else the foreign-toplevel protocol.
+        text: Compositor.focusedTitle || (ToplevelManager.activeToplevel?.title ?? "")
         font.pixelSize: 13
         color: Theme.text2
     }
