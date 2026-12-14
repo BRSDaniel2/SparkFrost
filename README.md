@@ -7,7 +7,15 @@ colțuri. Gheața și lumina trăiesc pe muchii și în mișcare: brumă care cr
 colțuri, sclipiri rare, praf de stele care urmează muzica.
 
 Merge ca stil de bară în [Ryoku](https://github.com/ryoku-dev) (îl alegi din
-Ryoku Settings → Bar Studio) sau singur, cu `qs -p`.
+Ryoku Settings → Bar Studio) sau singur, cu `qs -p`:
+
+- **În Ryoku:** pe toate compozitoarele lui (Hyprland, niri, Wayfire), prin
+  serviciul neutru `Wm` al lui Ryoku.
+- **Singur:** pe Hyprland, niri și Sway. Pe alte compozitoare cu layer-shell
+  merge fără spații de lucru, dacă nu au protocolul ext-workspace.
+
+Tot ce ține de compozitor stă în `services/Compositor.qml`, cu câte un modul
+pentru fiecare în `services/wm/`.
 
 ## Ce conține
 
