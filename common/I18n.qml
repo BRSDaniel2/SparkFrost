@@ -1368,9 +1368,9 @@ Singleton {
                 ja: "摂氏または華氏"
             },
             "systemDesc": {
-                ro: "Notificări și preseturi salvate ca fișiere",
-                en: "Notifications and presets saved as files",
-                ja: "通知とファイルとして保存するプリセット"
+                ro: "Notificări, stabilitate și preseturi salvate ca fișiere",
+                en: "Notifications, stability and presets saved as files",
+                ja: "通知、安定性、ファイルとして保存するプリセット"
             },
             "notifDaemon": {
                 ro: "Primește notificările",
@@ -2746,6 +2746,66 @@ Singleton {
                 ro: "După un minut fără mouse și tastatură (sau cu ecranul blocat ori stins) și cât fiecare ecran are o fereastră pe tot ecranul, stelele, praful și inelele stau pe loc. Pornesc din nou la prima mișcare. Bara nu mai consumă aproape nimic cât nu o vezi.",
                 en: "After a minute without mouse or keyboard (or with the screen locked or off), and while every screen shows a window full screen, the stars, the dust and the rings stand still. They move again at your first touch. The bar costs next to nothing while nobody sees it.",
                 ja: "マウスとキーボードが1分間使われない時（画面ロックや消灯中も）、またはすべての画面が全画面表示の時は、星やちり、輪が止まります。操作すると再び動きます。"
+            },
+            "secHealth": {
+                ro: "Stabilitate",
+                en: "Stability",
+                ja: "安定"
+            },
+            "healthRow": {
+                ro: "Quickshell și Qt",
+                en: "Quickshell and Qt",
+                ja: "Quickshell と Qt"
+            },
+            "healthOk": {
+                ro: "În regulă. Quickshell e compilat pentru Qt-ul instalat, iar shell-ul rulează pe fișierele de acum. Se verifică singur după fiecare actualizare.",
+                en: "All good. Quickshell is built for the installed Qt and the shell runs on the current files. It checks again by itself after every update.",
+                ja: "正常です。Quickshell はインストール済みの Qt 用にビルドされ、シェルは現在のファイルで動いています。更新のたびに自動で確認します。"
+            },
+            "healthChecking": {
+                ro: "Se verifică…",
+                en: "Checking…",
+                ja: "確認中…"
+            },
+            "healthCheck": {
+                ro: "Verifică",
+                en: "Check",
+                ja: "確認"
+            },
+            "healthRestart": {
+                ro: "Repornește shell-ul",
+                en: "Restart the shell",
+                ja: "シェルを再起動"
+            },
+            "healthQtTitle": {
+                ro: "Quickshell nu se mai potrivește cu Qt",
+                en: "Quickshell no longer matches Qt",
+                ja: "Quickshell と Qt が合っていません"
+            },
+            "healthQtBody": {
+                ro: "Quickshell e compilat pentru Qt %1, iar sistemul are acum Qt %2. Shell-ul poate cădea oricând până se recompilează pachetul quickshell: rulează tools/rebuild-quickshell.sh din SparkFrost sau așteaptă pachetul nou din depozit, apoi repornește shell-ul.",
+                en: "Quickshell is built for Qt %1 and the system now has Qt %2. The shell can crash at any moment until the quickshell package is rebuilt: run tools/rebuild-quickshell.sh from SparkFrost or wait for the new package from the repository, then restart the shell.",
+                ja: "Quickshell は Qt %1 用にビルドされていますが、システムは Qt %2 です。quickshell パッケージを再ビルドするまでシェルが落ちることがあります。SparkFrost の tools/rebuild-quickshell.sh を実行するか新しいパッケージを待ち、シェルを再起動してください。"
+            },
+            "healthBrokenTitle": {
+                ro: "Quickshell nu mai pornește",
+                en: "Quickshell no longer starts",
+                ja: "Quickshell が起動しません"
+            },
+            "healthBrokenBody": {
+                ro: "Quickshell-ul instalat nu mai poate porni (de obicei după o actualizare de Qt). Shell-ul de acum merge mai departe: nu-l reporni și nu te deconecta până nu se recompilează pachetul quickshell (tools/rebuild-quickshell.sh din SparkFrost).",
+                en: "The installed Quickshell can no longer start (usually after a Qt update). The running shell carries on: do not restart it or log out until the quickshell package is rebuilt (tools/rebuild-quickshell.sh from SparkFrost).",
+                ja: "インストール済みの Quickshell が起動できません（多くは Qt の更新後）。今のシェルは動き続けます。quickshell パッケージを再ビルドするまで（SparkFrost の tools/rebuild-quickshell.sh）、再起動やログアウトはしないでください。"
+            },
+            "healthStaleTitle": {
+                ro: "O actualizare a schimbat Qt sub shell",
+                en: "An update changed Qt under the shell",
+                ja: "更新でシェルの Qt が変わりました"
+            },
+            "healthStaleBody": {
+                ro: "Qt sau Quickshell s-au actualizat cât rula shell-ul. Repornește-l ca să încarce fișierele noi; altfel poate cădea când deschide ceva nou.",
+                en: "Qt or Quickshell was updated while the shell ran. Restart it so it loads the new files; otherwise it can crash when it opens something new.",
+                ja: "シェルの実行中に Qt または Quickshell が更新されました。新しいファイルを読み込むよう再起動してください。そのままだと、新しいものを開いた時に落ちることがあります。"
             }
         })
 }

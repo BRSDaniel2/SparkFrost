@@ -55,7 +55,8 @@ Item {
                 icon: chip.isDefault ? "star" : Mixer.kindIcon(chip.modelData)
                 iconColor: chip.active ? Theme.select : Theme.gold
                 value: chip.isDefault ? I18n.t("followDefault") : Mixer.shortName(chip.modelData)
-                active: chip.isDefault ? (root.current === Mixer.sink || root.current === null) : (root.current === chip.modelData && (!root.defaultChoice || root.current !== Mixer.sink))
+                // root can be gone for a moment while the panel closes.
+                active: !root ? false : (chip.isDefault ? (root.current === Mixer.sink || root.current === null) : (root.current === chip.modelData && (!root.defaultChoice || root.current !== Mixer.sink)))
                 label: value
                 onClicked: root.picked(chip.modelData)
 

@@ -16,6 +16,22 @@ Cerut pe 15 decembrie:
      - mutări de noduri PipeWire;
      - bucle de legături.
    - Jurnalul shell-ului curat: fără erori și avertismente repetate.
+   - > **Făcut pe 15 decembrie:**
+     > - Căderile care nu vin din QML, ci din Qt-ul de sub Quickshell, sunt
+     >   urmărite de un serviciu nou (`services/Health.qml`). Se uită o dată
+     >   la pornire și din nou la un minut după fiecare actualizare de pachete
+     >   (pacman, dpkg sau dnf), nu pe ceas. Găsește trei lucruri:
+     >   Quickshell compilat pentru alt Qt, un Quickshell care nu mai pornește
+     >   și un shell pornit înainte ca o actualizare să-i schimbe fișierele Qt.
+     > - Fiecare e spus o singură dată, ca notificare. Când repornirea ajută
+     >   și e sigură, notificarea are butonul „Repornește shell-ul” (în Ryoku
+     >   prin `ryoku reload`). Starea stă și în Setări → Sistem → Stabilitate.
+     > - `tools/rebuild-quickshell.sh` recompilează Quickshell pentru Qt-ul
+     >   instalat dintr-o singură comandă (Arch, CachyOS). Pachetul primește
+     >   „.99” la release, deci `pacman -Syu` nu-l înlocuiește cu cel vechi,
+     >   dar îl înlocuiește cu orice recompilare nouă din depozit.
+     > - O eroare din jurnal la închiderea alegerii de dispozitiv (panoul
+     >   de sunet) e reparată.
 2. **Optimizare (marți–miercuri):**
    - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
    - cifrele din bară nu mai mișcă bara la fiecare secundă;

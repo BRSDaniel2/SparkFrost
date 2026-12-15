@@ -226,6 +226,9 @@ Singleton {
             // The ambient layer stands still after a minute with no input,
             // and while every screen shows a window full screen.
             property bool idleRest: true
+            // The last stability finding told as a notification (Health),
+            // so a Qt mismatch is told once and not at every start.
+            property string healthTold: ""
 
             // Identity, shown in the Terminal menu. Empty means a default:
             // the account name, ~/.face, a generated banner.

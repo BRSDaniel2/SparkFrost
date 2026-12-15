@@ -47,6 +47,7 @@ PanelWindow {
         WallAccent.ready;
         GameMode.active;
         Hearing.on;
+        Health.ok;
     }
     Component.onDestruction: ShellState.unregisterBar(win)
 

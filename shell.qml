@@ -35,6 +35,7 @@ ShellRoot {
         WallAccent.ready;
         GameMode.active;
         Hearing.on;
+        Health.ok;
     }
 
     // Keybinds: qs -p <path> ipc call sparkfrost toggle cc

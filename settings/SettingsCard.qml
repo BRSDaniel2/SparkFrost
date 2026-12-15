@@ -2206,6 +2206,33 @@ Crystal {
 
             SettingsSection {
                 number: "02"
+                title: I18n.t("secHealth")
+                kana: "安定"
+
+                SettingRow {
+                    last: true
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("healthRow")
+                    desc: !Health.known ? I18n.t("healthChecking") : Health.broken !== "" ? I18n.t("healthBrokenBody") : Health.mismatch ? I18n.t("healthQtBody").arg(Health.builtQt).arg(Health.systemQt) : Health.stale ? I18n.t("healthStaleBody") : I18n.t("healthOk")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            visible: Health.stale && Health.canRestart
+                            primary: true
+                            text: I18n.t("healthRestart")
+                            onClicked: Health.restart()
+                        }
+                        Btn {
+                            text: Health.checking ? I18n.t("healthChecking") : I18n.t("healthCheck")
+                            onClicked: Health.check()
+                        }
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
                 title: I18n.t("secPresets")
                 kana: "設定"
 
