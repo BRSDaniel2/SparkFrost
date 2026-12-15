@@ -53,6 +53,9 @@ Cerut pe 15 decembrie:
    - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
    - cifrele din bară nu mai mișcă bara la fiecare secundă;
    - nimic pornit pe ceas fără nevoie.
+   - > **Făcut tot pe 15 decembrie:** la fiecare minut nou, ceasul are o
+     >   lumină scurtă în spatele orei și o sclipire pe semilune (Setări →
+     >   Bară → Ceasul; sub o secundă, o dată pe minut, nimic în pauză).
    - > **Făcut pe 15 decembrie:**
      > - Inelul roșu al unui spațiu de lucru cu o fereastră care cere
      >   atenție pulsa cu o animație fără sfârșit, iar asta ținea bara
