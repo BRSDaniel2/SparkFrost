@@ -173,7 +173,10 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 >   care curge, aurora, text în val și glitch.
 > - Un singur shader desenează eticheta și efectele ei de suprafață; se
 >   mișcă doar cât eticheta se vede, pe ceasul comun.
-> - Rămâne: același nivel de personalizare pentru alte părți ale shell-ului.
+> - Același nivel de personalizare pentru alte părți: din 15 decembrie,
+>   ramele panourilor (Setări → Animații → Ramele panourilor): fiecare
+>   efect de deschidere pornit sau oprit și viteza lor, fasciculul de lumină
+>   (cât de des, cât de puternic, ce culoare) și lumina de pe muchie.
 
 Tag-ul de sub nume (tonul „ice”, cu gheață) trebuie să devină mult mai
 personalizabil. Tu vrei să poți crea un tag unic, cu animații unice, și să
