@@ -2087,6 +2087,136 @@ Crystal {
                     }
                 }
             }
+
+            SettingsSection {
+                number: "03"
+                title: I18n.t("secPlates")
+                kana: "枠"
+
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("plateFlare")
+                    desc: I18n.t("plateFlareDesc")
+                    OnOff {
+                        current: Settings.o.plateFlare
+                        onPicked: v => Settings.o.plateFlare = v
+                    }
+                }
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("plateGrow")
+                    desc: I18n.t("plateGrowDesc")
+                    OnOff {
+                        current: Settings.o.plateGrow
+                        onPicked: v => Settings.o.plateGrow = v
+                    }
+                }
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("plateRunners")
+                    desc: I18n.t("plateRunnersDesc")
+                    OnOff {
+                        current: Settings.o.plateRunners
+                        onPicked: v => Settings.o.plateRunners = v
+                    }
+                }
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("plateOpenSpeed")
+                    desc: I18n.t("plateOpenSpeedDesc")
+                    ValueSlider {
+                        from: 50
+                        to: 200
+                        step: 5
+                        value: Settings.o.plateOpenSpeed
+                        unit: "%"
+                        label: I18n.t("plateOpenSpeed")
+                        onMoved: v => Settings.o.plateOpenSpeed = v
+                    }
+                }
+                SettingRow {
+                    index: 9
+                    baseDelay: win.rowDelay
+                    label: I18n.t("lightSweep")
+                    desc: I18n.t("lightSweepDesc")
+                    OnOff {
+                        current: Settings.o.lightSweep
+                        onPicked: v => Settings.o.lightSweep = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.lightSweep
+                    index: 10
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sweepEvery")
+                    desc: I18n.t("sweepEveryDesc")
+                    ValueSlider {
+                        from: 6
+                        to: 60
+                        value: Settings.o.sweepEvery
+                        unit: " s"
+                        label: I18n.t("sweepEvery")
+                        onMoved: v => Settings.o.sweepEvery = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.lightSweep
+                    index: 11
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sweepStrength")
+                    desc: I18n.t("sweepStrengthDesc")
+                    ValueSlider {
+                        from: 20
+                        to: 200
+                        step: 5
+                        value: Settings.o.sweepStrength
+                        unit: "%"
+                        label: I18n.t("sweepStrength")
+                        onMoved: v => Settings.o.sweepStrength = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.lightSweep
+                    index: 12
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sweepColor")
+                    desc: I18n.t("sweepColorDesc")
+                    Row {
+                        spacing: Theme.s2
+                        HuePick {
+                            anchors.verticalCenter: parent.verticalCenter
+                            value: Settings.o.sweepColor !== "" ? Settings.o.sweepColor : "#ffffff"
+                            onPicked: hex => Settings.o.sweepColor = hex
+                        }
+                        Btn {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: I18n.t("white")
+                            selected: Settings.o.sweepColor === ""
+                            onClicked: Settings.o.sweepColor = ""
+                        }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 13
+                    baseDelay: win.rowDelay
+                    label: I18n.t("plateRim")
+                    desc: I18n.t("plateRimDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 200
+                        step: 5
+                        value: Settings.o.plateRim
+                        unit: "%"
+                        label: I18n.t("plateRim")
+                        onMoved: v => Settings.o.plateRim = v
+                    }
+                }
+            }
         }
     }
 

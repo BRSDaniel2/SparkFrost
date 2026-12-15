@@ -3086,6 +3086,96 @@ Singleton {
                 ro: "Textul se rupe o clipă în culori",
                 en: "The text tears into colours for a moment",
                 ja: "文字が一瞬色ずれする"
+            },
+            "secPlates": {
+                ro: "Ramele panourilor",
+                en: "Panel plates",
+                ja: "パネルの枠"
+            },
+            "plateFlare": {
+                ro: "Steaua de la deschidere",
+                en: "The opening flare",
+                ja: "開く時の星"
+            },
+            "plateFlareDesc": {
+                ro: "Steaua în patru raze care se aprinde de unde s-a deschis panoul",
+                en: "The four-point star that lights up where the panel opened from",
+                ja: "パネルが開いた場所に灯る四芒星"
+            },
+            "plateGrow": {
+                ro: "Gheața care crește",
+                en: "Frost growing in",
+                ja: "伸びる霜"
+            },
+            "plateGrowDesc": {
+                ro: "La deschidere, gheața crește dinspre margini și colțuri",
+                en: "When a panel opens, frost grows in from its edges and corners",
+                ja: "開く時に縁と角から霜が伸びる"
+            },
+            "plateRunners": {
+                ro: "Lumini pe contur",
+                en: "Lights round the outline",
+                ja: "縁を走る光"
+            },
+            "plateRunnersDesc": {
+                ro: "Două puncte de lumină aleargă pe margine la deschidere",
+                en: "Two points of light run round the edge as it opens",
+                ja: "開く時に二つの光が縁を走る"
+            },
+            "plateOpenSpeed": {
+                ro: "Viteza deschiderii",
+                en: "Opening speed",
+                ja: "開く速さ"
+            },
+            "plateOpenSpeedDesc": {
+                ro: "Cât de repede se joacă efectele de deschidere, peste viteza generală",
+                en: "How fast the opening effects play, on top of the general speed",
+                ja: "開く演出の速さ（全体の速さに加えて）"
+            },
+            "sweepEvery": {
+                ro: "Fasciculul, cam la câte secunde",
+                en: "Beam about every",
+                ja: "光の間隔"
+            },
+            "sweepEveryDesc": {
+                ro: "În medie; trece mai des sau mai rar, ca să nu pară mecanic",
+                en: "On average; it comes a little sooner or later so it never feels mechanical",
+                ja: "平均。機械的に見えないよう少し前後します"
+            },
+            "sweepStrength": {
+                ro: "Puterea fasciculului",
+                en: "Beam strength",
+                ja: "光の強さ"
+            },
+            "sweepStrengthDesc": {
+                ro: "Cât de luminos trece prin geam",
+                en: "How bright it passes through the glass",
+                ja: "ガラスを通る光の明るさ"
+            },
+            "sweepColor": {
+                ro: "Culoarea fasciculului",
+                en: "Beam colour",
+                ja: "光の色"
+            },
+            "sweepColorDesc": {
+                ro: "Alb dacă nu alegi alta",
+                en: "White unless you pick another",
+                ja: "選ばなければ白"
+            },
+            "plateRim": {
+                ro: "Lumina de pe muchie",
+                en: "Edge light",
+                ja: "縁の光"
+            },
+            "plateRimDesc": {
+                ro: "Linia luminoasă de pe muchia de sus a fiecărui panou",
+                en: "The bright line on the top edge of every panel",
+                ja: "各パネル上端の明るい線"
+            },
+            "white": {
+                ro: "Alb",
+                en: "White",
+                ja: "白"
             }
         })
 }

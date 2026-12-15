@@ -28,12 +28,16 @@ Item {
     property real artOpacity: 0.3
     property bool artPlay: false
 
+    // Settings → Animations → Panel plates: each opening effect on or off,
+    // the opening's own speed on top of the global one.
+    readonly property real openK: Theme.k * 100 / Math.max(25, Settings.o.plateOpenSpeed)
+
     function bloom() {
         if (Theme.k <= 0) {
             plate.growth = 1;
             return;
         }
-        plate.growth = 0;
+        plate.growth = Settings.o.plateGrow ? 0 : 1;
         plate.runner = -1;
         flare.opacity = 0;
         opening.restart();
@@ -60,7 +64,9 @@ Item {
         readonly property color tint: root.tint
         readonly property color tintTop: root.tintTop
         readonly property color hair: Theme.hairlineStrong
-        readonly property color rim: Theme.rim
+        readonly property color rim: Qt.rgba(Theme.rim.r, Theme.rim.g, Theme.rim.b, Math.min(1, Theme.rim.a * Settings.o.plateRim / 100))
+        readonly property real beamStrength: Settings.o.sweepStrength / 100
+        readonly property color beamColor: /^#[0-9a-fA-F]{6}$/.test(Settings.o.sweepColor) ? Settings.o.sweepColor : "transparent"
         readonly property color accent: Theme.accent
 
         fragmentShader: Qt.resolvedUrl("../shaders/crystal.frag.qsb")
@@ -119,8 +125,9 @@ Item {
         running: root.sweep && root.visible && Theme.live
         loops: Animation.Infinite
 
+        // Around Settings → Animations' interval: 0.6 to 1.4 times it.
         PauseAnimation {
-            duration: 12000 + Math.round(Math.random() * 18000)
+            duration: Math.round((0.6 + 0.8 * Math.random()) * Math.max(6, Settings.o.sweepEvery) * 1000)
         }
         NumberAnimation {
             target: plate
@@ -160,7 +167,7 @@ Item {
                 OpacityAnimator {
                     target: flare
                     from: 0
-                    to: 1
+                    to: Settings.o.plateFlare ? 1 : 0
                     duration: 80
                     easing.type: Easing.OutCubic
                 }
@@ -168,41 +175,41 @@ Item {
                     target: flare
                     from: 0.4
                     to: 1.1
-                    duration: Math.max(1, Theme.t500)
+                    duration: Math.max(1, Math.round(500 * root.openK))
                     easing.type: Easing.OutCubic
                 }
             }
             OpacityAnimator {
                 target: flare
-                from: 1
+                from: Settings.o.plateFlare ? 1 : 0
                 to: 0
-                duration: Math.max(1, Theme.t500)
+                duration: Math.max(1, Math.round(500 * root.openK))
                 easing.type: Easing.OutCubic
             }
         }
         SequentialAnimation {
             PauseAnimation {
-                duration: Math.round(150 * Theme.k)
+                duration: Math.round(150 * root.openK)
             }
             UniformAnimator {
                 target: plate
                 uniform: "growth"
-                from: 0
+                from: Settings.o.plateGrow ? 0 : 1
                 to: 1
-                duration: Math.max(1, Math.round(1400 * Theme.k))
+                duration: Math.max(1, Math.round(1400 * root.openK))
                 easing.type: Easing.OutCubic
             }
         }
         SequentialAnimation {
             PauseAnimation {
-                duration: Math.round(450 * Theme.k)
+                duration: Math.round(450 * root.openK)
             }
             UniformAnimator {
                 target: plate
                 uniform: "runner"
-                from: 0
-                to: 1
-                duration: Math.max(1, Theme.t1000)
+                from: Settings.o.plateRunners ? 0 : -1
+                to: Settings.o.plateRunners ? 1 : -1
+                duration: Math.max(1, Math.round(1000 * root.openK))
                 easing.type: Easing.InOutCubic
             }
             UniformAnimator {

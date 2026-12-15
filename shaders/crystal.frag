@@ -20,6 +20,8 @@ layout(std140, binding = 0) uniform buf {
     float growth;     // 0..1 how far the frost has grown in; 0 none
     float runner;     // 0..1 progress of the two rim lights; < 0 none
     float anchor;     // 0..1 where on the top edge the runners start
+    float beamStrength; // 1 as designed; 0..2
+    vec4 beamColor;   // a = 0: white
     vec4 tint;        // all colours premultiplied
     vec4 tintTop;
     vec4 hair;
@@ -101,7 +103,8 @@ void main() {
     if (beam >= 0.0) {
         float x0 = mix(-60.0, w + 60.0, beam);
         float across = (p.x - x0) * 0.927 + (p.y - h * 0.5) * 0.375;
-        col = over(col, vec4(1.0) * 0.16 * exp(-across * across / 162.0));
+        vec4 bc = beamColor.a > 0.0 ? beamColor : vec4(1.0);
+        col = over(col, bc * clamp(0.16 * beamStrength * exp(-across * across / 162.0), 0.0, 1.0));
     }
 
     float stroke = clamp(1.0 - abs(d + 0.5), 0.0, 1.0);

@@ -223,6 +223,17 @@ Singleton {
             property bool motion: true
             // Frames per second of the ambient layer (stardust, twinkle).
             property int ambientFps: 30
+            // Panel plates (Settings → Animations): the effects that play
+            // when a panel opens, how fast, and the beam that passes now
+            // and then.
+            property bool plateFlare: true
+            property bool plateGrow: true
+            property bool plateRunners: true
+            property real plateOpenSpeed: 100
+            property real sweepEvery: 21
+            property real sweepStrength: 100
+            property string sweepColor: ""
+            property real plateRim: 100
             // The ambient layer stands still after a minute with no input,
             // and while every screen shows a window full screen.
             property bool idleRest: true
