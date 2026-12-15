@@ -28,7 +28,10 @@ Item {
     readonly property bool hot: root.open || mouse.containsMouse
     readonly property real s: Math.max(30, Math.min(46, Settings.o.starSize))
     readonly property real c: root.s / 2
-    readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(AmbientClock.t) : StarTones.of(Settings.o.starLook)
+    // The aurora's hues move slowly: a new tone twice a second is plenty, and
+    // every other frame leaves the gradients alone.
+    readonly property real auroraT: Settings.o.starLook === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
+    readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(root.auroraT) : StarTones.of(Settings.o.starLook)
     readonly property real glowK: Math.max(0, Math.min(1, Settings.o.starGlow / 100))
     readonly property real speedK: Math.max(0.1, Settings.o.starSpeed / 100)
     readonly property bool dots: Settings.o.starRings === "both" || Settings.o.starRings === "dots"
@@ -146,13 +149,16 @@ Item {
         }
     }
 
-    // ── The ring of fine dots, slowly turning; four brighter ones.
+    // ── The ring of fine dots, slowly turning; four brighter ones. The dots
+    // keep fixed opacities; the ring as a whole brightens on hover and on the
+    // beat (one opacity, not 48 bindings a frame).
     Item {
         visible: root.dots
         anchors.centerIn: parent
         width: root.s
         height: root.s
         rotation: root.phase / 40 * 360 % 360
+        opacity: Math.min(1, (root.hot ? 1 : 0.74) + root.beat * 0.35)
 
         Repeater {
             model: 48
@@ -167,7 +173,7 @@ Item {
                 x: root.c + r * Math.cos(a) - width / 2
                 y: root.c + r * Math.sin(a) - height / 2
                 color: root.tone.ring
-                opacity: Math.min(1, (index % 12 === 0 ? 0.9 : (root.hot ? 0.7 : 0.45)) + root.beat * 0.4)
+                opacity: index % 12 === 0 ? 1 : 0.62
             }
         }
     }

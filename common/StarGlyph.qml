@@ -120,14 +120,17 @@ Item {
         }
     }
 
-    // The white-hot core.
+    // The white-hot core. Its strength is fixed and `core` sets its opacity:
+    // a breathing core then costs an opacity change per frame, not a new
+    // gradient.
     Glow {
         visible: root.core > 0
         anchors.centerIn: parent
         width: root.size * 0.34
         height: width
         color: root.tone.core
-        strength: root.core * 0.8
+        strength: 0.8
         core: 0.25
+        opacity: Math.min(1, root.core)
     }
 }

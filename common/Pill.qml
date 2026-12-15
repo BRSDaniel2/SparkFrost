@@ -50,7 +50,7 @@ Rectangle {
             size: 14
             color: root.iconColor
         }
-        Txt {
+        Figure {
             visible: root.value !== ""
             anchors.verticalCenter: parent.verticalCenter
             textFormat: root.rich ? Text.StyledText : Text.PlainText

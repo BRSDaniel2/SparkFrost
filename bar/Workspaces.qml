@@ -102,7 +102,8 @@ Item {
     readonly property real dotsY: root.compact ? root.lineY - 11 : (root.numerals ? root.lineY + 26 : root.lineY + 13)
 
     readonly property bool alive: root.visible && Theme.live
-    readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(AmbientClock.t) : StarTones.of(Settings.o.starLook)
+    readonly property real auroraT: Settings.o.starLook === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
+    readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(root.auroraT) : StarTones.of(Settings.o.starLook)
     readonly property real glowK: Math.max(0, Math.min(1, Settings.o.starGlow / 100))
     readonly property real speedK: Math.max(0.1, Settings.o.starSpeed / 100)
     property real phase: 0
@@ -369,7 +370,8 @@ Item {
                     antialiasing: true
                     color: mouse.containsMouse ? Theme.alpha(Theme.text1, 0.25) : "transparent"
                     border.width: 1
-                    border.color: Theme.alpha(Theme.text1, (mouse.containsMouse ? 0.75 : 0.34) * ws.twinkle)
+                    border.color: Theme.alpha(Theme.text1, mouse.containsMouse ? 0.75 : 0.34)
+                    opacity: ws.twinkle
                 }
                 // With windows: a star with a soft halo, or its program's icon.
                 Glow {

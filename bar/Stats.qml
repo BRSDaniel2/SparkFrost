@@ -189,7 +189,7 @@ Row {
                 size: 14
                 color: Theme.gold
             }
-            Txt {
+            Figure {
                 visible: entry.value2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: entry.value2
@@ -213,7 +213,7 @@ Row {
                 size: 15
                 color: entry.iconColor
             }
-            Txt {
+            Figure {
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: entry.rich ? Text.StyledText : Text.PlainText
                 text: entry.value
@@ -228,7 +228,7 @@ Row {
                 size: 15
                 color: entry.iconColor
             }
-            Txt {
+            Figure {
                 visible: entry.value2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 text: entry.value2
