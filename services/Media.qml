@@ -24,6 +24,12 @@ Singleton {
     }
     readonly property bool present: root.player !== null
     readonly property bool playing: root.player?.isPlaying ?? false
+    // The player that sounds now, for a picture that should follow it (the
+    // equalizer's half): the first one playing, else the chosen one. Its
+    // cover at the sharpest size, with one to fall back to.
+    readonly property MprisPlayer audible: root.players.find(p => p.isPlaying) ?? root.player
+    readonly property bool anyPlaying: root.audible?.isPlaying ?? false
+    readonly property var audibleArt: Match.sharpArt(root.artFor(root.audible))
     readonly property string title: root.player?.trackTitle ?? ""
     readonly property string artist: root.player?.trackArtist ?? ""
     readonly property string album: root.player?.trackAlbum ?? ""

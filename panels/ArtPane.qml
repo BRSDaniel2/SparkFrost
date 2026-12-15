@@ -14,10 +14,33 @@ import "../services"
 Item {
     id: root
 
-    // With a game and music at once, you choose which one shows.
-    property bool preferMusic: false
-    readonly property string mode: Games.present && !(root.preferMusic && Media.present) ? "game" : (Media.present ? "music" : "none")
-    readonly property string source: root.mode === "game" ? Games.art : (root.mode === "music" ? Media.art : "")
+    // What shows follows what plays now: a game in front or making sound,
+    // else music that is playing, else a game left open, else the last
+    // song. The pills choose for as long as the panel stays open.
+    property string choice: ""
+    readonly property string mode: {
+        const game = Games.present, music = Media.present;
+        if (root.choice === "game" && game)
+            return "game";
+        if (root.choice === "music" && music)
+            return "music";
+        if (game && Games.active)
+            return "game";
+        if (music && Media.anyPlaying)
+            return "music";
+        if (game)
+            return "game";
+        return music ? "music" : "none";
+    }
+    readonly property string source: root.mode === "game" ? Games.art : (root.mode === "music" ? Media.audibleArt.url : "")
+    readonly property string fallback: root.mode === "game" ? Games.artFallback : (root.mode === "music" ? Media.audibleArt.fallback : "")
+    Connections {
+        target: ShellState
+        function onPanelOpenChanged() {
+            if (!ShellState.panelOpen)
+                root.choice = "";
+        }
+    }
     readonly property string suggestion: root.mode === "game" ? Games.genre : ""
     property bool choosing: false
 
@@ -38,6 +61,7 @@ Item {
         id: wash
         anchors.fill: parent
         source: root.source
+        fallback: root.fallback
         loadHeight: 160
         play: false
         visible: false
@@ -64,7 +88,9 @@ Item {
         width: root.width
         height: picture.tall ? root.height : Math.min(root.height * 0.72, root.width / Math.max(0.1, picture.ratio))
         source: root.source
-        loadHeight: Math.max(240, root.height * 1.5)
+        fallback: root.fallback
+        // Twice the shown height: sharp on any screen.
+        loadHeight: Math.max(320, root.height * 2)
         play: root.visible && ShellState.panelOpen
         opacity: picture.ready ? 1 : 0
 
@@ -180,7 +206,7 @@ Item {
             iconColor: root.mode === "game" ? Theme.select : Theme.gold
             value: I18n.t("game")
             active: root.mode === "game"
-            onClicked: root.preferMusic = false
+            onClicked: root.choice = "game"
         }
         Pill {
             implicitHeight: 22
@@ -189,7 +215,7 @@ Item {
             iconColor: root.mode === "music" ? Theme.select : Theme.gold
             value: I18n.t("music")
             active: root.mode === "music"
-            onClicked: root.preferMusic = true
+            onClicked: root.choice = "music"
         }
     }
 

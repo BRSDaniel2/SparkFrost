@@ -135,10 +135,37 @@ function youtubeId(url) {
     return m ? m[1] : "";
 }
 
-// A YouTube video's own thumbnail, for players that send no picture.
+// A YouTube video's own thumbnail, for players that send no picture
+// (320x180, always there; sharpArt asks for the larger one).
 function youtubeThumb(url) {
     const id = youtubeId(url);
     return id !== "" ? "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg" : "";
+}
+
+// The sharpest version of a cover the player sent, and one to fall back to
+// when that cannot load ("" for none):
+// - YouTube: hqdefault and sddefault are 4:3 with black bars over and under
+//   the 16:9 picture; maxresdefault (1280x720) has none, mqdefault (320x180,
+//   always there) neither;
+// - Spotify: its 300 and 64 px covers become the 640 px one.
+function sharpArt(url) {
+    const u = String(url ?? "");
+    const yt = u.match(/^https?:\/\/i[0-9]?\.ytimg\.com\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\/[a-z0-9_]*default[^/]*$/);
+    if (yt)
+        return {
+            url: "https://i.ytimg.com/vi/" + yt[1] + "/maxresdefault.jpg",
+            fallback: "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg"
+        };
+    const sp = u.match(/^(https?:\/\/i\.scdn\.co\/image\/ab67616d)(00001e02|00004851)([0-9a-f]+)$/);
+    if (sp)
+        return {
+            url: sp[1] + "0000b273" + sp[3],
+            fallback: u
+        };
+    return {
+        url: u,
+        fallback: ""
+    };
 }
 
 // youtube.com, music.youtube.com, twitch.tv …, or "" for no web address.

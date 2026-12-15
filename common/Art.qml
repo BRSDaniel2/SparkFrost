@@ -8,6 +8,8 @@ Item {
     id: root
 
     property url source
+    // Loaded instead when `source` cannot be (a missing sharp cover).
+    property url fallback: ""
     property int fillMode: Image.PreserveAspectCrop
     // Pixel height to decode the still at (twice the shown height is sharp
     // on any screen).
@@ -21,10 +23,16 @@ Item {
     // Width over height of the picture itself, whatever box it sits in.
     readonly property real ratio: root.ready && still.implicitHeight > 0 ? still.implicitWidth / still.implicitHeight : 1
 
+    onSourceChanged: still.failed = false
+    readonly property url shown: still.failed && String(root.fallback) !== "" ? root.fallback : root.source
+
     Image {
         id: still
+        property bool failed: false
         anchors.fill: parent
-        source: root.source
+        source: still.failed && String(root.fallback) !== "" ? root.fallback : root.source
+        onStatusChanged: if (still.status === Image.Error && !still.failed && String(root.fallback) !== "")
+            still.failed = true
         fillMode: root.fillMode
         asynchronous: true
         cache: true
@@ -37,7 +45,7 @@ Item {
         active: root.animated && root.play && Theme.live
 
         sourceComponent: AnimatedImage {
-            source: root.source
+            source: root.shown
             fillMode: root.fillMode
             cache: true
             smooth: true

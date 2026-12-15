@@ -42,6 +42,9 @@ Singleton {
     property var sounding: null
     readonly property var game: root.focused ?? root.opened ?? root.sounding
     readonly property bool present: root.game !== null
+    // Played right now: in front, or making sound (not just a window left
+    // open behind the music).
+    readonly property bool active: root.focused !== null || root.sounding !== null
 
     // appid → { name, capsule, hero, header, logo }, from Steam's files.
     property var steam: ({})
@@ -52,6 +55,7 @@ Singleton {
     readonly property string genre: Presets.current(Settings.o.gameGenres?.[root.game?.key ?? ""] ?? (root.game?.genre ?? ""))
     // A tall picture suits the equalizer's half; the wide ones are fallbacks.
     readonly property string art: root.fileUrl(root.info.capsule || root.info.hero || root.info.header || "")
+    readonly property string artFallback: root.fileUrl(root.info.header || root.info.hero || "")
     readonly property string hero: root.fileUrl(root.info.hero || "")
     readonly property string logo: root.fileUrl(root.info.logo || "")
 
@@ -121,7 +125,7 @@ Singleton {
     // that changed layout in 2024 (<id>_x.jpg, then <id>/x.jpg); Flatpak
     // Steam lives elsewhere again. Prints name=, capsule=, hero=, header=,
     // logo= lines.
-    readonly property string steamScript: "appid=$1\n" + "for root in \"$HOME/.local/share/Steam\" \"$HOME/.steam/steam\" \"$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam\" \"$HOME/.var/app/com.valvesoftware.Steam/data/Steam\"; do\n" + "  [ -d \"$root/steamapps\" ] || continue\n" + "  name=$( { printf '%s\\n' \"$root/steamapps\"; [ -f \"$root/steamapps/libraryfolders.vdf\" ] && sed -n 's/^[[:space:]]*\"path\"[[:space:]]*\"\\(.*\\)\"[[:space:]]*$/\\1\\/steamapps/p' \"$root/steamapps/libraryfolders.vdf\"; } | while IFS= read -r lib; do f=\"$lib/appmanifest_$appid.acf\"; if [ -f \"$f\" ]; then sed -n 's/^[[:space:]]*\"name\"[[:space:]]*\"\\(.*\\)\"[[:space:]]*$/\\1/p' \"$f\" | head -n1; break; fi; done )\n" + "  c=\"$root/appcache/librarycache\"\n" + "  pick() { kind=$1; ext=$2; for f in \"$c/${appid}_$kind.$ext\" \"$c/$appid/$kind.$ext\"; do [ -f \"$f\" ] && { printf '%s' \"$f\"; return; }; done; find \"$c/$appid\" -maxdepth 2 -name \"$kind*.$ext\" 2>/dev/null | head -n1; }\n" + "  printf 'name=%s\\ncapsule=%s\\nhero=%s\\nheader=%s\\nlogo=%s\\n' \"$name\" \"$(pick library_600x900 jpg)\" \"$(pick library_hero jpg)\" \"$(pick header jpg)\" \"$(pick logo png)\"\n" + "  exit 0\n" + "done\n"
+    readonly property string steamScript: "appid=$1\n" + "for root in \"$HOME/.local/share/Steam\" \"$HOME/.steam/steam\" \"$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam\" \"$HOME/.var/app/com.valvesoftware.Steam/data/Steam\"; do\n" + "  [ -d \"$root/steamapps\" ] || continue\n" + "  name=$( { printf '%s\\n' \"$root/steamapps\"; [ -f \"$root/steamapps/libraryfolders.vdf\" ] && sed -n 's/^[[:space:]]*\"path\"[[:space:]]*\"\\(.*\\)\"[[:space:]]*$/\\1\\/steamapps/p' \"$root/steamapps/libraryfolders.vdf\"; } | while IFS= read -r lib; do f=\"$lib/appmanifest_$appid.acf\"; if [ -f \"$f\" ]; then sed -n 's/^[[:space:]]*\"name\"[[:space:]]*\"\\(.*\\)\"[[:space:]]*$/\\1/p' \"$f\" | head -n1; break; fi; done )\n" + "  c=\"$root/appcache/librarycache\"\n" + "  pick() { ext=$1; shift; for kind in \"$@\"; do for f in \"$c/${appid}_$kind.$ext\" \"$c/$appid/$kind.$ext\"; do [ -f \"$f\" ] && { printf '%s' \"$f\"; return; }; done; f=$(find \"$c/$appid\" -maxdepth 2 -name \"$kind*.$ext\" 2>/dev/null | head -n1); [ -n \"$f\" ] && { printf '%s' \"$f\"; return; }; done; }\n" + "  printf 'name=%s\\ncapsule=%s\\nhero=%s\\nheader=%s\\nlogo=%s\\n' \"$name\" \"$(pick jpg library_600x900 library_capsule)\" \"$(pick jpg library_hero)\" \"$(pick jpg header library_header)\" \"$(pick png logo)\"\n" + "  exit 0\n" + "done\n"
 
     // While the sound panel is open, programs making sound are asked (once
     // per process) whether Steam started them.

@@ -111,6 +111,19 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 
 ## 2. Egalizatorul: poza
 
+> **Făcut pe 15 decembrie:**
+> - Poza urmează ce rulează acum: un joc în față sau care face sunet, altfel
+>   muzica ce cântă (orice player, nu doar cel ales în cardul de muzică),
+>   altfel un joc lăsat deschis, altfel ultima melodie. Butoanele Joc/Muzică
+>   aleg doar cât panoul stă deschis.
+> - Coperțile vin la rezoluția cea mai mare: YouTube la 1280×720, fără
+>   benzile negre ale miniaturilor 4:3 (cu miniatura 16:9 de rezervă când
+>   video-ul nu are una mare), Spotify la 640 px. Poza se decodează la
+>   dublul înălțimii arătate.
+> - Pozele jocurilor se găsesc și în noul cache al Steam (dosare pe joc, cu
+>   subdosare), cu antetul jocului de rezervă.
+> - De verificat cu tine pe PC: ce anume nu se potrivea înainte.
+
 - Poza din jumătatea de artă (jocul sau melodia) nu e sincronizată cu ce
   rulează de fapt. Nici imaginea nu arată cum trebuie (încadrare, calitate).
 - De verificat: cum se alege sursa între artă de joc și coperta melodiei,
