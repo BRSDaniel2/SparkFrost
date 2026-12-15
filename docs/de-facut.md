@@ -27,9 +27,13 @@ Cerut pe 15 decembrie:
      >   și e sigură, notificarea are butonul „Repornește shell-ul” (în Ryoku
      >   prin `ryoku reload`). Starea stă și în Setări → Sistem → Stabilitate.
      > - `tools/rebuild-quickshell.sh` recompilează Quickshell pentru Qt-ul
-     >   instalat dintr-o singură comandă (Arch, CachyOS). Pachetul primește
-     >   „.99” la release, deci `pacman -Syu` nu-l înlocuiește cu cel vechi,
-     >   dar îl înlocuiește cu orice recompilare nouă din depozit.
+     >   instalat dintr-o singură comandă (Arch, CachyOS). Întreabă întâi
+     >   Quickshell-ul instalat dacă pornește și pentru ce Qt e făcut. Pachetul
+     >   păstrează versiunea din depozit (0.3.2-1.1), deci `pacman -Syu` nu-l
+     >   înlocuiește cu cel vechi, dar orice recompilare nouă din depozit
+     >   ajunge peste el. Pe PC, pachetul făcut de mână pe 13 decembrie are
+     >   0.3.2-2 și ar opri recompilările 1.x ale CachyOS: scriptul îl aduce
+     >   înapoi la numerotarea depozitului la următoarea rulare.
      > - O eroare din jurnal la închiderea alegerii de dispozitiv (panoul
      >   de sunet) e reparată.
 2. **Optimizare (marți–miercuri):**
