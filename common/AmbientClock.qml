@@ -17,11 +17,19 @@ Singleton {
 
     // Seconds, wrapping every hour.
     property real t: 0
-    property int users: 0
     readonly property int fps: Math.max(10, Math.min(60, Settings.o.ambientFps))
 
-    function use(on) {
-        root.users = Math.max(0, root.users + (on ? 1 : -1));
+    // Who wants the clock, by object. Asking twice counts once, so an item
+    // that comes alive while it is being made (and says so twice) cannot
+    // keep the clock running after it lets go.
+    property var holders: []
+    readonly property int users: root.holders.length
+    function hold(who, on) {
+        const i = root.holders.indexOf(who);
+        if (on && i < 0)
+            root.holders = root.holders.concat([who]);
+        else if (!on && i >= 0)
+            root.holders = root.holders.filter(h => h !== who);
     }
 
     // At rest every endless motion stands still (Theme.live goes false): a

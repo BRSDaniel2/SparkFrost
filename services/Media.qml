@@ -152,11 +152,13 @@ Singleton {
         return entry !== "" ? Quickshell.iconPath(entry, true) : "";
     }
 
-    // MPRIS does not push position updates; ask for them while playing.
+    // MPRIS does not push position updates; ask for them while playing and
+    // something shows them (not in game mode or behind full-screen windows,
+    // unless a panel is open).
     Timer {
         interval: 1000
         repeat: true
-        running: root.playing && (!ShellState.quiet || ShellState.panelOpen)
+        running: root.playing && ((!ShellState.quiet && !ShellState.covered) || ShellState.panelOpen)
         onTriggered: root.player?.positionChanged()
     }
 

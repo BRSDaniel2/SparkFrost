@@ -118,10 +118,16 @@ Singleton {
         id: lsblk
     }
 
+    // df and lsblk once a minute while the drives are shown and seen; how
+    // full a disk is does not change faster than that. Back at the screen,
+    // one reading at once.
+    readonly property bool unseen: AmbientClock.resting || ShellState.quiet
+    onUnseenChanged: if (!root.unseen && root.watchers > 0)
+        root.refresh()
     Timer {
-        interval: 30000
+        interval: 60000
         repeat: true
-        running: root.watchers > 0
+        running: root.watchers > 0 && !root.unseen
         onTriggered: root.refresh()
     }
 }

@@ -217,10 +217,30 @@ Singleton {
     // NetworkManager says when anything changes (a cable, a network, a
     // VPN); a burst of lines becomes one refresh a moment later.
     Process {
+        id: monitor
         command: ["nmcli", "monitor"]
         running: true
         stdout: SplitParser {
             onRead: _ => changed.restart()
+        }
+        // NetworkManager restarted (or nmcli is missing): listen again a
+        // little later, waiting longer each time it ends at once.
+        onExited: {
+            const ranFor = Date.now() - root.monitorSince;
+            root.monitorWait = ranFor > 60000 ? 5000 : Math.min(300000, root.monitorWait * 2);
+            relisten.interval = root.monitorWait;
+            relisten.restart();
+        }
+        onRunningChanged: if (monitor.running)
+            root.monitorSince = Date.now()
+    }
+    property real monitorSince: Date.now()
+    property int monitorWait: 2500
+    Timer {
+        id: relisten
+        onTriggered: {
+            monitor.running = true;
+            root.refresh();
         }
     }
     Timer {
@@ -229,11 +249,14 @@ Singleton {
         onTriggered: root.refresh()
     }
 
+    // The monitor reports every change of state. Only a Wi-Fi signal moves
+    // without a word, so with no panel open just Wi-Fi is asked again, once
+    // a minute while someone sees the bar; a panel asks every 5 s.
     Timer {
-        interval: root.watchers > 0 ? 5000 : (ShellState.quiet ? 120000 : 60000)
+        interval: root.watchers > 0 ? 5000 : 60000
         repeat: true
-        running: true
-        triggeredOnStart: true
+        running: root.watchers > 0 || (root.type === "wifi" && !ShellState.quiet && !AmbientClock.resting)
         onTriggered: root.refresh()
     }
+    Component.onCompleted: root.refresh()
 }

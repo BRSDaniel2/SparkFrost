@@ -40,6 +40,32 @@ Cerut pe 15 decembrie:
    - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
    - cifrele din bară nu mai mișcă bara la fiecare secundă;
    - nimic pornit pe ceas fără nevoie.
+   - > **Făcut pe 15 decembrie:**
+     > - Inelul roșu al unui spațiu de lucru cu o fereastră care cere
+     >   atenție pulsa cu o animație fără sfârșit, iar asta ținea bara
+     >   desenând la frecvența monitorului (de exemplu 144 de cadre pe
+     >   secundă) cât timp fereastra aștepta. Acum pulsează pe ceasul comun:
+     >   în harness, bara a scăzut de la ~80 la ~32 de cadre pe secundă.
+     > - Unda din bară mergea pe propria animație la 60 de cadre; acum
+     >   merge pe ceasul comun (30 implicit, Setări → Animații). Praful de
+     >   stele ia sunetul pe același pas, nu la fiecare citire a analizei:
+     >   cu muzică, bara cu praf de stele a scăzut de la ~80 la ~31 de
+     >   cadre. Unda rămâne la ~2 cadre pe pas, din cauza stratului ei de
+     >   strălucire (Qt cere un cadru în plus după fiecare actualizare).
+     > - cava citește atâtea valori pe secundă câte cadre desenează bara și
+     >   se oprește cât o fereastră pe tot ecranul acoperă bara.
+     > - Ceasul comun numără cine îl folosește după obiect: o componentă
+     >   care se înregistra de două ori îl ținea pornit după ce se oprea.
+     > - Statisticile (procesor, memorie, rețea) se citesc la 5 secunde, iar
+     >   temperaturile și GPU-ul la 10, cât nu ești la PC sau un joc pe tot
+     >   ecranul acoperă bara. Discurile se citesc o dată pe minut (nu la 30
+     >   de secunde) și deloc cât nu se văd.
+     > - Rețeaua se bazează pe evenimentele NetworkManager; doar semnalul
+     >   Wi-Fi se mai cere o dată pe minut. Dacă NetworkManager repornește,
+     >   ascultarea pornește din nou singură.
+     > - Poziția melodiei nu se mai cere din secundă în secundă cât bara e
+     >   acoperită; culoarea din wallpaper nu se mai caută în Ryoku sau cu
+     >   o poză aleasă în Setări.
 3. **Rafinare (miercuri–joi):**
    - atelierul pentru tag-ul cu gheață (punctul 4);
    - poza egalizatorului (punctul 2);

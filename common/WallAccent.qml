@@ -118,10 +118,17 @@ Singleton {
         }
     }
 
+    // swww, awww and hyprpaper say nothing when the wallpaper changes, so
+    // ask once a minute, only when SparkFrost has to find it itself (not in
+    // Ryoku, not with a picture set in Settings) and someone sees the result.
+    readonly property bool probing: root.wanted && !root.fromRyoku && Settings.o.wallpaper === "" && !(Settings.o.wallMotion && Settings.o.wallMotionPath !== "")
+    readonly property bool unseen: ShellState.quiet || AmbientClock.resting
+    onUnseenChanged: if (!root.unseen && root.probing)
+        root.refresh()
     Timer {
         interval: 60000
         repeat: true
-        running: root.wanted && !ShellState.quiet
+        running: root.probing && !root.unseen
         onTriggered: root.refresh()
     }
 

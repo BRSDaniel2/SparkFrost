@@ -61,7 +61,7 @@ Item {
     }
 
     onAliveChanged: {
-        AmbientClock.use(root.alive);
+        AmbientClock.hold(root, root.alive);
         root.lastT = -1;
     }
     onListeningChanged: {
@@ -70,14 +70,12 @@ Item {
             root.beat = 0;
     }
     Component.onCompleted: {
-        if (root.alive)
-            AmbientClock.use(true);
+        AmbientClock.hold(root, root.alive);
         if (root.listening)
             Cava.watch(true);
     }
     Component.onDestruction: {
-        if (root.alive)
-            AmbientClock.use(false);
+        AmbientClock.hold(root, false);
         if (root.listening)
             Cava.watch(false);
     }

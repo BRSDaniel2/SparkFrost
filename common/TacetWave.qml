@@ -77,17 +77,32 @@ Item {
         };
     }
 
-    // At most 60 frames a second: the bar is seen from the corner of an eye.
-    function frame(dt) {
-        const s = root.st;
-        if (!s)
-            return;
-        s.acc += dt;
-        if (s.acc < 1 / 60 - 0.001)
-            return;
-        const step = Math.min(0.05, s.acc);
-        s.acc = 0;
-        root.tick(step);
+    // It moves on the shared ambient clock (Settings → Motion → frames per
+    // second, 30 unless set), the same tick as the star, the workspaces and
+    // the stardust, so the bar draws that many frames with music and no
+    // more. A running animation would keep the window drawing at the
+    // screen's full rate.
+    readonly property bool ticking: root.alive && !root.settled
+    property real lastT: -1
+    onTickingChanged: {
+        AmbientClock.hold(root, root.ticking);
+        root.lastT = -1;
+    }
+    Component.onDestruction: AmbientClock.hold(root, false)
+    Connections {
+        target: AmbientClock
+        enabled: root.ticking
+
+        function onTChanged() {
+            if (!root.st)
+                return;
+            const t = AmbientClock.t;
+            let dt = root.lastT < 0 ? 1 / AmbientClock.fps : t - root.lastT;
+            if (dt < 0)
+                dt += 3600;
+            root.lastT = t;
+            root.tick(Math.min(0.05, dt));
+        }
     }
 
     function tick(dt) {
@@ -208,11 +223,7 @@ Item {
         row.glyphs = s.G;
         row.drawn = s.drawn.slice(0, root.count);
         root.tick(0);
-    }
-
-    FrameAnimation {
-        running: root.alive && !root.settled
-        onTriggered: root.frame(frameTime)
+        AmbientClock.hold(root, root.ticking);
     }
 
     TacetRow {

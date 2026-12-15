@@ -177,7 +177,8 @@ Singleton {
 
     readonly property bool slow: ShellState.quiet && root.watchers === 0
     Timer {
-        interval: root.slow ? 10000 : 2000
+        // Every 10 s in game mode and while nobody sees the bar.
+        interval: root.slow || (AmbientClock.resting && root.watchers === 0) ? 10000 : 2000
         repeat: true
         running: root.active && !(root.slow && Settings.o.gameStats === "off")
         triggeredOnStart: true

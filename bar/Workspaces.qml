@@ -140,7 +140,7 @@ Item {
     implicitHeight: root.tabs ? 36 : (root.compact ? root.lineY + (root.numerals ? 22 : 12) : (root.numerals ? (root.windowDots ? 44 : 40) : (root.windowDots ? 32 : 30)))
 
     onAliveChanged: {
-        AmbientClock.use(root.alive);
+        AmbientClock.hold(root, root.alive);
         root.lastT = -1;
     }
     onListeningChanged: {
@@ -150,14 +150,12 @@ Item {
     }
     Component.onCompleted: {
         root.rebuild();
-        if (root.alive)
-            AmbientClock.use(true);
+        AmbientClock.hold(root, root.alive);
         if (root.listening)
             Cava.watch(true);
     }
     Component.onDestruction: {
-        if (root.alive)
-            AmbientClock.use(false);
+        AmbientClock.hold(root, false);
         if (root.listening)
             Cava.watch(false);
     }
@@ -410,7 +408,10 @@ Item {
                     smooth: true
                     opacity: 0.7 + 0.3 * ws.twinkle
                 }
-                // A window asking for attention: a red ring that pulses.
+                // A window asking for attention: a red ring that pulses
+                // (1.04 s) on the shared ambient clock. An endless animation
+                // would keep the bar drawing at the screen's full rate for
+                // as long as the window waits.
                 Rectangle {
                     id: alarm
                     visible: ws.urgent && !ws.active
@@ -421,23 +422,7 @@ Item {
                     color: Theme.alpha(Theme.critical, 0.12)
                     border.width: 1
                     border.color: Theme.critical
-
-                    SequentialAnimation {
-                        running: alarm.visible && root.alive
-                        loops: Animation.Infinite
-                        OpacityAnimator {
-                            target: alarm
-                            from: 1
-                            to: 0.2
-                            duration: 520
-                        }
-                        OpacityAnimator {
-                            target: alarm
-                            from: 0.2
-                            to: 1
-                            duration: 520
-                        }
-                    }
+                    opacity: alarm.visible && root.alive ? 0.6 + 0.4 * Math.cos(AmbientClock.t * Math.PI / 0.52) : 1
                 }
             }
             Txt {

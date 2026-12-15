@@ -4,10 +4,10 @@ import QtQuick
 // stars breathe and the dust drifts; with music it follows the sound.
 // Modes: stardust, constellation, rings, rays, crystals, spectrum.
 //
-// One shader draws it. Its clock runs on the render thread, so the motion
-// stays smooth even when the shell is busy, and the sound arrives as
-// sixteen numbers each time the audio feed updates (about 30 times a
-// second). Nothing here runs per frame.
+// One shader draws it. Below 60 fps it moves on the shared ambient clock
+// and takes the sound (sixteen numbers) on the same tick; at 60 its clock
+// runs on the render thread and the sound arrives with each update of the
+// audio feed.
 ShaderEffect {
     id: root
 
@@ -77,13 +77,24 @@ ShaderEffect {
         root.bass = lows > root.bass ? lows : root.bass * 0.85 + lows * 0.15;
     }
 
-    onLevelsChanged: root.feed()
+    // Below 60 fps the sound is taken on the clock's tick, so a faster feed
+    // (Ryoku's analysis, or cava) does not make the bar draw more frames.
+    onLevelsChanged: if (!root.ticking)
+        root.feed()
+    Connections {
+        target: AmbientClock
+        enabled: root.ticking
+        function onTChanged() {
+            root.feed();
+        }
+    }
 
-    // When the music stops the feed goes quiet: let the energy settle.
+    // When the music stops the feed goes quiet: let the energy settle (on
+    // the clock's tick the feed above does it).
     Timer {
         interval: 50
         repeat: true
-        running: root.visible && (root.levels?.length ?? 0) === 0 && root.energy > 0.004
+        running: !root.ticking && root.visible && (root.levels?.length ?? 0) === 0 && root.energy > 0.004
         onTriggered: {
             root.energy *= 0.8;
             root.slowEnergy *= 0.9;
@@ -97,11 +108,9 @@ ShaderEffect {
     readonly property int fps: Math.max(10, Settings.o.ambientFps)
     readonly property bool alive: root.visible && Theme.live
     readonly property bool ticking: root.alive && root.fps < 60
-    onTickingChanged: AmbientClock.use(root.ticking)
-    Component.onCompleted: if (root.ticking)
-        AmbientClock.use(true)
-    Component.onDestruction: if (root.ticking)
-        AmbientClock.use(false)
+    onTickingChanged: AmbientClock.hold(root, root.ticking)
+    Component.onCompleted: AmbientClock.hold(root, root.ticking)
+    Component.onDestruction: AmbientClock.hold(root, false)
     Binding {
         target: root
         property: "time"

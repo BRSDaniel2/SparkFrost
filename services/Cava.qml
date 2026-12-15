@@ -13,7 +13,9 @@ Singleton {
     id: root
 
     property int watchers: 0
-    readonly property bool wanted: Media.playing && ((Settings.o.reaction !== "off" && !ShellState.quiet) || root.watchers > 0)
+    // The bar's ornaments react only where someone sees them: not in game
+    // mode and not behind full-screen windows (a panel still asks).
+    readonly property bool wanted: Media.playing && ((Settings.o.reaction !== "off" && !ShellState.quiet && !ShellState.covered) || root.watchers > 0)
 
     readonly property bool bridged: Host.inRyoku
     readonly property var levels: root.bridged ? Host.ryoku.levels : root.ownLevels
@@ -36,7 +38,10 @@ Singleton {
     property var ownLevels: []
     property bool ownAvailable: true
 
-    readonly property string config: ["[general]", "framerate = 60", "bars = 16", "autosens = 1", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "channels = mono", "mono_option = average", "[smoothing]", "noise_reduction = 30"].join("\n")
+    // As many readings a second as the bar draws frames (Settings → Motion,
+    // 30 unless set); a new rate applies from the next start.
+    readonly property int rate: Math.max(20, Math.min(60, Settings.o.ambientFps))
+    readonly property string config: ["[general]", "framerate = " + root.rate, "bars = 16", "autosens = 1", "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "channels = mono", "mono_option = average", "[smoothing]", "noise_reduction = 30"].join("\n")
 
     Process {
         id: proc

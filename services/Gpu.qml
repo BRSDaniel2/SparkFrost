@@ -108,7 +108,8 @@ Singleton {
     }
 
     Timer {
-        interval: root.slow ? 10000 : 2000
+        // Every 10 s in game mode and while nobody sees the bar.
+        interval: root.slow || (AmbientClock.resting && root.watchers === 0) ? 10000 : 2000
         repeat: true
         running: root.active && root.vendor === "amd"
         triggeredOnStart: true
