@@ -3191,6 +3191,16 @@ Singleton {
                 ro: "%1 în total; ultima pe %2 (%3). Raportul e în ~/.cache/quickshell/crashes.",
                 en: "%1 in all; the last on %2 (%3). The report is in ~/.cache/quickshell/crashes.",
                 ja: "合計 %1 回。最後は %2（%3）。報告は ~/.cache/quickshell/crashes にあります。"
+            },
+            "clockFlourish": {
+                ro: "Clipa minutului",
+                en: "The minute turning",
+                ja: "分の切り替わり"
+            },
+            "clockFlourishDesc": {
+                ro: "La fiecare minut nou, o lumină scurtă în spatele orei și o sclipire pe semilune",
+                en: "Each new minute, a brief light behind the time and a glint on the crescents",
+                ja: "毎分、時刻の後ろに短い光と三日月のきらめき"
             }
         })
 }

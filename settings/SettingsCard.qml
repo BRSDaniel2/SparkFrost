@@ -877,7 +877,6 @@ Crystal {
                 }
 
                 SettingRow {
-                    last: true
                     index: 4
                     baseDelay: win.rowDelay
                     label: I18n.t("seconds")
@@ -885,6 +884,17 @@ Crystal {
                     OnOff {
                         current: Settings.o.showSeconds
                         onPicked: v => Settings.o.showSeconds = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("clockFlourish")
+                    desc: I18n.t("clockFlourishDesc")
+                    OnOff {
+                        current: Settings.o.clockFlourish
+                        onPicked: v => Settings.o.clockFlourish = v
                     }
                 }
             }

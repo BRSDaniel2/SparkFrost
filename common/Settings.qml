@@ -98,6 +98,8 @@ Singleton {
             // "shards" (crystal shards).
             property string barStyle: "line"
             property bool showSeconds: false
+            // Each new minute, a brief light behind the time.
+            property bool clockFlourish: true
             property bool clock24: true
             property bool statCpu: true
             property bool statTemp: true

@@ -150,6 +150,7 @@ Item {
         spacing: 12
 
         Txt {
+            id: rowTime
             anchors.verticalCenter: parent.verticalCenter
             text: root.timeText
             font.pixelSize: 20
@@ -194,6 +195,107 @@ Item {
             weight: Font.Medium
             font.letterSpacing: 0.5
             color: Theme.gold
+        }
+    }
+
+    // ── The minute turning (Settings → Bar → Clock): a brief light behind
+    // the time and, on the emblem, a glint at each crescent. Render-thread
+    // animators, under a second, once a minute; nothing while at rest.
+    property int lastMinute: -1
+    Component.onCompleted: root.lastMinute = clock.date.getMinutes()
+    onTimeTextChanged: {
+        const m = clock.date.getMinutes();
+        if (root.lastMinute >= 0 && m !== root.lastMinute && Settings.o.clockFlourish && Theme.live && root.visible)
+            flourish.restart();
+        root.lastMinute = m;
+    }
+    // Where the time sits, for the light behind it.
+    readonly property point timeAt: {
+        if (root.look === "row")
+            return Qt.point(rowContent.x + rowTime.x + rowTime.width / 2, root.height / 2);
+        if (root.look === "stack")
+            return Qt.point(root.width / 2, (root.height - stackTime.height - stackDate.height) / 2 + stackTime.height / 2);
+        return Qt.point(root.width / 2, emblem.blockTop + emblem.capT / 2);
+    }
+
+    Glow {
+        id: minuteGlow
+        z: -1
+        width: 104
+        height: 38
+        x: root.timeAt.x - width / 2
+        y: root.timeAt.y - height / 2
+        color: Theme.accent
+        strength: 0.75
+        core: 0.12
+        opacity: 0
+    }
+    Repeater {
+        model: root.look === "emblem" ? [-1, 1] : []
+        Star {
+            id: glint
+            required property int modelData
+            x: emblem.c + glint.modelData * (emblem.a + 9) - width / 2
+            y: emblem.cy - height / 2
+            size: 9
+            stretchY: 1.4
+            color: "white"
+            glow: 0.35
+            opacity: 0
+            scale: 0.3
+
+            Connections {
+                target: flourish
+                function onStarted() {
+                    glintAnim.restart();
+                }
+            }
+            SequentialAnimation {
+                id: glintAnim
+                PauseAnimation {
+                    duration: Math.round(120 * Theme.k)
+                }
+                ParallelAnimation {
+                    OpacityAnimator {
+                        target: glint
+                        from: 0
+                        to: 1
+                        duration: Math.max(1, Math.round(160 * Theme.k))
+                        easing.type: Easing.OutCubic
+                    }
+                    ScaleAnimator {
+                        target: glint
+                        from: 0.3
+                        to: 1.1
+                        duration: Math.max(1, Math.round(380 * Theme.k))
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                OpacityAnimator {
+                    target: glint
+                    from: 1
+                    to: 0
+                    duration: Math.max(1, Math.round(420 * Theme.k))
+                    easing.type: Easing.InCubic
+                }
+            }
+        }
+    }
+    SequentialAnimation {
+        id: flourish
+        OpacityAnimator {
+            target: minuteGlow
+            from: 0
+            to: 1
+            duration: Math.max(1, Math.round(220 * Theme.k))
+            easing.type: Easing.OutCubic
+        }
+        OpacityAnimator {
+            target: minuteGlow
+            from: 1
+            to: 0
+            duration: Math.max(1, Math.round(700 * Theme.k))
+            easing.type: Easing.InOutSine
         }
     }
 
