@@ -2325,7 +2325,6 @@ Crystal {
                 kana: "安定"
 
                 SettingRow {
-                    last: true
                     index: 2
                     baseDelay: win.rowDelay
                     label: I18n.t("healthRow")
@@ -2342,6 +2341,19 @@ Crystal {
                             text: Health.checking ? I18n.t("healthChecking") : I18n.t("healthCheck")
                             onClicked: Health.check()
                         }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("crashRow")
+                    desc: !Health.known ? I18n.t("healthChecking") : (Health.lastCrash === null ? I18n.t("crashNone") : I18n.t("crashLast").arg(Health.crashes.length).arg(I18n.cap(I18n.shortDate(new Date(Health.lastCrash.time))) + " " + I18n.time(new Date(Health.lastCrash.time), false)).arg((Health.lastCrash.signal || "?") + (Health.lastCrash.where !== "" ? " · " + Health.lastCrash.where : "")))
+                    Txt {
+                        text: Health.crashes.length
+                        mono: true
+                        font.pixelSize: 18
+                        color: Health.crashes.length > 0 ? Theme.critical : Theme.text2
                     }
                 }
             }

@@ -39,6 +39,10 @@ Singleton {
     property bool known: false
     property string packageLog: ""
     property bool toldStale: false
+    // Quickshell's crash reports of the last 14 days, newest last (at most
+    // five): { time (ms), signal, where (the first named frame) }.
+    property var crashes: []
+    readonly property var lastCrash: root.crashes.length > 0 ? root.crashes[root.crashes.length - 1] : null
 
     // Its own pid when this Quickshell says it, else the probe's parent.
     readonly property int pid: Quickshell.processId ?? 0
@@ -53,7 +57,13 @@ Singleton {
         // Whether the installed Quickshell starts, and what it says of its Qt.
         "if command -v qs >/dev/null; then", "    if out=$(qs --version 2>&1); then",
         "        qs --private-check-compat 2>/dev/null | sed -n 's/.*built against Qt \\([0-9.]*\\) but the system has updated to Qt \\([0-9.]*\\).*/compat \\1 \\2/p'",
-        "    else", "        printf 'broken %s\\n' \"$(printf '%s' \"$out\" | head -n 1)\"", "    fi", "fi", "exit 0"].join("\n")
+        "    else", "        printf 'broken %s\\n' \"$(printf '%s' \"$out\" | head -n 1)\"", "    fi", "fi",
+        // Crash reports of the last two weeks: when, the signal, and the
+        // first frame with a name that is not the crash handler's own.
+        "d=\"${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/crashes\"", "if [ -d \"$d\" ]; then", "    find \"$d\" -name report.txt -mtime -14 2>/dev/null | while IFS= read -r f; do",
+        "        t=$(stat -c %Y \"$f\" 2>/dev/null) || continue", "        s=$(sed -n 's/^Signal: \\(.*\\) ([0-9]*)$/\\1/p' \"$f\" | head -n 1)",
+        "        w=$(sed -n '/===== Stacktrace =====/,/===== Log Tail =====/p' \"$f\" | grep -o ' in [A-Za-z_][A-Za-z0-9_:~]*' | sed 's/^ in //' | grep -v -E '^(qs::crash|cpptrace|raise|abort|__|_start|std::|QMessageLogger|qt_message|gsignal|killpg)' | head -n 1)",
+        "        printf 'crash %s %s|%s\\n' \"$t\" \"$s\" \"$w\"", "    done | sort -k2 -n | tail -n 5", "fi", "exit 0"].join("\n")
 
     function check() {
         if (root.checking)
@@ -64,6 +74,7 @@ Singleton {
 
     function read(text) {
         let built = "", system = "", broken = "", stale = false, log = "";
+        const crashes = [];
         for (const line of String(text).split("\n")) {
             const sp = line.indexOf(" ");
             const key = sp < 0 ? line : line.slice(0, sp);
@@ -78,8 +89,19 @@ Singleton {
                 const v = rest.split(" ");
                 built = v[0] ?? "";
                 system = v[1] ?? "";
+            } else if (key === "crash") {
+                const sp2 = rest.indexOf(" ");
+                const at = Number(rest.slice(0, sp2));
+                const [sig, where] = rest.slice(sp2 + 1).split("|");
+                if (at > 0)
+                    crashes.push({
+                        time: at * 1000,
+                        signal: (sig ?? "").trim(),
+                        where: (where ?? "").trim()
+                    });
             }
         }
+        root.crashes = crashes;
         root.packageLog = log;
         root.builtQt = built;
         root.systemQt = system;

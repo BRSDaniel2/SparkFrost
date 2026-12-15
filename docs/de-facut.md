@@ -45,6 +45,10 @@ Cerut pe 15 decembrie:
      >   egalizator) și contoarele de nivel se schimbă acum abia după ce
      >   evenimentul s-a încheiat (`services/SafeTracker.qml`). De verificat
      >   pe PC vineri: `coredumpctl` fără căderi noi în PipeWire.
+     > - Setări → Sistem → Stabilitate arată și căderile din ultimele 14
+     >   zile, din rapoartele Quickshell: câte au fost, când a fost ultima,
+     >   semnalul și funcția în care a căzut. Așa se vede dacă reparațiile
+     >   țin.
 2. **Optimizare (marți–miercuri):**
    - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
    - cifrele din bară nu mai mișcă bara la fiecare secundă;

@@ -3176,6 +3176,21 @@ Singleton {
                 ro: "Alb",
                 en: "White",
                 ja: "白"
+            },
+            "crashRow": {
+                ro: "Căderi în ultimele 14 zile",
+                en: "Crashes in the last 14 days",
+                ja: "直近14日のクラッシュ"
+            },
+            "crashNone": {
+                ro: "Niciuna. Rapoartele Quickshell de cădere sunt citite la pornire și după fiecare actualizare.",
+                en: "None. Quickshell's crash reports are read at start and after every update.",
+                ja: "なし。Quickshell のクラッシュ報告は起動時と更新のたびに確認します。"
+            },
+            "crashLast": {
+                ro: "%1 în total; ultima pe %2 (%3). Raportul e în ~/.cache/quickshell/crashes.",
+                en: "%1 in all; the last on %2 (%3). The report is in ~/.cache/quickshell/crashes.",
+                ja: "合計 %1 回。最後は %2（%3）。報告は ~/.cache/quickshell/crashes にあります。"
             }
         })
 }
