@@ -85,7 +85,10 @@ Cerut pe 15 decembrie:
    - trecerea prin panouri după suprapuneri (punctul 1);
    - profilul din Terminal (punctul 3).
 4. **Vineri:**
-   - instalare, căutare de căderi și măsurarea consumului pe PC, dacă e conectat;
+   - instalare, căutare de căderi și măsurarea consumului pe PC, dacă e conectat:
+     `tools/stability-check.sh` (căderi din 13 decembrie încoace, jurnalul,
+     procesorul și memoria) și `tools/game-verify.sh` (consumul cu și fără
+     modul joc);
    - raportul final.
 
 Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
