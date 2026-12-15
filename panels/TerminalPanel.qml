@@ -137,16 +137,18 @@ Column {
                 }
             }
             Column {
+                id: rowsCol
                 width: parent.width
                 spacing: 2
 
                 Repeater {
                     model: Profile.rows
 
+                    // By id: a rebuilt row can be without a parent a moment.
                     delegate: Item {
                         id: row
                         required property var modelData
-                        width: parent.width
+                        width: rowsCol.width
                         height: 26
 
                         Txt {

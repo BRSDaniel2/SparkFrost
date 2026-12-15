@@ -60,7 +60,11 @@ Item {
                     height: 44
 
                     // Line: a hairline with stars and an emblem.
+                    // Repeated items place themselves by id, not by parent:
+                    // while the cards are rebuilt (a new language) a
+                    // delegate can be without a parent for a moment.
                     Item {
+                        id: lineSketch
                         anchors.fill: parent
                         visible: card.modelData.key === "line"
 
@@ -73,7 +77,7 @@ Item {
                             Star {
                                 required property int index
                                 x: 6 + index * 14
-                                anchors.verticalCenter: parent.verticalCenter
+                                y: (lineSketch.height - height) / 2
                                 size: index === 1 ? 11 : 7
                                 color: index === 1 ? Theme.select : Theme.text1
                             }
@@ -89,6 +93,7 @@ Item {
                     }
                     // Band: a slate band, a framed tab, pills.
                     Item {
+                        id: bandSketch
                         anchors.fill: parent
                         visible: card.modelData.key === "band"
 
@@ -113,8 +118,8 @@ Item {
                             model: 3
                             Rectangle {
                                 required property int index
-                                x: parent.width - 18 - index * 24
-                                anchors.verticalCenter: parent.verticalCenter
+                                x: bandSketch.width - 18 - index * 24
+                                y: (bandSketch.height - height) / 2
                                 width: 20
                                 height: 12
                                 radius: 6
