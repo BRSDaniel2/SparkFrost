@@ -117,9 +117,17 @@ Scope {
 
     // A config reload drops rules added at runtime. Put ours back, and game
     // mode with it.
+    //
+    // Hyprland can give a workspace a new id (changeworkspaceid); Quickshell
+    // 0.3.2 keeps the old one, so a click would go to the wrong workspace.
+    // Asking for the list again brings the new ids.
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (event.name === "changeworkspaceid") {
+                Hyprland.refreshWorkspaces();
+                return;
+            }
             if (event.name !== "configreloaded" || !root.probed || Date.now() - root.lastApply < 1500)
                 return;
             root.applyLayerRules();
