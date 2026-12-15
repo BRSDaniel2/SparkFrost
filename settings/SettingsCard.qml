@@ -1377,23 +1377,8 @@ Crystal {
                         onEditingFinished: Settings.o.titleTag = text
                     }
                 }
-                Item {
-                    width: parent.width
-                    height: tones.implicitHeight + 24
-
-                    ToneChips {
-                        id: tones
-                        x: 20
-                        y: 6
-                        current: Settings.o.tagTone
-                        onPicked: tone => Settings.o.tagTone = tone
-                    }
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 1
-                        color: Theme.hairline
-                    }
+                TagWorkshop {
+                    baseDelay: win.rowDelay
                 }
                 SettingRow {
                     index: 5

@@ -137,6 +137,22 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 
 ## 4. Tag-ul cu gheață: unic, cu efecte și animații proprii
 
+> **Făcut pe 15 decembrie:** atelierul de etichete din Setări → Identitate →
+> Etichete.
+> - Eticheta se vede pe viu, mare, sus. Dedesubt: etichetele tale (le alegi
+>   cu un clic) și cinci șabloane (gheață, aur, aurora, jar, glitch); un
+>   șablon devine eticheta ta și o schimbi oricât.
+> - Pentru eticheta aleasă: textul, forma (capsulă, panglică, romb, ciob de
+>   gheață, colțuri tăiate), culorile (șase tonuri, două culori ale tale sau
+>   culoarea wallpaperului), iconița (steaua, un emoji, o poză sau un GIF),
+>   conturul și strălucirea.
+> - Opt efecte pe straturi, oricâte deodată, fiecare cu viteză, putere și
+>   culoare: gheață pe margini, lumină care trece, scântei, puls, degrade
+>   care curge, aurora, text în val și glitch.
+> - Un singur shader desenează eticheta și efectele ei de suprafață; se
+>   mișcă doar cât eticheta se vede, pe ceasul comun.
+> - Rămâne: același nivel de personalizare pentru alte părți ale shell-ului.
+
 Tag-ul de sub nume (tonul „ice”, cu gheață) trebuie să devină mult mai
 personalizabil. Tu vrei să poți crea un tag unic, cu animații unice, și să
 pui pe el ce vrei.

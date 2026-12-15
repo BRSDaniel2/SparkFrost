@@ -50,3 +50,4 @@ StarGlyph 1.0 StarGlyph.qml
 singleton StarTones 1.0 StarTones.qml
 singleton Lively 1.0 Lively.qml
 Figure 1.0 Figure.qml
+singleton Tags 1.0 Tags.qml

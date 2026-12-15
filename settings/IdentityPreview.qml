@@ -30,7 +30,7 @@ Item {
 
         TitleTag {
             text: Profile.titleTag
-            tone: Settings.o.tagTone
+            design: Tags.current
         }
         Txt {
             width: parent.width

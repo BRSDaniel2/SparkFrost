@@ -1123,9 +1123,9 @@ Singleton {
                 ja: "称号タグ"
             },
             "titleTagDesc": {
-                ro: "Capsula colorată de lângă nume; alege-i și tonul mai jos",
-                en: "The coloured capsule by the name; pick its tone below",
-                ja: "名前の横のカプセル。色は下で選択"
+                ro: "Textul etichetei de lângă nume, când eticheta nu are unul al ei; eticheta o faci în atelierul de mai jos",
+                en: "The text of the tag by the name, when the tag has none of its own; make the tag in the workshop below",
+                ja: "名前の横のタグの文字（タグに独自の文字がない場合）。タグは下の工房で作ります"
             },
             "ribbon": {
                 ro: "Panglică",
@@ -2806,6 +2806,286 @@ Singleton {
                 ro: "Qt sau Quickshell s-au actualizat cât rula shell-ul. Repornește-l ca să încarce fișierele noi; altfel poate cădea când deschide ceva nou.",
                 en: "Qt or Quickshell was updated while the shell ran. Restart it so it loads the new files; otherwise it can crash when it opens something new.",
                 ja: "シェルの実行中に Qt または Quickshell が更新されました。新しいファイルを読み込むよう再起動してください。そのままだと、新しいものを開いた時に落ちることがあります。"
+            },
+            "tagLive": {
+                ro: "ETICHETA TA, PE VIU",
+                en: "YOUR TAG, LIVE",
+                ja: "あなたのタグ（ライブ）"
+            },
+            "tagMine": {
+                ro: "Etichetele tale",
+                en: "Your tags",
+                ja: "あなたのタグ"
+            },
+            "tagPlain": {
+                ro: "Simplă",
+                en: "Plain",
+                ja: "シンプル"
+            },
+            "tagTemplates": {
+                ro: "Șabloane",
+                en: "Templates",
+                ja: "テンプレート"
+            },
+            "tagTemplatesDesc": {
+                ro: "Un clic pe un șablon face din el o etichetă a ta, pe care o poți schimba oricât.",
+                en: "Click a template to make it one of your tags, then change it as much as you like.",
+                ja: "テンプレートをクリックすると自分のタグになり、自由に変更できます。"
+            },
+            "tagText": {
+                ro: "Textul etichetei",
+                en: "The tag's text",
+                ja: "タグの文字"
+            },
+            "tagTextDesc": {
+                ro: "Gol: titlul de mai sus",
+                en: "Empty: the title above",
+                ja: "空欄：上の称号"
+            },
+            "tagShape": {
+                ro: "Forma",
+                en: "Shape",
+                ja: "形"
+            },
+            "tagShapeDesc": {
+                ro: "Capsulă, panglică, romb, ciob de gheață sau colțuri tăiate",
+                en: "Capsule, ribbon, diamond, ice shard or cut corners",
+                ja: "カプセル、リボン、ひし形、氷の欠片、角切り"
+            },
+            "shape_capsule": {
+                ro: "Capsulă",
+                en: "Capsule",
+                ja: "カプセル"
+            },
+            "shape_ribbon": {
+                ro: "Panglică",
+                en: "Ribbon",
+                ja: "リボン"
+            },
+            "shape_diamond": {
+                ro: "Romb",
+                en: "Diamond",
+                ja: "ひし形"
+            },
+            "shape_shard": {
+                ro: "Ciob",
+                en: "Shard",
+                ja: "欠片"
+            },
+            "shape_cut": {
+                ro: "Colțuri tăiate",
+                en: "Cut corners",
+                ja: "角切り"
+            },
+            "tagColors": {
+                ro: "Culorile",
+                en: "Colours",
+                ja: "色"
+            },
+            "tagColorsDesc": {
+                ro: "Un ton gata făcut, două culori ale tale sau culoarea wallpaperului",
+                en: "A ready tone, two colours of your own, or the wallpaper's colour",
+                ja: "既定の色、自分の2色、または壁紙の色"
+            },
+            "tone_custom": {
+                ro: "Proprii",
+                en: "Your own",
+                ja: "カスタム"
+            },
+            "tone_wallpaper": {
+                ro: "Din wallpaper",
+                en: "From the wallpaper",
+                ja: "壁紙から"
+            },
+            "tagLeft": {
+                ro: "Culoarea din stânga",
+                en: "Left colour",
+                ja: "左の色"
+            },
+            "tagLeftDesc": {
+                ro: "Partea adâncă a degradeului",
+                en: "The deep end of the gradient",
+                ja: "グラデーションの濃い側"
+            },
+            "tagRight": {
+                ro: "Culoarea din dreapta",
+                en: "Right colour",
+                ja: "右の色"
+            },
+            "tagRightDesc": {
+                ro: "Partea luminoasă; dă și culoarea strălucirii",
+                en: "The light end; it also colours the glow",
+                ja: "明るい側。光の色にもなります"
+            },
+            "tagIcon": {
+                ro: "Iconița",
+                en: "Icon",
+                ja: "アイコン"
+            },
+            "tagIconDesc": {
+                ro: "Steaua jocului, un emoji sau o poză ori un GIF mic",
+                en: "The game's star, an emoji, or a small picture or GIF",
+                ja: "星、絵文字、または小さな画像・GIF"
+            },
+            "icon_star": {
+                ro: "Stea",
+                en: "Star",
+                ja: "星"
+            },
+            "icon_emoji": {
+                ro: "Emoji",
+                en: "Emoji",
+                ja: "絵文字"
+            },
+            "icon_image": {
+                ro: "Poză",
+                en: "Picture",
+                ja: "画像"
+            },
+            "icon_none": {
+                ro: "Fără",
+                en: "None",
+                ja: "なし"
+            },
+            "tagImageHint": {
+                ro: "O poză sau un GIF",
+                en: "A picture or a GIF",
+                ja: "画像またはGIF"
+            },
+            "tagOutline": {
+                ro: "Contur",
+                en: "Outline",
+                ja: "輪郭"
+            },
+            "tagOutlineDesc": {
+                ro: "Linia albă de pe margine",
+                en: "The white line on the edge",
+                ja: "縁の白い線"
+            },
+            "tagGlow": {
+                ro: "Strălucire",
+                en: "Glow",
+                ja: "光彩"
+            },
+            "tagGlowDesc": {
+                ro: "Lumina din jurul etichetei",
+                en: "The light round the tag",
+                ja: "タグの周りの光"
+            },
+            "tagEffects": {
+                ro: "Efecte, pe straturi",
+                en: "Effects, in layers",
+                ja: "エフェクト（重ねがけ）"
+            },
+            "tagEffectsDesc": {
+                ro: "Pornește oricâte deodată; fiecare are viteza, puterea și culoarea lui (A: culoarea etichetei). Se mișcă doar cât eticheta se vede.",
+                en: "Turn on as many as you like; each has its own speed, strength and colour (A: the tag's colour). They move only while the tag is seen.",
+                ja: "いくつでも重ねられます。速さ・強さ・色は個別（A：タグの色）。タグが見えている間だけ動きます。"
+            },
+            "tagSpeed": {
+                ro: "Viteză",
+                en: "Speed",
+                ja: "速さ"
+            },
+            "tagAmount": {
+                ro: "Putere",
+                en: "Strength",
+                ja: "強さ"
+            },
+            "tagColorAuto": {
+                ro: "Culoarea etichetei",
+                en: "The tag's colour",
+                ja: "タグの色"
+            },
+            "tagDuplicate": {
+                ro: "Duplică",
+                en: "Duplicate",
+                ja: "複製"
+            },
+            "tagDelete": {
+                ro: "Șterge eticheta",
+                en: "Delete the tag",
+                ja: "タグを削除"
+            },
+            "fx_frost": {
+                ro: "Gheață pe margini",
+                en: "Frost on the edges",
+                ja: "縁の霜"
+            },
+            "fx_frostDesc": {
+                ro: "Cristale care cresc și se retrag",
+                en: "Crystals that grow and recede",
+                ja: "伸び縮みする結晶"
+            },
+            "fx_sweep": {
+                ro: "Lumină care trece",
+                en: "Passing light",
+                ja: "走る光"
+            },
+            "fx_sweepDesc": {
+                ro: "O rază peste etichetă, din când în când",
+                en: "A beam over the tag now and then",
+                ja: "時々タグを横切る光"
+            },
+            "fx_sparks": {
+                ro: "Scântei",
+                en: "Sparks",
+                ja: "きらめき"
+            },
+            "fx_sparksDesc": {
+                ro: "Stele mici care sclipesc în jur",
+                en: "Small stars twinkling round it",
+                ja: "周りで瞬く小さな星"
+            },
+            "fx_pulse": {
+                ro: "Puls",
+                en: "Pulse",
+                ja: "脈動"
+            },
+            "fx_pulseDesc": {
+                ro: "Eticheta și lumina ei respiră",
+                en: "The tag and its light breathe",
+                ja: "タグと光が呼吸する"
+            },
+            "fx_flow": {
+                ro: "Degrade care curge",
+                en: "Flowing gradient",
+                ja: "流れるグラデーション"
+            },
+            "fx_flowDesc": {
+                ro: "Culorile curg de-a lungul ei",
+                en: "The colours flow along it",
+                ja: "色がタグに沿って流れる"
+            },
+            "fx_aurora": {
+                ro: "Aurora",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "fx_auroraDesc": {
+                ro: "Benzi de auroră trec prin ea",
+                en: "Bands of aurora drift through",
+                ja: "オーロラの帯が漂う"
+            },
+            "fx_wave": {
+                ro: "Text în val",
+                en: "Waving text",
+                ja: "波打つ文字"
+            },
+            "fx_waveDesc": {
+                ro: "Literele urcă și coboară pe rând",
+                en: "The letters rise and fall in turn",
+                ja: "文字が順に上下する"
+            },
+            "fx_glitch": {
+                ro: "Glitch",
+                en: "Glitch",
+                ja: "グリッチ"
+            },
+            "fx_glitchDesc": {
+                ro: "Textul se rupe o clipă în culori",
+                en: "The text tears into colours for a moment",
+                ja: "文字が一瞬色ずれする"
             }
         })
 }

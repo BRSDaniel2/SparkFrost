@@ -251,6 +251,10 @@ Singleton {
             property list<string> recentPicDirs: []
             property string titleTag: ""
             property string tagTone: "ice"
+            // The tag workshop: your tags (Tags.qml) and the one in use;
+            // "" is the plain capsule in tagTone.
+            property var tags: []
+            property string tagCurrent: ""
             property string ribbon: ""
             property string bio: ""
             property string profileId: ""
