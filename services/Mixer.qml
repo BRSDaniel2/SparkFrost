@@ -245,7 +245,7 @@ Singleton {
     // is known before it is bound; the lists above also read properties
     // that only binding fills in, and feeding them back here made a binding
     // loop (seen in the log right before the PipeWire crashes).
-    PwObjectTracker {
+    SafeTracker {
         objects: root.active ? root.nodes.filter(n => n.audio) : []
     }
 

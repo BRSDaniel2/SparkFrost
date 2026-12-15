@@ -145,7 +145,7 @@ Singleton {
     function layeredOf(g) {
         return Presets.layered(g, root.deviceLayer, root.layerOpts);
     }
-    PwObjectTracker {
+    SafeTracker {
         objects: root.device ? [root.device] : []
     }
 

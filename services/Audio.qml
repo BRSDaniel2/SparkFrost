@@ -59,7 +59,7 @@ Singleton {
             root.source.audio.muted = !root.source.audio.muted;
     }
 
-    PwObjectTracker {
+    SafeTracker {
         objects: [root.sink, root.source]
     }
 }

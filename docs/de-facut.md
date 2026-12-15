@@ -36,6 +36,15 @@ Cerut pe 15 decembrie:
      >   înapoi la numerotarea depozitului la următoarea rulare.
      > - O eroare din jurnal la închiderea alegerii de dispozitiv (panoul
      >   de sunet) e reparată.
+     > - Cauza probabilă a căderilor PipeWire din 13 decembrie: Quickshell
+     >   0.3.2 dezleagă un nod în clipa în care iese din ultima listă
+     >   urmărită. Dacă o legătură QML îl scoate chiar în timpul unui
+     >   eveniment al acelui nod (proprietăți schimbate, un nod nou sau
+     >   dispărut), evenimentul continuă cu memorie deja eliberată: căderea
+     >   din `node_demarshal_info`. Listele urmărite (sunet, mixer,
+     >   egalizator) și contoarele de nivel se schimbă acum abia după ce
+     >   evenimentul s-a încheiat (`services/SafeTracker.qml`). De verificat
+     >   pe PC vineri: `coredumpctl` fără căderi noi în PipeWire.
 2. **Optimizare (marți–miercuri):**
    - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
    - cifrele din bară nu mai mișcă bara la fiecare secundă;

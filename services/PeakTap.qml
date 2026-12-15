@@ -11,9 +11,20 @@ Item {
     property var node: null
     readonly property real peak: monitor.peak
 
+    // The monitor follows `node` a moment later, after the PipeWire event
+    // that changed it has returned (see SafeTracker.qml).
+    property var bound: null
+    onNodeChanged: rebind.restart()
+    Component.onCompleted: rebind.restart()
+    Timer {
+        id: rebind
+        interval: 0
+        onTriggered: root.bound = root.node
+    }
+
     PwNodePeakMonitor {
         id: monitor
-        node: root.node
-        enabled: root.node !== null && ShellState.panelOpen
+        node: root.bound
+        enabled: root.bound !== null && ShellState.panelOpen
     }
 }
