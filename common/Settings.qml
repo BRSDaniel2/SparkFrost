@@ -8,7 +8,10 @@ import "../services/EqPresets.js" as Presets
 
 // Every user choice, saved to ~/.config/sparkfrost/settings.json.
 // Edits to the file on disk are picked up live, and changes made in the
-// settings window are written back right away.
+// settings window are written back a quarter of a second after the last
+// one: dragging a slider writes the file once, not dozens of times a
+// second. Writes are atomic (a new file put in place), so a crash never
+// leaves half a file.
 Singleton {
     id: root
 
@@ -52,7 +55,31 @@ Singleton {
     Timer {
         id: firstWrite
         interval: 400
-        onTriggered: file.writeAdapter()
+        onTriggered: root.writeNow()
+    }
+
+    // Our own write comes back as a change of the file. It is not read
+    // again: that would hand every setting to the whole shell once more.
+    property real lastWrite: 0
+    function writeNow() {
+        saveLater.stop();
+        root.lastWrite = Date.now();
+        file.writeAdapter();
+    }
+    // Before the shell restarts on purpose, so the last change is kept.
+    function flush() {
+        if (saveLater.running)
+            root.writeNow();
+    }
+    Timer {
+        id: saveLater
+        interval: 250
+        onTriggered: root.writeNow()
+    }
+    Component.onDestruction: {
+        try {
+            root.flush();
+        } catch (e) {}
     }
 
     FileView {
@@ -60,8 +87,11 @@ Singleton {
         path: root.path
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onFileChanged: {
+            if (Date.now() - root.lastWrite > 400)
+                reload();
+        }
+        onAdapterUpdated: saveLater.restart()
         onLoaded: root.migrate()
         onLoadFailed: error => {
             if (error === FileViewError.FileNotFound)

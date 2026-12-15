@@ -145,6 +145,7 @@ Singleton {
     function restart() {
         if (!root.canRestart)
             return;
+        Settings.flush();
         if (!ShellState.standalone)
             Quickshell.execDetached(["sh", "-c", "command -v ryoku >/dev/null && exec ryoku reload; exec ryoku-shell reload"]);
         else
