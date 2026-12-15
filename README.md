@@ -22,7 +22,7 @@ pentru fiecare în `services/wm/`.
 | Zonă | Ce face |
 | --- | --- |
 | **Bară, în trei stiluri** | **Linie** (o linie de rezonanță cu spațiile de lucru ca stele și ceasul ca emblemă între două semilune), **Bandă** (banda din Terminal, cu taburi și capsule) sau **Cioburi** (plăci de gheață unghiulare cu ramă luminoasă, fațete și sclipiri). Toate arată fereastra activă, ceasul, data și vremea, CPU, temperatura, RAM, GPU, traficul, redarea, volumul, rețeaua și notificările. Între grupuri, praful de stele urmează muzica în 8 moduri. |
-| **Butonul-stea și Terminalul** | O stea aurie cu o semilună care se rotește într-un inel punctat. La click se deschide Terminalul, ca meniul ESC din joc: portretul tău într-un arc, peste un banner ales de tine; tag de titlu în șase tonuri, panglică, ID, bio, rânduri cu date reale, scurtături și butoanele de pornire. |
+| **Butonul-stea și Terminalul** | O stea aurie cu o semilună care se rotește într-un inel punctat. La click se deschide Terminalul, ca meniul ESC din joc: portretul tău într-un arc, peste un banner ales de tine; tag de titlu făcut în atelierul de etichete (cinci forme, culorile tale, o iconiță și opt efecte pe straturi: gheață, lumină care trece, scântei, puls, degrade care curge, aurora, text în val, glitch), panglică, ID, bio, rânduri cu date reale, scurtături și butoanele de pornire. |
 | **Centru de control** | Ca meniurile din joc: cine și de cât timp, cardul de redare (copertă în ramă cu colțuri, unda-semnătură ca linie de progres, cu cap de redare), comutatoare (Wi-Fi, Bluetooth, Nu deranja, Lumină caldă, Mod joc, Microfon), sunetul (volumul general cu nivelul live, dispozitivul de ieșire, programele care cântă, fiecare cu volumul lui), luminozitate, notificări noi marcate cu rombul roșu. |
 | **Sunet** | Trei file. **Redare**: copertă mare, unda mare (click = salt, săgețile = ±5 s), amestecare, repetare, alegerea playerului. **Mixaj**: fiecare program cu volumul, un contor live al sunetului lui și dispozitivul pe care cântă (îl muți doar pe el sau îl lași pe „Implicit”); când în spatele sunetului e un player (un tab YouTube în browser, Spotify, mpv…), rândul arată ce cântă: miniatura clipului sau coperta albumului, titlul, canalul și site-ul, LIVE la transmisiuni, plus butoanele acelui player; ieșirile și microfoanele, cu cel implicit marcat. **Egalizator**: 10 benzi prin PipeWire și curba reală a sumei lor (ce auzi, de la sub-bas la aer); 8 presetări de muzică, 11 de jocuri (cea potrivită jocului din față e marcată) și „Personalizat”. Fiecare presetare sună la fel de tare, iar o schimbare trece fără clic, în ~0,15 s; o corecție pentru ieșire (Nova 7, boxe, ținută pe fiecare dispozitiv), bas la volum mic și protecția auzului (doza OMS pe săptămână, volum maxim blocabil cu PIN) ([docs/egalizator-jocuri.md](docs/egalizator-jocuri.md)). |
 | **Rețea** | Tip, interfață, IP, viteza legăturii, trafic, **test de viteză**, **server DNS**. |
@@ -31,6 +31,7 @@ pentru fiecare în `services/wm/`.
 | **Setări** | Așezate ca Ryoku QS Bar Settings: navigare cu kanji, bara live în previzualizare, secțiuni numerotate care se pliază. Pagini: Aspect, Bară (cu carduri de formă), Identitate (profilul din Terminal), Sunet, Limbă (**română, English, 日本語**), Animații, Vreme, Sistem. Totul se aplică imediat. |
 | **Fundal** | Opțional, un fundal animat desenat de SparkFrost (GIF sau WebP animat, pe fiecare ecran, pe loc în modul joc și cât o fereastră e pe tot ecranul) și o imagine sau un GIF pe sticla panourilor, sub conținut. |
 | **Mod joc** | Pornește singur cu un joc: oprește efectele, analiza sunetului și citirile dese, ține notificările urgente, iar bara poate dispărea ([docs/mod-joc.md](docs/mod-joc.md)). |
+| **Stabilitate** | Setări → Sistem → Stabilitate: dacă Quickshell e compilat pentru alt Qt sau nu mai pornește, dacă o actualizare a schimbat Qt sub shell-ul pornit (cu buton de repornire) și căderile din ultimele 14 zile. Se verifică la pornire și după fiecare actualizare de pachete, nu pe ceas. |
 
 Fiecare panou se deschide ca în joc: o stea-flare în punctul de unde coboară,
 bruma care crește din colțuri în 1,4 s, două lumini care aleargă pe contur și o
@@ -143,6 +144,17 @@ măsori pe calculatorul tău: [docs/mod-joc.md](docs/mod-joc.md).
   lanțuri de benzi: cel tăcut primește noile câștiguri și apoi cele două se
   încrucișează, ca o schimbare să nu facă clic.
 - **Wallpaper-ul** nu e desenat de SparkFrost.
+- **Când se actualizează Qt**, Quickshell trebuie recompilat pentru el.
+  SparkFrost te anunță; pe Arch și CachyOS, `tools/rebuild-quickshell.sh`
+  recompilează și instalează pachetul dintr-o comandă, cu versiunea din
+  depozit, așa că orice recompilare oficială de mai târziu îl înlocuiește.
+- **Un raport de stabilitate** pentru calculatorul tău: `tools/stability-check.sh`
+  adună versiunile, căderile de la o dată încoace, avertismentele din jurnal și
+  consumul de procesor și memorie, fără să schimbe nimic.
+- **Când nimeni nu se uită**, bara stă: după un minut fără tastatură și mouse
+  (fără muzică) sau cât o fereastră e pe tot ecranul, animațiile se opresc, iar
+  citirile se răresc. Cu muzică, bara desenează atâtea cadre câte sunt alese în
+  Setări → Animații (30 implicit), nu cât frecvența monitorului.
 
 ## Dezvoltare
 
