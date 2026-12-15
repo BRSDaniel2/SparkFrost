@@ -90,8 +90,17 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 
 > **Făcut pe 13 decembrie (bara):** grupul din dreapta se strânge acum pe
 > etape și nu mai intră peste ceas, în toate cele trei stiluri; titlul
-> ferestrei se oprește la aceeași distanță de ceas. Rămâne trecerea prin
-> panouri și setări.
+> ferestrei se oprește la aceeași distanță de ceas.
+>
+> **Făcut pe 15 decembrie (panouri și setări):** o sondă din harness caută
+> texte suprapuse și texte ajunse sub butoane, glisoare sau câmpuri. A
+> trecut prin 195 de ecrane: toate panourile (centrul de control, sunet cu
+> cele trei taburi, rețea, temperaturi, stocare, GPU, calendar, Terminal,
+> tava) și toate paginile de setări derulate de sus până jos, în română,
+> engleză și japoneză. Nicio suprapunere. A găsit în schimb erori în jurnal
+> la schimbarea limbii (cardurile stilurilor de bară) și la rândurile din
+> Terminal; sunt reparate. Rămâne de văzut pe PC cu nume lungi reale
+> (melodii, dispozitive, rețele).
 
 - **Bara (stilul Linie):** grupul din dreapta (procesor, temperatură, RAM,
   GPU, rețea, ce cântă, volum, tava, rețea, clopoțel) crește spre stânga fără
