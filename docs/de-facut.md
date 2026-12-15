@@ -3,6 +3,34 @@
 Lista cerută de tine, cu ce s-a văzut deja pe PC. Tot ce e aici se face și se
 verifică pe PC înainte să fie bifat.
 
+## Plan până vineri, 18 decembrie (lucrez singur pe GitHub)
+
+Cerut pe 15 decembrie:
+- cercetare, rafinare la elementele shell-ului și multă optimizare;
+- fără căderi „din nimic”;
+- optimizarea făcută din oficiu, fără să fie cerută de fiecare dată.
+
+1. **Stabilitate (marți).**
+   - Fiecare tip de cădere cunoscut, verificat în tot codul:
+     - animații pe firul de randare care ascund o fereastră;
+     - mutări de noduri PipeWire;
+     - bucle de legături.
+   - Jurnalul shell-ului curat: fără erori și avertismente repetate.
+2. **Optimizare (marți–miercuri):**
+   - mai puțină muncă pe fiecare cadru: steaua, spațiile de lucru, praful de stele, unda;
+   - cifrele din bară nu mai mișcă bara la fiecare secundă;
+   - nimic pornit pe ceas fără nevoie.
+3. **Rafinare (miercuri–joi):**
+   - atelierul pentru tag-ul cu gheață (punctul 4);
+   - poza egalizatorului (punctul 2);
+   - trecerea prin panouri după suprapuneri (punctul 1);
+   - profilul din Terminal (punctul 3).
+4. **Vineri:**
+   - instalare, căutare de căderi și măsurarea consumului pe PC, dacă e conectat;
+   - raportul final.
+
+Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
+
 ## 1. Simetrie și suprapuneri în shell
 
 > **Făcut pe 13 decembrie (bara):** grupul din dreapta se strânge acum pe
