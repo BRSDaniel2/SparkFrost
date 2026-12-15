@@ -321,13 +321,18 @@ Item {
 
     // ── A glint flaring across the star now and then: a white star and
     // two long thin rays.
+    // About every 5 s (at speed 100) on the ambient clock: a 0.11 s rise and
+    // a 0.65 s fade.
+    readonly property real glintU: root.alive && Settings.o.starGlint ? AmbientClock.flashAt(AmbientClock.t * root.speedK, 5.3, 0.76, 0.37) : -1
     Item {
         id: glint
+        readonly property real rise: 0.145
         anchors.centerIn: parent
         width: root.s
         height: root.s
-        opacity: 0
         rotation: -4
+        opacity: root.glintU < 0 ? 0 : (root.glintU < glint.rise ? 0.85 * AmbientClock.easeOut(root.glintU / glint.rise) : 0.85 * (1 - AmbientClock.easeOut((root.glintU - glint.rise) / (1 - glint.rise))))
+        scale: root.glintU < 0 ? 0.6 : 0.6 + 0.52 * AmbientClock.easeOut(root.glintU / glint.rise)
 
         Rectangle {
             anchors.centerIn: parent
@@ -376,37 +381,6 @@ Item {
             tails: false
             streaks: false
             core: 1
-        }
-    }
-    SequentialAnimation {
-        running: root.alive && Settings.o.starGlint
-        loops: Animation.Infinite
-
-        PauseAnimation {
-            duration: Math.round((3600 + Math.random() * 3400) / root.speedK)
-        }
-        ParallelAnimation {
-            OpacityAnimator {
-                target: glint
-                from: 0
-                to: 0.85
-                duration: 110
-                easing.type: Easing.OutCubic
-            }
-            ScaleAnimator {
-                target: glint
-                from: 0.6
-                to: 1.12
-                duration: 110
-                easing.type: Easing.OutCubic
-            }
-        }
-        OpacityAnimator {
-            target: glint
-            from: 0.85
-            to: 0
-            duration: 650
-            easing.type: Easing.OutCubic
         }
     }
 

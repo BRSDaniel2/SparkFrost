@@ -114,28 +114,15 @@ Item {
         stretchY: 1.6
         color: "white"
         glow: 1
-        opacity: 0.55
-
-        SequentialAnimation {
-            running: root.visible && root.glint && Theme.live
-            loops: Animation.Infinite
-
-            PauseAnimation {
-                duration: 4000 + Math.round(Math.random() * 4000)
-            }
-            OpacityAnimator {
-                target: spark
-                from: 0.55
-                to: 1
-                duration: 80
-            }
-            OpacityAnimator {
-                target: spark
-                from: 1
-                to: 0.55
-                duration: 500
-                easing.type: Easing.OutCubic
-            }
-        }
+        // About every 6 s on the ambient clock: an 80 ms flare and a 0.5 s
+        // fade, each shard at its own moment.
+        readonly property real u: root.sparkling ? AmbientClock.flashAt(AmbientClock.t, 6, 0.58, root.seed) : -1
+        opacity: spark.u < 0 ? 0.55 : (spark.u < 0.138 ? 0.55 + 0.45 * spark.u / 0.138 : 1 - 0.45 * AmbientClock.easeOut((spark.u - 0.138) / 0.862))
     }
+    readonly property bool sparkling: root.visible && root.glint && Theme.live
+    // Shards flare apart: a number from where the shard sits.
+    readonly property real seed: Math.abs(Math.sin((root.x + 1) * 0.071 + root.width * 0.013 + root.kind.length)) % 1
+    onSparklingChanged: AmbientClock.hold(root, root.sparkling)
+    Component.onCompleted: AmbientClock.hold(root, root.sparkling)
+    Component.onDestruction: AmbientClock.hold(root, false)
 }

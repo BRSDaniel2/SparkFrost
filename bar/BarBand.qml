@@ -36,17 +36,25 @@ Item {
         color: Theme.alpha(Theme.hairlineStrong, 0.45)
     }
 
-    // A beam of light crossing the band now and then.
+    // A beam of light crossing the band now and then (about every 13.5 s,
+    // 2.2 s across), on the ambient clock: an animator would draw the whole
+    // bar at the screen's full rate while it crosses.
     Item {
         id: beamBox
         width: parent.width
         height: bar.bandH
         clip: true
         visible: Settings.o.lightSweep && Theme.k > 0
+        readonly property bool moving: beamBox.visible && bar.visible && Theme.live
+        readonly property real u: beamBox.moving ? AmbientClock.flashAt(AmbientClock.t, 13.5, 2.2, 0.61) : -1
+        onMovingChanged: AmbientClock.hold(beamBox, beamBox.moving)
+        Component.onCompleted: AmbientClock.hold(beamBox, beamBox.moving)
+        Component.onDestruction: AmbientClock.hold(beamBox, false)
 
         Rectangle {
             id: beam
-            x: -120
+            x: beamBox.u < 0 ? -120 : -120 + (bar.width + 180) * (0.5 - 0.5 * Math.cos(Math.PI * beamBox.u))
+            visible: beamBox.u >= 0
             y: -40
             width: 46
             height: 130
@@ -67,21 +75,6 @@ Item {
                 }
             }
 
-            SequentialAnimation {
-                running: beamBox.visible && bar.visible && Theme.live
-                loops: Animation.Infinite
-
-                PauseAnimation {
-                    duration: 9000 + Math.round(Math.random() * 9000)
-                }
-                XAnimator {
-                    target: beam
-                    from: -120
-                    to: bar.width + 60
-                    duration: 2200
-                    easing.type: Easing.InOutSine
-                }
-            }
         }
     }
 

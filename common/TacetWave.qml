@@ -97,7 +97,7 @@ Item {
             if (!root.st)
                 return;
             const t = AmbientClock.t;
-            let dt = root.lastT < 0 ? 1 / AmbientClock.fps : t - root.lastT;
+            let dt = root.lastT < 0 ? 1 / AmbientClock.rate : t - root.lastT;
             if (dt < 0)
                 dt += 3600;
             root.lastT = t;

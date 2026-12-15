@@ -18,6 +18,29 @@ Singleton {
     // Seconds, wrapping every hour.
     property real t: 0
     readonly property int fps: Math.max(10, Math.min(60, Settings.o.ambientFps))
+    // Without music the motion is slow (stars breathing, dust drifting, a
+    // ring turning once in 9 s): two thirds of the frames look the same and
+    // save a third of the work. With music the bar dances at the full rate.
+    readonly property int quietFps: Math.max(15, Math.round(root.fps * 2 / 3))
+    readonly property int rate: ShellState.playing ? root.fps : root.quietFps
+
+    // A brief flash now and then, on this clock: in every `period` seconds
+    // one flash of `length` seconds, each at its own moment of the period
+    // (from the period's number and `seed`), so it never feels timed. Gives
+    // the flash's progress 0..1, or -1 between flashes. Animators would play
+    // it at the screen's full rate (240 frames a second on a 240 Hz screen);
+    // here it costs the clock's ticks only.
+    function flashAt(t, period, length, seed) {
+        const tt = t + seed * 97;
+        const k = Math.floor(tt / period);
+        const r = Math.abs(Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453) % 1;
+        const u = (tt - k * period - r * Math.max(0, period - length)) / length;
+        return u >= 0 && u < 1 ? u : -1;
+    }
+    function easeOut(x) {
+        const c = Math.max(0, Math.min(1, x));
+        return 1 - Math.pow(1 - c, 3);
+    }
 
     // Who wants the clock, by object. Asking twice counts once, so an item
     // that comes alive while it is being made (and says so twice) cannot
@@ -46,7 +69,7 @@ Singleton {
     readonly property bool resting: Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
 
     Timer {
-        interval: Math.round(1000 / root.fps)
+        interval: Math.round(1000 / root.rate)
         repeat: true
         running: root.users > 0 && Theme.live
         onTriggered: root.t = (root.t + interval / 1000) % 3600

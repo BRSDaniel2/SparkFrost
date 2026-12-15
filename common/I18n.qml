@@ -1068,9 +1068,9 @@ Singleton {
                 ja: "アンビエントのフレーム"
             },
             "ambientFpsDesc": {
-                ro: "Câte cadre pe secundă desenează bara: praful de stele, unda, steaua și spațiile de lucru, și cât de des ascultă muzica. Mai puține cruță procesorul",
-                en: "How many frames per second the bar draws: the stardust, the wave, the star and the workspaces, and how often it listens to the music. Fewer spare the CPU",
-                ja: "バーの毎秒フレーム数（星屑、波、星、ワークスペース）と音楽を聴く頻度。少ないほど軽い"
+                ro: "Câte cadre pe secundă desenează bara cu muzică: praful de stele, unda, steaua și spațiile de lucru, și cât de des ascultă muzica. Fără muzică, mișcarea lentă folosește două treimi din ele. Mai puține cruță procesorul",
+                en: "How many frames per second the bar draws with music: the stardust, the wave, the star and the workspaces, and how often it listens to the music. Without music the slow motion uses two thirds of them. Fewer spare the CPU",
+                ja: "音楽再生中のバーの毎秒フレーム数（星屑、波、星、ワークスペース）と音楽を聴く頻度。音楽がない時のゆっくりした動きはその3分の2。少ないほど軽い"
             },
             "profileName": {
                 ro: "Nume",

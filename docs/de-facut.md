@@ -79,6 +79,16 @@ Cerut pe 15 decembrie:
      > - Poziția melodiei nu se mai cere din secundă în secundă cât bara e
      >   acoperită; culoarea din wallpaper nu se mai caută în Ryoku sau cu
      >   o poză aleasă în Setări.
+     > - Sclipirea stelei, raza din stilul Bandă și sclipirile cioburilor erau
+     >   animații pe firul de randare: cât rulau, bara se desena la
+     >   frecvența monitorului (pe 240 Hz, 240 de cadre pe secundă, la
+     >   câteva secunde). Acum merg pe ceasul comun. Fără muzică, mișcarea
+     >   lentă folosește două treimi din cadre (20 din 30). În harness, fără
+     >   muzică: ~80 de cadre pe secundă dimineață, ~24 acum; cu muzică ~31,
+     >   în toate cele trei stiluri.
+     > - Setările se scriu o dată, la un sfert de secundă după ultima
+     >   schimbare (nu de zeci de ori pe secundă când tragi un glisor), iar
+     >   propria scriere nu mai e recitită de tot shell-ul.
 3. **Rafinare (miercuri–joi):**
    - atelierul pentru tag-ul cu gheață (punctul 4);
    - poza egalizatorului (punctul 2);
