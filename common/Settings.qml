@@ -23,6 +23,8 @@ Singleton {
     readonly property list<real> eqFrequencies: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
     function reset() {
+        // A change still waiting to be written would undo the reset.
+        saveLater.stop();
         file.setText("{}");
         file.reload();
     }

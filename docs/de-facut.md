@@ -36,7 +36,8 @@ Cerut pe 15 decembrie:
      >   înapoi la numerotarea depozitului la următoarea rulare.
      > - O eroare din jurnal la închiderea alegerii de dispozitiv (panoul
      >   de sunet) e reparată.
-     > - Cauza probabilă a căderilor PipeWire din 13 decembrie: Quickshell
+     > - O ipoteză pentru căderile PipeWire din 13 decembrie, din citirea
+     >   codului, neconfirmată: Quickshell
      >   0.3.2 dezleagă un nod în clipa în care iese din ultima listă
      >   urmărită. Dacă o legătură QML îl scoate chiar în timpul unui
      >   eveniment al acelui nod (proprietăți schimbate, un nod nou sau
@@ -83,9 +84,15 @@ Cerut pe 15 decembrie:
      >   animații pe firul de randare: cât rulau, bara se desena la
      >   frecvența monitorului (pe 240 Hz, 240 de cadre pe secundă, la
      >   câteva secunde). Acum merg pe ceasul comun. Fără muzică, mișcarea
-     >   lentă folosește două treimi din cadre (20 din 30). În harness, fără
-     >   muzică: ~80 de cadre pe secundă dimineață, ~24 acum; cu muzică ~31,
-     >   în toate cele trei stiluri.
+     >   lentă folosește două treimi din cadre (20 din 30).
+     > - **Corectat pe 22 decembrie.** Cifrele „cu muzică” de mai sus erau
+     >   măsurate cu un spectru înghețat; cu muzică reală bara desena încă
+     >   ~85 de cadre pe secundă. De vină era pulsul prafului de stele la
+     >   fiecare bătaie, chiar și când praful era ascuns. Acum merge pe
+     >   ceasul comun. Măsurat din nou în harness, fără fereastră care cere
+     >   atenție:
+     >   fără muzică 42 → 21 de cadre, cu muzică ~81 → 30 (praf de stele
+     >   sau fără efect, în toate cele trei stiluri); modul „undă” ~50–58.
      > - Setările se scriu o dată, la un sfert de secundă după ultima
      >   schimbare (nu de zeci de ori pe secundă când tragi un glisor), iar
      >   propria scriere nu mai e recitită de tot shell-ul.

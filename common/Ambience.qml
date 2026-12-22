@@ -41,6 +41,8 @@ ShaderEffect {
 
     property real slowEnergy: 0
     property real lastBeat: 0
+    // The clock's time of the beat that is fading; -1 for none.
+    property real beatAt: -1
 
     fragmentShader: Qt.resolvedUrl("../shaders/ambience.frag.qsb")
 
@@ -63,7 +65,13 @@ ShaderEffect {
         if (n > 0 && root.energy > 0.12 && root.energy > root.slowEnergy * 1.3 && now - root.lastBeat > 220) {
             root.lastBeat = now;
             root.beats = (root.beats + 1) % 997;
-            beat.restart();
+            // On the clock the ticks below fade it; an animator restarted on
+            // every beat would draw the bar at the screen's full rate for as
+            // long as music plays.
+            if (root.ticking)
+                root.beatAt = AmbientClock.t;
+            else
+                beat.restart();
         }
 
         const b = new Array(16);
@@ -79,13 +87,24 @@ ShaderEffect {
 
     // Below 60 fps the sound is taken on the clock's tick, so a faster feed
     // (Ryoku's analysis, or cava) does not make the bar draw more frames.
-    onLevelsChanged: if (!root.ticking)
+    // Hidden, it takes none: its pulse would still run, and one animator
+    // anywhere keeps the whole bar drawing at the screen's full rate.
+    onLevelsChanged: if (root.alive && !root.ticking)
         root.feed()
     Connections {
         target: AmbientClock
         enabled: root.ticking
         function onTChanged() {
             root.feed();
+            if (root.beatAt < 0)
+                return;
+            let dt = AmbientClock.t - root.beatAt;
+            if (dt < 0)
+                dt += 3600;
+            const u = Theme.k > 0 ? dt / (0.76 * Theme.k) : 1;
+            root.pulse = 1 - AmbientClock.easeOut(u);
+            if (u >= 1)
+                root.beatAt = -1;
         }
     }
 

@@ -39,8 +39,7 @@ Singleton {
     property bool known: false
     property string packageLog: ""
     property bool toldStale: false
-    // Quickshell's crash reports of the last 14 days, newest last (at most
-    // five): { time (ms), signal, where (the first named frame) }.
+    // Quickshell's crash reports of the last 14 days, newest last: { time (ms), signal, where (the first named frame) }.
     property var crashes: []
     readonly property var lastCrash: root.crashes.length > 0 ? root.crashes[root.crashes.length - 1] : null
 
@@ -63,7 +62,7 @@ Singleton {
         "d=\"${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/crashes\"", "if [ -d \"$d\" ]; then", "    find \"$d\" -name report.txt -mtime -14 2>/dev/null | while IFS= read -r f; do",
         "        t=$(stat -c %Y \"$f\" 2>/dev/null) || continue", "        s=$(sed -n 's/^Signal: \\(.*\\) ([0-9]*)$/\\1/p' \"$f\" | head -n 1)",
         "        w=$(sed -n '/===== Stacktrace =====/,/===== Log Tail =====/p' \"$f\" | grep -o ' in [A-Za-z_][A-Za-z0-9_:~]*' | sed 's/^ in //' | grep -v -E '^(qs::crash|cpptrace|raise|abort|__|_start|std::|QMessageLogger|qt_message|gsignal|killpg)' | head -n 1)",
-        "        printf 'crash %s %s|%s\\n' \"$t\" \"$s\" \"$w\"", "    done | sort -k2 -n | tail -n 5", "fi", "exit 0"].join("\n")
+        "        printf 'crash %s %s|%s\\n' \"$t\" \"$s\" \"$w\"", "    done | sort -k2 -n", "fi", "exit 0"].join("\n")
 
     function check() {
         if (root.checking)
