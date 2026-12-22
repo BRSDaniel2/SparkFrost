@@ -51,3 +51,9 @@ singleton StarTones 1.0 StarTones.qml
 singleton Lively 1.0 Lively.qml
 Figure 1.0 Figure.qml
 singleton Tags 1.0 Tags.qml
+Pulse 1.0 Pulse.qml
+Scene 1.0 Scene.qml
+Sigil 1.0 Sigil.qml
+Blade 1.0 Blade.qml
+Divider 1.0 Divider.qml
+Dial 1.0 Dial.qml

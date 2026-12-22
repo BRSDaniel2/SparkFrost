@@ -18,36 +18,49 @@ Column {
         title: I18n.t("thermals")
     }
 
-    MeterRow {
-        width: parent.width
-        label: I18n.t("cpuLoad")
-        value: Math.round(Sys.cpu * 100) + "%"
-        ratio: Sys.cpu
+    Reveal {
+        width: root.width
+        order: 1
+
+        MeterRow {
+            width: parent.width
+            label: I18n.t("cpuLoad")
+            value: Math.round(Sys.cpu * 100) + "%"
+            ratio: Sys.cpu
+        }
     }
 
-    Rectangle {
+    Divider {
         width: parent.width
-        height: 1
-        color: Theme.hairline
     }
 
-    MeterRow {
+    Reveal {
         visible: Thermals.cpu > 0
-        width: parent.width
-        label: I18n.t("cpu") + (Thermals.cpuLabel !== "" ? " · " + Thermals.cpuLabel : "")
-        value: Math.round(Thermals.cpu) + " °C"
-        note: I18n.t("limit") + " " + Math.round(Thermals.cpuLimit) + " °C"
-        ratio: Thermals.cpu / Thermals.cpuLimit
-        level: Theme.severity(Thermals.cpu, Thermals.cpuLimit)
+        width: root.width
+        order: 2
+
+        MeterRow {
+            width: parent.width
+            label: I18n.t("cpu") + (Thermals.cpuLabel !== "" ? " · " + Thermals.cpuLabel : "")
+            value: Math.round(Thermals.cpu) + " °C"
+            note: I18n.t("limit") + " " + Math.round(Thermals.cpuLimit) + " °C"
+            ratio: Thermals.cpu / Thermals.cpuLimit
+            level: Theme.severity(Thermals.cpu, Thermals.cpuLimit)
+        }
     }
-    MeterRow {
+    Reveal {
         visible: Gpu.available
-        width: parent.width
-        label: I18n.t("gpu") + (Gpu.name !== "" ? " · " + Gpu.name : "")
-        value: Math.round(Gpu.temp) + " °C"
-        note: I18n.t("limit") + " " + Math.round(Gpu.tempLimit) + " °C"
-        ratio: Gpu.temp / Gpu.tempLimit
-        level: Theme.severity(Gpu.temp, Gpu.tempLimit)
+        width: root.width
+        order: 3
+
+        MeterRow {
+            width: parent.width
+            label: I18n.t("gpu") + (Gpu.name !== "" ? " · " + Gpu.name : "")
+            value: Math.round(Gpu.temp) + " °C"
+            note: I18n.t("limit") + " " + Math.round(Gpu.tempLimit) + " °C"
+            ratio: Gpu.temp / Gpu.tempLimit
+            level: Theme.severity(Gpu.temp, Gpu.tempLimit)
+        }
     }
     Repeater {
         model: Thermals.drives
@@ -63,51 +76,59 @@ Column {
         }
     }
 
-    Txt {
+    Reveal {
         visible: !Thermals.available
-        width: parent.width
-        wrapMode: Text.Wrap
-        text: I18n.t("noSensors")
-        color: Theme.text3
-        font.pixelSize: Theme.fsMeta
-    }
-
-    Rectangle {
-        width: parent.width
-        height: 1
-        color: Theme.hairline
-    }
-
-    Item {
-        width: parent.width
-        height: 32
+        width: root.width
+        order: 4
 
         Txt {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            text: I18n.t("barSensor")
-            color: Theme.text2
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: I18n.t("noSensors")
+            color: Theme.text3
+            font.pixelSize: Theme.fsMeta
         }
-        Seg {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            label: I18n.t("barSensor")
-            options: [
-                {
-                    label: I18n.t("cpu"),
-                    value: "cpu"
-                },
-                {
-                    label: I18n.t("gpu"),
-                    value: "gpu"
-                },
-                {
-                    label: "NVMe",
-                    value: "nvme"
-                }
-            ]
-            current: Settings.o.tempSensor
-            onPicked: v => Settings.o.tempSensor = v
+    }
+
+    Divider {
+        width: parent.width
+    }
+
+    Reveal {
+        width: root.width
+        order: 5
+
+        Item {
+            width: parent.width
+            height: 32
+
+            Txt {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.t("barSensor")
+                color: Theme.text2
+            }
+            Seg {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                label: I18n.t("barSensor")
+                options: [
+                    {
+                        label: I18n.t("cpu"),
+                        value: "cpu"
+                    },
+                    {
+                        label: I18n.t("gpu"),
+                        value: "gpu"
+                    },
+                    {
+                        label: "NVMe",
+                        value: "nvme"
+                    }
+                ]
+                current: Settings.o.tempSensor
+                onPicked: v => Settings.o.tempSensor = v
+            }
         }
     }
 }

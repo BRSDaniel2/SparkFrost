@@ -60,6 +60,15 @@ Crystal {
 
     cut: 12
     tint: Theme.panel
+    // Each panel has its own sky.
+    scene: true
+    sceneSeed: {
+        const i = Object.keys(root.codes).indexOf(root.current);
+        return ((i + 1) * 0.381966) % 1;
+    }
+    sceneMirrored: root.current === "terminal" || root.current === "network" || root.current === "gpu"
+    sceneRunning: root.shown
+    sceneAim: over.hovered ? Qt.point(over.point.position.x / root.width * 2 - 1, over.point.position.y / root.height * 2 - 1) : Qt.point(0, 0)
     art: Settings.o.panelArt !== "" ? "file://" + encodeURI(Settings.o.panelArt) : ""
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
@@ -124,6 +133,10 @@ Crystal {
         id: runnerStart
         interval: Math.round(140 * Theme.k)
         onTriggered: runnerAnim.restart()
+    }
+
+    HoverHandler {
+        id: over
     }
 
     Item {

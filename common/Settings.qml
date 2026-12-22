@@ -260,6 +260,13 @@ Singleton {
             // Panel plates (Settings → Animations): the effects that play
             // when a panel opens, how fast, and the beam that passes now
             // and then.
+            // The living scene behind panels (Scene.qml), 0 to 150 %.
+            property bool scenes: true
+            // The bar's figures in small ring gauges.
+            property bool statDials: true
+            property real sceneStars: 100
+            property real sceneOrbits: 100
+            property real sceneHaze: 100
             property bool plateFlare: true
             property bool plateGrow: true
             property bool plateRunners: true

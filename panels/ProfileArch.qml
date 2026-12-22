@@ -99,18 +99,26 @@ Item {
                 }
             }
         }
-        Ambience {
+        Scene {
             visible: root.bannerUrl === ""
             anchors.fill: parent
-            mode: "stardust"
-            seed: 41
+            cut: 0
+            seed: 0.41
+            running: root.play
         }
         // A beam of light down the middle of the sky.
         Rectangle {
             visible: root.bannerUrl === ""
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 26
+            anchors.horizontalCenterOffset: 10 * Math.sin(ray.t * 0.35)
+            width: 30 + 6 * Math.sin(ray.t * 0.9)
             height: parent.height
+            opacity: 0.8 + 0.2 * Math.sin(ray.t * 1.3)
+            Pulse {
+                id: ray
+                anchors.fill: parent
+                want: root.play
+            }
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop {
@@ -205,21 +213,11 @@ Item {
                 play: root.play && root.visible
             }
         }
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: -3
-            radius: width / 2
-            color: "transparent"
-            border.width: 2
-            border.color: Theme.warmGold
-        }
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: -8
-            radius: width / 2
-            color: "transparent"
-            border.width: 1
-            border.color: Theme.alpha(Theme.gold, 0.35)
+        Sigil {
+            anchors.centerIn: parent
+            bare: true
+            radius: 49
+            lit: true
         }
     }
 }

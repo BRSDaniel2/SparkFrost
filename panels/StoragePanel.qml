@@ -20,27 +20,32 @@ Column {
     }
 
     // ── Memory
-    Column {
-        width: parent.width
-        spacing: Theme.s2
+    Reveal {
+        width: root.width
+        order: 1
 
-        MeterRow {
+        Column {
             width: parent.width
-            label: I18n.t("memory")
-            value: Math.round(Sys.memRatio * 100) + "%"
-            ratio: Sys.memRatio
-        }
-        Figures {
-            width: parent.width
-            used: Sys.memUsed
-            free: Sys.memTotal - Sys.memUsed
-            total: Sys.memTotal
-        }
-        Txt {
-            visible: Sys.swapTotal > 0
-            text: I18n.t("swap") + "  " + Sys.formatBytes(Sys.swapUsed, true) + " / " + Sys.formatBytes(Sys.swapTotal, true)
-            mono: true
-            color: Theme.text3
+            spacing: Theme.s2
+
+            MeterRow {
+                width: parent.width
+                label: I18n.t("memory")
+                value: Math.round(Sys.memRatio * 100) + "%"
+                ratio: Sys.memRatio
+            }
+            Figures {
+                width: parent.width
+                used: Sys.memUsed
+                free: Sys.memTotal - Sys.memUsed
+                total: Sys.memTotal
+            }
+            Txt {
+                visible: Sys.swapTotal > 0
+                text: I18n.t("swap") + "  " + Sys.formatBytes(Sys.swapUsed, true) + " / " + Sys.formatBytes(Sys.swapTotal, true)
+                mono: true
+                color: Theme.text3
+            }
         }
     }
 
@@ -53,10 +58,8 @@ Column {
             width: root.width
             spacing: Theme.s2
 
-            Rectangle {
+            Divider {
                 width: parent.width
-                height: 1
-                color: Theme.hairline
             }
 
             Item {

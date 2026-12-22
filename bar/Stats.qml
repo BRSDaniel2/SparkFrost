@@ -83,6 +83,7 @@ Row {
         key: "cpu"
         panel: "thermals"
         icon: "cpu"
+        ratio: Sys.cpu
         value: Math.round(Sys.cpu * 100) + "%"
         label: I18n.t("cpu") + " " + value
     }
@@ -94,6 +95,7 @@ Row {
         icon: root.tempLevel === 2 ? "flame" : (root.tempLevel === 1 ? "warning" : "thermometer")
         iconColor: root.tempLevel > 0 ? Theme.severityColor(root.tempLevel) : Theme.gold
         valueColor: root.tempLevel > 0 ? Theme.severityColor(root.tempLevel) : Theme.text1
+        ratio: Thermals.barLimit > 0 ? Thermals.barValue / Thermals.barLimit : 0
         value: Math.round(Thermals.barValue) + "°"
         label: I18n.t("temperature") + " " + value
     }
@@ -103,6 +105,7 @@ Row {
         key: "ram"
         panel: "storage"
         icon: "memory"
+        ratio: Sys.memRatio
         value: Math.round(Sys.memRatio * 100) + "%"
         label: I18n.t("memory") + " " + value
     }
@@ -122,6 +125,7 @@ Row {
         key: "gpu"
         panel: "gpu"
         icon: "gpu"
+        ratio: Gpu.util
         value: Math.round(Gpu.util * 100) + "%"
         label: I18n.t("gpu") + " " + value
     }
@@ -148,6 +152,8 @@ Row {
         property string icon2: ""
         property string value2: ""
         property color iconColor: Theme.gold
+        // 0..1 draws the icon in a small ring gauge; below 0, bare.
+        property real ratio: -1
         property color valueColor: Theme.text1
         property string label: ""
         property bool rich: false
@@ -208,9 +214,18 @@ Row {
             onClicked: x => entry.toggle(x)
 
             Icon {
+                visible: !dial.visible
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon
                 size: 15
+                color: entry.iconColor
+            }
+            Dial {
+                id: dial
+                visible: entry.ratio >= 0 && Settings.o.statDials
+                anchors.verticalCenter: parent.verticalCenter
+                icon: entry.icon
+                ratio: entry.ratio
                 color: entry.iconColor
             }
             Figure {

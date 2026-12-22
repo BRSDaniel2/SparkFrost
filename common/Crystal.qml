@@ -27,12 +27,23 @@ Item {
     property url art: ""
     property real artOpacity: 0.3
     property bool artPlay: false
+    // The living scene under the glass (Settings → Animations): on, with
+    // this plate's own sky. The glass over it thins so the scene shows.
+    property bool scene: false
+    property real sceneSeed: 0.3
+    property bool sceneMirrored: false
+    property bool constellation: true
+    property alias sceneAim: sky.aim
+    property alias sceneRunning: sky.running
+    readonly property bool staged: root.scene && Settings.o.scenes
 
     // Settings → Animations → Panel plates: each opening effect on or off,
     // the opening's own speed on top of the global one.
     readonly property real openK: Theme.k * 100 / Math.max(25, Settings.o.plateOpenSpeed)
 
     function bloom() {
+        if (root.staged)
+            sky.open();
         if (Theme.k <= 0) {
             plate.growth = 1;
             return;
@@ -48,6 +59,17 @@ Item {
             plate.beam = -1;
     }
 
+    Scene {
+        id: sky
+        anchors.fill: parent
+        visible: root.staged
+        cut: root.cut
+        seed: root.sceneSeed
+        mirrored: root.sceneMirrored
+        constellation: root.constellation
+        opacity: Math.min(0.97, root.tint.a + 0.03)
+    }
+
     ShaderEffect {
         id: plate
 
@@ -61,8 +83,8 @@ Item {
         property real growth: 1
         property real runner: -1
         readonly property real anchor: root.anchor
-        readonly property color tint: root.tint
-        readonly property color tintTop: root.tintTop
+        readonly property color tint: root.staged ? Qt.rgba(root.tint.r, root.tint.g, root.tint.b, 0.10) : root.tint
+        readonly property color tintTop: root.staged ? Qt.rgba(root.tintTop.r, root.tintTop.g, root.tintTop.b, 0.14) : root.tintTop
         readonly property color hair: Theme.hairlineStrong
         readonly property color rim: Qt.rgba(Theme.rim.r, Theme.rim.g, Theme.rim.b, Math.min(1, Theme.rim.a * Settings.o.plateRim / 100))
         readonly property real beamStrength: Settings.o.sweepStrength / 100

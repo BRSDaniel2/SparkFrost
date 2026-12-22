@@ -16,6 +16,9 @@ Crystal {
 
     implicitHeight: col.implicitHeight + 2 * Theme.s4
     cut: 10
+    scene: true
+    constellation: false
+    sceneSeed: 0.71
     tint: Theme.panel
     tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
     opacity: 0
@@ -144,6 +147,7 @@ Crystal {
                 model: (root.notification?.actions ?? []).slice(0, 3)
 
                 delegate: Btn {
+                    ends: false
                     required property var modelData
                     required property int index
                     text: modelData.text

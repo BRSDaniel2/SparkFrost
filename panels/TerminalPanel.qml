@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import "../common"
 import "../services"
@@ -69,109 +70,114 @@ Column {
     }
 
     // ── Profile
-    Item {
+    Reveal {
         width: root.width
-        height: Math.max(arch.height + 30 + ribbon.height + 12, info.implicitHeight)
+        order: 1
 
-        ProfileArch {
-            id: arch
-            x: 12
-            y: 12
-            play: ShellState.panelOpen
-        }
-        Ribbon {
-            id: ribbon
-            anchors.horizontalCenter: arch.horizontalCenter
-            y: arch.y + arch.height + 30
-            text: Profile.ribbon
-        }
+        Item {
+            width: root.width
+            height: Math.max(arch.height + 30 + ribbon.height + 12, info.implicitHeight)
 
-        Column {
-            id: info
-            x: arch.x + arch.width + 30
-            y: 14
-            width: root.width - x
-            spacing: 10
-
-            TitleTag {
-                text: Profile.titleTag
-                design: Tags.current
+            ProfileArch {
+                id: arch
+                x: 12
+                y: 12
+                play: ShellState.panelOpen
             }
-            Txt {
-                width: parent.width
-                text: Profile.name
-                font.pixelSize: 24
-                weight: Font.DemiBold
+            Ribbon {
+                id: ribbon
+                anchors.horizontalCenter: arch.horizontalCenter
+                y: arch.y + arch.height + 30
+                text: Profile.ribbon
             }
-            Row {
-                spacing: 8
 
-                Txt {
-                    text: I18n.t("idLabel")
-                    font.pixelSize: 12
-                    color: Theme.gold
-                }
-                Txt {
-                    text: Profile.id
-                    mono: true
-                    font.pixelSize: 12
-                    color: Theme.text1
-                }
-            }
-            Rectangle {
-                width: parent.width
-                height: Math.max(48, bio.implicitHeight + 24)
-                radius: 14
-                color: Theme.alpha(Theme.raised, 0.9)
-                border.width: 1
-                border.color: Theme.hairline
-
-                Txt {
-                    id: bio
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    wrapMode: Text.WordWrap
-                    text: Profile.bio !== "" ? Profile.bio : I18n.t("noBio")
-                    font.pixelSize: 13
-                    color: Profile.bio !== "" ? Theme.text1 : Theme.text3
-                }
-            }
             Column {
-                id: rowsCol
-                width: parent.width
-                spacing: 2
+                id: info
+                x: arch.x + arch.width + 30
+                y: 14
+                width: root.width - x
+                spacing: 10
 
-                Repeater {
-                    model: Profile.rows
+                TitleTag {
+                    text: Profile.titleTag
+                    design: Tags.current
+                }
+                Txt {
+                    width: parent.width
+                    text: Profile.name
+                    font.pixelSize: 24
+                    weight: Font.DemiBold
+                }
+                Row {
+                    spacing: 8
 
-                    // By id: a rebuilt row can be without a parent a moment.
-                    delegate: Item {
-                        id: row
-                        required property var modelData
-                        width: rowsCol.width
-                        height: 26
+                    Txt {
+                        text: I18n.t("idLabel")
+                        font.pixelSize: 12
+                        color: Theme.gold
+                    }
+                    Txt {
+                        text: Profile.id
+                        mono: true
+                        font.pixelSize: 12
+                        color: Theme.text1
+                    }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: Math.max(48, bio.implicitHeight + 24)
+                    radius: 14
+                    color: Theme.alpha(Theme.raised, 0.9)
+                    border.width: 1
+                    border.color: Theme.hairline
 
-                        Txt {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.label
-                            font.pixelSize: 13
-                            color: Theme.gold
-                        }
-                        Txt {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(implicitWidth, parent.width * 0.62)
-                            horizontalAlignment: Text.AlignRight
-                            text: row.modelData.value
-                            font.pixelSize: 13
-                            weight: Font.Medium
-                            color: Theme.text1
-                        }
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            width: parent.width
-                            height: 1
-                            color: Theme.alpha(Theme.hairline, 0.7)
+                    Txt {
+                        id: bio
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        wrapMode: Text.WordWrap
+                        text: Profile.bio !== "" ? Profile.bio : I18n.t("noBio")
+                        font.pixelSize: 13
+                        color: Profile.bio !== "" ? Theme.text1 : Theme.text3
+                    }
+                }
+                Column {
+                    id: rowsCol
+                    width: parent.width
+                    spacing: 2
+
+                    Repeater {
+                        model: Profile.rows
+
+                        // By id: a rebuilt row can be without a parent a moment.
+                        delegate: Item {
+                            id: row
+                            required property var modelData
+                            width: rowsCol.width
+                            height: 26
+
+                            Txt {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: row.modelData.label
+                                font.pixelSize: 13
+                                color: Theme.gold
+                            }
+                            Txt {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, parent.width * 0.62)
+                                horizontalAlignment: Text.AlignRight
+                                text: row.modelData.value
+                                font.pixelSize: 13
+                                weight: Font.Medium
+                                color: Theme.text1
+                            }
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: 1
+                                color: Theme.alpha(Theme.hairline, 0.7)
+                            }
                         }
                     }
                 }
@@ -184,68 +190,180 @@ Column {
         width: root.width
         text: I18n.t("shortcuts")
     }
-    Grid {
-        id: grid
-        columns: 4
-        spacing: 8
+    // The shortcuts are the stars of a constellation: metal nodes strung on
+    // orbits that sway, with a light that travels from one to the next.
+    Reveal {
+        width: root.width
+        order: 2
 
-        Repeater {
-            model: Settings.o.shortcuts
+        Item {
+            id: sky
+            readonly property int columns: 4
+            readonly property real cellW: width / columns
+            readonly property real cellH: 92
+            readonly property int count: (Settings.o.shortcuts ?? []).length
+            readonly property int rows: Math.ceil(sky.count / sky.columns)
+            width: root.width
+            height: sky.rows * sky.cellH + 8
 
-            delegate: Item {
-                id: cell
-                required property var modelData
-                width: (root.width - 3 * grid.spacing) / 4
-                height: 68
+            // The thread's height over a row at x, px from the row's middle.
+            function sway(x, row) {
+                return 9 * Math.sin(x / sky.width * Math.PI * 1.5 + row * 2.2 + 0.5);
+            }
+            function at(row, x) {
+                return 34 + row * sky.cellH + sky.sway(x, row);
+            }
 
-                Rectangle {
+            Repeater {
+                model: sky.rows
+                Item {
+                    id: thread
+                    required property int index
                     anchors.fill: parent
-                    color: Theme.alpha(Theme.lift, 0.6)
-                    border.width: 1
-                    border.color: Theme.hoverEdge
-                    opacity: mouse.containsMouse ? 1 : 0
 
-                    Behavior on opacity {
-                        OpacityAnimator {
-                            duration: Theme.t200
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            strokeColor: Theme.alpha(Theme.text2, 0.55)
+                            strokeWidth: 1
+                            fillColor: "transparent"
+                            PathPolyline {
+                                path: thread.strand(0, 0)
+                            }
+                        }
+                        ShapePath {
+                            strokeColor: Theme.alpha(Theme.text2, 0.20)
+                            strokeWidth: 1
+                            fillColor: "transparent"
+                            PathPolyline {
+                                path: thread.strand(7, 1.1)
+                            }
+                        }
+                        ShapePath {
+                            strokeColor: Theme.alpha(Theme.text2, 0.20)
+                            strokeWidth: 1
+                            fillColor: "transparent"
+                            PathPolyline {
+                                path: thread.strand(-7, 2.3)
+                            }
+                        }
+                        ShapePath {
+                            strokeColor: Theme.alpha(Theme.gold, 0.18)
+                            strokeWidth: 1
+                            fillColor: "transparent"
+                            PathPolyline {
+                                path: thread.strand(13, 0.4)
+                            }
                         }
                     }
+                    // A strand beside the main one, crossing it at the nodes.
+                    function strand(off, phase) {
+                        const out = [];
+                        for (let i = 0; i <= 48; i++) {
+                            const x = sky.width * i / 48;
+                            out.push(Qt.point(x, sky.at(thread.index, x) + off * Math.cos(x / sky.cellW * Math.PI + phase * 0.35)));
+                        }
+                        return out;
+                    }
+                    Star {
+                        readonly property real u: (skyPulse.t * 0.09 + thread.index * 0.5) % 1
+                        readonly property real px: sky.width * u
+                        x: px - width / 2
+                        y: sky.at(thread.index, px) - height / 2
+                        size: 13
+                        color: Theme.select
+                        glow: 1
+                        opacity: Math.sin(u * Math.PI)
+                    }
                 }
-                Sheen {
-                    id: cellSheen
-                }
-                Icon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 12
-                    name: cell.modelData.icon ?? "star"
-                    size: 24
-                    stroke: 1.4
-                    color: mouse.containsMouse ? Theme.select : Theme.text1
-                }
-                Txt {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 42
-                    width: Math.min(implicitWidth, parent.width - 8)
-                    horizontalAlignment: Text.AlignHCenter
-                    text: root.labelFor(cell.modelData)
-                    font.pixelSize: 12
-                    weight: Font.Medium
-                    color: mouse.containsMouse ? Theme.select : Theme.text1
-                }
-                Ripple {
-                    id: cellRipple
-                    size: 76
-                    color: Theme.khaki
-                }
-                MouseArea {
-                    id: mouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onEntered: cellSheen.play()
-                    onClicked: m => {
-                        cellRipple.burst(m.x, m.y);
-                        root.run(String(cell.modelData.run ?? ""));
+            }
+            Pulse {
+                id: skyPulse
+                anchors.fill: parent
+            }
+
+            Repeater {
+                model: Settings.o.shortcuts
+
+                delegate: Item {
+                    id: cell
+                    required property var modelData
+                    required property int index
+                    readonly property int row: Math.floor(cell.index / sky.columns)
+                    x: (cell.index % sky.columns) * sky.cellW
+                    y: cell.row * sky.cellH + sky.sway(cell.x + sky.cellW / 2, cell.row)
+                    width: sky.cellW
+                    height: sky.cellH - 6
+                    scale: mouse.pressed ? 0.95 : 1
+                    Behavior on scale {
+                        ScaleAnimator {
+                            duration: Theme.t100
+                        }
+                    }
+
+                    // The stars come out one after another.
+                    opacity: Theme.k > 0 ? 0 : 1
+                    Component.onCompleted: if (Theme.k > 0)
+                        rise.start()
+                    SequentialAnimation {
+                        id: rise
+                        PauseAnimation {
+                            duration: Math.round((260 + cell.index * 70) * Theme.k)
+                        }
+                        ParallelAnimation {
+                            NumberAnimation {
+                                target: cell
+                                property: "opacity"
+                                to: 1
+                                duration: Theme.t300
+                            }
+                            NumberAnimation {
+                                target: node
+                                property: "scale"
+                                from: 0.3
+                                to: 1
+                                duration: Math.max(1, Theme.t500)
+                                easing.type: Easing.OutBack
+                            }
+                        }
+                    }
+
+                    Sigil {
+                        id: node
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 34 - radius
+                        radius: 19
+                        star: true
+                        icon: cell.modelData.icon ?? "star"
+                        iconSize: 19
+                        hot: mouse.containsMouse
+                    }
+                    Txt {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 64
+                        width: Math.min(implicitWidth, parent.width - 8)
+                        horizontalAlignment: Text.AlignHCenter
+                        text: root.labelFor(cell.modelData)
+                        font.pixelSize: 12
+                        weight: Font.Medium
+                        color: mouse.containsMouse ? Theme.select : Theme.text1
+                    }
+                    Ripple {
+                        id: cellRipple
+                        size: 76
+                        color: Theme.khaki
+                    }
+                    MouseArea {
+                        id: mouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: m => {
+                            cellRipple.burst(m.x, m.y);
+                            root.run(String(cell.modelData.run ?? ""));
+                        }
                     }
                 }
             }
@@ -257,40 +375,44 @@ Column {
         width: root.width
         color: Theme.alpha(Theme.text1, 0.22)
     }
-    Row {
-        spacing: 8
+    Reveal {
+        width: root.width
+        order: 3
 
-        Repeater {
-            model: [
-                {
-                    key: "shutdown",
-                    icon: "power",
-                    cmd: ["systemctl", "poweroff"]
-                },
-                {
-                    key: "reboot",
-                    icon: "reboot",
-                    cmd: ["systemctl", "reboot"]
-                },
-                {
-                    key: "logout",
-                    icon: "logout",
-                    cmd: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]
-                }
-            ]
+        Row {
+            spacing: 8
 
-            delegate: QuickToggle {
-                required property var modelData
-                width: (root.width - 16) / 3
-                implicitHeight: 58
-                icon: modelData.icon
-                text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
-                on: root.armed === modelData.key
-                onClicked: {
-                    if (root.armed === modelData.key)
-                        Quickshell.execDetached(modelData.cmd);
-                    else
-                        root.armed = modelData.key;
+            Repeater {
+                model: [
+                    {
+                        key: "shutdown",
+                        icon: "power",
+                        cmd: ["systemctl", "poweroff"]
+                    },
+                    {
+                        key: "reboot",
+                        icon: "reboot",
+                        cmd: ["systemctl", "reboot"]
+                    },
+                    {
+                        key: "logout",
+                        icon: "logout",
+                        cmd: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]
+                    }
+                ]
+
+                delegate: QuickToggle {
+                    required property var modelData
+                    width: (root.width - 16) / 3
+                    icon: modelData.icon
+                    text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
+                    on: root.armed === modelData.key
+                    onClicked: {
+                        if (root.armed === modelData.key)
+                            Quickshell.execDetached(modelData.cmd);
+                        else
+                            root.armed = modelData.key;
+                    }
                 }
             }
         }

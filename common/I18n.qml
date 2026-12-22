@@ -3201,6 +3201,56 @@ Singleton {
                 ro: "La fiecare minut nou, o lumină scurtă în spatele orei și o sclipire pe semilune",
                 en: "Each new minute, a brief light behind the time and a glint on the crescents",
                 ja: "毎分、時刻の後ろに短い光と三日月のきらめき"
+            },
+            "scenes": {
+                ro: "Scena vie",
+                en: "Living scene",
+                ja: "動く情景"
+            },
+            "scenesDesc": {
+                ro: "Cerul din spatele panourilor, al Setărilor și al notificărilor; se înclină puțin după cursor",
+                en: "The sky behind the panels, the settings and the notifications; it leans a little after the pointer",
+                ja: "パネル・設定・通知の背後の空。ポインターに少し寄り添います"
+            },
+            "sceneStars": {
+                ro: "Stele și praf",
+                en: "Stars and dust",
+                ja: "星とちり"
+            },
+            "sceneStarsDesc": {
+                ro: "Stele pe trei adâncimi, care sclipesc, și praf de lumină",
+                en: "Twinkling stars at three depths, and motes of light",
+                ja: "三層の瞬く星と光のちり"
+            },
+            "sceneOrbits": {
+                ro: "Constelația",
+                en: "The constellation",
+                ja: "星座"
+            },
+            "sceneOrbitsDesc": {
+                ro: "Stelele de metal și orbitele de pe margine",
+                en: "The metal stars and the orbits along the edge",
+                ja: "縁の金属の星と軌道"
+            },
+            "sceneHaze": {
+                ro: "Nebuloasa",
+                en: "The nebula",
+                ja: "星雲"
+            },
+            "sceneHazeDesc": {
+                ro: "Norii care plutesc în culoarea de accent",
+                en: "Clouds that drift in the accent colour",
+                ja: "アクセント色で漂う雲"
+            },
+            "statDials": {
+                ro: "Cadrane la cifre",
+                en: "Ring gauges",
+                ja: "リングゲージ"
+            },
+            "statDialsDesc": {
+                ro: "Procesorul, memoria, placa video și temperatura, în inele care se umplu",
+                en: "Processor, memory, GPU and temperature in rings that fill",
+                ja: "CPU・メモリ・GPU・温度を満ちるリングで"
             }
         })
 }

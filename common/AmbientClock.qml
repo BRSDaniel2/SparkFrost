@@ -22,7 +22,8 @@ Singleton {
     // ring turning once in 9 s): two thirds of the frames look the same and
     // save a third of the work. With music the bar dances at the full rate.
     readonly property int quietFps: Math.max(15, Math.round(root.fps * 2 / 3))
-    readonly property int rate: ShellState.playing ? root.fps : root.quietFps
+    // An open panel moves at the full rate too.
+    readonly property int rate: ShellState.playing || ShellState.panelOpen || ShellState.settingsOpen ? root.fps : root.quietFps
 
     // A brief flash now and then, on this clock: in every `period` seconds
     // one flash of `length` seconds, each at its own moment of the period

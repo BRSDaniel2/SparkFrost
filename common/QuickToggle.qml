@@ -1,10 +1,9 @@
 import QtQuick
 
-// A quick toggle as in the Terminal grid: a bare line icon over its label,
-// no tile. Hover draws a warm 1 px edge; on is the game's selection, a 2 px
-// khaki frame that settles into place, with pale-yellow icon and label.
-// Turning on also sends a gleam across, a spark from the corner and a small
-// pop of the icon; every press leaves a ripple where it landed.
+// A quick toggle: the icon in a medallion (Sigil) over its label, no tile.
+// On, the medallion's ring fills with flowing gold light, its scale turns
+// and the label goes pale yellow over a short thread of light. Turning on
+// also throws sparks and pops the icon; every press leaves a ripple.
 Item {
     id: root
 
@@ -16,7 +15,7 @@ Item {
     signal clicked
 
     implicitWidth: 112
-    implicitHeight: 62
+    implicitHeight: 78
     opacity: root.usable ? 1 : 0.45
     scale: mouse.pressed ? 0.96 : 1
     activeFocusOnTab: root.usable
@@ -36,44 +35,8 @@ Item {
     onOnChanged: {
         if (!root.on || Theme.k <= 0)
             return;
-        sheen.play();
         sparks.burst();
         pop.restart();
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.alpha(Theme.lift, 0.32)
-        border.width: 1
-        border.color: Theme.hoverEdge
-        opacity: mouse.containsMouse && !root.on ? 1 : 0
-
-        Behavior on opacity {
-            OpacityAnimator {
-                duration: Theme.t200
-            }
-        }
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.alpha(Theme.lift, 0.6)
-        border.width: 2
-        border.color: Theme.khaki
-        opacity: root.on ? 1 : 0
-        scale: root.on ? 1 : 1.07
-
-        Behavior on opacity {
-            OpacityAnimator {
-                duration: Theme.t200
-            }
-        }
-        Behavior on scale {
-            ScaleAnimator {
-                duration: Theme.t300
-                easing.type: Easing.OutBack
-            }
-        }
     }
 
     Rectangle {
@@ -85,30 +48,20 @@ Item {
         border.color: Theme.khaki
     }
 
-    Sheen {
-        id: sheen
-        color: Qt.rgba(1, 0.97, 0.82, 0.16)
-    }
-
-    Icon {
+    Sigil {
         id: glyph
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 10
-        name: root.icon
-        size: 22
-        stroke: 1.4
-        color: root.on || mouse.containsMouse ? Theme.select : Theme.text2
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theme.t200
-            }
-        }
+        y: 8
+        radius: 19
+        icon: root.icon
+        iconSize: 19
+        lit: root.on
+        hot: mouse.containsMouse || root.activeFocus
     }
 
     Txt {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 38
+        y: 56
         width: Math.min(implicitWidth, root.width - 8)
         horizontalAlignment: Text.AlignHCenter
         text: root.text
@@ -123,13 +76,42 @@ Item {
         }
     }
 
+    // The thread of light under a lit label.
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height - 3
+        width: root.on ? Math.min(54, root.width * 0.5) : 0
+        height: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop {
+                position: 0
+                color: "transparent"
+            }
+            GradientStop {
+                position: 0.5
+                color: Theme.select
+            }
+            GradientStop {
+                position: 1
+                color: "transparent"
+            }
+        }
+        Behavior on width {
+            NumberAnimation {
+                duration: Theme.t500
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+
     Sparks {
         id: sparks
-        x: root.width - 11
-        y: 10
-        spread: 13
-        spark: 5
-        flareSize: 13
+        x: root.width / 2
+        y: 27
+        spread: 30
+        spark: 6
+        flareSize: 18
     }
 
     Ripple {
@@ -143,14 +125,14 @@ Item {
 
         ScaleAnimator {
             target: glyph
-            from: 0.7
-            to: 1.18
+            from: 0.82
+            to: 1.12
             duration: Math.max(1, Theme.t200)
             easing.type: Easing.OutCubic
         }
         ScaleAnimator {
             target: glyph
-            from: 1.18
+            from: 1.12
             to: 1
             duration: Math.max(1, Theme.t200)
             easing.type: Easing.InOutQuad

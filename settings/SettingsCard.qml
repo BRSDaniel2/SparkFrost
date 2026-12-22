@@ -16,8 +16,9 @@ Crystal {
 
     function start() {
         win.fromOpen = true;
+        win.bloom();
         if (Theme.k > 0 && Settings.o.openingStar)
-            bloom.restart();
+            bloomStar.restart();
     }
 
     readonly property var tabs: [
@@ -98,6 +99,9 @@ Crystal {
     cut: 16
     tint: Theme.panel
     tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
+    scene: true
+    sceneSeed: 0.62
+    sceneRunning: win.open
 
     // Swallow clicks so they don't reach the scrim.
     MouseArea {
@@ -212,6 +216,12 @@ Crystal {
                         color: tab.current ? Theme.alpha(Theme.lift, 0.9) : (tabMouse.containsMouse ? Theme.hover : "transparent")
                         border.width: tab.current ? 2 : (tabMouse.containsMouse || tab.activeFocus ? 1 : 0)
                         border.color: tab.current ? Theme.khaki : Theme.hoverEdge
+                    }
+                    Blade {
+                        x: -width / 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: parent.height * 1.5
+                        lit: tab.current
                     }
                     Row {
                         x: 12
@@ -368,7 +378,7 @@ Crystal {
         scale: 0.2
 
         ParallelAnimation {
-            id: bloom
+            id: bloomStar
             SequentialAnimation {
                 NumberAnimation {
                     target: star
@@ -730,6 +740,16 @@ Crystal {
                 kana: "数値"
 
                 SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("statDials")
+                    desc: I18n.t("statDialsDesc")
+                    OnOff {
+                        current: Settings.o.statDials
+                        onPicked: v => Settings.o.statDials = v
+                    }
+                }
+                SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
                     label: I18n.t("inBar")
@@ -764,6 +784,7 @@ Crystal {
                                 }
                             ]
                             delegate: Btn {
+                                ends: false
                                 required property var modelData
                                 text: modelData.label
                                 selected: Settings.o[modelData.key]
@@ -789,6 +810,7 @@ Crystal {
                             Repeater {
                                 model: Storage.drives.filter(d => d.total > 0)
                                 delegate: Btn {
+                                    ends: false
                                     required property var modelData
                                     readonly property bool shown: !(Settings.o.hiddenDrives ?? []).includes(modelData.name)
                                     text: (modelData.isRoot ? I18n.t("sysDrive") + " · " : (modelData.label ? modelData.label + " · " : "")) + modelData.short + " " + Math.round(modelData.percent) + "%"
@@ -1705,7 +1727,6 @@ Crystal {
                         Meter {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 160
-                            thickness: 6
                             ratio: Math.min(1, Hearing.percent / 100)
                             level: Hearing.over ? 2 : (Hearing.percent >= 80 ? 1 : 0)
                         }
@@ -2102,6 +2123,65 @@ Crystal {
                 number: "03"
                 title: I18n.t("secPlates")
                 kana: "枠"
+
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("scenes")
+                    desc: I18n.t("scenesDesc")
+                    OnOff {
+                        current: Settings.o.scenes
+                        onPicked: v => Settings.o.scenes = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.scenes
+                    index: 6
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sceneStars")
+                    desc: I18n.t("sceneStarsDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 5
+                        value: Settings.o.sceneStars
+                        unit: "%"
+                        label: I18n.t("sceneStars")
+                        onMoved: v => Settings.o.sceneStars = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.scenes
+                    index: 7
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sceneOrbits")
+                    desc: I18n.t("sceneOrbitsDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 5
+                        value: Settings.o.sceneOrbits
+                        unit: "%"
+                        label: I18n.t("sceneOrbits")
+                        onMoved: v => Settings.o.sceneOrbits = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.scenes
+                    index: 8
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sceneHaze")
+                    desc: I18n.t("sceneHazeDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 5
+                        value: Settings.o.sceneHaze
+                        unit: "%"
+                        label: I18n.t("sceneHaze")
+                        onMoved: v => Settings.o.sceneHaze = v
+                    }
+                }
 
                 SettingRow {
                     index: 5

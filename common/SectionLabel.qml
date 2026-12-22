@@ -40,9 +40,45 @@ Item {
         width: root.width
         height: root.height
 
+        // The strip fades out along the rule, so the scene shows through.
         Rectangle {
             anchors.fill: parent
-            color: Theme.alpha(Theme.strip, 0.9)
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop {
+                    position: 0
+                    color: Theme.alpha(Theme.strip, 0.85)
+                }
+                GradientStop {
+                    position: 0.75
+                    color: Theme.alpha(Theme.strip, 0)
+                }
+            }
+        }
+        // A point of light runs along the rule every few seconds.
+        Rectangle {
+            readonly property real u: pulse.on ? AmbientClock.flashAt(pulse.t, 6.5, 1.6, (root.order * 0.377 + 0.11) % 1) : -1
+            visible: u >= 0
+            x: rule.x + rule.width * u - width
+            anchors.verticalCenter: parent.verticalCenter
+            width: 46
+            height: 1
+            opacity: Math.sin(Math.max(0, u) * Math.PI)
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1
+                    color: Theme.select
+                }
+            }
+        }
+        Pulse {
+            id: pulse
+            anchors.fill: parent
         }
         Rectangle {
             id: gem

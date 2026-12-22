@@ -50,7 +50,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.lit ? Theme.alpha(Theme.lift, 0.92) : Theme.alpha(Theme.raised, root.hovered ? 0.96 : 0.88)
+        color: root.lit ? Theme.alpha(Theme.lift, 0.92) : Theme.alpha(Theme.raised, root.hovered ? 0.80 : 0.62)
         border.width: root.lit ? 2 : 1
         border.color: root.lit ? Theme.khaki : (root.hovered ? Theme.hoverEdge : Theme.hairline)
 
@@ -64,6 +64,13 @@ Item {
                 duration: Theme.t200
             }
         }
+    }
+
+    Blade {
+        x: -width / 2
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height * 1.25
+        lit: root.lit
     }
 
     HoverHandler {

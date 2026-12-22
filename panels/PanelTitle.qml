@@ -34,10 +34,21 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
-        DiamondMark {
-            id: mark
+        // It turns a quarter by itself now and then.
+        Item {
             anchors.verticalCenter: parent.verticalCenter
-            size: 14
+            width: 14
+            height: 14
+            rotation: 90 * AmbientClock.easeOut(Math.max(0, pulse.on ? AmbientClock.flashAt(pulse.t, 9, 1.4, 0.3) : 0))
+
+            DiamondMark {
+                id: mark
+                size: 14
+            }
+            Pulse {
+                id: pulse
+                anchors.fill: parent
+            }
         }
         Txt {
             anchors.verticalCenter: parent.verticalCenter

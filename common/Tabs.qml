@@ -117,6 +117,37 @@ Item {
         height: 2
         color: Theme.khaki
 
+        // The flare that rides the line, and its wash of light.
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            height: 26
+            opacity: 0.16 + 0.05 * Math.sin(pulse.t * 1.7)
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 1
+                    color: Theme.select
+                }
+            }
+        }
+        Star {
+            x: parent.width * (0.5 + 0.42 * Math.sin(pulse.t * 0.8)) - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            size: 13
+            stretchY: 0.8
+            color: Theme.select
+            glow: 0.5
+        }
+        Pulse {
+            id: pulse
+            anchors.fill: parent
+        }
+
         Behavior on x {
             NumberAnimation {
                 duration: Theme.t300
