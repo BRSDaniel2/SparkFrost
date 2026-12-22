@@ -309,3 +309,18 @@ viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
   - egalizatorul își păstrează filtrul după o cădere sau o reîncărcare;
   - mixerul nu mai are bucla de legături;
   - contoarele de nivel pe program sunt opționale.
+
+## 0.7.0, 22 decembrie: scena vie
+
+- **Făcut:** cerul viu din spatele panourilor, Setărilor și notificărilor
+  (nebuloasă, stele pe trei adâncimi, praf, constelație de stele metalice);
+  comutatoare ca medalioane, contoare ca bare de energie, scurtăturile din
+  Terminal ca o constelație, butoane cu contur dublu, segmente care alunecă,
+  cadrane în bară; intrare în trepte la toate panourile.
+  Reglaje: Setări → Animații → Ramele panourilor și Setări → Bară → Cifre.
+- **Făcut, pentru alte sisteme:** în afara lui Hyprland, niri și Sway,
+  SparkFrost credea că rulează pe Hyprland (reparat); merge și cu un Quickshell
+  fără modulul Bluetooth; un monitor scos nu mai lasă un panou deschis în gol;
+  `run.sh` repornește shell-ul și are mod sigur.
+- **De verificat pe PC:** cât consumă placa video cu un panou deschis și
+  repornirea cu un Quickshell adevărat. Până acum doar în simulator.

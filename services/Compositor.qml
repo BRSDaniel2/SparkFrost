@@ -29,7 +29,8 @@ Singleton {
     readonly property string detected: Quickshell.env("NIRI_SOCKET") ? "niri" : (Quickshell.env("SWAYSOCK") || Quickshell.env("I3SOCK") ? "sway" : (root.hyprlandRuns ? "hyprland" : "other"))
     // Hyprland's instance variable, by a name split in two so the Ryoku
     // package holds no Hyprland-only text.
-    readonly property bool hyprlandRuns: Quickshell.env("HYPRLAND_" + "INSTANCE_SIGNATURE") !== ""
+    // env() gives null, not "", for a variable that is not set.
+    readonly property bool hyprlandRuns: !!Quickshell.env("HYPRLAND_" + "INSTANCE_SIGNATURE")
     // A Ryoku without the neutral Wm (older or newer than this one): the
     // backends of the compositor itself, after a moment.
     property bool ryokuFailed: false
@@ -60,7 +61,7 @@ Singleton {
     readonly property var workspaces: root.backend?.workspaces ?? []
     // Numbered slots made on demand (Hyprland, Sway): the bar shows 1..n,
     // empty ones too. Otherwise (niri) only what the compositor keeps.
-    readonly property bool fixed: root.backend?.fixed ?? true
+    readonly property bool fixed: root.backend?.fixed ?? false
     // Workspaces that belong to one output each (niri): each screen's bar
     // shows its own.
     readonly property bool perOutput: root.backend?.perOutput ?? false

@@ -148,7 +148,7 @@ Singleton {
         if (!ShellState.standalone)
             Quickshell.execDetached(["sh", "-c", "command -v ryoku >/dev/null && exec ryoku reload; exec ryoku-shell reload"]);
         else
-            Quickshell.execDetached(["sh", "-c", "if [ \"$1\" -gt 0 ]; then qs kill --pid \"$1\"; else qs kill -p \"$2\"; fi; sleep 0.5; exec qs -p \"$2\"", "sh", String(root.pid), Quickshell.shellDir]);
+            Quickshell.execDetached(["sh", "-c", "if [ \"$1\" -gt 0 ]; then qs kill --pid \"$1\"; else qs kill -p \"$2\"; fi; sleep 0.5; [ -x \"$2/run.sh\" ] && exec \"$2/run.sh\"; exec qs -p \"$2\"", "sh", String(root.pid), Quickshell.shellDir]);
     }
 
     Process {

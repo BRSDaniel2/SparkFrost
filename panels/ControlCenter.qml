@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Bluetooth
 import "../common"
 import "../services"
 
@@ -177,14 +176,19 @@ Column {
                 }
             }
             QuickToggle {
-                readonly property var adapter: Bluetooth.defaultAdapter
+                id: bt
+                readonly property var adapter: btSource.item?.adapter ?? null
+                Loader {
+                    id: btSource
+                    source: Qt.resolvedUrl("../services/BtAdapter.qml")
+                }
                 width: (root.width - 16) / 3
                 icon: "bluetooth"
                 text: I18n.t("bluetooth")
-                on: adapter?.enabled ?? false
-                usable: adapter !== null
-                onClicked: if (adapter)
-                    adapter.enabled = !adapter.enabled
+                on: bt.adapter?.enabled ?? false
+                usable: bt.adapter !== null
+                onClicked: if (bt.adapter)
+                    bt.adapter.enabled = !bt.adapter.enabled
             }
             QuickToggle {
                 width: (root.width - 16) / 3

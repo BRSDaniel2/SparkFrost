@@ -1,62 +1,110 @@
 #!/usr/bin/env bash
-# SparkFrost – pornire de test. Nu modifică nimic din shell-ul tău actual.
+# SparkFrost on its own (outside Ryoku). Changes nothing in your current shell.
 #
-#   ./run.sh            rulează SparkFrost lângă shell-ul tău (vei avea două bare)
-#   ./run.sh --solo     oprește întâi celelalte instanțe Quickshell (bara ta
-#                       actuală), apoi pornește SparkFrost
-#   ./run.sh --check    doar verifică ce lipsește
+#   ./run.sh            run it, and keep it running: if Quickshell falls, it
+#                       starts again; after three falls in a row it starts in
+#                       safe mode (no endless effects); if that falls too, it
+#                       stops and says where the log is
+#   ./run.sh --solo     stop the other Quickshell instances first (your bar)
+#   ./run.sh --safe     start in safe mode
+#   ./run.sh --once     run it once, without the watch
+#   ./run.sh --check    only say what is missing
 #
-# Înapoi la shell-ul vechi: Ctrl+C aici (sau `pkill -f "qs -p"`), apoi
-# deconectează-te și reconectează-te, sau pornește-l cu comanda lui obișnuită.
+# To stop it: Ctrl+C here, or  qs kill -p <this folder>
 
 set -u
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in ro*) RO=1 ;; *) RO= ;; esac
+say() { if [ -n "$RO" ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+
+SAFE= ONCE= SOLO= CHECK=
+for a in "$@"; do
+    case "$a" in
+    --safe) SAFE=1 ;;
+    --once) ONCE=1 ;;
+    --solo) SOLO=1 ;;
+    --check) CHECK=1 ;;
+    *) say "Opțiune necunoscută: $a" "Unknown option: $a"; exit 2 ;;
+    esac
+done
+
 required=()
 optional=()
-need() { command -v "$1" >/dev/null 2>&1 || required+=("$1  ($2)"); }
-want() { command -v "$1" >/dev/null 2>&1 || optional+=("$1  ($2)"); }
+want() { command -v "$1" >/dev/null 2>&1 || optional+=("$1  ($(say "$2" "$3"))"); }
 
-need qs "pachetul quickshell / quickshell-git"
-# Un compozitor cu layer-shell: Hyprland, niri sau Sway au și spațiile de lucru.
-if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}${NIRI_SOCKET:-}${SWAYSOCK:-}${I3SOCK:-}" ]; then
-    optional+=("Hyprland, niri sau Sway  (pe alt compozitor bara merge, dar fără spații de lucru dacă nu are ext-workspace)")
+QS="$(command -v qs || command -v quickshell || true)"
+[ -n "$QS" ] || required+=("$(say "qs  (pachetul quickshell)" "qs  (the quickshell package)")")
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    required+=("$(say "o sesiune Wayland  (SparkFrost nu merge pe X11)" "a Wayland session  (SparkFrost does not run on X11)")")
 fi
-want nmcli "networkmanager: panoul de rețea și DNS"
-want sensors "lm_sensors: temperaturi"
-want cava "cava: unda și praful de stele pe muzică"
-want pactl "libpulse: egalizatorul"
-want pw-cli "pipewire: egalizatorul"
-want curl "curl: vremea și testul de viteză"
-want lsblk "util-linux: stocare"
-want matugen "matugen: accentul din wallpaper"
-want hyprsunset "hyprsunset: lumina caldă"
-want btop "btop: butonul din panoul GPU"
-fc-list 2>/dev/null | grep -qi "IBM Plex Sans" || optional+=("ttf-ibm-plex  (fontul interfeței, inclusiv IBM Plex Sans JP)")
+# The bar is a layer-shell surface, and GNOME's compositor has no layer-shell.
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+*:GNOME:*) required+=("$(say "alt compozitor decât GNOME  (GNOME nu are layer-shell; au Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire, river)" "a compositor other than GNOME  (it has no layer-shell; Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire and river have it)")") ;;
+esac
+want nmcli "networkmanager: panoul de rețea și DNS" "networkmanager: the network panel and DNS"
+want sensors "lm_sensors: temperaturi" "lm_sensors: temperatures"
+want cava "unda și praful de stele pe muzică" "the wave and the stardust on music"
+want pactl "libpulse: egalizatorul" "libpulse: the equalizer"
+want pw-cli "pipewire: egalizatorul" "pipewire: the equalizer"
+want curl "vremea și testul de viteză" "the weather and the speed test"
+want lsblk "util-linux: stocare" "util-linux: storage"
+want notify-send "libnotify: avertismentele shell-ului" "libnotify: the shell's own warnings"
+want matugen "accentul din wallpaper" "the accent from the wallpaper"
+want hyprsunset "lumina caldă, pe Hyprland" "the warm light, on Hyprland"
+want btop "butonul din panoul GPU" "the button in the GPU panel"
+if command -v fc-list >/dev/null 2>&1; then
+    fc-list | grep -qi "Noto Sans" || optional+=("$(say "fontul Noto Sans  (și Noto Sans CJK pentru japoneză)" "the Noto Sans font  (and Noto Sans CJK for Japanese)")")
+fi
 
 if [ ${#required[@]} -gt 0 ]; then
-    echo "Lipsesc (obligatoriu):"
+    say "Lipsesc (obligatoriu):" "Missing (required):"
     printf '  - %s\n' "${required[@]}"
 fi
 if [ ${#optional[@]} -gt 0 ]; then
-    echo "Lipsesc (opțional, unele funcții nu vor apărea):"
+    say "Lipsesc (opțional; funcțiile lor nu apar):" "Missing (optional; what they do will not show):"
     printf '  - %s\n' "${optional[@]}"
 fi
 [ ${#required[@]} -gt 0 ] && exit 1
+[ -n "$CHECK" ] && { say "Gata de pornire." "Ready to start."; exit 0; }
 
-case "${1:-}" in
---check)
-    echo "Gata de pornire."
-    exit 0
-    ;;
---solo)
-    echo "Opresc celelalte instanțe Quickshell…"
+if [ -n "$SOLO" ]; then
+    say "Opresc celelalte instanțe Quickshell…" "Stopping the other Quickshell instances…"
     pkill -x quickshell 2>/dev/null
-    pkill -f "^qs( |$)" 2>/dev/null
+    pkill -x qs 2>/dev/null
     sleep 0.4
-    ;;
-esac
+fi
 
-echo "Pornesc SparkFrost din $DIR"
-echo "Setările se salvează în ${XDG_CONFIG_HOME:-$HOME/.config}/sparkfrost/settings.json"
-exec qs -p "$DIR"
+[ -n "$SAFE" ] && export SPARKFROST_SAFE=1
+[ -n "$ONCE" ] && exec "$QS" -p "$DIR"
+
+# The watch. Quickshell starts itself again after a fall, in the same
+# process, but not in its first ten seconds, and not at all when it was
+# packaged without the crash handler. This covers those.
+child=
+trap 'trap - INT TERM HUP; [ -n "$child" ] && kill "$child" 2>/dev/null; wait 2>/dev/null; exit 0' INT TERM HUP
+falls=0
+while :; do
+    began=$(date +%s)
+    "$QS" -p "$DIR" &
+    child=$!
+    wait "$child"
+    code=$?
+    child=
+    case $code in 0 | 130 | 143) exit 0 ;; esac
+    now=$(date +%s)
+    # A shell that ran for a minute starts the count afresh.
+    [ $((now - began)) -ge 60 ] && falls=0
+    falls=$((falls + 1))
+    say "Quickshell s-a oprit (cod $code)." "Quickshell stopped (code $code)." >&2
+    if [ "$falls" -ge 3 ]; then
+        if [ -n "${SPARKFROST_SAFE:-}" ]; then
+            say "Cade și în modul sigur; mă opresc. Jurnalul:  $QS log -p \"$DIR\"" "It falls in safe mode too; giving up. The log:  $QS log -p \"$DIR\"" >&2
+            exit 1
+        fi
+        export SPARKFROST_SAFE=1
+        falls=0
+        say "Pornesc în modul sigur, fără efecte continue." "Starting in safe mode, without the endless effects." >&2
+    fi
+    sleep "${SPARKFROST_RETRY:-1}"
+done

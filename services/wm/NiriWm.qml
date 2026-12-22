@@ -17,7 +17,7 @@ Scope {
     readonly property string kind: "niri"
     readonly property bool fixed: false
     readonly property bool perOutput: true
-    readonly property string socketPath: Quickshell.env("NIRI_SOCKET")
+    readonly property string socketPath: Quickshell.env("NIRI_SOCKET") ?? ""
 
     // niri's own Workspace and Window objects, as the stream gives them.
     property var spaces: []

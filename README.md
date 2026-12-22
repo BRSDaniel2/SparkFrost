@@ -74,7 +74,13 @@ cd ~/sparkfrost
 ./run.sh --check      # ce lipsește
 ./run.sh              # pornește lângă shell-ul actual
 ./run.sh --solo       # sau: oprește întâi bara actuală
+./run.sh --safe       # fără efecte continue, dacă ceva nu merge
 ```
+
+`run.sh` ține shell-ul pornit: dacă Quickshell cade, îl pornește din nou; după
+trei căderi la rând îl pornește în modul sigur, iar dacă pică și așa, se oprește
+și spune unde e jurnalul. GNOME nu are layer-shell, deci SparkFrost nu poate
+merge acolo; `--check` o spune.
 
 Ce trebuie instalat pe Arch, dacă lipsește:
 

@@ -35,7 +35,7 @@ Item {
     property bool constellation: true
     property alias sceneAim: sky.aim
     property alias sceneRunning: sky.running
-    readonly property bool staged: root.scene && Settings.o.scenes
+    readonly property bool staged: root.scene && Settings.o.scenes && !ShellState.safe
 
     // Settings → Animations → Panel plates: each opening effect on or off,
     // the opening's own speed on top of the global one.

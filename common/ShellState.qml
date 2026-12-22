@@ -55,6 +55,27 @@ Singleton {
     // Something plays (Media keeps it up to date).
     property bool playing: false
 
+    // Started by run.sh after repeated falls (or with --safe): no endless
+    // effects and no living scenes, so whatever broke has less to break.
+    readonly property bool safe: Quickshell.env("SPARKFROST_SAFE") === "1"
+
+    // A screen unplugged with a panel or the settings open on it: the panel
+    // closes, the settings move to a screen that is still there.
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            const here = Array.from(Quickshell.screens);
+            if (root.openPanel !== "" && !here.includes(root.panelScreen))
+                root.openPanel = "";
+            if (root.settingsOpen && !here.includes(root.settingsScreen)) {
+                if (here.length > 0)
+                    root.settingsScreen = root.focusedScreen();
+                else
+                    root.settingsOpen = false;
+            }
+        }
+    }
+
     function focusedScreen() {
         const name = root.focusedOutput;
         const screens = Quickshell.screens;
