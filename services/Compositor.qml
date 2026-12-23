@@ -37,7 +37,9 @@ Singleton {
     LazyLoader {
         id: detect
         active: !root.ryoku
-        source: Qt.resolvedUrl("wm/Detect.qml")
+        // Named only when wanted: naming a file compiles it, and the Ryoku
+        // package does not have this one.
+        source: root.ryoku ? "" : Qt.resolvedUrl("wm/Detect.qml")
     }
     LazyLoader {
         id: loader

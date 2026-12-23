@@ -90,6 +90,13 @@ Item {
             root.rebuild();
         }
     }
+    // Ryoku says a moment after the start that its workspaces are numbered.
+    Connections {
+        target: Compositor
+        function onFixedChanged() {
+            root.rebuild();
+        }
+    }
     readonly property int count: Math.max(1, root.slots.length)
     // Where the workspace in front sits among the slots.
     readonly property int activeSlot: Math.max(0, root.slots.findIndex(w => w.index === root.activeIndex))

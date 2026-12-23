@@ -166,7 +166,7 @@ măsori pe calculatorul tău: [docs/mod-joc.md](docs/mod-joc.md).
 - `shaders/`: efectele animate. După ce schimbi un `.frag`, rulează
   `tools/build-shaders.sh` (are nevoie de `qsb` din `qt6-shadertools`). Fișierele
   `.qsb` se publică odată cu sursele.
-- `tools/pack-store.py --out <folder>` scrie exact ce ar adăuga un pull request
+- `tools/pack-subshell.py --out <folder>` scrie exact ce ar adăuga un pull request
   pentru magazin (`subshells/sparkfrost/`, cu `item.toml`), scris de
   `tools/pack-subshell.py`.
   Metadatele sunt în `tools/store-entry.json`.
