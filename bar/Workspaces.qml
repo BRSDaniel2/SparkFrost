@@ -94,6 +94,7 @@ Item {
         } else {
             list = root.spaces.slice().sort((a, b) => a.index - b.index);
         }
+        root.highest = list.reduce((m, w) => Math.max(m, w.index), 1);
         const total = list.length, room = Math.min(total, root.fit), was = root.first;
         const at = Math.max(0, list.findIndex(w => w.index === root.activeIndex));
         // One neighbour stays in sight on either side where there is one.
@@ -134,7 +135,10 @@ Item {
     readonly property bool numerals: Settings.o.wsNumbers && Settings.o.wsNumerals !== "none"
     readonly property bool windowDots: Settings.o.wsWindows
     readonly property bool apps: Settings.o.wsApps
-    readonly property int step: root.tabs ? (root.apps ? 50 : 36) : 30
+    // The highest number there is; three signs want a wider place.
+    property int highest: 1
+    readonly property bool wide: root.numerals && ((Settings.o.wsNumerals === "kanji" && root.highest > 20) || (Settings.o.wsNumerals === "roman" && root.highest > 12))
+    readonly property int step: (root.tabs ? (root.apps ? 50 : 36) : 30) + (root.wide ? (root.tabs ? 12 : 6) : 0)
     readonly property real lineY: root.tabs ? root.height / 2 : (root.compact && root.windowDots ? 19 : 15)
     readonly property real labelY: root.lineY + 12
     readonly property real dotsY: root.compact ? root.lineY - 11 : (root.numerals ? root.lineY + 26 : root.lineY + 13)
@@ -152,10 +156,12 @@ Item {
 
     function numeral(n) {
         const style = Settings.o.wsNumerals;
-        if (style === "roman" && n <= 10)
-            return ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][n - 1];
-        if (style === "kanji" && n <= 10)
-            return ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"][n - 1];
+        const tens = Math.floor(n / 10), ones = n % 10;
+        if (style === "roman" && n > 0 && n < 100)
+            return ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"][tens] + ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][ones];
+        // 十一 is 11, 二十 is 20, 二十三 is 23.
+        if (style === "kanji" && n > 0 && n < 100)
+            return (tens > 1 ? "一二三四五六七八九"[tens - 1] : "") + (tens > 0 ? "十" : "") + (ones > 0 ? "一二三四五六七八九"[ones - 1] : "");
         return String(n);
     }
     function iconOf(appId) {
@@ -536,7 +542,7 @@ Item {
                 Txt {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.numerals ? root.numeral(ws.wsId) : (ws.icon === "" ? "◆" : "")
-                    font.pixelSize: root.numerals ? 14 : 8
+                    font.pixelSize: root.numerals ? (root.wide ? 12 : (Settings.o.wsNumerals === "kanji" && ws.wsId > 10 ? 13 : 14)) : 8
                     weight: ws.active ? Font.DemiBold : Font.Medium
                     color: ws.urgent && !ws.active ? Theme.critical : (ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.text3))
                 }

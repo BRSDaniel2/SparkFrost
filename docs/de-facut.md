@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.20.2: numere japoneze și romane până la 99
+
+- 十一, 二十三, XXIII: nu mai trec la cifre obișnuite după 10.
+
 ### 0.20.1: spațiile de lucru nu mai trec peste ceas
 
 - Rândul are o lățime maximă în toate barele; peste ea numerele alunecă, cu
