@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Build SparkFrost as a Ryoku subshell: one folder, as RyoStore wants it.
+
+    <out>/sparkfrost/item.toml      what the store shows and how Ryoku loads it
+    <out>/sparkfrost/qml/Scene.qml  the entry, with everything it imports
+    <out>/sparkfrost/README.md, LICENSE, PROVENANCE.txt, preview.webp
+
+Ryoku replaced its `barstyles` store category with `subshells`; this writes the
+new layout. Check and install the folder with the store's own command:
+
+    ryostore test <out>/sparkfrost
+
+tools/ryoku-install.sh runs both steps.
+"""
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ID = "sparkfrost"
+MARK = ".sparkfrost-pack"
+
+# What the shell itself is made of; everything else stays in the repository.
+PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "notifications", "panels", "services", "settings", "shaders"]
+# Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
+# compositor (services/wm/RyokuWm.qml).
+SKIP = {"services/wm/HyprlandWm.qml", "assets/preview.png"}
+# Text Ryoku refuses on niri and Wayfire, even in a comment.
+FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland"]
+
+
+def toml(value):
+    # A JSON string or list of strings is also valid TOML.
+    return json.dumps(value, ensure_ascii=False)
+
+
+def item_toml(entry):
+    lines = [f"{key} = {toml(entry[key])}" for key in ("id", "name", "version", "summary", "description", "license")]
+    lines += [
+        f"authors = {toml([entry['author']])}",
+        f"tags = {toml(entry['tags'])}",
+        f"upstream = {toml(entry['upstream'])}",
+        f"accent = {toml(entry['accent'])}",
+        f"surface = {toml(entry['surface'])}",
+        'preview = "preview.webp"',
+        "screenshots = []",
+        "",
+        "[access]",
+        *[f"{key} = {toml(text)}" for key, text in entry.get("access", {}).items()],
+        "",
+        "[shell]",
+        'entry = "qml/Scene.qml"',
+        "standaloneBar = true",
+        'frameHost = "each"',
+        "owns = []",
+        "modules = []",
+        "",
+        "[shell.settings]",
+        'ipc = "sparkfrost"',
+        'call = "settings"',
+        "args = []",
+        "",
+        "[[provides.preset]]",
+        f'id = "{ID}-default"',
+        'name = "SparkFrost"',
+        f'file = "data/presets/{ID}-default.json"',
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build SparkFrost as a Ryoku subshell folder.")
+    parser.add_argument("--out", required=True, help="folder to write sparkfrost/ in, outside this repository")
+    out = Path(parser.parse_args().out).expanduser().resolve()
+    home = Path.home()
+    for owned in (ROOT, home / ".config", home / ".local/share/ryoku", home / ".local/state/ryoku", home / ".cache/ryoku"):
+        if out == owned or owned in out.parents:
+            sys.exit(f"{out} is inside {owned}; pick another folder")
+
+    item = out / ID
+    if item.exists():
+        # Replace only a folder this script made.
+        if not (out / MARK).exists():
+            sys.exit(f"{item} exists and was not made by this script; pick another folder")
+        shutil.rmtree(item)
+    (item / "qml").mkdir(parents=True)
+    (out / MARK).write_text("made by tools/pack-subshell.py\n")
+
+    entry = json.loads((ROOT / "tools/store-entry.json").read_text(encoding="utf-8"))
+    count = 0
+    for part in PARTS:
+        base = ROOT / part
+        for path in [base] if base.is_file() else sorted(base.rglob("*")):
+            rel = path.relative_to(ROOT).as_posix()
+            if path.is_symlink():
+                sys.exit(f"refusing symlink {rel}")
+            if not path.is_file() or rel in SKIP or "__pycache__" in rel or path.name.startswith("."):
+                continue
+            data = path.read_bytes()
+            if path.suffix in {".qml", ".js", ".sh", ".py", ".json", ""} and any(word in data for word in FOREIGN):
+                sys.exit(f"{rel} holds Hyprland-only text; Ryoku would refuse it on niri and Wayfire")
+            target = item / "qml" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(path, target)
+            count += 1
+
+    for name in ("LICENSE", "PROVENANCE.txt"):
+        shutil.copy(ROOT / name, item / name)
+    shutil.copy(ROOT / "tools/subshell/README.md", item / "README.md")
+    shutil.copy(ROOT / "tools/subshell/preview.webp", item / "preview.webp")
+    preset = item / "data/presets" / f"{ID}-default.json"
+    preset.parent.mkdir(parents=True)
+    preset.write_text(json.dumps({"components": {"bar": ID}, "settings": {}}, indent=2) + "\n")
+    (item / "item.toml").write_text(item_toml(entry), encoding="utf-8")
+    print(f"sparkfrost {entry['version']}: {count} files in {item}")
+
+
+if __name__ == "__main__":
+    main()
