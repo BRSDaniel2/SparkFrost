@@ -16,7 +16,7 @@ Item {
     property bool play: true
 
     readonly property real zoom: Math.max(1, Number(root.frame?.zoom ?? 1) || 1)
-    readonly property real ratio: art.ready ? art.ratio : 1
+    readonly property real ratio: art.ratio
     readonly property bool wider: root.ratio > root.width / Math.max(1, root.height)
     // The picture's size: covering the box, times the zoom.
     readonly property real pictureWidth: (root.wider ? root.height * root.ratio : root.width) * root.zoom

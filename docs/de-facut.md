@@ -31,6 +31,12 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.11.1: pozele înalte
+
+- O poză înaltă la profil sau banner se reîncărca la nesfârșit (proporția și
+  mărimea de încărcare se cereau una pe alta). Proporția se măsoară o dată.
+- La întoarcerea la melodia dinainte apare coperta ei, nu a celeilalte.
+
 ### 0.11.0: cerul din bara gravată
 
 - Ziua soarele roșu în stânga ceasului, noaptea luna în dreapta, după răsăritul

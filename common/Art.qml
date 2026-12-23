@@ -21,9 +21,22 @@ Item {
     readonly property bool ready: still.status === Image.Ready
     readonly property bool animated: root.ready && still.frameCount > 1
     // Width over height of the picture itself, whatever box it sits in.
-    readonly property real ratio: root.ready && still.implicitHeight > 0 ? still.implicitWidth / still.implicitHeight : 1
+    // Measured once for each picture and kept while it loads again at another
+    // size: callers choose that size by the ratio, and would go in a circle.
+    property real ratio: 1
+    property bool measured: false
+    function measure() {
+        if (root.measured || !root.ready || still.implicitHeight <= 0)
+            return;
+        root.measured = true;
+        root.ratio = still.implicitWidth / still.implicitHeight;
+    }
 
-    onSourceChanged: still.failed = false
+    onSourceChanged: {
+        still.failed = false;
+        root.measured = false;
+        Qt.callLater(root.measure);
+    }
     readonly property url shown: still.failed && String(root.fallback) !== "" ? root.fallback : root.source
 
     Image {
@@ -31,8 +44,11 @@ Item {
         property bool failed: false
         anchors.fill: parent
         source: still.failed && String(root.fallback) !== "" ? root.fallback : root.source
-        onStatusChanged: if (still.status === Image.Error && !still.failed && String(root.fallback) !== "")
-            still.failed = true
+        onStatusChanged: {
+            if (still.status === Image.Error && !still.failed && String(root.fallback) !== "")
+                still.failed = true;
+            Qt.callLater(root.measure);
+        }
         fillMode: root.fillMode
         asynchronous: true
         cache: true

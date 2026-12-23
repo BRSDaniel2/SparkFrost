@@ -47,6 +47,11 @@ Item {
             next.opacity = 0;
             next.source = Media.art;
             root.front = !root.front;
+            // Already loaded (back to the song before): no status will come.
+            if (next.ready) {
+                root.measure(next);
+                (root.front ? fadeA : fadeB).restart();
+            }
             if (Media.art === "") {
                 cur.opacity = 0;
                 root.landscape = false;
@@ -92,6 +97,8 @@ Item {
         Art {
             id: a
             anchors.fill: parent
+            onRatioChanged: if (root.front)
+                root.measure(a)
             loadHeight: 240
             play: root.visible && ShellState.panelOpen && opacity > 0.5
             onStatusChanged: {
@@ -105,6 +112,8 @@ Item {
         Art {
             id: b
             anchors.fill: parent
+            onRatioChanged: if (!root.front)
+                root.measure(b)
             opacity: 0
             loadHeight: 240
             play: root.visible && ShellState.panelOpen && opacity > 0.5

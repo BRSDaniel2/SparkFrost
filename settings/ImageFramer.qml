@@ -52,7 +52,7 @@ Item {
     readonly property real boxH: root.arch ? 214 * 1.55 : 92 * 2.6
 
     // The same placement as FramedArt.
-    readonly property real ratio: dim.ready ? dim.ratio : 1
+    readonly property real ratio: dim.ratio
     readonly property bool wider: root.ratio > root.boxW / root.boxH
     readonly property real pictureWidth: (root.wider ? root.boxH * root.ratio : root.boxW) * Math.max(1, root.frame.zoom)
     readonly property real pictureHeight: (root.wider ? root.boxH : root.boxW / Math.max(0.001, root.ratio)) * Math.max(1, root.frame.zoom)
