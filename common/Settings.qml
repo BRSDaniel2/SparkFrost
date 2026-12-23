@@ -139,6 +139,9 @@ Singleton {
 
             // Bar: "line" (resonance line), "band" (Terminal band) or
             // "shards" (crystal shards).
+            // The look as a whole (Editions.qml), and what it replaced.
+            property string edition: "sparkfrost"
+            property var editionBefore: ({})
             property string barStyle: "line"
             property bool showSeconds: false
             // Each new minute, a brief light behind the time.

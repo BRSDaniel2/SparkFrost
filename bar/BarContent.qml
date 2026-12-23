@@ -4,7 +4,8 @@ import "../common"
 // What the bar shows, in the style chosen in Settings → Bar:
 //   "line"   A, the resonance line;
 //   "band"   B, the Terminal band;
-//   "shards" C, crystal shards.
+//   "shards" C, crystal shards;
+//   "engraved" the Ryoku edition's: a sea cut in lines, and the sun of the day.
 Item {
     id: frame
 
@@ -30,7 +31,7 @@ Item {
         y: -10 * (1 - frame.born)
         opacity: frame.born
         onLoaded: arrive.restart()
-        sourceComponent: Theme.barStyle === "band" ? band : (Theme.barStyle === "shards" ? shards : line)
+        sourceComponent: Theme.barStyle === "band" ? band : (Theme.barStyle === "shards" ? shards : (Theme.barStyle === "engraved" ? engraved : line))
     }
 
     Component {
@@ -45,6 +46,14 @@ Item {
 
         BarBand {
             screen: frame.screen
+        }
+    }
+    Component {
+        id: engraved
+
+        BarEngraved {
+            screen: frame.screen
+            born: frame.born
         }
     }
     Component {

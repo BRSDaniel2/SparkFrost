@@ -28,6 +28,7 @@ pentru fiecare în `services/wm/`.
 | **Rețea** | Tip, interfață, IP, viteza legăturii, trafic, **test de viteză**, **server DNS**. |
 | **Temperaturi, stocare, GPU** | CPU, GPU și NVMe față de limitele lor; memorie și discuri; încărcarea, VRAM-ul, frecvența și consumul plăcii video. |
 | **Calendar și vreme** | Luna, ora mare, vremea (Open-Meteo, fără cheie) și graficul pe următoarele ore. |
+| **Ediția Ryoku** | Setări → Aspect → Ediția. Un click îmbracă tot shell-ul după [ryoku.dev](https://ryoku.dev/): alb-os pe negru, linii de gravură, semnul 力. Pe bară e o mare gravată care se umflă pe muzică, iar soarele Hyperion o străbate după ora reală (noaptea, luna). Bannerul devine o gravură vie, cu un chenar care îi arată culorile adevărate. Înapoi la SparkFrost: revin exact setările tale. Ediție făcută de un fan, nu una oficială Ryoku. |
 | **Setări** | Așezate ca Ryoku QS Bar Settings: navigare cu kanji, bara live în previzualizare, secțiuni numerotate care se pliază. Pagini: Aspect, Bară (cu carduri de formă), Identitate (profilul din Terminal), Sunet, Limbă (**română, English, 日本語**), Animații, Vreme, Sistem. Totul se aplică imediat. |
 | **Fundal** | Opțional, un fundal animat desenat de SparkFrost (GIF sau WebP animat, pe fiecare ecran, pe loc în modul joc și cât o fereastră e pe tot ecranul) și o imagine sau un GIF pe sticla panourilor, sub conținut. |
 | **Mod joc** | Pornește singur cu un joc: oprește efectele, analiza sunetului și citirile dese, ține notificările urgente, iar bara poate dispărea ([docs/mod-joc.md](docs/mod-joc.md)). |

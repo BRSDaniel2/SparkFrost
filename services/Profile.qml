@@ -43,7 +43,7 @@ Singleton {
     readonly property string titleTag: Settings.o.titleTag !== "" ? Settings.o.titleTag : I18n.t("defaultTag")
     readonly property string ribbon: Settings.o.ribbon !== "" ? Settings.o.ribbon : I18n.t("defaultRibbon")
     // What can drift over the banner, in the shader's order (veil.frag).
-    readonly property var veils: ["none", "snow", "embers", "stars", "rain", "petals", "mist"]
+    readonly property var veils: ["none", "snow", "embers", "stars", "rain", "petals", "mist", "engrave"]
     readonly property string bio: Settings.o.bio
     // A stable nine-digit number from the account and host, like a game UID.
     readonly property string id: {

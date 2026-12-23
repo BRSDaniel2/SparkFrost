@@ -21,6 +21,16 @@ Pe PC, împreună (nu se pot verifica din simulator):
 
 După ce shell-ul e gata: **bara specială de aplicații** (dock).
 
+## 23 decembrie: ediția Ryoku (0.10.0)
+
+Făcut:
+- Setări → Aspect → Ediția: „Ediția Ryoku” schimbă tot aspectul; „SparkFrost”
+  pune la loc exact ce era (`common/Editions.qml`).
+- Bara „Gravură”, butonul 力, rama „Gravură”, eticheta și tonurile „Soare” și
+  „Os”, efectul de banner „Gravură vie”. Fiecare se poate alege și separat.
+
+De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
+
 ## 23 decembrie: rama, bannerul, etichetele și căderile (0.9.0)
 
 Făcut:

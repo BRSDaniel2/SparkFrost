@@ -24,14 +24,20 @@ Item {
             key: "shards",
             name: I18n.t("styleShards"),
             desc: I18n.t("styleShardsDesc")
+        },
+        {
+            key: "engraved",
+            name: I18n.t("styleEngraved"),
+            desc: I18n.t("styleEngravedDesc")
         }
     ]
 
-    implicitHeight: 132 + 2 * 14
+    implicitHeight: 2 * 132 + 10 + 2 * 14
 
-    Row {
+    Grid {
         x: 16
         y: 14
+        columns: 2
         spacing: 10
 
         Repeater {
@@ -42,7 +48,7 @@ Item {
                 required property var modelData
                 readonly property bool chosen: Theme.barStyle === card.modelData.key
 
-                width: (root.width - 32 - 20) / 3
+                width: (root.width - 32 - 10) / 2
                 height: 132
 
                 Rectangle {
@@ -166,6 +172,45 @@ Item {
                     }
                 }
 
+                // Engraved: lines, a low sun, the clock's marked box.
+                Item {
+                    id: cutSketch
+                    x: 12
+                    y: 12
+                    width: card.width - 24
+                    height: 44
+                    visible: card.modelData.key === "engraved"
+                    clip: true
+                    Rectangle {
+                        x: parent.width * 0.72
+                        y: 16
+                        width: 34
+                        height: 34
+                        radius: 17
+                        color: "#e2342a"
+                    }
+                    Repeater {
+                        model: 11
+                        Rectangle {
+                            required property int index
+                            y: index * 4
+                            width: cutSketch.width
+                            height: index % 3 === 0 ? 2 : 1
+                            color: Theme.alpha("#CDC4BA", 0.55)
+                        }
+                    }
+                    MarkedBox {
+                        anchors.centerIn: parent
+                        width: 58
+                        height: 26
+                        Txt {
+                            anchors.centerIn: parent
+                            text: "14:24"
+                            font.pixelSize: 13
+                            weight: Font.DemiBold
+                        }
+                    }
+                }
                 Txt {
                     x: 14
                     y: 68

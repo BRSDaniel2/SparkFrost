@@ -37,7 +37,7 @@ ShaderEffect {
     readonly property color accent: Theme.accent
     readonly property color gold: Theme.gold
 
-    fragmentShader: Qt.resolvedUrl("../shaders/scene.frag.qsb")
+    fragmentShader: Qt.resolvedUrl(Theme.ryoku ? "../shaders/sceneengrave.frag.qsb" : "../shaders/scene.frag.qsb")
 
     Pulse {
         id: pulse

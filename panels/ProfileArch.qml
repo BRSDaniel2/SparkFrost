@@ -101,77 +101,125 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0
-                    color: "#0E2C3A"
+                    color: Theme.ryoku ? "#1a1815" : "#0E2C3A"
                 }
                 GradientStop {
                     position: 0.65
-                    color: "#0A1A24"
+                    color: Theme.ryoku ? "#0c0b0a" : "#0A1A24"
                 }
                 GradientStop {
                     position: 1
-                    color: "#061114"
+                    color: Theme.ryoku ? "#000000" : "#061114"
                 }
             }
         }
-        Scene {
-            visible: root.bannerUrl === ""
+        // The picture; as an engraving when that is the banner's effect, with
+        // a box that wanders over it (or follows the pointer) and shows its
+        // true colours.
+        Item {
+            id: picture
             anchors.fill: parent
-            cut: 0
-            seed: 0.41
-            running: root.play
-        }
-        // A beam of light down the middle of the sky.
-        Rectangle {
-            visible: root.bannerUrl === ""
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.horizontalCenterOffset: 10 * Math.sin(ray.t * 0.35)
-            width: 30 + 6 * Math.sin(ray.t * 0.9)
-            height: parent.height
-            opacity: 0.8 + 0.2 * Math.sin(ray.t * 1.3)
-            Pulse {
-                id: ray
+            readonly property bool engraved: Settings.o.bannerFx === "engrave" && GraphicsInfo.api !== GraphicsInfo.Software
+            layer.enabled: picture.engraved
+            layer.effect: ShaderEffect {
+                readonly property vector2d size: Qt.vector2d(root.width, root.height)
+                readonly property vector4d lens: Qt.vector4d(glass.x, glass.y, glass.width, glass.height)
+                readonly property real amount: Settings.o.bannerFxAmount / 100
+                readonly property real t: drift.t
+                readonly property real bass: 0
+                readonly property color ink: "#CDC4BA"
+                readonly property color accent: Theme.accent
+                fragmentShader: Qt.resolvedUrl("../shaders/engraving.frag.qsb")
+            }
+
+            Scene {
+                visible: root.bannerUrl === ""
                 anchors.fill: parent
-                want: root.play
+                cut: 0
+                seed: 0.41
+                running: root.play
             }
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0
-                    color: "transparent"
+            // A beam of light down the middle of the sky.
+            Rectangle {
+                visible: root.bannerUrl === ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: 10 * Math.sin(ray.t * 0.35)
+                width: 30 + 6 * Math.sin(ray.t * 0.9)
+                height: parent.height
+                opacity: 0.8 + 0.2 * Math.sin(ray.t * 1.3)
+                Pulse {
+                    id: ray
+                    anchors.fill: parent
+                    want: root.play
                 }
-                GradientStop {
-                    position: 0.5
-                    color: Qt.rgba(0.78, 0.95, 1, 0.22)
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop {
+                        position: 0
+                        color: "transparent"
+                    }
+                    GradientStop {
+                        position: 0.5
+                        color: Qt.rgba(0.78, 0.95, 1, 0.22)
+                    }
+                    GradientStop {
+                        position: 1
+                        color: "transparent"
+                    }
                 }
-                GradientStop {
-                    position: 1
-                    color: "transparent"
-                }
+            }
+            FramedArt {
+                anchors.fill: parent
+                visible: root.bannerUrl !== ""
+                source: root.bannerUrl
+                frame: root.bannerFrame
+                play: root.play && root.visible
             }
         }
-        FramedArt {
+        // Beside what it moves: hidden inside the veil it would stand still.
+        Pulse {
+            id: drift
             anchors.fill: parent
-            visible: root.bannerUrl !== ""
-            source: root.bannerUrl
-            frame: root.bannerFrame
-            play: root.play && root.visible
+            want: root.play && Settings.o.bannerFx !== "none"
+        }
+        Item {
+            id: glass
+            // A new place every five seconds, reached in one; worked out from
+            // the clock, so nothing animates in between.
+            readonly property real leg: drift.t / 5
+            readonly property real k: {
+                const u = Math.min(1, (glass.leg % 1) * 5);
+                return u * u * (3 - 2 * u);
+            }
+            function spot(n, a) {
+                const v = Math.sin((n + 1) * a) * 43758.5453;
+                return v - Math.floor(v);
+            }
+            function between(a) {
+                const n = Math.floor(glass.leg);
+                return glass.spot(n - 1, a) + (glass.spot(n, a) - glass.spot(n - 1, a)) * glass.k;
+            }
+            readonly property bool held: look.hovered
+            width: 46 + 26 * glass.between(3.17)
+            height: 40 + 30 * glass.between(7.71)
+            x: Math.max(4, Math.min(root.width - width - 4, glass.held ? look.point.position.x - width / 2 : 8 + (root.width - width - 16) * glass.between(12.9898)))
+            y: Math.max(4, Math.min(root.height - height - 4, glass.held ? look.point.position.y - height / 2 : 14 + (root.height * 0.60 - height) * glass.between(78.233)))
+        }
+        HoverHandler {
+            id: look
+            enabled: picture.engraved
         }
         // What falls or drifts over the banner, and its shaded edges.
         ShaderEffect {
             anchors.fill: parent
             visible: kind > 0 || shade > 0
             readonly property vector2d size: Qt.vector2d(width, height)
-            readonly property real kind: Math.max(0, Profile.veils.indexOf(Settings.o.bannerFx))
+            readonly property real kind: picture.engraved ? 0 : Math.max(0, Profile.veils.indexOf(Settings.o.bannerFx))
             readonly property real amount: Settings.o.bannerFxAmount / 100
             readonly property real shade: Settings.o.bannerShade / 100
             readonly property real t: drift.t
             readonly property color tint: Theme.accent
             fragmentShader: Qt.resolvedUrl("../shaders/veil.frag.qsb")
-            Pulse {
-                id: drift
-                anchors.fill: parent
-                want: root.play && Settings.o.bannerFx !== "none"
-            }
         }
     }
     Shape {
@@ -248,11 +296,11 @@ Item {
                 gradient: Gradient {
                     GradientStop {
                         position: 0
-                        color: "#2B5566"
+                        color: Theme.ryoku ? "#2b2723" : "#2B5566"
                     }
                     GradientStop {
                         position: 1
-                        color: "#101820"
+                        color: Theme.ryoku ? "#0a0a09" : "#101820"
                     }
                 }
             }

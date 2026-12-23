@@ -46,6 +46,7 @@ Item {
         readonly property real on: root.onNow
         readonly property real hover: root.hotNow
         readonly property real kind: root.bare ? 2 : (root.star ? 1 : 0)
+        readonly property real bone: Theme.ryoku ? 1 : 0
         readonly property real seed: {
             let h = 7;
             for (let i = 0; i < root.icon.length; i++)

@@ -21,8 +21,8 @@ Singleton {
     id: root
 
     // In the shader's order (frame.frag).
-    readonly property var styles: ["gilt", "frost", "ember", "aurora", "orbit", "blades", "resonance"]
-    readonly property var bannerShapes: ["arch", "round", "cut", "gate", "shield"]
+    readonly property var styles: ["gilt", "frost", "ember", "aurora", "orbit", "blades", "resonance", "burin"]
+    readonly property var bannerShapes: ["arch", "round", "cut", "gate", "shield", "plate"]
     readonly property var avatarShapes: ["circle", "diamond", "hexagon", "square"]
 
     function make(over) {
@@ -90,6 +90,14 @@ Singleton {
             gems: 0,
             banner: "cut",
             avatar: "hexagon"
+        }), root.make({
+            id: "tpl-burin",
+            style: "burin",
+            tone: "bone",
+            width: 20,
+            size: 70,
+            glow: 30,
+            banner: "plate"
         })]
 
     readonly property var saved: Settings.o.frames ?? []

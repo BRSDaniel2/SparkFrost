@@ -17,6 +17,8 @@ float bannerAt(vec2 px, vec4 box, float cutBox) {
         return max(d, (a.x + a.y - b.x - b.y + c) * 0.7071);
     }
     vec2 n = normalize(vec2(0.62, 1.0));
+    if (cutBox > 4.5)
+        return max(d, (a.x + a.y - b.x - b.y + 11.0) * 0.7071);
     if (cutBox < 3.5)
         return max(d, p.y < 0.0 ? dot(vec2(a.x, -p.y) - vec2(0.0, b.y), n) : (a.x + a.y - b.x - b.y + 12.0) * 0.7071);
     return max(d, p.y > 0.0 ? dot(vec2(a.x, p.y) - vec2(0.0, b.y), n) : (a.x + a.y - b.x - b.y + 16.0) * 0.7071);

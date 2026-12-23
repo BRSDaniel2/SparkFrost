@@ -18,6 +18,7 @@ layout(std140, binding = 0) uniform buf {
     float hover;    // 0..1
     float kind;
     float seed;
+    float bone;     // 1: the Ryoku edition's ink, no blue
     vec4 gold;
     vec4 line;
 };
@@ -43,13 +44,13 @@ void main() {
         // A gleam that sweeps the metal now and then.
         float sw = fract(t * 0.11 + seed) * 6.0 - 1.0;
         facet += 0.7 * exp(-pow((p.x + p.y) / R - sw * 1.6 + 1.6, 2.0) * 5.0);
-        vec3 m = mix(vec3(0.62, 0.70, 0.80), gold.rgb, hover * 0.75) * facet;
+        vec3 m = mix(mix(vec3(0.62, 0.70, 0.80), vec3(0.62, 0.59, 0.55), bone), gold.rgb, hover * 0.75) * facet;
         o = vec4(m, 1.0) * cov * (0.62 + 0.30 * hover);
     }
 
     // The lens.
     float lens = clamp(R + 0.5 - r, 0.0, 1.0);
-    vec3 glass = mix(vec3(0.030, 0.045, 0.072), vec3(0.085, 0.115, 0.165), smoothstep(-R, R, p.y));
+    vec3 glass = mix(mix(vec3(0.030, 0.045, 0.072), vec3(0.085, 0.115, 0.165), smoothstep(-R, R, p.y)), mix(vec3(0.010), vec3(0.070, 0.065, 0.058), smoothstep(-R, R, p.y)), bone);
     glass += gold.rgb * on * (0.10 + 0.05 * sin(t * 1.9 + seed * 6.0)) * smoothstep(R, 0.0, r);
     float la = kind > 1.5 ? 0.0 : lens * (kind > 0.5 ? 0.92 : 0.80);
     o = vec4(glass, 1.0) * la + o * (1.0 - la);

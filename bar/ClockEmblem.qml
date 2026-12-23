@@ -14,6 +14,8 @@ Item {
     property var screen: null
     property string look: "emblem"
     property real lineY: root.height / 2
+    // The crescents round the "row" and the "stack".
+    property bool ring: true
 
     readonly property bool open: ShellState.openPanel === "calendar" && ShellState.panelScreen === root.screen
     readonly property string timeText: I18n.time(clock.date, Settings.o.showSeconds)
@@ -127,7 +129,7 @@ Item {
     // The crescents of the other two looks.
     Loader {
         anchors.fill: parent
-        active: root.look !== "emblem"
+        active: root.ring && root.look !== "emblem"
         sourceComponent: ClockRing {
             cy: root.height / 2
             a: root.width / 2 - (root.look === "row" ? 18 : 24)

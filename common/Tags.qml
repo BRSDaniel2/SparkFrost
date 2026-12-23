@@ -29,9 +29,11 @@ Singleton {
             gold: ["#F7E3A3", "#8A6A2A"],
             ember: ["#FF9A6B", "#8C2F1F"],
             storm: ["#B79CFF", "#3D2A8C"],
-            jade: ["#7BE0B5", "#1F6B53"]
+            jade: ["#7BE0B5", "#1F6B53"],
+            sun: ["#E2342A", "#3A0A07"],
+            bone: ["#CDC4BA", "#3A3631"]
         })
-    readonly property var toneNames: ["ice", "amethyst", "gold", "ember", "storm", "jade"]
+    readonly property var toneNames: ["ice", "amethyst", "gold", "ember", "storm", "jade", "sun", "bone"]
     readonly property var shapes: ["capsule", "ribbon", "diamond", "shard", "cut", "slant", "ticket", "crest"]
     // Drawn by the tag's shader, then by the text.
     readonly property var effects: ["frost", "sweep", "sparks", "pulse", "flow", "aurora", "flame", "orbit", "wave", "glitch"]
@@ -156,6 +158,17 @@ Singleton {
             fx: {
                 orbit: root.fx(true, 100, 85),
                 sweep: root.fx(true, 70, 45)
+            }
+        }), root.make({
+            id: "tpl-sun",
+            tone: "sun",
+            shape: "cut",
+            outline: 70,
+            glow: 30,
+            caps: true,
+            fx: {
+                sweep: root.fx(true, 80, 60),
+                pulse: root.fx(true, 60, 35)
             }
         })]
 

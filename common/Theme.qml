@@ -15,7 +15,10 @@ Singleton {
     // game's ink, 100 takes the wallpaper's. Surfaces, text, icons, labels,
     // rims and lines follow, not only the accent.
     readonly property real follow: Settings.o.accent === "wallpaper" && WallAccent.ready ? Math.max(0, Math.min(1, (Settings.o.paletteFollow ?? 70) / 100)) : 0
-    function tone(base, role) {
+    // The Ryoku edition's ink (Editions.qml): bone on black, as on ryoku.dev.
+    readonly property bool ryoku: Settings.o.edition === "ryoku"
+    function tone(ice, role, bone) {
+        const base = root.ryoku && bone !== undefined ? bone : ice;
         const hex = String(WallAccent.roles?.[role] ?? "");
         if (root.follow <= 0 || !/^#[0-9a-fA-F]{6}$/.test(hex))
             return base;
@@ -26,23 +29,23 @@ Singleton {
     // ── Ink ramp, measured from Wuthering Waves 3.x menus: cold teal-black
     // plates, ivory text, one muted gold for labels and a paler gold for what
     // is selected. Saturated colour is kept for state and the accent only.
-    readonly property color deepest: root.tone("#061114", "surfaceContainerLowest")
-    readonly property color page: root.tone("#0b151b", "surface")
-    readonly property color card: root.tone("#101820", "surfaceContainerLow")
-    readonly property color raised: root.tone("#182028", "surfaceContainer")
-    readonly property color strip: root.tone("#182030", "surfaceContainerHigh")
-    readonly property color lift: root.tone("#202838", "surfaceContainerHighest")
-    readonly property color text1: root.tone("#F8F4E7", "onSurface")
-    readonly property color text2: root.tone("#B7C6D5", "onSurfaceVariant")
-    readonly property color text3: root.tone("#7E8C99", "outline")
-    readonly property color gold: root.tone("#D7C396", "tertiary")
-    readonly property color select: root.tone("#FFF8CE", "onPrimaryContainer")
-    readonly property color khaki: root.tone("#C2C6B2", "secondary")
-    readonly property color hoverEdge: root.tone("#9A8C70", "outline")
-    readonly property color warmGold: root.tone("#F7EBA6", "tertiaryFixed")
+    readonly property color deepest: root.tone("#061114", "surfaceContainerLowest", "#000000")
+    readonly property color page: root.tone("#0b151b", "surface", "#050505")
+    readonly property color card: root.tone("#101820", "surfaceContainerLow", "#0a0a09")
+    readonly property color raised: root.tone("#182028", "surfaceContainer", "#12110f")
+    readonly property color strip: root.tone("#182030", "surfaceContainerHigh", "#171513")
+    readonly property color lift: root.tone("#202838", "surfaceContainerHighest", "#23201d")
+    readonly property color text1: root.tone("#F8F4E7", "onSurface", "#E6DED4")
+    readonly property color text2: root.tone("#B7C6D5", "onSurfaceVariant", "#CDC4BA")
+    readonly property color text3: root.tone("#7E8C99", "outline", "#928A81")
+    readonly property color gold: root.tone("#D7C396", "tertiary", "#BDB09D")
+    readonly property color select: root.tone("#FFF8CE", "onPrimaryContainer", "#FFF6EA")
+    readonly property color khaki: root.tone("#C2C6B2", "secondary", "#CDC4BA")
+    readonly property color hoverEdge: root.tone("#9A8C70", "outline", "#8A8178")
+    readonly property color warmGold: root.tone("#F7EBA6", "tertiaryFixed", "#E8D9BD")
     readonly property color badge: "#E83848"
-    readonly property color hairline: root.tone("#384653", "outlineVariant")
-    readonly property color hairlineStrong: root.tone("#5D6F75", "outline")
+    readonly property color hairline: root.tone("#384653", "outlineVariant", "#38342F")
+    readonly property color hairlineStrong: root.tone("#5D6F75", "outline", "#6E675F")
     readonly property color highlight: Qt.rgba(1, 1, 1, 0.06)
     readonly property color hover: Qt.rgba(0.97, 0.96, 0.91, 0.06)
     readonly property color pressed: Qt.rgba(0.97, 0.96, 0.91, 0.10)
@@ -58,7 +61,8 @@ Singleton {
             "ice": "#9BE7EB",
             "aurora": "#6fcfa8",
             "amethyst": "#a99beb",
-            "ember": "#e8955a"
+            "ember": "#e8955a",
+            "sun": "#e2342a"
         })
     readonly property color accent: {
         const key = Settings.o.accent;
@@ -73,27 +77,29 @@ Singleton {
 
     // ── Glass and frost. Transparency 0 is solid, 100 is clear glass.
     readonly property real glassAlpha: Math.max(0.1, 0.96 - Settings.o.transparency / 100 * 0.86)
-    readonly property color glassInk: root.tone(Qt.rgba(0.067, 0.078, 0.110, 1), "surfaceContainerLow")
+    readonly property color glassInk: root.tone(Qt.rgba(0.067, 0.078, 0.110, 1), "surfaceContainerLow", Qt.rgba(0.03, 0.028, 0.025, 1))
     readonly property color glass: Qt.rgba(glassInk.r, glassInk.g, glassInk.b, glassAlpha)
     readonly property color glassWindow: Qt.rgba(glassInk.r, glassInk.g, glassInk.b, Math.min(0.97, glassAlpha + 0.1))
     readonly property real grain: Settings.o.frost / 100 * 0.55
     // Ice plates: a lighter, cooler top fading into the glass, and a bright rim.
-    readonly property color glassTopInk: root.tone(Qt.rgba(0.34, 0.41, 0.50, 1), "secondaryContainer")
+    readonly property color glassTopInk: root.tone(Qt.rgba(0.34, 0.41, 0.50, 1), "secondaryContainer", Qt.rgba(0.20, 0.188, 0.172, 1))
     readonly property color glassTop: Qt.rgba(glassTopInk.r, glassTopInk.g, glassTopInk.b, Math.min(0.92, glassAlpha * 0.95))
-    readonly property color rim: Qt.rgba(0.90, 0.96, 1.0, 0.42)
-    readonly property color frostLine: Qt.rgba(0.90, 0.96, 1.0, 0.16)
+    readonly property color rim: root.ryoku ? Qt.rgba(0.80, 0.77, 0.73, 0.42) : Qt.rgba(0.90, 0.96, 1.0, 0.42)
+    readonly property color frostLine: root.ryoku ? Qt.rgba(0.80, 0.77, 0.73, 0.18) : Qt.rgba(0.90, 0.96, 1.0, 0.16)
     // Panels carry text, so they stay dark enough to read over a white
     // window whatever the transparency setting (WuWa's plates are 82-85%).
     readonly property real panelAlpha: 0.96 - Settings.o.transparency / 100 * 0.14
-    readonly property color panelInk: root.tone(Qt.rgba(0.063, 0.094, 0.125, 1), "surfaceContainer")
+    readonly property color panelInk: root.tone(Qt.rgba(0.063, 0.094, 0.125, 1), "surfaceContainer", Qt.rgba(0.02, 0.019, 0.017, 1))
     readonly property color panel: Qt.rgba(panelInk.r, panelInk.g, panelInk.b, panelAlpha)
     // The lighter top of a panel's plate.
-    readonly property color panelTopInk: root.tone(Qt.rgba(0.11, 0.15, 0.19, 1), "surfaceContainerHigh")
+    readonly property color panelTopInk: root.tone(Qt.rgba(0.11, 0.15, 0.19, 1), "surfaceContainerHigh", Qt.rgba(0.075, 0.070, 0.064, 1))
     readonly property color panelTop: Qt.rgba(panelTopInk.r, panelTopInk.g, panelTopInk.b, panelAlpha)
 
     // ── Type. A humanist sans at medium weight, as in the game's menus; the
     // CJK cut when the interface is in Japanese.
-    readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (Settings.o.language === "ja" ? "Noto Sans CJK JP" : "Noto Sans")
+    readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (root.ryoku && root.hasGeologica && Settings.o.language !== "ja" ? "Geologica" : (Settings.o.language === "ja" ? "Noto Sans CJK JP" : "Noto Sans"))
+    // Ryoku's own face, where it is installed.
+    readonly property bool hasGeologica: root.ryoku && Qt.fontFamilies().includes("Geologica")
     readonly property string mono: "Noto Sans Mono"
     readonly property int fsSmall: 12
     readonly property int fsMeta: 13
@@ -123,9 +129,10 @@ Singleton {
             strip: "band",
             line: "line",
             band: "band",
-            shards: "shards"
+            shards: "shards",
+            engraved: "engraved"
         })[Settings.o.barStyle] ?? "line"
-    readonly property int barHeight: barStyle === "band" ? 50 : (barStyle === "shards" ? 52 : 54)
+    readonly property int barHeight: barStyle === "band" || barStyle === "engraved" ? 50 : (barStyle === "shards" ? 52 : 54)
     readonly property int barMargin: 0
     readonly property int panelGap: 8
 

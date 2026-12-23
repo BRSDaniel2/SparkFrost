@@ -4,7 +4,8 @@
 // outward from the banner's edge and from the portrait's, in one pass.
 // style 0 gilt (engraved gold), 1 frost (crystals), 2 ember (flames),
 // 3 aurora (ribbons), 4 orbit (rings, ticks and beads), 5 blades (metal
-// plates), 6 resonance (a comb that follows the sound).
+// plates), 6 resonance (a comb that follows the sound), 7 engraved (lines cut
+// with the graver and marked corners, a sun for its stone).
 // Output is premultiplied.
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -16,7 +17,7 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;
     vec4 box;       // the banner: x, y, w, h
     vec3 face;      // the portrait: middle, radius
-    float cutBox;   // 0 arch, 1 round, 2 cut corners, 3 gate, 4 shield
+    float cutBox;   // 0 arch, 1 round, 2 cut corners, 3 gate, 4 shield, 5 plate
     float cutFace;  // 0 circle, 1 diamond, 2 hexagon, 3 rounded square
     float style;
     float t;
@@ -51,6 +52,7 @@ float pick(vec4 v, float i) { return dot(v, step(abs(vec4(0.0, 1.0, 2.0, 3.0) - 
 float band(float i) { return pick(l0, i) + pick(l1, i - 4.0) + pick(l2, i - 8.0) + pick(l3, i - 12.0); }
 
 #include "frameshapes.glsl"
+#include "engrave.glsl"
 // Px along the banner's edge, from the top's middle down either side.
 float bannerRun(vec2 px) {
     float r = box.z * 0.5;
@@ -74,7 +76,7 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
     float rim = line(d, 0.0, w);
     float soft = d > 0.0 ? exp(-d / (2.0 + 5.0 * glow)) : exp(d * 1.2);
     float wave = beat < 0.0 ? 0.0 : (1.0 - beat) * act * exp(-pow((d - beat * far) / 2.5, 2.0));
-    add(o, light.rgb, soft * glow * (0.22 + 0.25 * bass * act + 0.06 * sin(t * 1.6 + s * 0.03)));
+    add(o, light.rgb, soft * glow * (style > 6.5 ? 0.35 : 1.0) * (0.22 + 0.25 * bass * act + 0.06 * sin(t * 1.6 + s * 0.03)));
     // A light that runs down both sides.
     float run = mod(t * 34.0 + sd * 90.0, 520.0) - s;
     float comet = run > 0.0 ? exp(-run / 42.0) : exp(run * 0.7);
@@ -167,6 +169,18 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
             over(o, white, line(d, hgt, 1.0) * step(0.02, k) * step(k, 0.98) * step(0.5, d) * 0.75);
         }
         over(o, mix(light.rgb, white, comet), rim);
+    } else if (style > 6.5) {
+        // Lines cut along the edge, wider where the light falls.
+        float n = eNoise(vec2(s * 0.030 + sd * 9.0, t * 0.25 + side * 3.0));
+        float bright = 0.12 + 0.42 * n * n + 0.45 * comet + 0.35 * wave + 0.25 * bass * act;
+        float q = d + 1.3 * sin(s * 0.055 + t * 0.6 + sd) * smoothstep(0.0, 5.0, d) * smoothstep(far, far * 0.6, d);
+        float room = smoothstep(-0.5, 0.5, d) * smoothstep(far * 0.80 + 0.5, far * 0.80 - 0.5, d);
+        over(o, vec3(0.012), room * 0.92);
+        over(o, mix(deep.rgb, light.rgb, 0.62 + 0.38 * comet), burin(q, 3.0, bright * (1.0 - 0.35 * d / far)) * room);
+        // Short cuts across them, in bunches.
+        float hatch = burin(s + d * 0.9, 3.4, 0.42) * smoothstep(0.58, 0.72, eNoise(vec2(s * 0.045 + 5.0, sd * 4.0)));
+        over(o, light.rgb, hatch * room * 0.55);
+        over(o, light.rgb, max(rim, line(d, far * 0.80, 1.0)));
     } else {
         over(o, mix(light.rgb, white, 0.4 + 0.6 * comet), rim);
         float pitch = 5.0, c = floor(s / pitch);
@@ -206,7 +220,17 @@ void main() {
     float small = min(reach, 6.0 + reach * 0.30);
     frame(o, db, bannerRun(px), side, reach, 0.0);
     vec2 mid = box.xy + vec2(box.z * 0.5, 0.0);
-    if (gems > 0.0) {
+    if (gems > 0.0 && style > 6.5) {
+        // Marked corners outside, and Hyperion's sun over the top.
+        vec2 c = abs(px - box.xy - box.zw * 0.5) - box.zw * 0.5 - reach;
+        float m = max(c.x, c.y);
+        over(o, light.rgb, step(-1.0, m) * step(m, 1.0) * step(-15.0, min(c.x, c.y)) * gems);
+        float r = 8.0 + reach * 0.26;
+        vec2 p = px - mid + vec2(0.0, reach * 0.36);
+        over(o, vec3(0.012), clamp(r + 2.5 - length(p), 0.0, 1.0) * gems);
+        add(o, light.rgb, exp(-max(length(p) - r, 0.0) / 4.0) * 0.18 * glow * gems);
+        over(o, vec3(0.886, 0.204, 0.165), sunDisc(p, r) * gems);
+    } else if (gems > 0.0) {
         float g = 7.0 + reach * 0.16;
         gem(o, px - mid, g);
         vec2 c = px - vec2(mid.x, box.y + box.w * (cutBox > 3.5 ? 0.42 : 0.56));

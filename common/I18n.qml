@@ -1857,6 +1857,71 @@ Singleton {
                 en: "Delete the frame",
                 ja: "枠を削除"
             },
+            "secEdition": {
+                ro: "Ediția",
+                en: "Edition",
+                ja: "版"
+            },
+            "edition_sparkfrost": {
+                ro: "SparkFrost",
+                en: "SparkFrost",
+                ja: "SparkFrost"
+            },
+            "edition_sparkfrostDesc": {
+                ro: "Gheață, aur și stele; revii exact la ce aveai",
+                en: "Ice, gold and stars; brings back exactly what you had",
+                ja: "氷と金と星。以前の設定に戻します"
+            },
+            "edition_ryoku": {
+                ro: "Ediția Ryoku",
+                en: "Ryoku edition",
+                ja: "Ryoku 版"
+            },
+            "edition_ryokuDesc": {
+                ro: "Gravură pe negru, soarele Hyperion și semnul 力, pentru Ryoku Linux",
+                en: "Engraved on black, Hyperion's sun and the sign 力, for Ryoku Linux",
+                ja: "黒に彫られた線、ヒュペリオンの太陽、そして力。Ryoku Linux のために"
+            },
+            "styleEngraved": {
+                ro: "Gravură",
+                en: "Engraved",
+                ja: "彫刻"
+            },
+            "styleEngravedDesc": {
+                ro: "O mare gravată, cu soarele la ora zilei",
+                en: "An engraved sea, with the sun at the hour of the day",
+                ja: "彫られた海と、時刻どおりに昇る太陽"
+            },
+            "acc_sun": {
+                ro: "Soare",
+                en: "Sun",
+                ja: "太陽"
+            },
+            "tone_sun": {
+                ro: "Soare",
+                en: "Sun",
+                ja: "太陽"
+            },
+            "tone_bone": {
+                ro: "Os",
+                en: "Bone",
+                ja: "骨"
+            },
+            "frame_burin": {
+                ro: "Gravură",
+                en: "Engraved",
+                ja: "彫刻"
+            },
+            "banner_plate": {
+                ro: "Placă",
+                en: "Plate",
+                ja: "版"
+            },
+            "veil_engrave": {
+                ro: "Gravură vie",
+                en: "Living engraving",
+                ja: "生きた彫刻"
+            },
             "mode_stardust": {
                 ro: "Praf de stele",
                 en: "Stardust",

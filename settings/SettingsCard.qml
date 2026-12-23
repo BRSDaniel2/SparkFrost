@@ -98,7 +98,7 @@ Crystal {
 
     cut: 16
     tint: Theme.panel
-    tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
+    tintTop: Theme.panelTop
     scene: true
     sceneSeed: 0.62
     sceneRunning: win.open
@@ -147,7 +147,15 @@ Crystal {
             border.width: 1
             border.color: Theme.hairline
 
+            RyokuMark {
+                visible: Theme.ryoku
+                x: 13
+                anchors.verticalCenter: parent.verticalCenter
+                size: 24
+                tip: Theme.accent
+            }
             Star {
+                visible: !Theme.ryoku
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
                 size: 18
@@ -420,6 +428,16 @@ Crystal {
 
             SettingsSection {
                 number: "01"
+                title: I18n.t("secEdition")
+                kana: "版"
+
+                EditionCards {
+                    width: parent.width
+                }
+            }
+
+            SettingsSection {
+                number: "02"
                 title: I18n.t("secSurface")
                 kana: "表面"
 
@@ -511,7 +529,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "02"
+                number: "03"
                 title: I18n.t("secColor")
                 kana: "色"
 
@@ -551,6 +569,10 @@ Crystal {
                                 {
                                     label: I18n.t("acc_ember"),
                                     value: "ember"
+                                },
+                                {
+                                    label: I18n.t("acc_sun"),
+                                    value: "sun"
                                 },
                                 {
                                     label: I18n.t("acc_custom"),
@@ -608,7 +630,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 title: I18n.t("secType")
                 kana: "文字"
 
@@ -628,7 +650,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
+                number: "05"
                 title: I18n.t("secBackdrop")
                 kana: "背景"
 

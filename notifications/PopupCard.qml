@@ -20,7 +20,7 @@ Crystal {
     constellation: false
     sceneSeed: 0.71
     tint: Theme.panel
-    tintTop: Qt.rgba(0.11, 0.15, 0.19, Theme.panelAlpha)
+    tintTop: Theme.panelTop
     opacity: 0
     transform: Translate {
         id: shift
