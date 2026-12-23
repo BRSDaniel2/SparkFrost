@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import "../common"
+import "../services"
 import "../common/Daylight.js" as Daylight
 
 // Where the sun and the moon of the engraved bar stand. By day the sun rides
@@ -101,7 +102,7 @@ Item {
         const way = (root.target - root.hour + 24) % 24;
         if (way < 0.0001 || way > 23.9999)
             return;
-        if (!Theme.live || way > 23.5) {
+        if (!(Theme.live || AmbientClock.gentle) || way > 23.5) {
             turn.stop();
             root.turned = root.target;
             return;
@@ -111,12 +112,47 @@ Item {
     Connections {
         target: ShellState
         function onSkyShowChanged() {
-            if (!Theme.live)
+            if (!(Theme.live || AmbientClock.gentle))
                 return;
             root.showing = true;
             root.go(24, 20000);
         }
     }
+
+    // The weather, as it is outside; it comes over slowly.
+    readonly property var air: ShellState.skyTry >= 0 ? Weather.skyFor(ShellState.skyTry) : (Settings.o.skyWeather ? Weather.sky : Weather.skyFor(0))
+    readonly property bool drifts: root.ready && Theme.k > 0 && !ShellState.safe
+    property real cloud: root.air.cloud
+    property real rain: root.air.rain
+    property real snow: root.air.snow
+    property real storm: root.air.storm
+    property real fog: root.air.fog
+    component Drift: NumberAnimation {
+        duration: 3500
+        easing.type: Easing.InOutSine
+    }
+    Behavior on cloud {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on rain {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on snow {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on storm {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on fog {
+        enabled: root.drifts
+        Drift {}
+    }
+    // 0..1 for a calm to a strong wind (60 km/h).
+    readonly property real wind: Math.min(1, Weather.wind / (Settings.o.units === "f" ? 37 : 60))
 
     function ease(x) {
         const c = Math.max(0, Math.min(1, x));

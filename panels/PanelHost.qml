@@ -51,6 +51,15 @@ PanelWindow {
             linger.restart();
         }
     }
+    // A closed panel stays ready for a while, then gives its memory back.
+    Timer {
+        interval: 120000
+        running: !win.visible && win.current !== ""
+        onTriggered: {
+            win.current = "";
+            gc();
+        }
+    }
     Connections {
         target: ShellState
         function onOpenPanelChanged() {

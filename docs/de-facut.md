@@ -31,6 +31,16 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.12.0: vremea pe cer, fullscreen, limba
+
+- Limba „Automat”: cea a sistemului (română, engleză, japoneză; altfel engleză).
+- Bara coboară singură sub fereastra de pe tot ecranul, pe fiecare monitor, și
+  se oprește din desenat cât e acoperită.
+- Nori, ploaie, furtună cu fulgere, ninsoare și ceață în bara gravată, după
+  vremea de afară; se pot încerca din Setări → Bară.
+- Cerul merge mai departe în modul joc, la 12 cadre pe secundă.
+- Setările și panourile închise își dau memoria înapoi după 1–2 minute.
+
 ### 0.11.1: pozele înalte
 
 - O poză înaltă la profil sau banner se reîncărca la nesfârșit (proporția și

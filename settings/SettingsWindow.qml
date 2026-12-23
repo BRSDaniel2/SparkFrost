@@ -28,8 +28,14 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    onOpenChanged: if (win.open)
+    property bool ready: false
+    onOpenChanged: if (win.open && win.ready)
         card.start()
+    Component.onCompleted: {
+        win.ready = true;
+        if (win.open)
+            card.start();
+    }
 
     Rectangle {
         id: scrim

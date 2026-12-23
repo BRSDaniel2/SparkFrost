@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import "../common"
 
 // The window manager, whichever it is. Nothing else in SparkFrost talks to a
@@ -95,6 +96,20 @@ Singleton {
         const b = root.backend;
         return b && typeof b.hasFullscreen === "function" ? b.hasFullscreen(output) : false;
     }
+    // A window really covers the whole output (a maximized one leaves the bar
+    // in view, and some compositors count it above).
+    function covers(output) {
+        for (const t of ToplevelManager.toplevels?.values ?? [])
+            if (t.fullscreen && t.screens.some(s => s?.name === output) && (t.activated || root.hasFullscreen(output)))
+                return true;
+        return false;
+    }
+    // The bar goes under the windows of an output with one full screen. It
+    // asks for that itself: a compositor may keep a layer that appeared after
+    // the window went full screen above it (Hyprland does).
+    function barLayer(output) {
+        return root.hasFullscreen(output) || root.covers(output) ? WlrLayer.Bottom : WlrLayer.Top;
+    }
     // ws: a workspace from the list, or { index } for an empty numbered slot.
     function focusWorkspace(ws) {
         if (root.backend)
@@ -125,7 +140,12 @@ Singleton {
     Binding {
         target: ShellState
         property: "covered"
-        value: Quickshell.screens.length > 0 && Quickshell.screens.every(s => root.hasFullscreen(s.name))
+        value: Quickshell.screens.length > 0 && Quickshell.screens.every(s => root.covers(s.name))
+    }
+    Binding {
+        target: ShellState
+        property: "coveredOutputs"
+        value: Quickshell.screens.filter(s => root.covers(s.name) && !(ShellState.panelOpen && ShellState.panelScreen === s) && !(ShellState.settingsOpen && ShellState.settingsScreen === s)).map(s => s.name)
     }
     // And the command that names the wallpaper, where one is known.
     Binding {

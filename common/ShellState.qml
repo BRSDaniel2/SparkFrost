@@ -12,6 +12,17 @@ Singleton {
     property string openPanel: ""
     // Counts the asks to play a whole day in the engraved bar (SkyClock.qml).
     property int skyShow: 0
+    // A weather code to show in that sky for a while (Settings → Bar), or -1.
+    property int skyTry: -1
+    function trySky(code) {
+        root.skyTry = code;
+        skyTryEnd.restart();
+    }
+    Timer {
+        id: skyTryEnd
+        interval: 15000
+        onTriggered: root.skyTry = -1
+    }
     property var panelScreen: null
     property real anchorX: 0
     property bool settingsOpen: false
@@ -54,6 +65,9 @@ Singleton {
     property string wallpaperProbe: ""
     // A window full screen on every screen: no bar can be seen.
     property bool covered: false
+    // The outputs whose bar is under a full screen window: nothing moves there
+    // (unless a panel is open over it).
+    property var coveredOutputs: []
     // Something plays (Media keeps it up to date).
     property bool playing: false
 

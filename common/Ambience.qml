@@ -98,7 +98,7 @@ ShaderEffect {
     }
 
     // The shared ambient clock: the same tick as the bar's other ornaments.
-    readonly property bool alive: root.visible && Theme.live
+    readonly property bool alive: root.visible && Theme.live && !ShellState.coveredOutputs.includes(root.Screen.name)
     readonly property bool ticking: root.alive
     onTickingChanged: AmbientClock.hold(root, root.ticking)
     Component.onCompleted: AmbientClock.hold(root, root.ticking)

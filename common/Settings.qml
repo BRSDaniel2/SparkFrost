@@ -114,7 +114,7 @@ Singleton {
         JsonAdapter {
             id: adapter
 
-            property string language: "ro"
+            property string language: "auto"
             property string font: ""
 
             // Appearance
@@ -193,6 +193,9 @@ Singleton {
             // "arabic", "roman", "kanji" or "none".
             property string wsNumerals: "arabic"
             property string skyMode: "auto"
+            // The weather in the engraved bar's sky, and the sky alive in game mode.
+            property bool skyWeather: true
+            property bool gameSky: true
             // A dot under each workspace for every window on it.
             property bool wsWindows: true
             // The program's icon in place of the star.

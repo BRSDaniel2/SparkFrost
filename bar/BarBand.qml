@@ -38,7 +38,7 @@ Item {
         height: bar.bandH
         clip: true
         visible: Settings.o.lightSweep && Theme.k > 0
-        readonly property bool moving: beamBox.visible && bar.visible && Theme.live
+        readonly property bool moving: beamBox.visible && bar.visible && Theme.live && !ShellState.coveredOutputs.includes(bar.Screen.name)
         readonly property real u: beamBox.moving ? AmbientClock.flashAt(AmbientClock.t, 13.5, 2.2, 0.61) : -1
         onMovingChanged: AmbientClock.hold(beamBox, beamBox.moving)
         Component.onCompleted: AmbientClock.hold(beamBox, beamBox.moving)

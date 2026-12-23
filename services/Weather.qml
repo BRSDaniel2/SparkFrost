@@ -43,6 +43,20 @@ Singleton {
             return "w_storm";
         return "w_cloudy";
     }
+    // What the engraved bar's sky shows of it, each 0..1.
+    readonly property var sky: root.skyFor(root.ready ? root.code : 0)
+    function skyFor(c) {
+        const k = root.conditionKey(c);
+        const hard = [55, 57, 65, 67, 75, 82, 86, 96, 99].includes(c), light = [51, 56, 61, 66, 71, 80, 85].includes(c);
+        const much = hard ? 1 : (light ? 0.4 : 0.7);
+        return {
+            cloud: ({ "w_clear": 0, "w_partly": c === 1 ? 0.25 : 0.5, "w_cloudy": 0.85, "w_fog": 0.3, "w_drizzle": 0.75, "w_rain": 0.9, "w_snow": 0.8, "w_storm": 1 })[k] ?? 0,
+            rain: k === "w_drizzle" ? 0.3 * much + 0.1 : (k === "w_rain" ? much : (k === "w_storm" ? Math.max(0.8, much) : 0)),
+            snow: k === "w_snow" ? much : 0,
+            storm: k === "w_storm" ? 1 : 0,
+            fog: k === "w_fog" ? 1 : 0
+        };
+    }
     function iconFor(c, day) {
         const k = root.conditionKey(c);
         return ({
@@ -99,7 +113,7 @@ Singleton {
         const q = encodeURIComponent(String(name).trim());
         if (q === "")
             return;
-        geo.run(["curl", "-sf", "--max-time", "10", "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + q + "&language=" + Settings.o.language], text => {
+        geo.run(["curl", "-sf", "--max-time", "10", "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + q + "&language=" + I18n.lang], text => {
             try {
                 const r = JSON.parse(text).results?.[0];
                 if (!r)

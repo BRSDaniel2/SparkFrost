@@ -20,6 +20,8 @@ layout(std140, binding = 0) uniform buf {
     vec2 up;        // how far the sun and the moon are out of the sea, 0..1
     vec2 glow;      // the light between them: x px, strength
     float sunR;
+    vec4 air;       // cloud, rain, snow, storm, 0..1
+    vec2 haze;      // fog, wind
     float t;
     float born;     // 0..1, how far the lines have been cut
     float solid;    // the plate's opacity
@@ -44,6 +46,34 @@ float level(float u) {
 }
 float inside(float x, vec2 r, float s) { return r.y - r.x < 24.0 ? 0.0 : smoothstep(r.x - 4.0, r.x + s, x) * smoothstep(r.y + 4.0, r.y - s, x); }
 
+// A cloud of four puffs on a flat foot, s its size: px from its edge.
+float puff(vec2 p, float s, float k) {
+    float d = length(p - vec2(-19.0, -4.0) * s) - 7.0 * s;
+    d = min(d, length(p - vec2(-6.0, -9.0 - 3.0 * k) * s) - 10.0 * s);
+    d = min(d, length(p - vec2(9.0, -7.0 + 2.0 * k) * s) - 9.5 * s);
+    d = min(d, length(p - vec2(21.0, -3.5) * s) - 6.0 * s);
+    d = min(d, max(abs(p.x) - 21.0 * s, abs(p.y + 3.0 * s) - 3.0 * s));
+    return max(d, p.y);
+}
+// One bank of clouds, cut in lines: x its ink, y how much it hides.
+vec2 bank(vec2 px, float cell, float pace, float foot, float s, float seed, float h) {
+    float x = px.x - t * pace;
+    float i = floor(x / cell), d = 1e3, y = 0.0;
+    for (int n = -1; n <= 1; n++) {
+        float c = i + float(n), r = eHash(vec2(c, seed));
+        if (r > air.x * 1.05) continue;
+        float k = eHash(vec2(c, seed + 7.0)), z = s * (0.8 + 0.45 * k);
+        vec2 p = vec2(x - (c + 0.5) * cell - (k - 0.5) * cell * 0.4, px.y - foot - 5.0 * (eHash(vec2(c, seed + 3.0)) - 0.5));
+        float e = puff(p, z, k);
+        if (e < d) { d = e; y = clamp(-p.y / (19.0 * z), 0.0, 1.0); }
+    }
+    float body = clamp(0.5 - d, 0.0, 1.0);
+    float rim = clamp(1.0 - abs(d + 0.6), 0.0, 1.0);
+    float heavy = max(air.y, air.w);
+    float cut = burin(px.y + 0.6 * sin(px.x * 0.12), 3.0, (0.25 + 0.75 * y) * (0.62 - 0.30 * heavy) + 0.08);
+    return vec2(max(rim * 0.95, cut * body * 0.75), body);
+}
+
 void main() {
     vec2 px = qt_TexCoord0 * size;
     float h = size.y - 4.0;
@@ -61,6 +91,8 @@ void main() {
     float low = smoothstep(2.0, h, px.y);
     float hump = exp(-pow((px.y - h * 0.72) / (h * 0.38), 2.0));
     float swell = 2.4 * sin(px.x * 0.019 + t * 0.40) + 1.5 * sin(px.x * 0.047 - t * 0.55 + px.y * 0.05) + 2.6 * (eNoise(vec2(px.x * 0.028 - t * 0.12, px.y * 0.05)) - 0.5);
+    // Wind and storm raise the sea.
+    swell *= 1.0 + 0.5 * haze.y + 0.7 * air.w;
     float chop = 0.72 + 0.28 * sin(px.x * 0.30 + sin(px.x * 0.071) * 3.0 + t * 1.2);
     // Dusk and dawn: a swell of light on its way to the other side.
     float dx = px.x - glow.x;
@@ -80,6 +112,9 @@ void main() {
     // Groups stand on a quieter plate; the clock's own is bare.
     float quiet = mix(0.30, 1.0, gap) * smoothstep(-6.0, 10.0, far);
     wide *= strength * quiet;
+    // Under a covered sky the upper lines thin out, so the weather reads.
+    float foul = max(air.x * 0.75, max(air.y, max(air.z, haze.x)));
+    wide *= 1.0 - 0.62 * foul * (1.0 - 0.75 * low) * (1.0 - 0.6 * light);
     // Cut outward from the clock when the bar appears.
     float cutAt = born * (size.x * 0.5 + 60.0);
     float cutting = smoothstep(cutAt, cutAt - 90.0, abs(px.x - mid));
@@ -101,7 +136,7 @@ void main() {
     sp = abs(sp);
     float arm = 1.0 + 1.6 * eHash(id + 5.0);
     float star = step(r1, 0.24) * step(px.y, h * 0.62) * max(step(sp.x, 0.5) * step(sp.y, arm), step(sp.y, 0.5) * step(sp.x, arm));
-    star *= up.y * gap * smoothstep(4.0, 12.0, dm) * (0.45 + 0.55 * sin(t * (0.5 + r1 * 4.0) + r1 * 80.0)) * strength * cutting;
+    star *= (1.0 - 0.85 * air.x) * (1.0 - haze.x) * up.y * gap * smoothstep(4.0, 12.0, dm) * (0.45 + 0.55 * sin(t * (0.5 + r1 * 4.0) + r1 * 80.0)) * strength * cutting;
     star = clamp(star, 0.0, 1.0) * (moon.x > mid ? step(mid, px.x) : 1.0);
     o = vec4(ink.rgb * star, star) + o * (1.0 - star);
 
@@ -112,10 +147,10 @@ void main() {
     float open = 0.06 + 0.36 * clamp(sh * 0.5 + 0.5, 0.0, 1.0);
     float slat = clamp((abs(fract(g) - 0.5) * 2.0 - open) * sunR / n * 0.5 + 0.5, 0.0, 1.0);
     float sunA = clamp(0.5 - ds, 0.0, 1.0) * slat * seen;
-    vec3 fire = accent.rgb * (1.0 + 0.22 * (0.5 - sh * 0.5) + 0.14 * bass * act);
+    vec3 fire = accent.rgb * (1.0 + 0.22 * (0.5 - sh * 0.5) + 0.14 * bass * act) * (1.0 - 0.28 * max(air.y, max(air.z, haze.x)));
     o = vec4(fire * sunA, sunA) + o * (1.0 - sunA);
     // The moon: a crescent, its dark side hatched.
-    float moonA = moonDisc(pm, sunR);
+    float moonA = moonDisc(pm, sunR) * (1.0 - 0.30 * max(air.y, haze.x));
     float hatch = clamp(0.5 - dm, 0.0, 1.0) * (1.0 - moonA) * 0.34 * step(0.55, fract((pm.x + pm.y) / 3.5));
     float rim = clamp(1.0 - abs(dm), 0.0, 1.0) * 0.35;
     float dark = clamp(0.5 - dm, 0.0, 1.0) * seen * 0.85;
@@ -125,6 +160,69 @@ void main() {
     float beat2 = 1.0 + bass * act;
     o.rgb += accent.rgb * exp(-max(ds, 0.0) / 10.0) * step(0.0, ds) * 0.26 * seen * up.x * beat2;
     o.rgb += ink.rgb * exp(-max(dm, 0.0) / 11.0) * step(0.0, dm) * (0.13 + 0.03 * sin(t * 0.8)) * seen * up.y * beat2;
+
+    // The weather, over the open stretches only: the figures stay clear.
+    float open_ = gap * smoothstep(-4.0, 4.0, far) * strength * cutting * step(px.y, h - 1.0);
+    float bolt = 0.0, flash = 0.0;
+    if (air.w > 0.01) {
+        // One stroke in every six seconds, at its own moment and place.
+        float k = floor(t / 6.0), at = t - k * 6.0 - 4.5 * eHash(vec2(k, 2.0));
+        flash = at < 0.0 ? 0.0 : air.w * exp(-at * 5.0) * (0.55 + 0.45 * step(0.0, sin(at * 38.0)));
+        vec2 side = eHash(vec2(k, 5.0)) < 0.5 && gapL.y - gapL.x > 70.0 || gapR.y - gapR.x < 70.0 ? gapL : gapR;
+        float bx = mix(side.x + 30.0, side.y - 30.0, eHash(vec2(k, 9.0)));
+        float zig = (eNoise(vec2(px.y * 0.17, k)) - 0.5) * 30.0 + (eNoise(vec2(px.y * 0.6, k + 3.0)) - 0.5) * 7.0;
+        float dl = abs(px.x - bx - zig);
+        bolt = flash * step(11.0, px.y) * (clamp(1.5 - dl, 0.0, 1.0) + 0.35 * exp(-dl / 5.0));
+    }
+    if (air.x > 0.01) {
+        float pace = 2.0 + 7.0 * haze.y;
+        vec2 c1 = bank(px, 92.0, pace * 0.55, 19.0, 0.72, 11.0, h) * open_;
+        vec2 c2 = bank(px, 128.0, pace, 27.0, 0.95, 37.0, h) * open_;
+        // Near the sun or the moon the clouds take its light.
+        vec3 lit = mix(ink.rgb, mix(accent.rgb, ink.rgb, 0.25), clamp(litS * 0.9 + dusk * 0.8, 0.0, 1.0));
+        vec3 under = mix(paper.rgb, ink.rgb, 0.05 + 0.30 * flash);
+        o = vec4(under * c1.y * 0.80, c1.y * 0.80) + o * (1.0 - c1.y * 0.80);
+        o = vec4(lit * c1.x * 0.6, c1.x * 0.6) + o * (1.0 - c1.x * 0.6);
+        o = vec4(under * c2.y * 0.88, c2.y * 0.88) + o * (1.0 - c2.y * 0.88);
+        o = vec4(lit * c2.x, c2.x) + o * (1.0 - c2.x);
+    }
+    o = vec4(vec3(1.0) * bolt * open_, bolt * open_) + o * (1.0 - clamp(bolt * open_, 0.0, 1.0));
+    o.rgb += ink.rgb * flash * 0.16 * open_;
+    if (air.y > 0.01) {
+        // Two sheets of strokes, slanted by the wind.
+        float wet = 0.0;
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), w = 6.0 + 3.0 * f;
+            float x = px.x + px.y * (0.18 + 0.55 * haze.y) + f * 31.0, i = floor(x / w);
+            float r = eHash(vec2(i, 51.0 + f)), run2 = fract((px.y - t * (62.0 + 40.0 * r + 22.0 * f)) / 34.0 + r * 9.0);
+            float at = abs(x - (i + 0.2 + 0.6 * eHash(vec2(i, 77.0))) * w);
+            wet += step(r, 0.25 + 0.7 * air.y) * clamp(1.05 - at, 0.0, 1.0) * smoothstep(0.62, 0.95, run2) * (0.85 - 0.3 * f);
+        }
+        // Rings where it meets the sea.
+        vec2 rc = vec2(17.0, 5.0), ri = floor(px / rc), rp = px - (ri + 0.5) * rc;
+        float beat3 = fract(t * 1.1 + eHash(ri + 4.0) * 7.0);
+        wet += step(h - 11.0, px.y) * step(eHash(ri + 61.0), 0.5 * air.y) * clamp(1.0 - abs(length(rp * vec2(1.0, 2.6)) - 6.0 * beat3), 0.0, 1.0) * (1.0 - beat3) * 0.9;
+        wet = clamp(wet, 0.0, 1.0) * open_ * smoothstep(8.0, 18.0, px.y) * 0.95;
+        o = vec4(ink.rgb * wet, wet) + o * (1.0 - wet);
+    }
+    if (air.z > 0.01) {
+        float white = 0.0;
+        for (int n = 0; n < 2; n++) {
+            float f = float(n);
+            vec2 sc = vec2(15.0, 13.0) + 4.0 * f;
+            vec2 p = px - vec2(t * (2.0 + 16.0 * haze.y) + 3.0 * sin(t * 0.7 + px.y * 0.12 + f * 2.0), t * (9.0 + 5.0 * f));
+            vec2 i = floor(p / sc);
+            vec2 c = (i + 0.25 + 0.5 * vec2(eHash(i + 13.0 + f), eHash(i + 29.0 + f))) * sc;
+            white += step(eHash(i + 71.0 + f), 0.25 + 0.6 * air.z) * clamp(1.6 + 0.3 * f - length(p - c), 0.0, 1.0);
+        }
+        white = clamp(white, 0.0, 1.0) * open_ * 0.9;
+        o = vec4(ink.rgb * white, white) + o * (1.0 - white);
+    }
+    if (haze.x > 0.01) {
+        float m = eNoise(vec2(px.x * 0.011 - t * 0.10, px.y * 0.09 + 3.0)) * 0.6 + eNoise(vec2(px.x * 0.03 + t * 0.07, px.y * 0.16)) * 0.4;
+        float mist = haze.x * smoothstep(0.30, 0.75, m) * 0.62 * open_;
+        o = vec4(mix(paper.rgb, ink.rgb, 0.42) * mist, mist) + o * (1.0 - mist);
+    }
 
     // The foot: a rule, a scale under it, and the rule's own beat.
     float rule = step(h - 1.0, px.y) * step(px.y, h) * (0.55 + 0.45 * run) * cutting;

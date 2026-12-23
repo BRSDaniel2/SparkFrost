@@ -10,7 +10,9 @@ Item {
     id: root
 
     property bool want: true
-    readonly property bool on: root.want && root.visible && Theme.live && root.Window.visibility !== Window.Hidden
+    // Goes on in game mode, slowly.
+    property bool gentle: false
+    readonly property bool on: root.want && root.visible && (Theme.live || (root.gentle && AmbientClock.gentle)) && root.Window.visibility !== Window.Hidden && !ShellState.coveredOutputs.includes(root.Screen.name)
     property real still: 7
     readonly property real t: root.on ? AmbientClock.t : root.still
 

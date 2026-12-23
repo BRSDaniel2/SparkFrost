@@ -9,7 +9,14 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property string lang: Settings.o.language
+    // "auto" follows the system's language (LC_ALL, LC_MESSAGES, LANG);
+    // one SparkFrost does not speak becomes English.
+    readonly property string system: {
+        const from = Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || Qt.locale().name;
+        const two = String(from).slice(0, 2).toLowerCase();
+        return ["ro", "en", "ja"].includes(two) ? two : "en";
+    }
+    readonly property string lang: ["ro", "en", "ja"].includes(Settings.o.language) ? Settings.o.language : root.system
     readonly property var locale: Qt.locale(root.lang === "ja" ? "ja_JP" : (root.lang === "en" ? "en_US" : "ro_RO"))
 
     function t(key) {
@@ -1921,6 +1928,41 @@ Singleton {
                 ro: "Arată",
                 en: "Play",
                 ja: "再生"
+            },
+            "skyWeather": {
+                ro: "Vremea pe cer",
+                en: "Weather in the sky",
+                ja: "空の天気"
+            },
+            "skyWeatherDesc": {
+                ro: "Nori, ploaie, furtună, ninsoare sau ceață, ca afară",
+                en: "Clouds, rain, storm, snow or fog, as it is outside",
+                ja: "外の天気に合わせて雲・雨・嵐・雪・霧を描きます"
+            },
+            "skyTry": {
+                ro: "Încearcă o vreme",
+                en: "Try a weather",
+                ja: "天気を試す"
+            },
+            "skyTryDesc": {
+                ro: "O arată 15 secunde, apoi revine la cea de afară",
+                en: "Shows it for 15 seconds, then goes back to the real one",
+                ja: "15秒間表示し、実際の天気に戻ります"
+            },
+            "gameSky": {
+                ro: "Cerul se mișcă în joc",
+                en: "The sky moves in games",
+                ja: "ゲーム中も空を動かす"
+            },
+            "gameSkyDesc": {
+                ro: "Soarele, luna și vremea din bara gravată merg mai departe, rar",
+                en: "The engraved bar's sun, moon and weather go on, at few frames",
+                ja: "彫刻バーの太陽・月・天気を低いフレーム数で動かします"
+            },
+            "langAuto": {
+                ro: "Automat",
+                en: "Automatic",
+                ja: "自動"
             },
             "styleEngraved": {
                 ro: "Gravură",

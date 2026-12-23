@@ -108,7 +108,7 @@ Item {
     readonly property real labelY: root.lineY + 12
     readonly property real dotsY: root.compact ? root.lineY - 11 : (root.numerals ? root.lineY + 26 : root.lineY + 13)
 
-    readonly property bool alive: root.visible && Theme.live
+    readonly property bool alive: root.visible && Theme.live && !ShellState.coveredOutputs.includes(root.Screen.name)
     readonly property real auroraT: Settings.o.starLook === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
     readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(root.auroraT) : StarTones.of(Settings.o.starLook)
     readonly property real glowK: Math.max(0, Math.min(1, Settings.o.starGlow / 100))

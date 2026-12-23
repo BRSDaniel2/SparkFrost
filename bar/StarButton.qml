@@ -24,7 +24,7 @@ Item {
     property bool preview: false
 
     readonly property bool open: ShellState.openPanel === "terminal" && ShellState.panelScreen === root.screen
-    readonly property bool alive: root.visible && Theme.live
+    readonly property bool alive: root.visible && Theme.live && !ShellState.coveredOutputs.includes(root.Screen.name)
     readonly property bool hot: root.open || mouse.containsMouse
     readonly property real s: Math.max(30, Math.min(46, Settings.o.starSize))
     readonly property real c: root.s / 2

@@ -39,11 +39,13 @@ Item {
         readonly property vector2d up: Qt.vector2d(sky.sunUp, sky.moonUp)
         readonly property vector2d glow: sky.glow
         readonly property real sunR: sky.sunR
+        readonly property vector4d air: Qt.vector4d(sky.cloud, sky.rain, sky.snow, sky.storm)
+        readonly property vector2d haze: Qt.vector2d(sky.fog, sky.wind)
         readonly property real t: pulse.t
         readonly property real born: bar.born
         readonly property real solid: Math.max(0.80, Theme.glassAlpha + 0.25)
         readonly property real strength: ShellState.openPanel !== "" ? 0.75 : 1
-        readonly property real act: Settings.o.reaction === "off" ? 0 : Sound.act
+        readonly property real act: Settings.o.reaction === "off" || !Theme.live ? 0 : Sound.act
         readonly property real bass: Sound.bass
         readonly property real beat: Sound.beat
         readonly property vector4d l0: Sound.l0
@@ -55,12 +57,13 @@ Item {
         readonly property color accent: Theme.accent
         fragmentShader: Qt.resolvedUrl("../shaders/barengrave.frag.qsb")
 
-        readonly property bool listening: pulse.on && Settings.o.reaction !== "off"
+        readonly property bool listening: pulse.on && Theme.live && Settings.o.reaction !== "off"
         onListeningChanged: Sound.hold(plate, plate.listening, true)
         Component.onCompleted: Sound.hold(plate, plate.listening, true)
         Component.onDestruction: Sound.hold(plate, false, true)
         Pulse {
             id: pulse
+            gentle: true
             anchors.fill: parent
         }
     }

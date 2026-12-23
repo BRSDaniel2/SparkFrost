@@ -792,6 +792,38 @@ Crystal {
                         onClicked: ShellState.skyShow++
                     }
                 }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("skyWeather")
+                    desc: I18n.t("skyWeatherDesc")
+                    OnOff {
+                        current: Settings.o.skyWeather
+                        onPicked: v => Settings.o.skyWeather = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("skyTry")
+                    desc: I18n.t("skyTryDesc")
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            // Overcast, rain, storm, snow, fog (WMO codes).
+                            model: [[3, "cloud"], [63, "rain"], [95, "storm"], [73, "snow"], [45, "fog"]]
+                            Pill {
+                                required property var modelData
+                                icon: modelData[1]
+                                label: I18n.t(Weather.conditionKey(modelData[0]))
+                                active: ShellState.skyTry === modelData[0]
+                                onClicked: ShellState.trySky(modelData[0])
+                            }
+                        }
+                    }
+                }
             }
 
             SettingsSection {
@@ -2080,6 +2112,17 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 5
+                    baseDelay: win.rowDelay
+                    label: I18n.t("gameSky")
+                    desc: I18n.t("gameSkyDesc")
+                    OnOff {
+                        current: Settings.o.gameSky
+                        onPicked: v => Settings.o.gameSky = v
+                    }
+                }
+                SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
                     label: I18n.t("gameHideBar")
@@ -2187,6 +2230,10 @@ Crystal {
                     Seg {
                         label: I18n.t("interfaceLanguage")
                         options: [
+                            {
+                                label: I18n.t("langAuto"),
+                                value: "auto"
+                            },
                             {
                                 label: "Română",
                                 value: "ro"

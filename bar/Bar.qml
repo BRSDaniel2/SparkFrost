@@ -30,7 +30,7 @@ Scope {
             exclusiveZone: win.implicitHeight
             color: "transparent"
             WlrLayershell.namespace: "sparkfrost-bar"
-            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.layer: Compositor.barLayer(win.modelData?.name ?? "")
 
             Component.onCompleted: ShellState.registerBar(win)
             Component.onDestruction: ShellState.unregisterBar(win)

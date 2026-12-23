@@ -36,7 +36,7 @@ PanelWindow {
     exclusiveZone: win.implicitHeight
     color: "transparent"
     WlrLayershell.namespace: "sparkfrost-bar"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: Compositor.barLayer(win.modelData?.name ?? "")
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Component.onCompleted: {
@@ -78,9 +78,22 @@ PanelWindow {
     }
 
     LazyLoader {
-        active: win.primary
+        // Made when first opened, let go a while after it closes.
+        active: win.primary && (ShellState.settingsOpen || settingsKeep.running)
 
         SettingsWindow {}
+    }
+
+    Timer {
+        id: settingsKeep
+        interval: 90000
+    }
+    Connections {
+        target: ShellState
+        function onSettingsOpenChanged() {
+            if (!ShellState.settingsOpen)
+                settingsKeep.restart();
+        }
     }
 
     // Keybinds, once for the whole desktop:

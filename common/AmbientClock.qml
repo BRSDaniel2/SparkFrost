@@ -69,10 +69,15 @@ Singleton {
     }
     readonly property bool resting: Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
 
+    // Game mode stops every ornament but the ones that ask to go on slowly
+    // (Pulse.gentle: the engraved bar's sky), at a dozen frames a second.
+    readonly property int gentleFps: 12
+    readonly property bool gentle: Theme.k > 0 && ShellState.quiet && !ShellState.safe && !root.resting && Settings.o.gameSky
+
     Timer {
-        interval: Math.round(1000 / root.rate)
+        interval: Math.round(1000 / (Theme.live ? root.rate : root.gentleFps))
         repeat: true
-        running: root.users > 0 && Theme.live
+        running: root.users > 0 && (Theme.live || root.gentle)
         onTriggered: root.t = (root.t + interval / 1000) % 3600
     }
 }
