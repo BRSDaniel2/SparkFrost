@@ -11,7 +11,7 @@ Row {
 
     spacing: 8
     // Hidden when the bar leaves it no room worth having.
-    visible: title.text !== "" && root.maxWidth >= 40
+    visible: Settings.o.barTitle && title.text !== "" && root.maxWidth >= 40
 
     Marker {
         anchors.verticalCenter: parent.verticalCenter

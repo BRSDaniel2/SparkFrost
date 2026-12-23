@@ -846,6 +846,22 @@ Crystal {
                     visible: Theme.barStyle === "engraved"
                     index: 3
                     baseDelay: win.rowDelay
+                    label: I18n.t("skySize")
+                    desc: I18n.t("skySizeDesc")
+                    ValueSlider {
+                        from: 80
+                        to: 150
+                        step: 5
+                        value: Settings.o.skySize
+                        unit: "%"
+                        label: I18n.t("skySize")
+                        onMoved: v => Settings.o.skySize = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
                     label: I18n.t("skyEven")
                     desc: I18n.t("skyEvenDesc")
                     OnOff {
@@ -892,6 +908,16 @@ Crystal {
                 title: I18n.t("secFigures")
                 kana: "数値"
 
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    label: I18n.t("barTitle")
+                    desc: I18n.t("barTitleDesc")
+                    OnOff {
+                        current: Settings.o.barTitle
+                        onPicked: v => Settings.o.barTitle = v
+                    }
+                }
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay

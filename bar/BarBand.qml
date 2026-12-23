@@ -87,6 +87,7 @@ Item {
     }
     Rule {
         id: sep
+        visible: title.visible
         vertical: true
         x: ws.x + ws.width + 10
         y: bar.cy - 12
@@ -138,7 +139,7 @@ Item {
     Gap {
         id: left
         from: "right"
-        x: (title.visible ? title.x + title.width : sep.x) + 20
+        x: (title.visible ? title.x + title.width : ws.x + ws.width) + 20
         y: 2
         width: Math.max(0, clock.x - 20 - x)
         height: bar.bandH - 4

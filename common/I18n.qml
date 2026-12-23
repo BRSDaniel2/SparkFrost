@@ -2039,6 +2039,26 @@ Singleton {
                 en: "Goes through the four seasons in 28 seconds",
                 ja: "四季を28秒で巡ります"
             },
+            "skySize": {
+                ro: "Mărimea desenelor",
+                en: "Size of the drawings",
+                ja: "絵の大きさ"
+            },
+            "skySizeDesc": {
+                ro: "Creanga, frunzele, norii, soarele și luna",
+                en: "The branch, leaves, clouds, sun and moon",
+                ja: "枝・葉・雲・太陽・月"
+            },
+            "barTitle": {
+                ro: "Titlul ferestrei",
+                en: "Window title",
+                ja: "ウィンドウのタイトル"
+            },
+            "barTitleDesc": {
+                ro: "Numele ferestrei din față, lângă spațiile de lucru",
+                en: "The name of the window in front, beside the workspaces",
+                ja: "前面のウィンドウ名をワークスペースの横に表示します"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",

@@ -31,6 +31,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.15.0: un cer mai mare, iarna redesenată
+
+- Titlul ferestrei nu mai e în bară (se poate porni din Setări → Bară → Cifre);
+  cerul e mai lat.
+- Creanga, frunzele, norii, soarele și luna sunt mai mari, 80–150 % din Setări,
+  cu mai multe detalii: scoarță, nervuri, stamine, mările lunii.
+- Iarna: zăpadă în perne, țurțuri neregulați care picură, boabe roșii, sloiuri.
+
 ### 0.14.0: anotimpurile
 
 - Bara gravată urmează calendarul (și emisfera orașului): flori de cireș,

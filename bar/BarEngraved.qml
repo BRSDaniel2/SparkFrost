@@ -16,7 +16,7 @@ Item {
     readonly property real clockGap: 26
     readonly property real cy: bar.bandH / 2
     // Kept free on each side of the clock, for the sun and the moon.
-    readonly property real skyRoom: Math.max(0, Math.min(130, (bar.width - 1200) * 0.4))
+    readonly property real skyRoom: Math.max(0, Math.min(230, (bar.width - 1200) * 0.32))
 
     implicitHeight: Theme.barHeight
 
@@ -42,6 +42,7 @@ Item {
         readonly property vector2d glow: sky.glow
         readonly property real sunR: sky.sunR
         readonly property vector4d air: Qt.vector4d(sky.cloud, sky.rain, sky.snow, sky.storm)
+        readonly property real big: sky.big
         readonly property vector4d season: sky.season
         readonly property vector2d haze: Qt.vector2d(sky.fog, sky.wind)
         readonly property real t: pulse.t
@@ -101,6 +102,7 @@ Item {
     Rule {
         id: sep
         vertical: true
+        visible: title.visible
         x: ws.x + ws.width + 10
         y: bar.cy - 12
         height: 24
@@ -152,7 +154,7 @@ Item {
     // The free stretches, where the sea is at its strongest. Both as wide as
     // the narrower one, so the sky is the same on either side of the clock
     // (Settings → Bar → Sky), unless one has no room for it.
-    readonly property real roomL: Math.max(0, clock.x - 10 - (title.visible ? title.x + title.width : sep.x) - 14)
+    readonly property real roomL: Math.max(0, clock.x - 10 - (title.visible ? title.x + title.width : ws.x + ws.width) - 14)
     readonly property real roomR: Math.max(0, stats.x - 14 - clock.x - clock.width - 10)
     readonly property real narrow: Math.min(bar.roomL, bar.roomR)
     readonly property bool even: Settings.o.skyEven && bar.narrow >= 70

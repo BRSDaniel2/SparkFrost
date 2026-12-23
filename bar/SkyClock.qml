@@ -17,7 +17,9 @@ Item {
     property vector2d after: Qt.vector2d(0, 0)
     property real foot: 46
     property real born: 1
-    readonly property real sunR: 15
+    // The size of what the sky shows (Settings → Bar).
+    readonly property real big: Math.max(0.8, Math.min(1.5, Settings.o.skySize / 100))
+    readonly property real sunR: Math.min(19, 15 * Math.sqrt(root.big))
 
     SystemClock {
         id: clock
