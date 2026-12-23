@@ -106,15 +106,15 @@ Singleton {
     }
 
     // In game mode (ShellState.quiet) every 10 s, or not at all with
-    // gameStats "off", unless a panel that shows the numbers is open. While
-    // nobody is at the screen or every screen is covered (AmbientClock
-    // resting), every 5 s: the rates are measured over the real time between
-    // two readings, so they stay right.
+    // gameStats "off", unless a panel that shows the numbers is open. Not at
+    // all while nobody is at the screen or every screen is covered
+    // (AmbientClock resting); the first look after that reads at once, and
+    // the rates are measured over the real time between two readings.
     readonly property bool slow: ShellState.quiet && !ShellState.panelOpen
-    readonly property bool unseen: AmbientClock.resting && !ShellState.panelOpen
+    readonly property bool wanted: ShellState.panelOpen || (!AmbientClock.resting && !(root.slow && Settings.o.gameStats === "off"))
     Timer {
-        interval: root.slow ? 10000 : (root.unseen ? 5000 : 1000)
-        running: !(root.slow && Settings.o.gameStats === "off")
+        interval: root.slow ? 10000 : 1000
+        running: root.wanted
         repeat: true
         triggeredOnStart: true
         onTriggered: root.tick()

@@ -224,18 +224,34 @@ Singleton {
             onRead: _ => changed.restart()
         }
         // NetworkManager restarted (or nmcli is missing): listen again a
-        // little later, waiting longer each time it ends at once.
+        // little later, waiting longer each time it ends at once, and stop
+        // after eight in a row.
         onExited: {
             const ranFor = Date.now() - root.monitorSince;
             root.monitorWait = ranFor > 60000 ? 5000 : Math.min(300000, root.monitorWait * 2);
-            relisten.interval = root.monitorWait;
-            relisten.restart();
+            root.monitorFails = ranFor > 60000 ? 0 : root.monitorFails + 1;
+            // No NetworkManager here: opening the network panel tries again.
+            if (root.monitorFails < 8) {
+                relisten.interval = root.monitorWait;
+                relisten.restart();
+            }
         }
         onRunningChanged: if (monitor.running)
             root.monitorSince = Date.now()
     }
     property real monitorSince: Date.now()
     property int monitorWait: 2500
+    property int monitorFails: 0
+    Connections {
+        target: ShellState
+        function onOpenPanelChanged() {
+            if (ShellState.openPanel === "network" && !monitor.running && root.monitorFails >= 8) {
+                root.monitorFails = 0;
+                root.monitorWait = 2500;
+                monitor.running = true;
+            }
+        }
+    }
     Timer {
         id: relisten
         onTriggered: {

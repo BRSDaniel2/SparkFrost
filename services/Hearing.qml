@@ -76,11 +76,23 @@ Singleton {
         return a > 1e-6 ? Settings.o.hearMaxSpl + 20 * Math.log10(a) : -Infinity;
     }
 
+    // Counting runs only while something is heard, and stops after 5 s of
+    // silence (which adds nothing to the dose).
+    property bool playing: false
+    property int silentTicks: 0
+    readonly property bool heard: (tap.item?.peak ?? 0) > 0
+    onHeardChanged: if (root.heard)
+        root.playing = true
     Timer {
         interval: 250
         repeat: true
-        running: root.measuring
+        running: root.measuring && root.playing
         onTriggered: {
+            root.silentTicks = root.heard ? 0 : root.silentTicks + 1;
+            if (root.silentTicks >= 20) {
+                root.silentTicks = 0;
+                root.playing = false;
+            }
             const key = root.dayKey(new Date());
             if (key !== root.day) {
                 // A new day: yesterday goes into the week's list.

@@ -58,6 +58,7 @@ Singleton {
     }
 
     function refresh() {
+        root.askedAt = Date.now();
         const lat = Settings.o.latitude, lon = Settings.o.longitude;
         const f = Settings.o.units === "f";
         const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day" + "&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=12&timezone=auto" + (f ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "&wind_speed_unit=kmh");
@@ -121,10 +122,17 @@ Singleton {
     Timer {
         interval: 15 * 60 * 1000
         repeat: true
-        running: true
+        // Not while nobody is there to read it; coming back asks again only
+        // if the last answer is old.
+        running: root.wanted
         triggeredOnStart: true
-        onTriggered: root.refresh()
+        onTriggered: {
+            if (Date.now() - root.askedAt > 14 * 60 * 1000)
+                root.refresh();
+        }
     }
+    readonly property bool wanted: ShellState.panelOpen || !AmbientClock.resting
+    property real askedAt: 0
 
     Connections {
         target: Settings.o

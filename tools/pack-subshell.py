@@ -27,9 +27,9 @@ MARK = ".sparkfrost-pack"
 PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "notifications", "panels", "services", "settings", "shaders"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
-SKIP = {"services/wm/HyprlandWm.qml", "assets/preview.png"}
+SKIP = {f"services/wm/{name}.qml" for name in ("Detect", "HyprlandWm", "NiriWm", "SwayWm")} | {"assets/preview.png"}
 # Text Ryoku refuses on niri and Wayfire, even in a comment.
-FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland"]
+FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland", b"NIRI_SOCKET", b"SWAYSOCK", b"Quickshell.I3"]
 
 
 def toml(value):

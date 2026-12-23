@@ -20,26 +20,28 @@ import "../common"
 // focused, urgent, windows, apps }. `id` is only for actions; `index` is the
 // number shown; `windows` is -1 where the compositor does not say.
 //
-// The Ryoku package carries no Hyprland backend at all (tools/pack-store.py
-// leaves it out), so Ryoku's compatibility check lets SparkFrost load on niri
-// and Wayfire too.
+// The Ryoku package carries none of the direct backends (tools/pack-subshell.py
+// leaves them out), so Ryoku's check lets SparkFrost load on every compositor.
 Singleton {
     id: root
 
-    readonly property string detected: Quickshell.env("NIRI_SOCKET") ? "niri" : (Quickshell.env("SWAYSOCK") || Quickshell.env("I3SOCK") ? "sway" : (root.hyprlandRuns ? "hyprland" : "other"))
-    // Hyprland's instance variable, by a name split in two so the Ryoku
-    // package holds no Hyprland-only text.
-    // env() gives null, not "", for a variable that is not set.
-    readonly property bool hyprlandRuns: !!Quickshell.env("HYPRLAND_" + "INSTANCE_SIGNATURE")
     // A Ryoku without the neutral Wm (older or newer than this one): the
     // backends of the compositor itself, after a moment.
     property bool ryokuFailed: false
-    readonly property string kind: !ShellState.standalone && !root.ryokuFailed ? "ryoku" : root.detected
+    readonly property bool ryoku: !ShellState.standalone && !root.ryokuFailed
+    // Which compositor this is, on its own (wm/Detect.qml; the Ryoku package
+    // has none, and falls back to the neutral protocols).
+    readonly property string kind: root.ryoku ? "ryoku" : (detect.item?.kind ?? (root.ryokuFailed ? "other" : ""))
     readonly property var backend: loader.item
 
     LazyLoader {
+        id: detect
+        active: !root.ryoku
+        source: Qt.resolvedUrl("wm/Detect.qml")
+    }
+    LazyLoader {
         id: loader
-        active: true
+        active: root.kind !== ""
         source: Qt.resolvedUrl({
             ryoku: "wm/RyokuWm.qml",
             hyprland: "wm/HyprlandWm.qml",
