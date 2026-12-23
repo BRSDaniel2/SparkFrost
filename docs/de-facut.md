@@ -31,6 +31,11 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.20.1: spațiile de lucru nu mai trec peste ceas
+
+- Rândul are o lățime maximă în toate barele; peste ea numerele alunecă, cu
+  spațiul activ mereu la vedere.
+
 ### 0.20.0: mijlocul barei, ales din imagini
 
 - Setări → Bară → Mijlocul barei: stele pe sunet, unde Wuthering Waves,

@@ -65,6 +65,7 @@ Item {
             screen: bar.screen
             look: "stars"
             compact: true
+            maxWidth: s2.x - bar.clockGap - 28 - (leftRow.x + x) - Math.max(30, bar.skyRoom) - (Settings.o.barTitle ? 130 : 0)
         }
         WindowTitle {
             anchors.verticalCenter: parent.verticalCenter

@@ -54,6 +54,7 @@ Item {
     }
     Workspaces {
         id: ws
+        maxWidth: clock.x - bar.clockGap - x - Math.max(30, bar.skyRoom) - (Settings.o.barTitle ? 130 : 0)
         x: star.x + star.width + 4
         y: bar.cy - height / 2
         screen: bar.screen

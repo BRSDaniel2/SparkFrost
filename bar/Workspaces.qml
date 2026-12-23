@@ -35,6 +35,24 @@ Item {
     // For a short bar (the crystal shards): the window dots go above the
     // stars, so the thread can sit in the middle.
     property bool compact: false
+    // How wide the row may get. Past it the numbers go by like a tape: as
+    // many as fit, with the one in front always among them.
+    property real maxWidth: 1e6
+    readonly property int fit: Math.max(3, Math.floor(root.maxWidth / root.step))
+    property int first: 0
+    readonly property bool before: root.first > 0
+    property bool after: false
+    onFitChanged: root.rebuild()
+    // The tape sliding to its new place, in slots.
+    property real slip: 0
+    NumberAnimation {
+        id: slide
+        target: root
+        property: "slip"
+        to: 0
+        duration: Math.round(320 * Theme.k)
+        easing.type: Easing.OutCubic
+    }
 
     readonly property string shape: Settings.o.wsLook === "stars" || Settings.o.wsLook === "tabs" ? Settings.o.wsLook : root.look
     readonly property bool tabs: root.shape === "tabs"
@@ -75,6 +93,19 @@ Item {
                 });
         } else {
             list = root.spaces.slice().sort((a, b) => a.index - b.index);
+        }
+        const total = list.length, room = Math.min(total, root.fit), was = root.first;
+        const at = Math.max(0, list.findIndex(w => w.index === root.activeIndex));
+        // One neighbour stays in sight on either side where there is one.
+        const edge = room > 3 ? 1 : 0;
+        let from = Math.max(at - room + 1 + edge, Math.min(was, at - edge));
+        from = Math.max(0, Math.min(total - room, from));
+        root.first = from;
+        root.after = from + room < total;
+        list = list.slice(from, from + room);
+        if (from !== was && root.signature !== "" && Theme.k > 0) {
+            root.slip = Math.max(-1, Math.min(1, from - was));
+            slide.restart();
         }
         const sig = list.map(w => [w.id ?? "", w.index, w.empty ? 0 : 1, w.windows, w.urgent ? 1 : 0, (w.apps || []).join(",")].join(":")).join("|");
         if (sig !== root.signature) {
@@ -351,7 +382,12 @@ Item {
             readonly property string icon: root.apps && ws.space && ws.space.apps.length > 0 ? root.iconOf(ws.space.apps[0]) : ""
             readonly property real twinkle: Settings.o.wsTwinkle ? 0.7 + 0.3 * Math.sin(root.phase * (0.8 + ws.index * 0.37 % 1) + ws.index * 1.7) : 1
 
-            x: ws.index * root.step
+            // Coming in or going out at an end it fades, and the last one
+            // before more is dimmer.
+            readonly property real place: ws.index + root.slip
+            readonly property bool hint: !ws.active && ((ws.index === 0 && root.before) || (ws.index === root.count - 1 && root.after))
+            x: ws.place * root.step
+            opacity: Math.max(0, 1 - Math.max(0, -ws.place, ws.place - root.count + 1)) * (ws.hint ? 0.45 : 1)
             width: root.step
             height: root.height
             activeFocusOnTab: true
