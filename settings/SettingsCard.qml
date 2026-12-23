@@ -862,6 +862,17 @@ Crystal {
                     visible: Theme.barStyle === "engraved"
                     index: 3
                     baseDelay: win.rowDelay
+                    label: I18n.t("skyScene")
+                    desc: I18n.t("skySceneDesc")
+                    OnOff {
+                        current: Settings.o.skyScene
+                        onPicked: v => Settings.o.skyScene = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
                     label: I18n.t("skyFill")
                     desc: I18n.t("skyFillDesc")
                     OnOff {

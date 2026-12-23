@@ -2059,6 +2059,16 @@ Singleton {
                 en: "The name of the window in front, beside the workspaces",
                 ja: "前面のウィンドウ名をワークスペースの横に表示します"
             },
+            "skyScene": {
+                ro: "Fuji și torii",
+                en: "Fuji and torii",
+                ja: "富士山と鳥居"
+            },
+            "skySceneDesc": {
+                ro: "Muntele în zare și poarta roșie de lângă ceas, când e loc",
+                en: "The mountain far off and the red gate by the clock, where there is room",
+                ja: "遠くの富士山と時計のそばの赤い鳥居。空きがある時に表示します"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",

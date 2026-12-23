@@ -22,6 +22,7 @@ layout(std140, binding = 0) uniform buf {
     float sunR;
     vec4 air;       // cloud, rain, snow, storm, 0..1
     vec2 haze;      // fog, wind
+    float scene;    // the mountain and the gate, 0..1
     float big;      // the size of the weather and the season, 1 = small
     vec4 season;    // spring, summer, autumn, winter, 0..1
     float t;
@@ -48,35 +49,45 @@ float level(float u) {
 }
 float inside(float x, vec2 r, float s) { return r.y - r.x < 24.0 ? 0.0 : smoothstep(r.x - 4.0, r.x + s, x) * smoothstep(r.y + 4.0, r.y - s, x); }
 
-// A cloud of four puffs on a flat foot, s its size: px from its edge.
-float puff(vec2 p, float s, float k) {
-    float d = length(p - vec2(-19.0, -4.0) * s) - 7.0 * s;
-    d = min(d, length(p - vec2(-6.0, -9.0 - 3.0 * k) * s) - 10.0 * s);
-    d = min(d, length(p - vec2(9.0, -7.0 + 2.0 * k) * s) - 9.5 * s);
-    d = min(d, length(p - vec2(21.0, -3.5) * s) - 6.0 * s);
-    d = min(d, max(abs(p.x) - 21.0 * s, abs(p.y + 3.0 * s) - 3.0 * s));
-    return max(d, p.y);
+// A cloud as in the old prints: two to four rounded bands of mist laid over
+// one another, each cloud its own. s its size, id its own number.
+float kasumi(vec2 p, float s, vec2 id) {
+    float d = 1e3;
+    for (int n = 0; n < 4; n++) {
+        float f = float(n), a = eHash(id + vec2(f, 3.0)), b = eHash(id + vec2(f, 17.0));
+        if (n > 1 && a < 0.28 * (f - 1.0)) continue;
+        float half_ = s * mix(11.0, 33.0, b) * (1.0 - 0.17 * f), r = s * (3.5 - 0.25 * f);
+        vec2 q = p - s * vec2((a - 0.5) * 34.0, -3.5 - 5.6 * f);
+        float c = length(vec2(max(abs(q.x) - half_, 0.0), q.y)) - r;
+        // Bands flow into one another with a small round corner.
+        float m = clamp(0.5 + 0.5 * (d - c) / (2.2 * s), 0.0, 1.0);
+        d = mix(d, c, m) - 2.2 * s * m * (1.0 - m);
+    }
+    return d;
 }
 // One bank of clouds, cut in lines: x its ink, y how much it hides.
 vec2 bank(vec2 px, float cell, float pace, float foot, float s, float seed, float h) {
     float x = px.x - t * pace;
     float i = floor(x / cell), d = 1e3, y = 0.0;
     for (int n = -1; n <= 1; n++) {
-        float c = i + float(n), r = eHash(vec2(c, seed));
-        if (r > air.x * 1.05) continue;
-        float k = eHash(vec2(c, seed + 7.0)), z = s * (0.8 + 0.45 * k);
-        vec2 p = vec2(x - (c + 0.5) * cell - (k - 0.5) * cell * 0.4, px.y - foot - 5.0 * (eHash(vec2(c, seed + 3.0)) - 0.5));
-        float e = puff(p, z, k);
-        if (e < d) { d = e; y = clamp(-p.y / (19.0 * z), 0.0, 1.0); }
+        float c = i + float(n);
+        // Some places stay open, so they never stand in a row.
+        if (eHash(vec2(c, seed)) > air.x * 0.86) continue;
+        float k = eHash(vec2(c, seed + 7.0)), z = s * (0.70 + 0.55 * k * k);
+        vec2 p = vec2(x - (c + 0.5) * cell - (eHash(vec2(c, seed + 5.0)) - 0.5) * cell * 0.75, px.y - foot - 9.0 * (eHash(vec2(c, seed + 3.0)) - 0.5));
+        float e = kasumi(p, z, vec2(c, seed));
+        if (e < d) { d = e; y = clamp(-p.y / (20.0 * z), 0.0, 1.0); }
     }
     float body = clamp(0.5 - d, 0.0, 1.0);
     float rim = clamp(1.0 - abs(d + 0.6), 0.0, 1.0);
     float heavy = max(air.y, air.w);
-    float cut = burin(px.y + 0.6 * sin(px.x * 0.12), 3.0, (0.25 + 0.75 * y) * (0.62 - 0.30 * heavy) + 0.08);
-    // A second, finer line inside the edge gives it a fold.
-    float fold = clamp(1.0 - abs(d + 4.2 * s) * 1.1, 0.0, 1.0) * 0.55 * smoothstep(0.15, 0.5, y);
-    return vec2(max(max(rim * 0.95, fold), cut * body * 0.75), body);
+    float cut = burin(px.y, 3.0, (0.20 + 0.80 * y) * (0.72 - 0.26 * heavy) + 0.08);
+    // A second, finer contour inside the first.
+    float fold = clamp(1.0 - abs(d + 3.4) * 1.2, 0.0, 1.0) * 0.5;
+    return vec2(max(max(rim * 0.95, fold), cut * body * 0.62 * smoothstep(-3.4, -4.6, d)), body);
 }
+// A mountain far away, r from its peak: how high it stands at x, 0..1.
+float fuji(float ax) { return exp(-pow(max(ax - 0.07, 0.0) * 2.5, 0.86)); }
 
 float seg(vec2 p, vec2 a, vec2 b) {
     vec2 q = p - a, d = b - a;
@@ -214,10 +225,61 @@ void main() {
         float dl = abs(px.x - bx - zig);
         bolt = flash * step(11.0, px.y) * (clamp(1.5 - dl, 0.0, 1.0) + 0.35 * exp(-dl / 5.0));
     }
+    if (scene > 0.01) {
+        // The mountain, on whichever side is long enough; the sun and the
+        // moon go behind it. Its foot is lost in mist.
+        float wl = gapL.y - gapL.x, wr = gapR.y - gapR.x;
+        for (int n = 0; n < 2; n++) {
+            float wide = n == 0 ? wl : wr;
+            if (wide < 330.0 || (n == 1 && wl >= 330.0)) continue;
+            float R = 78.0 * big, tall = min(h - 13.0, 25.0 * big);
+            vec2 m = vec2(n == 0 ? gapL.x + wide * 0.60 : gapR.y - wide * 0.60, px.y);
+            float dx = px.x - m.x, ax = abs(dx) / R;
+            if (ax > 1.5) continue;
+            float notch = 0.9 * eNoise(vec2(dx * 0.45, 5.0)) * step(ax, 0.10);
+            float top = h - 7.0 - tall * fuji(ax) + notch, down = px.y - top;
+            float in_ = clamp(down + 0.5, 0.0, 1.0) * smoothstep(1.5, 0.9, ax);
+            float mist = smoothstep(h - 6.0, h - 15.0, px.y);
+            // Snow runs down its gullies, further in winter than in summer.
+            float gully = eNoise(vec2(dx * 0.42 / (0.35 + ax), 21.0));
+            float line_ = tall * (0.20 + 0.26 * season.w + 0.12 * season.x + 0.08 * season.z) * (0.62 + 0.85 * gully);
+            float cap = clamp(line_ - (px.y - (h - 7.0 - tall)) + 0.5, 0.0, 1.0);
+            // Its flanks are cut along the slope, one in the light.
+            float flank = burin(dx / (0.30 + 1.1 * (px.y - (h - 7.0 - tall)) / tall), 4.0, dx * (sun.x - m.x) > 0.0 ? 0.46 : 0.26);
+            o = over(o, paper.rgb, in_ * mist * 0.94 * scene * open_);
+            o = over(o, ink.rgb * 0.62, flank * in_ * mist * (1.0 - cap) * scene * open_);
+            o = over(o, mix(vec3(0.95), accent.rgb, 0.45 * clamp(litS + dusk * 0.5, 0.0, 1.0)) * (dx * (sun.x - m.x) > 0.0 ? 1.0 : 0.80), cap * in_ * scene * open_);
+            o = over(o, ink.rgb, clamp(1.1 - abs(down), 0.0, 1.0) * mist * in_ * 0.9 * scene * open_);
+        }
+        // The gate, in the water by the clock.
+        float K = min(big, 1.35);
+        if (wr > 96.0 + 104.0 * K) {
+            vec2 g = vec2(px.x - gapR.x - 34.0 - 14.0 * K, px.y - (h - 4.0)) / K;
+            float gx = abs(g.x), up2 = -g.y;
+            float lift = 0.012 * gx * gx;
+            float post = max(abs(gx - 8.0 + 0.055 * up2) - 1.15, max(-up2, up2 - 20.0));
+            float lintel = max(abs(up2 - 21.4 - lift) - 1.35, gx - 14.5 - 0.35 * (up2 - 21.4));
+            float under2 = max(abs(up2 - 18.9 - lift * 0.8) - 0.7, gx - 12.6);
+            float tie = max(abs(up2 - 14.2) - 0.85, gx - 10.6);
+            float plate = max(gx - 1.1, abs(up2 - 16.6) - 1.9);
+            float foot2 = max(abs(gx - 8.0) - 1.8, max(-up2, up2 - 2.6));
+            float gate = min(min(min(post, lintel), min(under2, tie)), min(plate, foot2)) * K;
+            o = over(o, paper.rgb, clamp(1.9 - gate, 0.0, 1.0) * 0.85 * scene * open_);
+            vec3 red = accent.rgb * (g.x < 0.0 ? 1.0 : 0.80) * (1.0 - 0.45 * clamp(0.5 - foot2 * K, 0.0, 1.0));
+            red = mix(red, paper.rgb + 0.05, clamp(0.5 - (lintel + 0.9) * K, 0.0, 1.0) * 0.35);
+            o = over(o, red, clamp(0.5 - gate, 0.0, 1.0) * scene * open_);
+            // Snow on its roof and on its tie.
+            float sg = min(max(abs(up2 - 23.2 - lift) - 0.95 * sqrt(max(0.0, 1.0 - gx * gx / 215.0)) - 0.2, gx - 14.6), max(abs(up2 - 15.5) - 0.45, gx - 10.2));
+            o = over(o, vec3(0.96), clamp(0.5 - sg * K, 0.0, 1.0) * season.w * scene * open_);
+            // It trembles in the water under it.
+            float refl = max(abs(gx - 8.0 + 0.5 * sin(px.y * 1.7 + t * 2.0)) - 1.2, max(up2, -up2 - 4.0));
+            o = over(o, accent.rgb * 0.7, clamp(0.5 - refl * K, 0.0, 1.0) * 0.6 * (1.0 - season.w) * scene * open_);
+        }
+    }
     if (air.x > 0.01) {
         float pace = 2.0 + 7.0 * haze.y;
-        vec2 c1 = bank(px, 92.0 * big, pace * 0.55, 19.0 + 12.0 * (big - 1.0), 0.72 * big, 11.0, h) * open_;
-        vec2 c2 = bank(px, 128.0 * big, pace, 27.0 + 18.0 * (big - 1.0), 0.95 * big, 37.0, h) * open_;
+        vec2 c1 = bank(px, 104.0 * big, pace * 0.55, 19.0 + 12.0 * (big - 1.0), 0.72 * big, 11.0, h) * open_;
+        vec2 c2 = bank(px, 149.0 * big, pace, 27.0 + 18.0 * (big - 1.0), 0.95 * big, 37.0, h) * open_;
         // Near the sun or the moon the clouds take its light.
         vec3 lit = mix(ink.rgb, mix(accent.rgb, ink.rgb, 0.25), clamp(litS * 0.9 + dusk * 0.8, 0.0, 1.0));
         vec3 under = mix(paper.rgb, ink.rgb, 0.05 + 0.30 * flash);
@@ -234,9 +296,9 @@ void main() {
         for (int n = 0; n < 2; n++) {
             float f = float(n), w = 6.0 + 3.0 * f;
             float x = px.x + px.y * (0.18 + 0.55 * haze.y) + f * 31.0, i = floor(x / w);
-            float r = eHash(vec2(i, 51.0 + f)), run2 = fract((px.y - t * (62.0 + 40.0 * r + 22.0 * f)) / 34.0 + r * 9.0);
+            float r = eHash(vec2(i, 51.0 + f)), run2 = fract((px.y - t * (62.0 + 40.0 * r + 22.0 * f)) / 58.0 + r * 9.0);
             float at = abs(x - (i + 0.2 + 0.6 * eHash(vec2(i, 77.0))) * w);
-            wet += step(r, 0.25 + 0.7 * air.y) * clamp(1.05 - at, 0.0, 1.0) * smoothstep(0.62, 0.95, run2) * (0.85 - 0.3 * f);
+            wet += step(r, 0.25 + 0.7 * air.y) * clamp(1.05 - at, 0.0, 1.0) * smoothstep(0.42, 0.80, run2) * step(run2, 0.985) * (0.80 - 0.32 * f);
         }
         // Rings where it meets the sea.
         vec2 rc = vec2(17.0, 5.0), ri = floor(px / rc), rp = px - (ri + 0.5) * rc;
@@ -247,13 +309,14 @@ void main() {
     }
     if (air.z > 0.01) {
         float white = 0.0;
-        for (int n = 0; n < 2; n++) {
+        for (int n = 0; n < 3; n++) {
             float f = float(n);
-            vec2 sc = vec2(15.0, 13.0) + 4.0 * f;
-            vec2 p = px - vec2(t * (2.0 + 16.0 * haze.y) + 3.0 * sin(t * 0.7 + px.y * 0.12 + f * 2.0), t * (9.0 + 5.0 * f));
+            vec2 sc = vec2(13.0 + 6.0 * f, 17.0 + 5.0 * f);
+            vec2 p = px - vec2(t * (1.5 + 14.0 * haze.y) * (0.7 + 0.3 * f), t * (6.0 + 4.0 * f));
             vec2 i = floor(p / sc);
-            vec2 c = (i + 0.25 + 0.5 * vec2(eHash(i + 13.0 + f), eHash(i + 29.0 + f))) * sc;
-            white += step(eHash(i + 71.0 + f), 0.25 + 0.6 * air.z) * clamp(1.6 + 0.3 * f - length(p - c), 0.0, 1.0);
+            float fr = eHash(i + 83.0 + f);
+            vec2 c = (i + 0.3 + 0.4 * vec2(eHash(i + 13.0 + f), eHash(i + 29.0 + f))) * sc + vec2(2.2 * sin(t * (0.5 + 0.6 * fr) + fr * 40.0), 0.0);
+            white += step(eHash(i + 71.0 + f), 0.22 + 0.5 * air.z) * clamp(0.9 + 0.55 * f + 0.7 * fr - length(p - c), 0.0, 1.0) * (0.55 + 0.2 * f);
         }
         white = clamp(white, 0.0, 1.0) * open_ * 0.9;
         o = vec4(ink.rgb * white, white) + o * (1.0 - white);
@@ -269,17 +332,21 @@ void main() {
         vec2 P = px / K;
         float edge = strength * cutting * step(px.y, h - 1.0) * smoothstep(-4.0, 4.0, far);
         float blow = 0.35 + haze.y;
-        // Winter: floes on the sea, a glint of frost here and there.
+        // Winter: snow lies along the shore in long drifts, one behind the
+        // other. They stand still; only the frost on them glints.
         if (season.w > 0.01) {
-            float x = P.x - t * 1.3, i = floor(x / 52.0), r = eHash(vec2(i, 301.0)), r2 = eHash(vec2(i, 303.0));
-            vec2 p = vec2(x - (i + 0.5) * 52.0 - 8.0 * (r - 0.5), P.y - (H - 5.5) - 0.7 * sin(t * 0.8 + r * 6.0));
-            float w = (11.0 + 10.0 * r2) * season.w, u = p.x / w;
-            // A lumpy crown of snow over a broken foot of ice.
-            float crown = (1.4 + 1.8 * r2) * sqrt(max(0.0, 1.0 - u * u)) * (0.65 + 0.7 * eNoise(vec2(p.x * 0.35, i)));
-            float foot = (3.0 + 2.2 * eNoise(vec2(p.x * 0.28, i + 40.0))) * smoothstep(1.0, 0.72, abs(u));
-            float floe = clamp(0.5 - max(max(-p.y - crown, p.y - foot), (abs(u) - 1.0) * w) * K, 0.0, 1.0) * step(r, 0.82) * open_;
-            float facet = eNoise(vec2(p.x * 0.30 + p.y * 0.35, p.y * 0.55 + i * 7.0));
-            o = over(o, p.y < 0.2 ? vec3(0.93) : mix(paper.rgb, ink.rgb, (0.62 - 0.09 * p.y) * (0.72 + 0.4 * smoothstep(0.42, 0.58, facet)) - 0.14 * step(0.5, fract((p.y + 0.25 * p.x) * 0.9))), floe);
+            for (int n = 0; n < 2; n++) {
+                float f = float(n), x = P.x + f * 137.0;
+                float hill = (n == 0 ? 3.2 + 5.6 * eNoise(vec2(x / 47.0, 311.0)) : 0.6 + 6.2 * eNoise(vec2(x / 34.0, 313.0))) + 1.1 * eNoise(vec2(x / 11.0, 317.0 + f));
+                float deep = (P.y - (H - 1.0 - hill * season.w * (0.85 + 0.3 * air.z))) * K;
+                float in_ = clamp(deep + 0.5, 0.0, 1.0) * open_ * smoothstep(0.0, 0.3, season.w);
+                // White at the crest, then cut in lines that follow it.
+                float shade = burin(deep - 1.0, 2.6, clamp(0.96 - deep * (n == 0 ? 0.11 : 0.065), 0.25, 1.0));
+                float lip = clamp(2.6 - deep, 0.0, 1.0);
+                vec3 snow = mix(mix(paper.rgb, ink.rgb, 0.12), n == 0 ? ink.rgb * 0.86 : vec3(0.95), max(shade, lip));
+                o = over(o, paper.rgb, clamp(deep + 1.8, 0.0, 1.0) * 0.7 * open_ * smoothstep(0.0, 0.3, season.w));
+                o = over(o, snow, in_);
+            }
             vec2 gc = vec2(17.0, 10.0), gi = floor(P / gc), gp = abs(P - (gi + 0.25 + 0.5 * vec2(eHash(gi + 311.0), eHash(gi + 317.0))) * gc);
             float gleam = pow(max(0.0, sin(t * (0.5 + eHash(gi + 319.0)) + 40.0 * eHash(gi + 323.0))), 14.0);
             float g = gleam * step(eHash(gi + 331.0), 0.5) * max(0.0, 1.0 - min(gp.x, gp.y) * 1.6 * K) * max(0.0, 1.0 - max(gp.x, gp.y) / 3.4);

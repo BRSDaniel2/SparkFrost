@@ -297,6 +297,8 @@ Singleton {
             // The engraved bar's sky takes all the free room; off, it is as wide
             // on both sides of the clock.
             property bool skyFill: true
+            // A mountain and a red gate in it.
+            property bool skyScene: true
             // The size of its clouds, branch, leaves, birds, %.
             property int skySize: 130
             // The focused window's title, after the workspaces.

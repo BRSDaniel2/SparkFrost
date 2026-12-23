@@ -31,6 +31,13 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.16.0: stampă japoneză
+
+- Nori kasumi, fiecare altfel; troiene de zăpadă care stau pe loc, în locul
+  sloiurilor; ploaie în linii lungi; fulgi de mărimi diferite.
+- Fuji în zare (soarele și luna trec prin spatele lui) și o poartă torii lângă
+  ceas, când e loc. Se opresc din Setări → Bară → „Fuji și torii”.
+
 ### 0.15.1: peisaj prelungit
 
 - Cerul umple tot locul liber din bară; „Peisaj prelungit” oprit îl face la fel
