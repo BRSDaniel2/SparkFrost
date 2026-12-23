@@ -14,6 +14,8 @@ Item {
     // The window title and the right group keep at least this far from the
     // clock, the same on both sides.
     readonly property real clockGap: 26
+    // Kept free for the landscape on each side of the clock.
+    readonly property real skyRoom: Settings.o.skyAll ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
 
     implicitHeight: Theme.barHeight
 
@@ -24,6 +26,19 @@ Item {
         inkMid: Math.max(0.36, Theme.glassAlpha * 0.8)
         gapL: Qt.vector2d(left.x, left.x + left.width)
         gapR: Qt.vector2d(right.x, right.x + right.width)
+    }
+
+    Landscape {
+        id: land
+        visible: Settings.o.skyAll
+        y: 0
+        width: parent.width
+        height: bar.height
+        free: 1
+        veil: 0
+        gapL: Qt.vector2d(left.x, left.x + left.width - 10)
+        gapR: Qt.vector2d(right.x + 10, right.x + right.width)
+        box: Qt.vector2d(clock.x, clock.x + clock.width)
     }
 
     StarButton {
@@ -43,7 +58,7 @@ Item {
         id: title
         x: ws.x + ws.width + 12
         y: bar.lineY - height / 2
-        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - 30)
+        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - Math.max(30, bar.skyRoom))
     }
 
     ClockEmblem {
@@ -78,7 +93,7 @@ Item {
         id: fit
         stats: stats
         status: status
-        room: bar.width - 10 - (clock.x + clock.width + bar.clockGap)
+        room: bar.width - 10 - (clock.x + clock.width + bar.clockGap) - bar.skyRoom
         between: 16
     }
 

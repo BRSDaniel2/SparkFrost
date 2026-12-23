@@ -15,6 +15,8 @@ Item {
     // clock, the same on both sides.
     readonly property real clockGap: 26
     readonly property real cy: bar.bandH / 2
+    // Kept free for the landscape on each side of the clock.
+    readonly property real skyRoom: Settings.o.skyAll ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
 
     implicitHeight: Theme.barHeight
 
@@ -27,6 +29,19 @@ Item {
         inkTop: Math.max(0.72, Theme.glassAlpha + 0.2)
         gapL: Qt.vector2d(left.x, left.x + left.width)
         gapR: Qt.vector2d(right.x, right.x + right.width)
+    }
+
+    Landscape {
+        id: land
+        visible: Settings.o.skyAll
+        y: 0
+        width: parent.width
+        height: bar.bandH + 4
+        free: 1
+        veil: 0
+        gapL: Qt.vector2d(left.x - 12, left.x + left.width + 12)
+        gapR: Qt.vector2d(right.x - 12, right.x + right.width + 12)
+        box: Qt.vector2d(clock.x, clock.x + clock.width)
     }
 
     // A beam of light crossing the band now and then (about every 13.5 s,
@@ -98,7 +113,7 @@ Item {
         id: title
         x: sep.x + 14
         y: bar.cy - height / 2
-        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - 30)
+        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - Math.max(30, bar.skyRoom))
     }
 
     ClockEmblem {
@@ -132,7 +147,7 @@ Item {
         id: fit
         stats: stats
         status: status
-        room: bar.width - 8 - (clock.x + clock.width + bar.clockGap)
+        room: bar.width - 8 - (clock.x + clock.width + bar.clockGap) - bar.skyRoom
         between: 14
     }
 

@@ -14,6 +14,8 @@ Item {
     readonly property real cy: bar.topY + bar.shardH / 2
     // The shards on both sides keep at least this far from the clock's.
     readonly property real clockGap: 22
+    // Kept free for the landscape on each side of the clock.
+    readonly property real skyRoom: Settings.o.skyAll ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
 
     implicitHeight: Theme.barHeight
 
@@ -23,6 +25,19 @@ Item {
         lineY: bar.cy
         gapL: Qt.vector2d(left.x, left.x + left.width)
         gapR: Qt.vector2d(right.x, right.x + right.width)
+    }
+
+    Landscape {
+        id: land
+        visible: Settings.o.skyAll
+        y: bar.topY + 1
+        width: parent.width
+        height: bar.shardH + 2
+        free: 1
+        veil: 0.72
+        gapL: Qt.vector2d(left.x - 6, left.x + left.width + 6)
+        gapR: Qt.vector2d(right.x - 6, right.x + right.width + 6)
+        box: Qt.vector2d(s2.x, s2.x + s2.width)
     }
 
     // ── Left shard: the star, workspaces and the window title
@@ -56,7 +71,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             // The left shard ends 28 px after the row; the title stops
             // where that would reach the clock's gap.
-            maxWidth: Math.min(Math.max(120, bar.width * 0.13), s2.x - bar.clockGap - 28 - (leftRow.x + x) - 30)
+            maxWidth: Math.min(Math.max(120, bar.width * 0.13), s2.x - bar.clockGap - 28 - (leftRow.x + x) - Math.max(30, bar.skyRoom))
         }
     }
 
@@ -122,7 +137,7 @@ Item {
         id: fit
         stats: stats
         status: status
-        room: bar.width - (s2.x + s2.width + bar.clockGap)
+        room: bar.width - (s2.x + s2.width + bar.clockGap) - bar.skyRoom
         between: 44 + 12 + 46 + 6
     }
 

@@ -299,6 +299,10 @@ Singleton {
             property bool skyFill: true
             // A mountain and a red gate in it.
             property bool skyScene: true
+            // The landscape in the other bar styles too.
+            property bool skyAll: true
+            // The branch in the "theme"'s colours or the "wallpaper"'s.
+            property string skyBranch: "wallpaper"
             // The size of its clouds, branch, leaves, birds, %.
             property int skySize: 130
             // The focused window's title, after the workspaces.

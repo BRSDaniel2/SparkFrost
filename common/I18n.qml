@@ -2069,6 +2069,36 @@ Singleton {
                 en: "The mountain far off and the red gate by the clock, where there is room",
                 ja: "遠くの富士山と時計のそばの赤い鳥居。空きがある時に表示します"
             },
+            "skyAll": {
+                ro: "Peisaj în bară",
+                en: "Landscape in the bar",
+                ja: "バーの風景"
+            },
+            "skyAllDesc": {
+                ro: "Soarele, luna, vremea și anotimpul, în culorile temei; oprit, revin firele de lumină",
+                en: "Sun, moon, weather and season in the theme's colours; off, the threads of light return",
+                ja: "太陽・月・天気・季節をテーマの色で表示。オフにすると光の糸に戻ります"
+            },
+            "skyBranch": {
+                ro: "Culoarea crengilor",
+                en: "Colour of the branches",
+                ja: "枝の色"
+            },
+            "skyBranchDesc": {
+                ro: "Ale temei, sau apropiate de culorile fundalului",
+                en: "The theme's, or close to the wallpaper's colours",
+                ja: "テーマの色、または壁紙に近い色"
+            },
+            "branchTheme": {
+                ro: "Temă",
+                en: "Theme",
+                ja: "テーマ"
+            },
+            "branchWall": {
+                ro: "Fundal",
+                en: "Wallpaper",
+                ja: "壁紙"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",

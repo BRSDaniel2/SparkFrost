@@ -94,6 +94,7 @@ Crystal {
         const same = p === current || (kind === "avatar" && current === "" && p === "~/.face");
         framer.open(kind, Profile.expand(p), same ? (kind === "avatar" ? Settings.o.avatarFrame : Settings.o.bannerFrame) : null);
     }
+    readonly property bool hasSky: Theme.barStyle === "engraved" || Settings.o.skyAll
     readonly property real rowDelay: win.fromOpen ? (Settings.o.openingStar ? 320 : 80) * Theme.k : 0
 
     cut: 16
@@ -755,7 +756,18 @@ Crystal {
                     width: parent.width
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: Theme.barStyle !== "engraved"
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("skyAll")
+                    desc: I18n.t("skyAllDesc")
+                    OnOff {
+                        current: Settings.o.skyAll
+                        onPicked: v => Settings.o.skyAll = v
+                    }
+                }
+                SettingRow {
+                    visible: win.hasSky
                     index: 1
                     baseDelay: win.rowDelay
                     label: I18n.t("sky")
@@ -781,7 +793,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 2
                     baseDelay: win.rowDelay
                     label: I18n.t("skyShow")
@@ -793,7 +805,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("skySeason")
@@ -831,7 +843,29 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("skyBranch")
+                    desc: I18n.t("skyBranchDesc")
+                    Seg {
+                        label: I18n.t("skyBranch")
+                        options: [
+                            {
+                                label: I18n.t("branchTheme"),
+                                value: "theme"
+                            },
+                            {
+                                label: I18n.t("branchWall"),
+                                value: "wallpaper"
+                            }
+                        ]
+                        current: Settings.o.skyBranch
+                        onPicked: v => Settings.o.skyBranch = v
+                    }
+                }
+                SettingRow {
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("yearShow")
@@ -843,7 +877,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("skySize")
@@ -859,7 +893,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("skyScene")
@@ -870,7 +904,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("skyFill")
@@ -881,7 +915,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     label: I18n.t("skyWeather")
@@ -892,7 +926,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 4
                     baseDelay: win.rowDelay
                     label: I18n.t("skyTry")
@@ -2240,7 +2274,7 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: Theme.barStyle === "engraved"
+                    visible: win.hasSky
                     index: 5
                     baseDelay: win.rowDelay
                     label: I18n.t("gameSky")

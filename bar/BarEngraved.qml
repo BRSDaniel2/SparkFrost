@@ -20,57 +20,17 @@ Item {
 
     implicitHeight: Theme.barHeight
 
-    SkyClock {
-        id: sky
-        before: Qt.vector2d(left.x, left.x + left.width)
-        after: Qt.vector2d(right.x, right.x + right.width)
-        foot: bar.bandH
-        born: bar.born
-    }
-
-    ShaderEffect {
-        id: plate
+    Landscape {
+        id: land
         width: parent.width
         height: bar.bandH + 4
-        readonly property vector2d size: Qt.vector2d(plate.width, plate.height)
-        readonly property vector2d gapL: Qt.vector2d(left.x, left.x + left.width)
-        readonly property vector2d gapR: Qt.vector2d(right.x, right.x + right.width)
-        readonly property vector2d box: Qt.vector2d(clock.x - 6, clock.x + clock.width + 6)
-        readonly property vector2d sun: sky.sun
-        readonly property vector2d moon: sky.moon
-        readonly property vector2d up: Qt.vector2d(sky.sunUp, sky.moonUp)
-        readonly property vector2d glow: sky.glow
-        readonly property real sunR: sky.sunR
-        readonly property vector4d air: Qt.vector4d(sky.cloud, sky.rain, sky.snow, sky.storm)
-        readonly property real scene: Settings.o.skyScene ? 1 : 0
-        readonly property real big: sky.big
-        readonly property vector4d season: sky.season
-        readonly property vector2d haze: Qt.vector2d(sky.fog, sky.wind)
-        readonly property real t: pulse.t
-        readonly property real born: bar.born
-        readonly property real solid: Math.max(0.80, Theme.glassAlpha + 0.25)
-        readonly property real strength: ShellState.openPanel !== "" ? 0.75 : 1
-        readonly property real act: Settings.o.reaction === "off" || !Theme.live ? 0 : Sound.act
-        readonly property real bass: Sound.bass
-        readonly property real beat: Sound.beat
-        readonly property vector4d l0: Sound.l0
-        readonly property vector4d l1: Sound.l1
-        readonly property vector4d l2: Sound.l2
-        readonly property vector4d l3: Sound.l3
-        readonly property color paper: Theme.deepest
-        readonly property color ink: Theme.ryoku ? Theme.khaki : Theme.text2
-        readonly property color accent: Theme.accent
-        fragmentShader: Qt.resolvedUrl("../shaders/barengrave.frag.qsb")
-
-        readonly property bool listening: pulse.on && Theme.live && Settings.o.reaction !== "off"
-        onListeningChanged: Sound.hold(plate, plate.listening, true)
-        Component.onCompleted: Sound.hold(plate, plate.listening, true)
-        Component.onDestruction: Sound.hold(plate, false, true)
-        Pulse {
-            id: pulse
-            gentle: true
-            anchors.fill: parent
-        }
+        gapL: Qt.vector2d(left.x, left.x + left.width)
+        gapR: Qt.vector2d(right.x, right.x + right.width)
+        box: Qt.vector2d(clock.x - 6, clock.x + clock.width + 6)
+        born: bar.born
+        accent: Theme.accent
+        fire: Theme.accent
+        ink: Theme.ryoku ? Theme.khaki : Theme.text2
     }
     Rectangle {
         visible: GraphicsInfo.api === GraphicsInfo.Software
@@ -167,11 +127,11 @@ Item {
     }
     // Another title, another figure: the sky widens or narrows, it never jumps.
     Behavior on wideL {
-        enabled: sky.ready && Theme.live && bar.born >= 1
+        enabled: land.ready && Theme.live && bar.born >= 1
         Glide {}
     }
     Behavior on wideR {
-        enabled: sky.ready && Theme.live && bar.born >= 1
+        enabled: land.ready && Theme.live && bar.born >= 1
         Glide {}
     }
     Item {

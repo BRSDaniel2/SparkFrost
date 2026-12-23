@@ -31,6 +31,15 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.17.0: peisajul în toate stilurile
+
+- Linia, banda și cioburile au și ele peisajul, în culorile temei, cu unda de
+  sunet în față (Setări → Bară → „Peisaj în bară”). Oprit, revin firele de lumină.
+- Creanga, florile și frunzele se apropie de culorile fundalului, sau rămân ale
+  temei („Culoarea crengilor”).
+- Ploaia, furtuna și vântul zgâlțâie creanga în sus și în jos, în rafale.
+- Vântul schimbat nu mai mută norii brusc.
+
 ### 0.16.0: stampă japoneză
 
 - Nori kasumi, fiecare altfel; troiene de zăpadă care stau pe loc, în locul

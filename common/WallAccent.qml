@@ -17,7 +17,7 @@ Singleton {
     property color color: "#7cc8d4"
     property bool ready: false
     property string source: ""
-    readonly property bool wanted: Settings.o.accent === "wallpaper"
+    readonly property bool wanted: Settings.o.accent === "wallpaper" || Settings.o.skyBranch === "wallpaper"
     // role (camelCase, as Ryoku writes them) → "#rrggbb"
     property var roles: ({})
     readonly property bool fromRyoku: ryokuColors.loaded && (root.ryokuRoles.primary ?? "") !== ""

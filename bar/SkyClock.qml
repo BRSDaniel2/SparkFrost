@@ -186,7 +186,11 @@ Item {
         return Qt.vector4d(s[0] * k, s[1] * k, s[2] * k, s[3] * k);
     }
     // 0..1 for a calm to a strong wind (60 km/h).
-    readonly property real wind: Math.min(1, Weather.wind / (Settings.o.units === "f" ? 37 : 60))
+    property real wind: Math.min(1, Weather.wind / (Settings.o.units === "f" ? 37 : 60))
+    Behavior on wind {
+        enabled: root.drifts
+        Drift {}
+    }
 
     function ease(x) {
         const c = Math.max(0, Math.min(1, x));
