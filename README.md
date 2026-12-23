@@ -7,7 +7,7 @@ colțuri. Gheața și lumina trăiesc pe muchii și în mișcare: brumă care cr
 colțuri, sclipiri rare, praf de stele care urmează muzica.
 
 Merge ca stil de bară în [Ryoku](https://github.com/ryoku-dev) (îl alegi din
-Ryoku Settings → Bar Studio) sau singur, cu `qs -p`:
+Ryoku Settings → Appearance → Bar) sau singur, cu `qs -p`:
 
 - **În Ryoku:** pe toate compozitoarele lui (Hyprland, niri, Wayfire), prin
   serviciul neutru `Wm` al lui Ryoku.
@@ -48,25 +48,19 @@ aprind tot rândul. Același rând de glife e unda din bară. Efectele sunt shad
 și animatoare pe firul de randare; ce rulează singur (unda, scanarea copertei,
 contoarele) se oprește când panoul e închis.
 
-## În Ryoku (Bar Studio)
+## În Ryoku
 
-```fish
-git clone https://github.com/BRSDaniel2/sparkfrost ~/sparkfrost
-cd ~/sparkfrost
-./tools/ryoku-install.sh          # instalează sau actualizează după o modificare
-./tools/ryoku-install.sh --use    # și trece bara pe SparkFrost
+Ryoku ține shell-urile ca „subshells”. Instalarea trece prin verificatorul
+magazinului lui și nu atinge fișierele Ryoku:
+
+```sh
+tools/ryoku-install.sh --check   # doar verifică
+tools/ryoku-install.sh --use     # instalează (sau actualizează) și pune bara
 ```
 
-Scriptul construiește un mic registru RyoStore local în
-`~/.cache/sparkfrost/ryostore` și rulează
-`RYOSTORE_BASE=file://… ryostore install barstyles sparkfrost`, așa că SparkFrost
-primește chitanța magazinului și apare în Bar Studio. Nu atinge alte fișiere
-Ryoku. Înapoi la bara ta: alege-o în Bar Studio sau rulează
-`ryoku-shell barstyle qsbar`. Dezinstalare: `ryostore remove barstyles sparkfrost`.
-
-În Ryoku, SparkFrost folosește serviciile shell-ului: notificările, „Nu
-deranja”, lumina caldă, modul joc și analiza de sunet. Blur-ul global rămâne în
-Ryoku Settings → Window Manager.
+Înapoi la altă bară: Ryoku Settings → Appearance → Bar, sau
+`ryoku-shell barstyle orpheus`. Dezinstalare:
+`ryostore test --remove ~/.cache/sparkfrost/subshell/sparkfrost`.
 
 ## Singur, fără Ryoku
 
@@ -173,8 +167,8 @@ măsori pe calculatorul tău: [docs/mod-joc.md](docs/mod-joc.md).
   `tools/build-shaders.sh` (are nevoie de `qsb` din `qt6-shadertools`). Fișierele
   `.qsb` se publică odată cu sursele.
 - `tools/pack-store.py --out <folder>` scrie exact ce ar adăuga un pull request
-  în `ryoku-dev/ryostore`: `barstyles/sparkfrost/` cu `manifest.json` (fiecare
-  fișier cu mărime și SHA-256) și rândul din `barstyles/registry.json`.
+  pentru magazin (`subshells/sparkfrost/`, cu `item.toml`), scris de
+  `tools/pack-subshell.py`.
   Metadatele sunt în `tools/store-entry.json`.
 - `docs/cercetare-wuwa.md`: cercetarea pe care se sprijină designul (limbajul
   vizual și mișcarea din joc, gheață, sticlă și lumină, performanța în Qt Quick

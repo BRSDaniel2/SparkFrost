@@ -32,7 +32,10 @@ Singleton {
     readonly property var nodes: Pipewire.nodes.values
     readonly property var sinks: root.nodes.filter(n => n.audio && n.isSink && !n.isStream)
     readonly property var sources: root.nodes.filter(n => n.audio && !n.isSink && !n.isStream && !String(n.name).endsWith(".monitor"))
-    readonly property var streams: root.nodes.filter(n => n.audio && n.isStream && !n.isSink && !root.isOwn(n))
+    // Programs that play. Quickshell counts a playing program as a sink
+    // (AudioOutStream) and a recording one (cava, a call's microphone) as a
+    // source, so isSink is what tells them apart.
+    readonly property var streams: root.nodes.filter(n => n.audio && n.isStream && n.isSink && !root.isOwn(n))
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
 
@@ -232,10 +235,8 @@ Singleton {
             const groups = t.linkGroups;
             for (let j = 0; j < (groups?.length ?? 0); j++) {
                 const g = groups[j];
-                if (g?.source === t.node && g.target) {
-                    r.set(t.node, g.target);
-                    break;
-                }
+                if (g?.source && g.target === t.node)
+                    r.set(g.source, t.node);
             }
         }
         root.routes = r;
@@ -249,9 +250,11 @@ Singleton {
         objects: root.active ? root.nodes.filter(n => n.audio) : []
     }
 
+    // Quickshell follows a node's links on the side it receives on, so what
+    // plays where is read from the devices, not from the programs.
     Instantiator {
         id: trackers
-        model: root.active ? root.streams : []
+        model: root.active ? root.sinks : []
         onObjectAdded: root.refreshRoutes()
         onObjectRemoved: root.refreshRoutes()
 

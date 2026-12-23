@@ -31,6 +31,18 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.10.1: pe PC, în Ryoku-ul nou
+
+- Ryoku a înlocuit „barstyles” cu „subshells” pe 13 decembrie; SparkFrost se
+  împachetează acum așa (`tools/pack-subshell.py`) și trece de `ryostore test`.
+- Mixajul arăta programele care înregistrează (Cava) în locul celor care cântă.
+  Reparat, la fel și „Cântă pe”.
+- Cifrele, vremea și doza de sunet nu mai citesc nimic când nu se uită nimeni.
+- Măsurat pe RTX 2070, două monitoare, cu sunet: 48% dintr-un nucleu la 60 de
+  cadre, 35% la 30, 22% la 15 (tot shell-ul Ryoku la un loc).
+- Pentru magazinul public mai trebuie: 5 imagini, descriere sub 600 de
+  caractere, `repo` public, motivele de acces în `item.toml`, README pe secțiuni.
+
 ## 23 decembrie: rama, bannerul, etichetele și căderile (0.9.0)
 
 Făcut:

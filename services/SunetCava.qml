@@ -45,12 +45,9 @@ Singleton {
     readonly property string viaName: Bands.filterOutput(root.chosen)
     readonly property PwNode viaNode: root.viaName !== "" ? (Pipewire.nodes.values.find(n => n.name === root.viaName) ?? null) : null
     readonly property string viaDevice: {
-        const groups = via.linkGroups ?? [];
-        for (let i = 0; i < groups.length; i++) {
-            const g = groups[i];
-            if (g?.source === root.viaNode && g.target)
-                return g.target.name ?? "";
-        }
+        const to = Mixer.routeOf(root.viaNode)?.name ?? "";
+        if (to !== "")
+            return to;
         return root.chosen === Eq.sinkName ? (Eq.target ?? "") : "";
     }
     readonly property string device: root.viaName !== "" && root.viaDevice !== "" ? root.viaDevice : root.chosen
@@ -156,11 +153,6 @@ Singleton {
     onSourceChanged: {
         if (proc.running && root.source !== root.listening)
             moved.restart();
-    }
-
-    PwNodeLinkTracker {
-        id: via
-        node: root.viaNode
     }
 
     Timer {
