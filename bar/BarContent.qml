@@ -10,8 +10,26 @@ Item {
 
     property var screen: null
 
+    // The bar comes down out of the light when it is first shown, and again
+    // when its style changes.
+    property real born: 0
+    NumberAnimation {
+        id: arrive
+        target: frame
+        property: "born"
+        from: 0
+        to: 1
+        duration: Math.max(1, Math.round(700 * Theme.k))
+        easing.type: Easing.OutCubic
+    }
+
     Loader {
-        anchors.fill: parent
+        id: style
+        width: parent.width
+        height: parent.height
+        y: -10 * (1 - frame.born)
+        opacity: frame.born
+        onLoaded: arrive.restart()
         sourceComponent: Theme.barStyle === "band" ? band : (Theme.barStyle === "shards" ? shards : line)
     }
 

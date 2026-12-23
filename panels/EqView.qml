@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Shapes
 import "../common"
 import "../services"
 import "../services/EqPresets.js" as Presets
@@ -110,6 +109,15 @@ Item {
         to: 1
         duration: Math.max(1, Math.round(950 * Theme.k))
         easing.type: Easing.Linear
+    }
+
+    // The page's own clock and ear.
+    Pulse {
+        id: pulse
+        anchors.fill: parent
+        onOnChanged: Sound.hold(root, pulse.on, true)
+        Component.onCompleted: Sound.hold(root, pulse.on, true)
+        Component.onDestruction: Sound.hold(root, false, true)
     }
 
     ArtPane {
@@ -224,7 +232,7 @@ Item {
             Item {
                 id: curveBox
                 width: col.width
-                height: 86
+                height: 104
                 opacity: root.on ? 1 : 0.5
 
                 Behavior on opacity {
@@ -262,60 +270,40 @@ Item {
                     })
                 readonly property var heard: Presets.responseDb(curveBox.played, curveBox.grid, curveBox.extra)
                 readonly property var knots: Presets.responseDb(curveBox.played, Presets.frequencies, curveBox.extra)
-                readonly property string line: {
-                    const n = curveBox.samples, pts = [];
-                    for (let j = 0; j < n; j++)
-                        pts.push([j * curveBox.width / (n - 1), curveBox.py(curveBox.heard[j] ?? 0)]);
-                    let d = `M ${pts[0][0]} ${pts[0][1]}`;
-                    for (let i = 0; i < n - 1; i++) {
-                        const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
-                        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-                        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-                        d += ` C ${c1x} ${c1y} ${c2x} ${c2y} ${p2[0]} ${p2[1]}`;
-                    }
-                    return d;
+                // The curve's heights, four to a uniform.
+                function four(i) {
+                    const h = curveBox.heard, y = j => curveBox.py(h[j] ?? 0) / curveBox.height;
+                    return Qt.vector4d(y(4 * i), y(4 * i + 1), y(4 * i + 2), y(4 * i + 3));
                 }
 
-                // Zero line and the ±6 dB guides.
-                Rectangle {
-                    y: curveBox.zeroY
-                    width: parent.width
-                    height: 1
-                    color: Theme.alpha(Theme.gold, 0.35)
-                }
-                Repeater {
-                    model: [6, -6]
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        y: Math.round(curveBox.py(modelData))
-                        width: curveBox.width
-                        height: 1
-                        color: Theme.alpha(Theme.text1, 0.07)
-                    }
-                }
-
-                Shape {
+                ShaderEffect {
                     anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
-
-                    ShapePath {
-                        strokeColor: "transparent"
-                        fillColor: Theme.alpha(Theme.gold, 0.12)
-                        PathSvg {
-                            path: curveBox.line + ` L ${curveBox.width} ${curveBox.zeroY} L 0 ${curveBox.zeroY} Z`
-                        }
-                    }
-                    ShapePath {
-                        strokeColor: Theme.gold
-                        strokeWidth: 1.6
-                        fillColor: "transparent"
-                        capStyle: ShapePath.RoundCap
-                        joinStyle: ShapePath.RoundJoin
-                        PathSvg {
-                            path: curveBox.line
-                        }
-                    }
+                    readonly property vector2d size: Qt.vector2d(width, height)
+                    readonly property real t: pulse.t
+                    readonly property real live: root.on ? 1 : 0
+                    readonly property real act: Sound.act
+                    readonly property real bass: Sound.bass
+                    readonly property real beat: Sound.beat
+                    readonly property real glow: Sound.glow
+                    readonly property vector4d l0: Sound.l0
+                    readonly property vector4d l1: Sound.l1
+                    readonly property vector4d l2: Sound.l2
+                    readonly property vector4d l3: Sound.l3
+                    readonly property vector4d c0: curveBox.four(0)
+                    readonly property vector4d c1: curveBox.four(1)
+                    readonly property vector4d c2: curveBox.four(2)
+                    readonly property vector4d c3: curveBox.four(3)
+                    readonly property vector4d c4: curveBox.four(4)
+                    readonly property vector4d c5: curveBox.four(5)
+                    readonly property vector4d c6: curveBox.four(6)
+                    readonly property vector4d c7: curveBox.four(7)
+                    readonly property vector4d c8: curveBox.four(8)
+                    readonly property vector4d c9: curveBox.four(9)
+                    readonly property vector4d c10: curveBox.four(10)
+                    readonly property vector4d c11: curveBox.four(11)
+                    readonly property color accent: Theme.accent
+                    readonly property color gold: Theme.gold
+                    fragmentShader: Qt.resolvedUrl("../shaders/eqcurve.frag.qsb")
                 }
 
                 // A diamond on each band; the one in hand lights and grows.
@@ -435,6 +423,10 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             height: 112
                             dim: !root.on
+                            seed: band.index / 10
+                            // Its share of the sixteen heard, at the gain it
+                            // is given.
+                            sound: root.on ? Math.min(1, Sound.act * (Sound.bands[Math.round(band.index * 15 / 9)] ?? 0) * Math.pow(10, slider.value / 40)) : 0
                             label: I18n.t("band") + " " + (band.index + 1)
                             // The wave moves it; the hand sets it.
                             glide: false

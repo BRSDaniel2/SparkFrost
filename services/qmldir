@@ -17,6 +17,7 @@ singleton Storage 1.0 Storage.qml
 singleton Sys 1.0 Sys.qml
 singleton Thermals 1.0 Thermals.qml
 singleton Weather 1.0 Weather.qml
+singleton Sound 1.0 Sound.qml
 singleton SunetCava 1.0 SunetCava.qml
 singleton GameMode 1.0 GameMode.qml
 singleton Hearing 1.0 Hearing.qml

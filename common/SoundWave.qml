@@ -1,0 +1,61 @@
+import QtQuick
+
+// The sound, drawn as a scene on a line (soundwave.frag), in the theme
+// chosen in Settings → Sound: ice crystals, ribbons of aurora, a comb of
+// embers, or stars on a thread. Hand it the Sound service. It breathes low
+// without music and stands still while nobody can see it.
+ShaderEffect {
+    id: root
+
+    property var sound: null
+    property string look: Settings.o.waveTheme
+    // Where the bass sits: "left", "right" or "middle".
+    property string from: "middle"
+    property real lineY: root.height * 0.72
+    // Keeps the spectrum coming even with the bar's own reaction off.
+    property bool ask: false
+    property bool want: true
+    property real fadeLen: 18
+
+    readonly property vector2d size: Qt.vector2d(root.width, root.height)
+    readonly property real cy: root.lineY
+    readonly property real up: Math.max(2, root.lineY - 2)
+    readonly property real down: Math.max(2, root.height - root.lineY - 2)
+    readonly property real t: pulse.t
+    readonly property real theme: ({
+            ice: 0,
+            aurora: 1,
+            ember: 2,
+            astral: 3
+        })[root.look] ?? 0
+    readonly property real side: root.from === "left" ? 0 : (root.from === "right" ? 1 : 2)
+    readonly property real act: root.sound?.act ?? 0
+    readonly property real bass: root.sound?.bass ?? 0
+    readonly property real beat: root.sound?.beat ?? -1
+    readonly property real glow: root.sound?.glow ?? 0
+    readonly property real fade: Math.max(1, Math.min(root.fadeLen, root.width / 4))
+    readonly property vector4d none: Qt.vector4d(0, 0, 0, 0)
+    readonly property vector4d l0: root.sound?.l0 ?? root.none
+    readonly property vector4d l1: root.sound?.l1 ?? root.none
+    readonly property vector4d l2: root.sound?.l2 ?? root.none
+    readonly property vector4d l3: root.sound?.l3 ?? root.none
+    readonly property vector4d p0: root.sound?.p0 ?? root.none
+    readonly property vector4d p1: root.sound?.p1 ?? root.none
+    readonly property vector4d p2: root.sound?.p2 ?? root.none
+    readonly property vector4d p3: root.sound?.p3 ?? root.none
+    readonly property color accent: Theme.accent
+    readonly property color gold: Theme.gold
+
+    fragmentShader: Qt.resolvedUrl("../shaders/soundwave.frag.qsb")
+
+    readonly property bool listening: pulse.on
+    onListeningChanged: root.sound?.hold(root, root.listening, root.ask)
+    Component.onCompleted: root.sound?.hold(root, root.listening, root.ask)
+    Component.onDestruction: root.sound?.hold(root, false, root.ask)
+
+    Pulse {
+        id: pulse
+        anchors.fill: parent
+        want: root.want
+    }
+}

@@ -909,6 +909,36 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("barSky")
+                    desc: I18n.t("barSkyDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 10
+                        value: Settings.o.barSky
+                        unit: "%"
+                        label: I18n.t("barSky")
+                        onMoved: v => Settings.o.barSky = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    label: I18n.t("barThreads")
+                    desc: I18n.t("barThreadsDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 10
+                        value: Settings.o.barThreads
+                        unit: "%"
+                        label: I18n.t("barThreads")
+                        onMoved: v => Settings.o.barThreads = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
@@ -1501,12 +1531,28 @@ Crystal {
                     desc: Cava.available ? I18n.t("reactionDesc") : I18n.t("noCava")
                     Stepper {
                         label: I18n.t("reaction")
-                        options: ["stardust", "wave", "constellation", "rings", "rays", "crystals", "spectrum", "off"].map(k => ({
+                        options: ["scene", "stardust", "wave", "constellation", "rings", "rays", "crystals", "spectrum", "off"].map(k => ({
                                     label: I18n.t("mode_" + k),
                                     value: k
                                 }))
                         current: Settings.o.reaction
                         onPicked: v => Settings.o.reaction = v
+                    }
+                }
+
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("waveTheme")
+                    desc: I18n.t("waveThemeDesc")
+                    Stepper {
+                        label: I18n.t("waveTheme")
+                        options: ["ice", "aurora", "ember", "astral"].map(k => ({
+                                    label: I18n.t("wave_" + k),
+                                    value: k
+                                }))
+                        current: Settings.o.waveTheme
+                        onPicked: v => Settings.o.waveTheme = v
                     }
                 }
 

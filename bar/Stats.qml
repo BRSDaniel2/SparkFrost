@@ -36,6 +36,11 @@ Row {
     Component.onDestruction: if (root.watchDrives)
         Storage.watch(false)
 
+    // How lively an arrow is for a rate in bytes a second: still under
+    // 2 kB/s, quicker with every tenfold.
+    function flowOf(rate) {
+        return rate < 2048 ? 0 : Math.min(1, 0.25 + Math.log10(rate / 2048) / 5);
+    }
     function driveTag(d) {
         if (Settings.o.driveLabel === "name")
             return d.isRoot ? I18n.t("sysDrive") : (d.label || d.short);
@@ -116,6 +121,9 @@ Row {
         panel: "storage"
         icon: "drive"
         rich: true
+        // The fullest one.
+        ratio: root.barDrives.reduce((m, d) => Math.max(m, d.percent / 100), 0)
+        iconColor: ratio >= 0.9 ? Theme.severityColor(2) : Theme.gold
         value: root.drivesText
         label: I18n.t("drivesBtn") + " " + root.barDrives.map(d => root.driveTag(d) + " " + Math.round(d.percent) + "%").join(", ")
     }
@@ -135,6 +143,8 @@ Row {
         key: "net"
         panel: "network"
         icon: "arrowDown"
+        flow: root.flowOf(Sys.rxRate)
+        flow2: root.flowOf(Sys.txRate)
         value: Sys.formatRate(Sys.rxRate)
         icon2: "arrowUp"
         value2: Sys.formatRate(Sys.txRate)
@@ -157,6 +167,9 @@ Row {
         property color valueColor: Theme.text1
         property string label: ""
         property bool rich: false
+        // Traffic: how fast each arrow runs, 0 still.
+        property real flow: 0
+        property real flow2: 0
         readonly property int place: (entry.host?.shown.indexOf(entry.key) ?? -1)
         readonly property real itemW: entry.host?.look === "pills" ? pill.implicitWidth : item.implicitWidth
         readonly property bool open: ShellState.openPanel === entry.panel && ShellState.panelScreen === entry.host?.screen
@@ -182,18 +195,21 @@ Row {
             icon: entry.icon
             value: entry.value
             rich: entry.rich
+            ratio: Settings.o.statDials && !entry.rich ? entry.ratio : -1
             iconColor: entry.iconColor
             valueColor: entry.valueColor
             active: entry.open
             label: entry.label
             onClicked: x => entry.toggle(x)
 
-            Icon {
+            Arrow {
                 visible: entry.icon2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon2
                 size: 14
                 color: Theme.gold
+                flow: entry.flow2
+                up: true
             }
             Figure {
                 visible: entry.value2 !== ""
@@ -213,12 +229,13 @@ Row {
             label: entry.label
             onClicked: x => entry.toggle(x)
 
-            Icon {
+            Arrow {
                 visible: !dial.visible
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon
                 size: 15
                 color: entry.iconColor
+                flow: entry.flow
             }
             Dial {
                 id: dial
@@ -236,12 +253,14 @@ Row {
                 font.pixelSize: 13
                 color: entry.open ? Theme.select : entry.valueColor
             }
-            Icon {
+            Arrow {
                 visible: entry.icon2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon2
                 size: 15
                 color: entry.iconColor
+                flow: entry.flow2
+                up: true
             }
             Figure {
                 visible: entry.value2 !== ""
@@ -250,6 +269,42 @@ Row {
                 weight: Font.Medium
                 font.pixelSize: 13
                 color: entry.valueColor
+            }
+        }
+    }
+
+    // An icon that, given a flow, runs through its box in its own direction
+    // and fades in and out at the ends, as traffic passes.
+    component Arrow: Item {
+        id: arrow
+        property string name: ""
+        property real size: 15
+        property color color: Theme.gold
+        property real flow: 0
+        property bool up: false
+        property real u: 0.5
+        property real lastT: -1
+
+        implicitWidth: arrow.size
+        implicitHeight: arrow.size
+
+        Icon {
+            readonly property real way: arrow.flow > 0 ? (arrow.u - 0.5) * 9 : 0
+            y: arrow.up ? -way : way
+            opacity: arrow.flow > 0 ? Math.min(1, 1.7 * Math.sin(Math.PI * arrow.u) + 0.15) : 1
+            name: arrow.name
+            size: arrow.size
+            color: arrow.color
+        }
+        Pulse {
+            id: run
+            anchors.fill: parent
+            want: arrow.flow > 0
+            onTChanged: {
+                const dt = run.t - arrow.lastT;
+                arrow.lastT = run.t;
+                if (dt > 0 && dt < 0.5)
+                    arrow.u = (arrow.u + dt * (0.35 + 1.6 * arrow.flow)) % 1;
             }
         }
     }

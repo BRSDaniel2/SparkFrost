@@ -156,6 +156,18 @@ Item {
         }
     }
 
+    // The sound where the picture sinks into the dark.
+    SoundWave {
+        width: root.width
+        height: Math.min(90, root.height * 0.2)
+        y: Math.max(root.height * 0.36, foot.y - height + 2)
+        visible: ShellState.panelOpen && root.mode !== "none"
+        sound: Sound
+        ask: true
+        fadeLen: 40
+        lineY: look === "ice" || look === "ember" ? height * 0.78 : height * 0.52
+    }
+
     Sheen {
         id: sheen
         color: Qt.rgba(1, 0.97, 0.85, 0.12)

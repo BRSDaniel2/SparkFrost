@@ -3,6 +3,22 @@
 Lista cerută de tine, cu ce s-a văzut deja pe PC. Tot ce e aici se face și se
 verifică pe PC înainte să fie bifat.
 
+## 23 decembrie: bara, egalizatorul și undele (0.8.0)
+
+Făcut:
+- **Undele de sunet au teme:** Gheață, Auroră, Jar, Astral (Setări → Sunet).
+  Pe bară, pe cardul muzicii și în egalizator. „Praf de stele” și
+  „Undă-semnătură” rămân în listă; cine le avea trece o dată pe unda nouă.
+- **Bara:** cer viu, fire de lumină care pleacă de la ceas, scală pe margine,
+  semilune cu 60 de gradații care se aprind până la minutul curent, cioburi cu
+  stele și lumină pe muchie, cadrane care se rotesc, săgeți de trafic care
+  curg, clopoțel care se leagănă, lumină sub iconița de sub mouse.
+- **Egalizatorul:** curba vie cu spectrul sub ea și ecouri, zece canale de
+  energie cu sunetul fiecărei benzi în spate. Toate glisoarele la fel.
+
+De verificat pe PC: consumul real pe placa video și cum arată cu muzică reală
+(simulatorul are un spectru inventat).
+
 ## Plan până vineri, 18 decembrie (lucrez singur pe GitHub)
 
 Cerut pe 15 decembrie:

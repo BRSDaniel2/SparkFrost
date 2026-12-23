@@ -17,22 +17,13 @@ Item {
 
     implicitHeight: Theme.barHeight
 
-    Rectangle {
+    BarSky {
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop {
-                position: 0
-                color: Theme.alpha(Theme.deepest, Math.max(0.6, Theme.glassAlpha + 0.26))
-            }
-            GradientStop {
-                position: 0.6
-                color: Theme.alpha(Theme.deepest, Math.max(0.36, Theme.glassAlpha * 0.8))
-            }
-            GradientStop {
-                position: 1
-                color: Theme.alpha(Theme.deepest, 0.0)
-            }
-        }
+        lineY: bar.lineY + 0.5
+        inkTop: Math.max(0.6, Theme.glassAlpha + 0.26)
+        inkMid: Math.max(0.36, Theme.glassAlpha * 0.8)
+        gapL: Qt.vector2d(left.x, left.x + left.width)
+        gapR: Qt.vector2d(right.x, right.x + right.width)
     }
 
     StarButton {
@@ -92,12 +83,18 @@ Item {
     }
 
     Gap {
+        id: left
+        from: "right"
+        line: false
         x: (title.visible ? title.x + title.width : ws.x + ws.width) + 16
         width: Math.max(0, clock.x + 6 - x)
         height: bar.height
         lineY: bar.lineY
     }
     Gap {
+        id: right
+        from: "left"
+        line: false
         x: clock.x + clock.width - 6
         width: Math.max(0, stats.x - 14 - x)
         height: bar.height

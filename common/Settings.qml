@@ -39,6 +39,13 @@ Singleton {
         const old = ["competitive", "battleRoyale", "tactical", "hero"];
         if (old.includes(adapter.eqPreset))
             adapter.eqPreset = "shooter";
+        // Once: the bar's first two reactions gave way to the themed wave
+        // (0.8.0). Both can be picked again and then stay.
+        if (!adapter.waveMoved) {
+            adapter.waveMoved = true;
+            if (adapter.reaction === "stardust" || adapter.reaction === "wave")
+                adapter.reaction = "scene";
+        }
         const p = Presets.byKey(adapter.eqPreset);
         if (p && p.gains) {
             const g = Array.from(adapter.eqGains);
@@ -57,7 +64,11 @@ Singleton {
     Timer {
         id: firstWrite
         interval: 400
-        onTriggered: root.writeNow()
+        onTriggered: {
+            // A new file has nothing to move from.
+            adapter.waveMoved = true;
+            root.writeNow();
+        }
     }
 
     // Our own write comes back as a change of the file. It is not read
@@ -191,7 +202,14 @@ Singleton {
             property bool wsMusic: true
 
             // Sound reaction and equalizer
-            property string reaction: "stardust"
+            property string reaction: "scene"
+            // The theme of the sound's wave, on the bar and in the panels:
+            // ice, aurora, ember or astral.
+            property string waveTheme: "ice"
+            // The bar's night sky and the threads of light, percent.
+            property real barSky: 100
+            property real barThreads: 100
+            property bool waveMoved: false
             property real ambience: 60
             property bool lightSweep: true
             property bool wsNumbers: true

@@ -2,13 +2,15 @@ import QtQuick
 import "../common"
 import "../services"
 
-// A stretch of bar between groups, where the sound lives: the Tacet wave
-// or the ambient stardust, optionally over a dotted hairline.
+// A stretch of bar between groups, where the sound lives: the themed wave,
+// the Tacet wave or the ambient stardust, optionally over a dotted hairline.
 Item {
     id: gap
 
     property real lineY: gap.height / 2
     property bool line: true
+    // Which end the clock is at: the bass, and every beat, start there.
+    property string from: "left"
 
     readonly property bool roomy: gap.width > 72
     readonly property string mode: Settings.o.reaction
@@ -31,6 +33,15 @@ Item {
         y: gap.lineY - 2
     }
 
+    SoundWave {
+        anchors.fill: parent
+        visible: gap.roomy && gap.mode === "scene"
+        sound: Sound
+        from: gap.from
+        // Off the middle: crystals and flames want room to grow, the threads
+        // and the stars swing both ways.
+        lineY: look === "ice" || look === "ember" ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
+    }
     TacetWave {
         anchors.fill: parent
         anchors.leftMargin: Theme.s4
@@ -49,7 +60,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: Theme.s2
         anchors.rightMargin: Theme.s2
-        visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "off"
+        visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "scene" && gap.mode !== "off"
         mode: gap.mode
         levels: Cava.levels
     }

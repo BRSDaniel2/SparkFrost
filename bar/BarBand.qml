@@ -18,22 +18,15 @@ Item {
 
     implicitHeight: Theme.barHeight
 
-    Rectangle {
+    BarSky {
         width: parent.width
-        height: bar.bandH
-        color: Theme.alpha(Theme.card, Math.max(0.72, Theme.glassAlpha + 0.2))
-    }
-    Rectangle {
-        y: bar.bandH
-        width: parent.width
-        height: 1
-        color: Theme.hairline
-    }
-    Rectangle {
-        y: bar.bandH + 2
-        width: parent.width
-        height: 1
-        color: Theme.alpha(Theme.hairlineStrong, 0.45)
+        height: bar.bandH + 4
+        look: "band"
+        lineY: bar.cy
+        ink: Theme.card
+        inkTop: Math.max(0.72, Theme.glassAlpha + 0.2)
+        gapL: Qt.vector2d(left.x, left.x + left.width)
+        gapR: Qt.vector2d(right.x, right.x + right.width)
     }
 
     // A beam of light crossing the band now and then (about every 13.5 s,
@@ -143,6 +136,8 @@ Item {
     }
 
     Gap {
+        id: left
+        from: "right"
         x: (title.visible ? title.x + title.width : sep.x) + 20
         y: 2
         width: Math.max(0, clock.x - 20 - x)
@@ -150,6 +145,8 @@ Item {
         line: false
     }
     Gap {
+        id: right
+        from: "left"
         x: clock.x + clock.width + 20
         y: 2
         width: Math.max(0, stats.x - 20 - x)

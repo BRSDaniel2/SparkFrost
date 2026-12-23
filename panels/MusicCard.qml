@@ -173,6 +173,20 @@ Item {
                     levels: Cava.levels
                     opacity: 0.5
                 }
+                // The themed wave at the foot of the header, past the words.
+                SoundWave {
+                    x: Math.round(parent.width * 0.58)
+                    width: parent.width - x + 6
+                    height: 54
+                    y: parent.height - height + 10
+                    visible: Media.playing && ShellState.panelOpen
+                    opacity: 0.8
+                    sound: Sound
+                    ask: true
+                    from: "right"
+                    fadeLen: 40
+                    lineY: look === "ice" || look === "ember" ? height * 0.82 : height * 0.55
+                }
 
                 Cover {
                     id: bigCover

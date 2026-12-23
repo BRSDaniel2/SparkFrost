@@ -1,8 +1,8 @@
 import QtQuick
 import "../common"
 
-// Something on the bar you can click: no tile around it. Hover draws a warm
-// hairline under it; an open panel keeps a khaki one. Click reports the
+// Something on the bar you can click: no tile around it. Hover lifts it and
+// lights a lens under it; an open panel keeps it lit. Click reports the
 // centre x on screen, so the panel can open under it.
 Item {
     id: root
@@ -31,18 +31,94 @@ Item {
         spacing: 6
     }
 
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: root.height - 3
-        width: root.active || root.hovered || root.activeFocus ? row.implicitWidth : 0
-        height: root.active ? 2 : 1
-        color: root.active ? Theme.khaki : Theme.hoverEdge
+    // Under it a lens of light: a short one while the pointer is on it, a
+    // full one while its panel is open, with a glint that wanders along it
+    // and a soft glow rising behind the icon.
+    readonly property bool lit: root.active || root.hovered || root.activeFocus
+    onHoveredChanged: {
+        if (root.hovered && Theme.k > 0)
+            arrive.restart();
+    }
 
-        Behavior on width {
+    Item {
+        id: lens
+        z: -1
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: root.width
+        height: root.height
+        opacity: root.lit ? 1 : 0
+        Behavior on opacity {
             NumberAnimation {
                 duration: Theme.t200
-                easing.type: Easing.OutCubic
             }
+        }
+
+        Glow {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.height - 3 - height / 2
+            width: root.width * 1.1
+            height: root.height * 1.15
+            color: root.active ? Theme.select : Theme.accent
+            strength: root.active ? 0.30 + 0.08 * Math.sin(pulse.t * 2.2) : 0.24
+        }
+        Rectangle {
+            id: blade
+            property real reach: root.active ? 1 : (root.lit ? 0.72 : 0)
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.height - 3
+            width: Math.round(root.width * blade.reach)
+            height: root.active ? 2 : 1
+            Behavior on reach {
+                NumberAnimation {
+                    duration: Theme.t300
+                    easing.type: Easing.OutCubic
+                }
+            }
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop {
+                    position: 0
+                    color: "transparent"
+                }
+                GradientStop {
+                    position: 0.5
+                    color: root.active ? Theme.select : Theme.hoverEdge
+                }
+                GradientStop {
+                    position: 1
+                    color: "transparent"
+                }
+            }
+        }
+        Star {
+            x: lens.width / 2 + (root.active ? blade.width * 0.34 * Math.sin(pulse.t * 0.9) : 0) - width / 2
+            y: blade.y + blade.height / 2 - height / 2
+            size: root.active ? 9 : 7
+            stretchY: 1.5
+            color: root.active ? Theme.select : Theme.text1
+        }
+    }
+    Pulse {
+        id: pulse
+        anchors.fill: parent
+        want: root.active
+    }
+    // It lifts to meet the pointer.
+    SequentialAnimation {
+        id: arrive
+        NumberAnimation {
+            target: row
+            property: "anchors.verticalCenterOffset"
+            to: -2
+            duration: Theme.t100
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: row
+            property: "anchors.verticalCenterOffset"
+            to: 0
+            duration: Theme.t500
+            easing.type: Easing.OutBack
         }
     }
 

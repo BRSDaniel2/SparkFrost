@@ -3,8 +3,8 @@ import QtQuick.Shapes
 
 // An ice shard: an angled plate with a deep teal body, a bright rim along
 // its upper edges, faint facet seams to an inner point and a glint at one
-// vertex that flares now and then. The geometry is static, so it costs
-// nothing between glints.
+// vertex that flares now and then. Inside it (shard.frag) stars, planes that
+// catch the light in turn, and a light that runs round the rim.
 //   kind: "start" (cut top-left, pointed right), "prism" (pointed both ends),
 //         "mid" (pointed left, cut top-right), "end" (pointed left, cut
 //         bottom-right).
@@ -15,6 +15,7 @@ Item {
     property real tip: 18
     property real cut: 14
     property bool glint: true
+    property real bass: 0
 
     readonly property real w: root.width
     readonly property real h: root.height
@@ -103,6 +104,22 @@ Item {
                 }
             }
         }
+    }
+
+    // Stars, planes that catch the light, a gleam and a light on the rim.
+    ShaderEffect {
+        anchors.fill: parent
+        visible: Settings.o.barSky > 0
+        opacity: Math.min(1, Settings.o.barSky / 100)
+        readonly property vector2d size: Qt.vector2d(width, height)
+        readonly property real tip: root.tip
+        readonly property real cut: root.cut
+        readonly property real kind: ["start", "prism", "mid", "end"].indexOf(root.kind)
+        readonly property real seed: root.seed
+        readonly property real t: root.sparkling ? AmbientClock.t : 7
+        readonly property real bass: root.bass
+        readonly property color accent: Theme.accent
+        fragmentShader: Qt.resolvedUrl("../shaders/shard.frag.qsb")
     }
 
     Star {

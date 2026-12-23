@@ -1248,9 +1248,9 @@ Singleton {
                 ja: "音楽への反応"
             },
             "reactionDesc": {
-                ro: "Unda-semnătură, praf de stele sau nimic",
-                en: "Signature wave, stardust or nothing",
-                ja: "シグネチャー波形、星屑、またはなし"
+                ro: "Ce se întâmplă pe bară când cântă ceva",
+                en: "What happens on the bar while something plays",
+                ja: "再生中にバーで起こること"
             },
             "noCava": {
                 ro: "Instalează cava ca să reacționeze la sunet",
@@ -1421,6 +1421,61 @@ Singleton {
                 ro: "Revine la valorile implicite",
                 en: "Back to the defaults",
                 ja: "初期値に戻す"
+            },
+            "mode_scene": {
+                ro: "Undă tematică",
+                en: "Themed wave",
+                ja: "テーマ波形"
+            },
+            "waveTheme": {
+                ro: "Tema undei",
+                en: "Wave theme",
+                ja: "波形のテーマ"
+            },
+            "waveThemeDesc": {
+                ro: "Cum arată sunetul pe bară, pe cardul muzicii și în egalizator",
+                en: "How sound looks on the bar, the music card and the equalizer",
+                ja: "バー、音楽カード、イコライザーでの音の見え方"
+            },
+            "wave_ice": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "wave_aurora": {
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "wave_ember": {
+                ro: "Jar",
+                en: "Ember",
+                ja: "残り火"
+            },
+            "wave_astral": {
+                ro: "Astral",
+                en: "Astral",
+                ja: "星界"
+            },
+            "barSky": {
+                ro: "Cerul barei",
+                en: "Bar sky",
+                ja: "バーの夜空"
+            },
+            "barSkyDesc": {
+                ro: "Stele și ceață vie în fundalul barei și în cioburi",
+                en: "Stars and living mist in the bar and its shards",
+                ja: "バーと結晶の中の星と霧"
+            },
+            "barThreads": {
+                ro: "Firele de lumină",
+                en: "Threads of light",
+                ja: "光の糸"
+            },
+            "barThreadsDesc": {
+                ro: "Firele care pleacă de la ceas, scala de pe margine și luminile care aleargă",
+                en: "The threads that leave the clock, the scale on the edge and the lights that run",
+                ja: "時計から伸びる糸、縁の目盛り、走る光"
             },
             "mode_stardust": {
                 ro: "Praf de stele",

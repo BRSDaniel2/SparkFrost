@@ -13,3 +13,5 @@ Status 1.0 Status.qml
 WindowTitle 1.0 WindowTitle.qml
 Workspaces 1.0 Workspaces.qml
 BarFit 1.0 BarFit.qml
+BarSky 1.0 BarSky.qml
+ClockRing 1.0 ClockRing.qml

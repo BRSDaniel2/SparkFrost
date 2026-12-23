@@ -1,7 +1,8 @@
 import QtQuick
 
-// Horizontal slider in the game's manner: a 1 px rail, a 2 px lit fill and a
-// four-point star for the thumb. Hover turns the star and shows the scale;
+// Horizontal slider in the game's manner: a pointed channel with
+// light flowing in it, a scale of teeth that lights up to the value, and a
+// four-point star for the thumb. Hover turns the star;
 // dragging (or the wheel) shows the value over it. `level` (0..1, -1 for
 // none) draws the live sound behind the fill, fast up and slow down like a
 // meter. The value is owned by the caller: bind `value` and write it back
@@ -19,7 +20,7 @@ Item {
     property bool readout: true
     property string unit: ""
     property bool muted: false
-    property color fillColor: Theme.text1
+    property color fillColor: Theme.gold
     property color starColor: Theme.select
     readonly property real ratio: root.to > root.from ? Math.max(0, Math.min(1, (root.value - root.from) / (root.to - root.from))) : 0
     readonly property bool hot: mouse.containsMouse || mouse.pressed
@@ -58,53 +59,39 @@ Item {
         root.meter = l > root.meter ? l : root.meter * 0.8 + l * 0.2;
     }
 
-    Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width
-        height: 1
-        color: Theme.alpha(Theme.text1, 0.22)
-    }
-
-    // The scale, every tenth, while the pointer is on it.
-    Item {
+    // The channel, the light that flows in it, its teeth and the sound.
+    ShaderEffect {
         anchors.fill: parent
-        opacity: root.hot || root.activeFocus ? 1 : 0
-
-        Behavior on opacity {
-            OpacityAnimator {
+        anchors.leftMargin: -pad
+        anchors.rightMargin: -pad
+        readonly property vector2d size: Qt.vector2d(width, height)
+        readonly property real pad: 12
+        readonly property real value: root.shown
+        readonly property real zero: 0
+        readonly property real sound: root.level >= 0 && !root.muted ? root.shown * root.meter : 0
+        property real hot: root.hot || root.activeFocus ? 1 : 0
+        property real live: root.muted ? 0 : 1
+        readonly property real seed: Math.abs(Math.sin(root.width * 0.37 + root.from + root.to)) % 1
+        readonly property real t: pulse.t
+        readonly property real lying: 1
+        readonly property color tone: Theme.accent
+        readonly property color gold: root.fillColor
+        readonly property color line: Theme.text1
+        fragmentShader: Qt.resolvedUrl("../shaders/vgauge.frag.qsb")
+        Behavior on hot {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
-
-        Repeater {
-            model: 11
-
-            // Placed from the slider's own size: a Repeater's delegate has no
-            // parent yet while its bindings first run.
-            delegate: Rectangle {
-                required property int index
-                x: Math.round(index / 10 * (root.width - 1))
-                y: Math.round((root.height - height) / 2)
-                width: 1
-                height: index % 5 === 0 ? 7 : 4
-                color: Theme.alpha(Theme.text1, index % 5 === 0 ? 0.42 : 0.26)
+        Behavior on live {
+            NumberAnimation {
+                duration: Theme.t300
             }
         }
     }
-
-    Rectangle {
-        visible: root.level >= 0
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.shown * root.width * root.meter
-        height: 5
-        color: Theme.alpha(Theme.accent, root.muted ? 0.1 : 0.38)
-    }
-
-    Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        width: root.shown * root.width
-        height: 2
-        color: root.muted ? Theme.alpha(root.fillColor, 0.3) : root.fillColor
+    Pulse {
+        id: pulse
+        anchors.fill: parent
     }
 
     Item {

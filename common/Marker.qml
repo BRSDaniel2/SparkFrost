@@ -1,7 +1,8 @@
 import QtQuick
 
 // The sound-wave marker  -|•|-  that sits outside a selected item. While
-// `live` (music playing) its dot breathes.
+// `live` (music playing) its bars rise and fall and its dot breathes, on the
+// ambient clock.
 Item {
     id: root
 
@@ -11,44 +12,51 @@ Item {
     implicitWidth: 22
     implicitHeight: 12
 
-    Rectangle { x: 0; y: 5.5; width: 5; height: 1; color: root.color }
-    Rectangle { x: 6; y: 2; width: 1; height: 8; color: root.color }
+    // The height of a bar beside the dot.
+    function reach(i) {
+        return pulse.on ? 6 + 5 * Math.abs(Math.sin(pulse.t * (4.1 + i) + i * 1.7)) : 8;
+    }
+
     Rectangle {
-        id: dot
+        y: 5.5
+        width: 5
+        height: 1
+        color: root.color
+    }
+    Rectangle {
+        x: 6
+        y: 6 - height / 2
+        width: 1
+        height: root.reach(0)
+        color: root.color
+    }
+    Rectangle {
         x: 9
         y: 4
         width: 4
         height: 4
         radius: 2
         color: root.color
+        scale: pulse.on ? 1.25 + 0.35 * Math.sin(pulse.t * 4.6) : 1
     }
-    Rectangle { x: 15; y: 2; width: 1; height: 8; color: root.color }
-    Rectangle { x: 17; y: 5.5; width: 5; height: 1; color: root.color }
+    Rectangle {
+        x: 15
+        y: 6 - height / 2
+        width: 1
+        height: root.reach(1)
+        color: root.color
+    }
+    Rectangle {
+        x: 17
+        y: 5.5
+        width: 5
+        height: 1
+        color: root.color
+    }
 
-    SequentialAnimation {
-        running: root.live && root.visible && Theme.live
-        loops: Animation.Infinite
-        onRunningChanged: {
-            if (!running)
-                dot.scale = 1;
-        }
-
-        ScaleAnimator {
-            target: dot
-            from: 1
-            to: 1.7
-            duration: Math.round(380 * Theme.k)
-            easing.type: Easing.OutCubic
-        }
-        ScaleAnimator {
-            target: dot
-            from: 1.7
-            to: 1
-            duration: Math.round(720 * Theme.k)
-            easing.type: Easing.InOutSine
-        }
-        PauseAnimation {
-            duration: Math.round(260 * Theme.k)
-        }
+    Pulse {
+        id: pulse
+        anchors.fill: parent
+        want: root.live
     }
 }

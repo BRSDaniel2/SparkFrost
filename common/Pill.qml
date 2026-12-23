@@ -16,6 +16,8 @@ Rectangle {
     property real pad: 11
     // The value holds a little markup (<font color=…>) for its colours.
     property bool rich: false
+    // 0..1 draws the icon in a small ring gauge; below 0, bare.
+    property real ratio: -1
 
     signal clicked(real centerX)
     signal scrolled(int delta)
@@ -43,8 +45,16 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 6
 
+        Dial {
+            visible: root.ratio >= 0
+            anchors.verticalCenter: parent.verticalCenter
+            size: 20
+            icon: root.icon
+            ratio: root.ratio
+            color: root.iconColor
+        }
         Icon {
-            visible: root.icon !== ""
+            visible: root.icon !== "" && root.ratio < 0
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
             size: 14

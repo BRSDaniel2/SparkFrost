@@ -1,11 +1,10 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import "../common"
 import "../services"
 
 // Time, date and the weather. Opens the calendar.
-//   "emblem": the time between two crescents on the bar's line, the date in
+//   "emblem": the time between two living crescents on the bar's line, the date in
 //             gold under it, small diamonds where the line meets it;
 //   "row":    time, date in gold and the weather in a pill;
 //   "stack":  time over date, for the crystal prism.
@@ -21,7 +20,10 @@ Item {
     readonly property string dateText: I18n.shortDate(clock.date)
     readonly property string weatherText: Weather.ready ? Math.round(Weather.temp) + "°" : ""
 
-    implicitWidth: root.look === "emblem" ? emblem.textW + 84 : (root.look === "row" ? rowContent.implicitWidth + 12 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 24)
+    // Minutes with their seconds, where those show.
+    readonly property real minuteNow: clock.date.getMinutes() + (Settings.o.showSeconds ? clock.date.getSeconds() / 60 : 0)
+
+    implicitWidth: root.look === "emblem" ? emblem.textW + 84 : (root.look === "row" ? rowContent.implicitWidth + 44 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 56)
     implicitHeight: root.look === "row" ? 30 : 46
 
     activeFocusOnTab: true
@@ -62,12 +64,6 @@ Item {
         readonly property real a: textW / 2 + 5
         readonly property real h: Math.min(cy - 3, blockH / 2 + 6)
 
-        // A mirrored pair: tips at ±a, bulging b further out at the centre.
-        function pair(a, b, h) {
-            const c = emblem.c, y = emblem.cy;
-            return `M ${c - a} ${y - h} Q ${c - a - 2 * b} ${y} ${c - a} ${y + h} M ${c + a} ${y - h} Q ${c + a + 2 * b} ${y} ${c + a} ${y + h}`;
-        }
-
         visible: root.look === "emblem"
         anchors.fill: parent
 
@@ -80,27 +76,13 @@ Item {
             font: emblemDate.font
         }
 
-        Shape {
+        ClockRing {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-
-            ShapePath {
-                strokeColor: Theme.alpha(Theme.accent, root.open || mouse.containsMouse ? 0.95 : 0.7)
-                strokeWidth: 1.3
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
-                PathSvg {
-                    path: emblem.pair(emblem.a, 9, emblem.h)
-                }
-            }
-            ShapePath {
-                strokeColor: Theme.alpha(Theme.accent, 0.28)
-                strokeWidth: 1
-                fillColor: "transparent"
-                PathSvg {
-                    path: emblem.pair(emblem.a + 10, 13, emblem.h + 3)
-                }
-            }
+            cy: emblem.cy
+            a: emblem.a
+            h: emblem.h
+            minute: root.minuteNow
+            lit: root.open || mouse.containsMouse
         }
         // Where the bar's line meets the emblem.
         Rectangle {
@@ -139,6 +121,19 @@ Item {
             weight: Font.Medium
             font.letterSpacing: 0.6
             color: Theme.gold
+        }
+    }
+
+    // The crescents of the other two looks.
+    Loader {
+        anchors.fill: parent
+        active: root.look !== "emblem"
+        sourceComponent: ClockRing {
+            cy: root.height / 2
+            a: root.width / 2 - (root.look === "row" ? 18 : 24)
+            h: root.look === "row" ? 17 : 18
+            minute: root.minuteNow
+            lit: root.open || mouse.containsMouse
         }
     }
 

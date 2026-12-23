@@ -47,6 +47,7 @@ Row {
             id: marker
             anchors.verticalCenter: parent.verticalCenter
             color: Media.playing ? Theme.khaki : Theme.text3
+            live: Media.playing
         }
         Txt {
             id: title
@@ -75,10 +76,18 @@ Row {
         onScrolled: d => Audio.setVolume(Audio.volume + d * 0.05)
 
         Icon {
+            visible: !Settings.o.statDials
             anchors.verticalCenter: parent.verticalCenter
             name: Audio.muted ? "volumeMute" : "volume"
             size: 16
             color: Audio.muted ? Theme.badge : Theme.text2
+        }
+        Dial {
+            visible: Settings.o.statDials
+            anchors.verticalCenter: parent.verticalCenter
+            icon: Audio.muted ? "volumeMute" : "volume"
+            ratio: Audio.muted ? 0 : Audio.volume
+            color: Audio.muted ? Theme.badge : Theme.gold
         }
         Txt {
             anchors.verticalCenter: parent.verticalCenter
@@ -140,6 +149,7 @@ Row {
 
     BarItem {
         id: bell
+        property int before: Notifs.count
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("notifications")
         onClicked: x => ShellState.toggle("cc", root.screen, x)
@@ -150,10 +160,69 @@ Row {
             height: 18
 
             Icon {
+                id: bellIcon
                 anchors.centerIn: parent
                 name: Notifs.dnd ? "bellOff" : "bell"
                 size: 16
                 color: Theme.text2
+                transformOrigin: Item.Top
+            }
+            Sparks {
+                id: bellSpark
+                x: 9
+                y: 4
+                spread: 13
+                spark: 4
+                flareSize: 12
+            }
+            // A new one: the bell swings and throws a few sparks.
+            Connections {
+                target: Notifs
+                function onCountChanged() {
+                    if (Notifs.count > bell.before && Theme.live) {
+                        ring.restart();
+                        bellSpark.burst();
+                    }
+                    bell.before = Notifs.count;
+                }
+            }
+            SequentialAnimation {
+                id: ring
+                NumberAnimation {
+                    target: bellIcon
+                    property: "rotation"
+                    to: 20
+                    duration: Math.max(1, Math.round(90 * Theme.k))
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: bellIcon
+                    property: "rotation"
+                    to: -16
+                    duration: Math.max(1, Math.round(150 * Theme.k))
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: bellIcon
+                    property: "rotation"
+                    to: 11
+                    duration: Math.max(1, Math.round(140 * Theme.k))
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: bellIcon
+                    property: "rotation"
+                    to: -6
+                    duration: Math.max(1, Math.round(130 * Theme.k))
+                    easing.type: Easing.InOutSine
+                }
+                NumberAnimation {
+                    target: bellIcon
+                    property: "rotation"
+                    to: 0
+                    duration: Math.max(1, Math.round(140 * Theme.k))
+                    easing.type: Easing.InOutSine
+                }
             }
             Badge {
                 visible: Notifs.count > 0

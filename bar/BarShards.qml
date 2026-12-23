@@ -17,10 +17,19 @@ Item {
 
     implicitHeight: Theme.barHeight
 
+    BarSky {
+        anchors.fill: parent
+        look: "shards"
+        lineY: bar.cy
+        gapL: Qt.vector2d(left.x, left.x + left.width)
+        gapR: Qt.vector2d(right.x, right.x + right.width)
+    }
+
     // ── Left shard: the star, workspaces and the window title
     Shard {
         id: s1
         kind: "start"
+        bass: Sound.bass * Sound.act
         x: 6
         y: bar.topY
         width: leftRow.width + 44
@@ -55,9 +64,10 @@ Item {
     Shard {
         id: s2
         kind: "prism"
+        bass: Sound.bass * Sound.act
         anchors.horizontalCenter: parent.horizontalCenter
         y: bar.topY - 2
-        width: clock.implicitWidth + 56
+        width: clock.implicitWidth + 40
         height: bar.shardH + 4
     }
     ClockEmblem {
@@ -73,6 +83,7 @@ Item {
     Shard {
         id: s4
         kind: "end"
+        bass: Sound.bass * Sound.act
         anchors.right: parent.right
         anchors.rightMargin: 6
         y: bar.topY
@@ -90,6 +101,7 @@ Item {
     Shard {
         id: s3
         kind: "mid"
+        bass: Sound.bass * Sound.act
         anchors.right: s4.left
         anchors.rightMargin: 12
         y: bar.topY
@@ -115,6 +127,8 @@ Item {
     }
 
     Gap {
+        id: left
+        from: "right"
         x: s1.x + s1.width + 10
         y: bar.topY
         width: Math.max(0, s2.x - 10 - x)
@@ -122,6 +136,8 @@ Item {
         line: false
     }
     Gap {
+        id: right
+        from: "left"
         x: s2.x + s2.width + 10
         y: bar.topY
         width: Math.max(0, s3.x - 10 - x)

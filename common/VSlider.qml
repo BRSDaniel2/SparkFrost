@@ -1,9 +1,9 @@
 import QtQuick
 
-// Vertical slider centred on zero, for the equalizer (−12 … +12 dB), in the
-// same language as Slider: a 1 px rail, a gold zero mark, a 2 px lit fill
-// from zero to the value and a star for the thumb that shows its value
-// while dragged. Double-click returns it to zero.
+// Vertical slider centred on zero, for the equalizer (−12 … +12 dB), as
+// a channel of energy (vgauge.frag): light flows from zero to the value,
+// teeth light up along it, the band's own sound rises behind, and a star is
+// the thumb, showing its value while dragged. Double-click returns it to zero.
 Item {
     id: root
 
@@ -13,6 +13,9 @@ Item {
     property real step: 0.5
     property string label: ""
     property bool dim: false
+    // This band's own sound, 0..1, behind the channel.
+    property real sound: 0
+    property real seed: 0.3
     readonly property real ratio: (root.value - root.from) / (root.to - root.from)
     readonly property real zeroRatio: (0 - root.from) / (root.to - root.from)
     readonly property bool hot: mouse.containsMouse || mouse.pressed
@@ -55,30 +58,47 @@ Item {
         }
     }
 
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 1
-        height: parent.height
-        color: Theme.alpha(Theme.text1, 0.22)
+    // The channel, its teeth, the light in it and the sound behind.
+    ShaderEffect {
+        id: gauge
+        x: -8
+        y: -pad
+        width: root.width + 16
+        height: root.height + 2 * pad
+        readonly property vector2d size: Qt.vector2d(width, height)
+        readonly property real pad: 14
+        readonly property real value: root.shown
+        readonly property real zero: root.zeroRatio
+        readonly property real sound: root.sound
+        property real hot: root.hot || root.activeFocus ? 1 : 0
+        property real live: root.dim ? 0 : 1
+        readonly property real seed: root.seed
+        readonly property real t: pulse.t
+        readonly property real lying: 0
+        readonly property color tone: Theme.accent
+        readonly property color gold: Theme.gold
+        readonly property color line: Theme.text1
+        fragmentShader: Qt.resolvedUrl("../shaders/vgauge.frag.qsb")
+        Behavior on hot {
+            NumberAnimation {
+                duration: Theme.t200
+            }
+        }
+        Behavior on live {
+            NumberAnimation {
+                duration: Theme.t500
+            }
+        }
     }
-
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: (1 - root.zeroRatio) * root.height
-        width: root.hot ? 14 : 10
-        height: 1
-        color: Theme.alpha(Theme.gold, 0.75)
+    Pulse {
+        id: pulse
+        anchors.fill: parent
     }
-
-    Rectangle {
+    // Where the fill is, for the flash.
+    Item {
         id: fill
-        readonly property real fillTop: (1 - Math.max(root.shown, root.zeroRatio)) * root.height
-        readonly property real fillBottom: (1 - Math.min(root.shown, root.zeroRatio)) * root.height
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: fillTop
-        width: 2
-        height: Math.max(0, fillBottom - fillTop)
-        color: root.dim ? Theme.alpha(Theme.text1, 0.35) : Theme.text1
+        y: (1 - Math.max(root.shown, root.zeroRatio)) * root.height
+        height: Math.abs(root.shown - root.zeroRatio) * root.height
     }
     // The flash along the fill when a value lands.
     Rectangle {
