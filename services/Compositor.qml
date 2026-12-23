@@ -11,9 +11,9 @@ import "../common"
 //
 //   ryoku     inside Ryoku: Ryoku's neutral Wm, the same on every compositor
 //             Ryoku runs (Hyprland, niri, Wayfire)
-//   hyprland  on its own under Hyprland (its Quickshell module and CLI)
-//   niri      on its own under niri (niri's IPC socket)
-//   sway      on its own under Sway or i3 (Quickshell.I3)
+//   hyprland  on its own under Hyprland
+//   niri      on its own under niri
+//   sway      on its own under Sway or i3
 //   other     anywhere else: ext-workspace, when the compositor has it
 //
 // Every workspace comes out the same: { id, index, name, output, active,
