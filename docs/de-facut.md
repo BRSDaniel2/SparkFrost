@@ -31,6 +31,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.18.0: căutare și etichete în Setări
+
+- Un câmp de căutare (și Ctrl+F) găsește orice setare, în română, engleză sau
+  japoneză, cu sau fără diacritice; setările găsite se schimbă pe loc.
+- 12 etichete: vizual, culori, animații, cer și vreme, sunet, citiri și ceas,
+  spații de lucru, profil, jocuri, text și limbă, consum, sistem.
+- O setare nouă se trece în `settings/SettingsIndex.js`; `tools/lint.sh` o cere.
+
 ### 0.17.0: peisajul în toate stilurile
 
 - Linia, banda și cioburile au și ele peisajul, în culorile temei, cu unda de

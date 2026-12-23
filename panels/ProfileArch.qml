@@ -122,6 +122,9 @@ Item {
             readonly property bool engraved: Settings.o.bannerFx === "engrave" && GraphicsInfo.api !== GraphicsInfo.Software
             layer.enabled: picture.engraved
             layer.effect: ShaderEffect {
+                // The layer's picture; named here, so it is known before the
+                // shader is read when the page loads in the background.
+                property var source
                 readonly property vector2d size: Qt.vector2d(root.width, root.height)
                 readonly property vector4d lens: Qt.vector4d(glass.x, glass.y, glass.width, glass.height)
                 readonly property real amount: Settings.o.bannerFxAmount / 100

@@ -14,7 +14,29 @@ Crystal {
     property bool open: false
     property bool fromOpen: true
 
+    // The search over every page (FindPage.qml).
+    property bool finding: false
+    property string findTag: ""
+    function endFind() {
+        win.finding = false;
+        win.findTag = "";
+        find.text = "";
+    }
+    function search(text, tag) {
+        win.fromOpen = false;
+        find.text = text;
+        win.findTag = tag;
+        win.finding = true;
+    }
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
+            find.forceActiveFocus();
+            event.accepted = true;
+        }
+    }
+
     function start() {
+        win.endFind();
         win.fromOpen = true;
         win.bloom();
         if (Theme.k > 0 && Settings.o.openingStar)
@@ -185,10 +207,55 @@ Crystal {
             }
         }
 
+        Field {
+            id: find
+            x: 22
+            y: brand.y + brand.height + 14
+            width: parent.width - 44
+            implicitHeight: 38
+            leftPadding: 38
+            rightPadding: 34
+            placeholderText: I18n.t("findTitle")
+            Accessible.name: I18n.t("findTitle")
+            onActiveFocusChanged: if (find.activeFocus) {
+                win.fromOpen = false;
+                win.finding = true;
+            }
+            onTextEdited: win.finding = true
+            // The first Escape leaves the search, the next one the settings.
+            Keys.onEscapePressed: {
+                win.endFind();
+                win.forceActiveFocus();
+            }
+
+            Icon {
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                name: "search"
+                size: 15
+                color: find.activeFocus ? Theme.select : Theme.text3
+            }
+            IconBtn {
+                anchors.right: parent.right
+                anchors.rightMargin: 5
+                anchors.verticalCenter: parent.verticalCenter
+                visible: win.finding
+                width: 26
+                height: 26
+                iconSize: 13
+                icon: "x"
+                label: I18n.t("findEnd")
+                onClicked: {
+                    win.endFind();
+                    win.forceActiveFocus();
+                }
+            }
+        }
+
         Column {
             id: tabCol
             x: 22
-            y: brand.y + brand.height + 24
+            y: find.y + find.height + 14
             width: parent.width - 44
             spacing: 4
 
@@ -199,7 +266,7 @@ Crystal {
                     id: tab
                     required property var modelData
                     required property int index
-                    readonly property bool current: tab.index === win.tabIndex
+                    readonly property bool current: tab.index === win.tabIndex && !win.finding
 
                     width: tabCol.width
                     height: 38
@@ -212,6 +279,8 @@ Crystal {
 
                     function pick() {
                         win.fromOpen = false;
+                        win.endFind();
+                        win.forceActiveFocus();
                         ShellState.settingsTab = tab.modelData.key;
                     }
 
@@ -329,6 +398,8 @@ Crystal {
         anchors.topMargin: Theme.s8
         active: win.visible
         sourceComponent: {
+            if (win.finding)
+                return findPage;
             switch (ShellState.settingsTab) {
             case "bar":
                 return barPage;
@@ -420,6 +491,33 @@ Crystal {
     // ───────────────────────── Pages ─────────────────────────
 
     Component {
+        id: findPage
+
+        FindPage {
+            asked: find.text
+            tag: win.findTag
+            first: ShellState.settingsTab
+            pages: ({
+                    appearance: appearancePage,
+                    bar: barPage,
+                    identity: identityPage,
+                    sound: soundPage,
+                    game: gamePage,
+                    language: languagePage,
+                    motion: motionPage,
+                    weather: weatherPage,
+                    system: systemPage
+                })
+            onTagPicked: t => win.findTag = t
+            onOpened: p => {
+                win.endFind();
+                win.forceActiveFocus();
+                ShellState.settingsTab = p;
+            }
+        }
+    }
+
+    Component {
         id: appearancePage
 
         SettingsPage {
@@ -429,7 +527,7 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secEdition")
+                key: "secEdition"
                 kana: "版"
 
                 EditionCards {
@@ -439,13 +537,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secSurface")
+                key: "secSurface"
                 kana: "表面"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("transparency")
+                    key: "transparency"
                     desc: I18n.t("transparencyDesc")
                     ValueSlider {
                         from: 0
@@ -462,7 +560,7 @@ Crystal {
                     visible: !ShellState.standalone
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("blur")
+                    key: "blur"
                     desc: I18n.t("blurRyokuDesc")
                     Btn {
                         text: I18n.t("openInRyoku")
@@ -477,7 +575,7 @@ Crystal {
                     visible: ShellState.standalone
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("blur")
+                    key: "blur"
                     desc: I18n.t("blurDesc")
                     ValueSlider {
                         from: 0
@@ -492,7 +590,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("frost")
+                    key: "frost"
                     desc: I18n.t("frostDesc")
                     ValueSlider {
                         from: 0
@@ -508,7 +606,7 @@ Crystal {
                     visible: ShellState.standalone
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("hyprBlur")
+                    key: "hyprBlur"
                     desc: I18n.t("hyprBlurDesc")
                     OnOff {
                         current: Settings.o.hyprBlur
@@ -520,7 +618,7 @@ Crystal {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("lightSweep")
+                    key: "lightSweep"
                     desc: I18n.t("lightSweepDesc")
                     OnOff {
                         current: Settings.o.lightSweep
@@ -531,13 +629,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secColor")
+                key: "secColor"
                 kana: "色"
 
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("accent")
+                    key: "accent"
                     desc: I18n.t("accentDesc")
                     Row {
                         spacing: Theme.s3
@@ -590,7 +688,7 @@ Crystal {
                     visible: Settings.o.accent === "wallpaper"
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("paletteFollow")
+                    key: "paletteFollow"
                     desc: WallAccent.ready ? I18n.t("paletteFollowDesc") : I18n.t("paletteWaiting")
                     ValueSlider {
                         from: 0
@@ -607,7 +705,7 @@ Crystal {
                     visible: Settings.o.accent === "custom"
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("accentCustom")
+                    key: "accentCustom"
                     desc: I18n.t("accentCustomDesc")
                     HuePick {
                         value: Settings.o.accentCustom
@@ -619,7 +717,7 @@ Crystal {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("wallpaper")
+                    key: "wallpaper"
                     desc: I18n.t("wallpaperDesc")
                     Field {
                         width: 320
@@ -632,14 +730,14 @@ Crystal {
 
             SettingsSection {
                 number: "04"
-                title: I18n.t("secType")
+                key: "secType"
                 kana: "文字"
 
                 SettingRow {
                     last: true
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("font")
+                    key: "font"
                     desc: I18n.t("fontDesc")
                     Field {
                         width: 320
@@ -652,13 +750,13 @@ Crystal {
 
             SettingsSection {
                 number: "05"
-                title: I18n.t("secBackdrop")
+                key: "secBackdrop"
                 kana: "背景"
 
                 SettingRow {
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("wallMotion")
+                    key: "wallMotion"
                     desc: I18n.t("wallMotionDesc")
                     OnOff {
                         current: Settings.o.wallMotion
@@ -669,7 +767,7 @@ Crystal {
                     visible: Settings.o.wallMotion
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("wallMotionPath")
+                    key: "wallMotionPath"
                     desc: I18n.t("wallMotionPathDesc")
                     Row {
                         spacing: 8
@@ -698,7 +796,7 @@ Crystal {
                 SettingRow {
                     index: 9
                     baseDelay: win.rowDelay
-                    label: I18n.t("panelArt")
+                    key: "panelArt"
                     desc: I18n.t("panelArtDesc")
                     Row {
                         spacing: 8
@@ -720,7 +818,7 @@ Crystal {
                     visible: Settings.o.panelArt !== ""
                     index: 10
                     baseDelay: win.rowDelay
-                    label: I18n.t("panelArtOpacity")
+                    key: "panelArtOpacity"
                     desc: I18n.t("panelArtOpacityDesc")
                     ValueSlider {
                         from: 5
@@ -749,7 +847,7 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secForm")
+                key: "secForm"
                 kana: "形"
 
                 FormCards {
@@ -759,7 +857,7 @@ Crystal {
                     visible: Theme.barStyle !== "engraved"
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyAll")
+                    key: "skyAll"
                     desc: I18n.t("skyAllDesc")
                     OnOff {
                         current: Settings.o.skyAll
@@ -770,7 +868,7 @@ Crystal {
                     visible: win.hasSky
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("sky")
+                    key: "sky"
                     desc: I18n.t("skyDesc")
                     Seg {
                         label: I18n.t("sky")
@@ -796,7 +894,7 @@ Crystal {
                     visible: win.hasSky
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyShow")
+                    key: "skyShow"
                     desc: I18n.t("skyShowDesc")
                     Pill {
                         value: I18n.t("skyPlay")
@@ -808,7 +906,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skySeason")
+                    key: "skySeason"
                     desc: I18n.t("skySeasonDesc")
                     Seg {
                         label: I18n.t("skySeason")
@@ -846,7 +944,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyBranch")
+                    key: "skyBranch"
                     desc: I18n.t("skyBranchDesc")
                     Seg {
                         label: I18n.t("skyBranch")
@@ -868,7 +966,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("yearShow")
+                    key: "yearShow"
                     desc: I18n.t("yearShowDesc")
                     Pill {
                         value: I18n.t("skyPlay")
@@ -880,7 +978,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skySize")
+                    key: "skySize"
                     desc: I18n.t("skySizeDesc")
                     ValueSlider {
                         from: 80
@@ -896,7 +994,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyScene")
+                    key: "skyScene"
                     desc: I18n.t("skySceneDesc")
                     OnOff {
                         current: Settings.o.skyScene
@@ -907,7 +1005,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyFill")
+                    key: "skyFill"
                     desc: I18n.t("skyFillDesc")
                     OnOff {
                         current: Settings.o.skyFill
@@ -918,7 +1016,7 @@ Crystal {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyWeather")
+                    key: "skyWeather"
                     desc: I18n.t("skyWeatherDesc")
                     OnOff {
                         current: Settings.o.skyWeather
@@ -929,7 +1027,7 @@ Crystal {
                     visible: win.hasSky
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyTry")
+                    key: "skyTry"
                     desc: I18n.t("skyTryDesc")
                     Row {
                         spacing: 6
@@ -950,13 +1048,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secFigures")
+                key: "secFigures"
                 kana: "数値"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("barTitle")
+                    key: "barTitle"
                     desc: I18n.t("barTitleDesc")
                     OnOff {
                         current: Settings.o.barTitle
@@ -966,7 +1064,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("statSize")
+                    key: "statSize"
                     desc: I18n.t("statSizeDesc")
                     ValueSlider {
                         from: 60
@@ -981,7 +1079,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("statusSize")
+                    key: "statusSize"
                     desc: I18n.t("statusSizeDesc")
                     ValueSlider {
                         from: 60
@@ -996,7 +1094,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("statDials")
+                    key: "statDials"
                     desc: I18n.t("statDialsDesc")
                     OnOff {
                         current: Settings.o.statDials
@@ -1006,7 +1104,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("inBar")
+                    key: "inBar"
                     desc: I18n.t("inBarDesc")
                     Row {
                         spacing: Theme.s2
@@ -1053,7 +1151,7 @@ Crystal {
                     visible: Settings.o.statDrives
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("barDrives")
+                    key: "barDrives"
                     desc: I18n.t("barDrivesDesc")
                     Column {
                         spacing: 8
@@ -1101,7 +1199,7 @@ Crystal {
                     last: true
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("tempSensor")
+                    key: "tempSensor"
                     desc: I18n.t("tempSensorDesc")
                     Seg {
                         label: I18n.t("tempSensor")
@@ -1127,13 +1225,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secClock")
+                key: "secClock"
                 kana: "時計"
 
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("clockFormat")
+                    key: "clockFormat"
                     desc: I18n.t("clockFormatDesc")
                     Seg {
                         label: I18n.t("clockFormat")
@@ -1155,7 +1253,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("seconds")
+                    key: "seconds"
                     desc: I18n.t("secondsDesc")
                     OnOff {
                         current: Settings.o.showSeconds
@@ -1165,7 +1263,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("barSky")
+                    key: "barSky"
                     desc: I18n.t("barSkyDesc")
                     ValueSlider {
                         from: 0
@@ -1180,7 +1278,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("barThreads")
+                    key: "barThreads"
                     desc: I18n.t("barThreadsDesc")
                     ValueSlider {
                         from: 0
@@ -1196,7 +1294,7 @@ Crystal {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("clockFlourish")
+                    key: "clockFlourish"
                     desc: I18n.t("clockFlourishDesc")
                     OnOff {
                         current: Settings.o.clockFlourish
@@ -1207,13 +1305,13 @@ Crystal {
 
             SettingsSection {
                 number: "04"
-                title: I18n.t("secTray")
+                key: "secTray"
                 kana: "常駐"
 
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("trayButton")
+                    key: "trayButton"
                     desc: I18n.t("trayButtonDesc")
                     OnOff {
                         current: Settings.o.trayButton
@@ -1226,7 +1324,7 @@ Crystal {
                     visible: Settings.o.trayButton
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("trayPassive")
+                    key: "trayPassive"
                     desc: I18n.t("trayPassiveDesc")
                     OnOff {
                         current: Settings.o.trayPassive
@@ -1237,7 +1335,7 @@ Crystal {
 
             SettingsSection {
                 number: "05"
-                title: I18n.t("secStar")
+                key: "secStar"
                 kana: "星"
 
                 StarPreview {}
@@ -1245,7 +1343,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("lively")
+                    key: "lively"
                     desc: I18n.t("livelyDesc")
                     Seg {
                         label: I18n.t("lively")
@@ -1275,7 +1373,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("starLook")
+                    key: "starLook"
                     desc: I18n.t("starLookDesc")
                     Seg {
                         label: I18n.t("starLook")
@@ -1309,7 +1407,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("starSize")
+                    key: "starSize"
                     desc: I18n.t("starSizeDesc")
                     ValueSlider {
                         from: 30
@@ -1325,7 +1423,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("starRings")
+                    key: "starRings"
                     desc: I18n.t("starRingsDesc")
                     Seg {
                         label: I18n.t("starRings")
@@ -1355,7 +1453,7 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("starDisc")
+                    key: "starDisc"
                     desc: I18n.t("starDiscDesc")
                     OnOff {
                         current: Settings.o.starDisc
@@ -1366,7 +1464,7 @@ Crystal {
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("starTails")
+                    key: "starTails"
                     desc: I18n.t("starTailsDesc")
                     OnOff {
                         current: Settings.o.starTails
@@ -1377,7 +1475,7 @@ Crystal {
                 SettingRow {
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("starMotes")
+                    key: "starMotes"
                     desc: I18n.t("starMotesDesc")
                     ValueSlider {
                         from: 0
@@ -1393,7 +1491,7 @@ Crystal {
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("starGlow")
+                    key: "starGlow"
                     desc: I18n.t("starGlowDesc")
                     ValueSlider {
                         from: 0
@@ -1409,7 +1507,7 @@ Crystal {
                 SettingRow {
                     index: 9
                     baseDelay: win.rowDelay
-                    label: I18n.t("starSpeed")
+                    key: "starSpeed"
                     desc: I18n.t("starSpeedDesc")
                     ValueSlider {
                         from: 25
@@ -1425,7 +1523,7 @@ Crystal {
                 SettingRow {
                     index: 10
                     baseDelay: win.rowDelay
-                    label: I18n.t("starGlint")
+                    key: "starGlint"
                     desc: I18n.t("starGlintDesc")
                     OnOff {
                         current: Settings.o.starGlint
@@ -1437,7 +1535,7 @@ Crystal {
                     last: true
                     index: 11
                     baseDelay: win.rowDelay
-                    label: I18n.t("starMusic")
+                    key: "starMusic"
                     desc: I18n.t("starMusicDesc")
                     OnOff {
                         current: Settings.o.starMusic
@@ -1448,13 +1546,13 @@ Crystal {
 
             SettingsSection {
                 number: "06"
-                title: I18n.t("secSpaces")
+                key: "secSpaces"
                 kana: "作業"
 
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsLook")
+                    key: "wsLook"
                     desc: I18n.t("wsLookDesc")
                     Seg {
                         label: I18n.t("wsLook")
@@ -1480,7 +1578,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsMin")
+                    key: "wsMin"
                     desc: I18n.t("wsMinDesc")
                     ValueSlider {
                         from: 1
@@ -1496,7 +1594,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsNumerals")
+                    key: "wsNumerals"
                     desc: I18n.t("wsNumeralsDesc")
                     Seg {
                         label: I18n.t("wsNumerals")
@@ -1526,7 +1624,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsWindows")
+                    key: "wsWindows"
                     desc: I18n.t("wsWindowsDesc")
                     OnOff {
                         current: Settings.o.wsWindows
@@ -1537,7 +1635,7 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsApps")
+                    key: "wsApps"
                     desc: I18n.t("wsAppsDesc")
                     OnOff {
                         current: Settings.o.wsApps
@@ -1548,7 +1646,7 @@ Crystal {
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsTrail")
+                    key: "wsTrail"
                     desc: I18n.t("wsTrailDesc")
                     OnOff {
                         current: Settings.o.wsTrail
@@ -1559,7 +1657,7 @@ Crystal {
                 SettingRow {
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsFlow")
+                    key: "wsFlow"
                     desc: I18n.t("wsFlowDesc")
                     OnOff {
                         current: Settings.o.wsFlow
@@ -1570,7 +1668,7 @@ Crystal {
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsTwinkle")
+                    key: "wsTwinkle"
                     desc: I18n.t("wsTwinkleDesc")
                     OnOff {
                         current: Settings.o.wsTwinkle
@@ -1582,7 +1680,7 @@ Crystal {
                     last: true
                     index: 9
                     baseDelay: win.rowDelay
-                    label: I18n.t("wsMusic")
+                    key: "wsMusic"
                     desc: I18n.t("wsMusicDesc")
                     OnOff {
                         current: Settings.o.wsMusic
@@ -1606,13 +1704,13 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secProfile")
+                key: "secProfile"
                 kana: "印"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("profileName")
+                    key: "profileName"
                     desc: I18n.t("profileNameDesc")
                     Field {
                         width: 250
@@ -1624,7 +1722,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("avatar")
+                    key: "avatar"
                     desc: I18n.t("avatarDesc")
                     Row {
                         spacing: 8
@@ -1644,7 +1742,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("banner")
+                    key: "banner"
                     desc: I18n.t("bannerDesc")
                     Row {
                         spacing: 8
@@ -1664,7 +1762,7 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("avatarSize")
+                    key: "avatarSize"
                     desc: I18n.t("avatarSizeDesc")
                     ValueSlider {
                         from: 64
@@ -1679,7 +1777,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("bannerFx")
+                    key: "bannerFx"
                     desc: I18n.t("bannerFxDesc")
                     Stepper {
                         label: I18n.t("bannerFx")
@@ -1694,7 +1792,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("bannerFxAmount")
+                    key: "bannerFxAmount"
                     desc: I18n.t("bannerFxAmountDesc")
                     ValueSlider {
                         from: 10
@@ -1709,7 +1807,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("bannerShade")
+                    key: "bannerShade"
                     desc: I18n.t("bannerShadeDesc")
                     ValueSlider {
                         from: 0
@@ -1725,7 +1823,7 @@ Crystal {
                     index: 3
                     baseDelay: win.rowDelay
                     last: true
-                    label: I18n.t("profileId")
+                    key: "profileId"
                     desc: I18n.t("profileIdDesc")
                     Field {
                         width: 250
@@ -1738,7 +1836,7 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secFrame")
+                key: "secFrame"
                 kana: "枠"
 
                 FrameWorkshop {
@@ -1748,13 +1846,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secTags")
+                key: "secTags"
                 kana: "札"
 
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("titleTag")
+                    key: "titleTag"
                     desc: I18n.t("titleTagDesc")
                     Field {
                         width: 250
@@ -1770,7 +1868,7 @@ Crystal {
                     index: 5
                     baseDelay: win.rowDelay
                     last: true
-                    label: I18n.t("ribbon")
+                    key: "ribbon"
                     desc: I18n.t("ribbonDesc")
                     Field {
                         width: 250
@@ -1783,13 +1881,13 @@ Crystal {
 
             SettingsSection {
                 number: "04"
-                title: I18n.t("secAbout")
+                key: "secAbout"
                 kana: "紹介"
 
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("bio")
+                    key: "bio"
                     desc: I18n.t("bioDesc")
                     Field {
                         width: 320
@@ -1818,7 +1916,7 @@ Crystal {
 
             SettingsSection {
                 number: "05"
-                title: I18n.t("shortcuts")
+                key: "shortcuts"
                 kana: "近道"
 
                 Item {
@@ -1845,13 +1943,13 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secReaction")
+                key: "secReaction"
                 kana: "反応"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("reaction")
+                    key: "reaction"
                     desc: Cava.available ? I18n.t("reactionDesc") : I18n.t("noCava")
                     Stepper {
                         label: I18n.t("reaction")
@@ -1867,7 +1965,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("waveTheme")
+                    key: "waveTheme"
                     desc: I18n.t("waveThemeDesc")
                     Stepper {
                         label: I18n.t("waveTheme")
@@ -1883,7 +1981,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("ambience")
+                    key: "ambience"
                     desc: I18n.t("ambienceDesc")
                     ValueSlider {
                         from: 0
@@ -1899,7 +1997,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("sensitivity")
+                    key: "sensitivity"
                     desc: I18n.t("sensitivityDesc")
                     ValueSlider {
                         from: 0
@@ -1916,7 +2014,7 @@ Crystal {
                     last: true
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("smoothing")
+                    key: "smoothing"
                     desc: I18n.t("smoothingDesc")
                     ValueSlider {
                         from: 0
@@ -1932,13 +2030,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secEq")
+                key: "secEq"
                 kana: "等化器"
 
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("equalizer")
+                    key: "equalizer"
                     desc: Eq.failed ? I18n.t("eqFailed") : I18n.t("equalizerDesc")
                     OnOff {
                         current: Settings.o.eqEnabled
@@ -1948,7 +2046,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqGameAuto")
+                    key: "eqGameAuto"
                     desc: I18n.t("eqGameAutoDesc")
                     OnOff {
                         current: Settings.o.eqGameAuto
@@ -1959,7 +2057,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("peakMeters")
+                    key: "peakMeters"
                     desc: I18n.t("peakMetersDesc")
                     OnOff {
                         current: Settings.o.peakMeters
@@ -1969,7 +2067,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("mixer")
+                    key: "mixer"
                     desc: I18n.t("mixerDesc")
                     Btn {
                         text: I18n.t("open")
@@ -1984,6 +2082,7 @@ Crystal {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
+                    key: "programArt"
                     label: I18n.t("programArt") + (Object.keys(Settings.o.programArt ?? {}).length > 0 ? " · " + Object.keys(Settings.o.programArt).length : "")
                     desc: I18n.t("programArtDesc")
                     Btn {
@@ -1997,13 +2096,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secOutput")
+                key: "secOutput"
                 kana: "出力"
 
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqLayer")
+                    key: "eqLayer"
                     desc: (Eq.device?.description || Eq.deviceName || I18n.t("noDevice")) + " · " + (Eq.layerChosen ? I18n.t("eqLayerChosen") : I18n.t("eqLayerAuto") + " " + I18n.t("layer_" + Eq.autoLayer))
                     Stepper {
                         label: I18n.t("eqLayer")
@@ -2019,7 +2118,7 @@ Crystal {
                     visible: Eq.deviceLayer === "nova7"
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqNovaFix")
+                    key: "eqNovaFix"
                     desc: I18n.t("eqNovaFixDesc")
                     OnOff {
                         current: Settings.o.eqNovaFix
@@ -2031,7 +2130,7 @@ Crystal {
                     visible: Eq.deviceLayer === "speakers"
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqDeskDip")
+                    key: "eqDeskDip"
                     desc: I18n.t("eqDeskDipDesc")
                     OnOff {
                         current: Settings.o.eqDeskDip
@@ -2042,13 +2141,13 @@ Crystal {
 
             SettingsSection {
                 number: "04"
-                title: I18n.t("secLoud")
+                key: "secLoud"
                 kana: "小音量"
 
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqLoudness")
+                    key: "eqLoudness"
                     desc: I18n.t("eqLoudnessDesc")
                     OnOff {
                         current: Settings.o.eqLoudness
@@ -2060,7 +2159,7 @@ Crystal {
                     visible: Settings.o.eqLoudness
                     index: 9
                     baseDelay: win.rowDelay
-                    label: I18n.t("eqLoudRef")
+                    key: "eqLoudRef"
                     desc: I18n.t("eqLoudRefDesc").replace("%1", win.db(Settings.o.eqLoudRef)).replace("%2", win.db(Eq.volumeDb)).replace("%3", "+" + Eq.loudDb.toFixed(1))
                     Btn {
                         text: I18n.t("eqLoudHere")
@@ -2072,13 +2171,13 @@ Crystal {
 
             SettingsSection {
                 number: "05"
-                title: I18n.t("secHearing")
+                key: "secHearing"
                 kana: "聴覚"
 
                 SettingRow {
                     index: 10
                     baseDelay: win.rowDelay
-                    label: I18n.t("hearOn")
+                    key: "hearOn"
                     desc: I18n.t("hearOnDesc")
                     OnOff {
                         current: Settings.o.hearOn
@@ -2089,7 +2188,7 @@ Crystal {
                     visible: Settings.o.hearOn
                     index: 11
                     baseDelay: win.rowDelay
-                    label: I18n.t("hearDose")
+                    key: "hearDose"
                     desc: Hearing.measuring ? I18n.t("hearDoseDesc") : I18n.t("hearNoMeter")
                     Row {
                         spacing: 10
@@ -2117,7 +2216,7 @@ Crystal {
                     visible: Settings.o.hearOn
                     index: 12
                     baseDelay: win.rowDelay
-                    label: I18n.t("hearMode")
+                    key: "hearMode"
                     desc: I18n.t("hearModeDesc")
                     Seg {
                         label: I18n.t("hearMode")
@@ -2139,7 +2238,7 @@ Crystal {
                     visible: Settings.o.hearOn
                     index: 13
                     baseDelay: win.rowDelay
-                    label: I18n.t("hearMaxSpl")
+                    key: "hearMaxSpl"
                     desc: I18n.t("hearMaxSplDesc")
                     ValueSlider {
                         from: 80
@@ -2154,7 +2253,7 @@ Crystal {
                 SettingRow {
                     index: 14
                     baseDelay: win.rowDelay
-                    label: I18n.t("volCap")
+                    key: "volCap"
                     desc: Hearing.locked ? I18n.t("volCapLocked") : I18n.t("volCapDesc")
                     ValueSlider {
                         enabled: !Hearing.locked
@@ -2172,6 +2271,7 @@ Crystal {
                     last: true
                     index: 15
                     baseDelay: win.rowDelay
+                    key: "volUnlock"
                     label: Hearing.locked ? I18n.t("volUnlock") : I18n.t("volLock")
                     desc: win.pinNote !== "" ? win.pinNote : I18n.t("volLockDesc")
                     Row {
@@ -2210,13 +2310,13 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secGameWhen")
+                key: "secGameWhen"
                 kana: "いつ"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameNow")
+                    key: "gameNow"
                     desc: GameMode.auto ? I18n.t("gameNowAuto").replace("%1", GameMode.gameWindow?.name || "") : (GameMode.manual ? I18n.t("gameNowManual") : I18n.t("gameNowOff"))
                     OnOff {
                         current: GameMode.active
@@ -2227,7 +2327,7 @@ Crystal {
                     last: true
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameAuto")
+                    key: "gameAuto"
                     desc: I18n.t("gameAutoDesc")
                     OnOff {
                         current: Settings.o.gameAuto
@@ -2238,13 +2338,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secGameWhat")
+                key: "secGameWhat"
                 kana: "なに"
 
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameShell")
+                    key: "gameShell"
                     desc: I18n.t("gameShellDesc")
                     Txt {
                         text: I18n.t("always")
@@ -2256,7 +2356,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameHyprFx")
+                    key: "gameHyprFx"
                     desc: Host.inRyoku ? I18n.t("gameHyprFxRyoku") : I18n.t("gameHyprFxDesc")
                     OnOff {
                         current: Settings.o.gameHyprFx
@@ -2266,7 +2366,7 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameDnd")
+                    key: "gameDnd"
                     desc: I18n.t("gameDndDesc")
                     OnOff {
                         current: Settings.o.gameDnd
@@ -2277,7 +2377,7 @@ Crystal {
                     visible: win.hasSky
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameSky")
+                    key: "gameSky"
                     desc: I18n.t("gameSkyDesc")
                     OnOff {
                         current: Settings.o.gameSky
@@ -2287,7 +2387,7 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameHideBar")
+                    key: "gameHideBar"
                     desc: I18n.t("gameHideBarDesc")
                     OnOff {
                         current: Settings.o.gameHideBar
@@ -2298,7 +2398,7 @@ Crystal {
                     last: true
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameStats")
+                    key: "gameStats"
                     desc: I18n.t("gameStatsDesc")
                     Seg {
                         label: I18n.t("gameStats")
@@ -2320,14 +2420,14 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secGameCost")
+                key: "secGameCost"
                 kana: "負荷"
 
                 SettingRow {
                     last: true
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("gameCost")
+                    key: "gameCost"
                     desc: I18n.t("gameCostDesc")
                     CpuNow {}
                 }
@@ -2380,14 +2480,14 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("tab_language")
+                key: "tab_language"
                 kana: "言語"
 
                 SettingRow {
                     last: true
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("interfaceLanguage")
+                    key: "interfaceLanguage"
                     desc: I18n.t("interfaceLanguageDesc")
                     Seg {
                         label: I18n.t("interfaceLanguage")
@@ -2427,13 +2527,13 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secMotion")
+                key: "secMotion"
                 kana: "動き"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("speed")
+                    key: "speed"
                     desc: I18n.t("speedDesc")
                     ValueSlider {
                         from: 25
@@ -2449,7 +2549,7 @@ Crystal {
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("openingStar")
+                    key: "openingStar"
                     desc: I18n.t("openingStarDesc")
                     OnOff {
                         current: Settings.o.openingStar
@@ -2461,7 +2561,7 @@ Crystal {
                     last: true
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("animations")
+                    key: "animations"
                     desc: I18n.t("animationsDesc")
                     OnOff {
                         current: Settings.o.motion
@@ -2472,13 +2572,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secSmooth")
+                key: "secSmooth"
                 kana: "滑らか"
 
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("ambientFps")
+                    key: "ambientFps"
                     desc: I18n.t("ambientFpsDesc")
                     Seg {
                         label: I18n.t("ambientFps")
@@ -2495,7 +2595,7 @@ Crystal {
                     index: 4
                     baseDelay: win.rowDelay
                     last: true
-                    label: I18n.t("idleRest")
+                    key: "idleRest"
                     desc: I18n.t("idleRestDesc")
                     OnOff {
                         current: Settings.o.idleRest
@@ -2506,13 +2606,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secPlates")
+                key: "secPlates"
                 kana: "枠"
 
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("scenes")
+                    key: "scenes"
                     desc: I18n.t("scenesDesc")
                     OnOff {
                         current: Settings.o.scenes
@@ -2523,7 +2623,7 @@ Crystal {
                     visible: Settings.o.scenes
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("sceneStars")
+                    key: "sceneStars"
                     desc: I18n.t("sceneStarsDesc")
                     ValueSlider {
                         from: 0
@@ -2539,7 +2639,7 @@ Crystal {
                     visible: Settings.o.scenes
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("sceneOrbits")
+                    key: "sceneOrbits"
                     desc: I18n.t("sceneOrbitsDesc")
                     ValueSlider {
                         from: 0
@@ -2555,7 +2655,7 @@ Crystal {
                     visible: Settings.o.scenes
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("sceneHaze")
+                    key: "sceneHaze"
                     desc: I18n.t("sceneHazeDesc")
                     ValueSlider {
                         from: 0
@@ -2571,7 +2671,7 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
-                    label: I18n.t("plateFlare")
+                    key: "plateFlare"
                     desc: I18n.t("plateFlareDesc")
                     OnOff {
                         current: Settings.o.plateFlare
@@ -2581,7 +2681,7 @@ Crystal {
                 SettingRow {
                     index: 6
                     baseDelay: win.rowDelay
-                    label: I18n.t("plateGrow")
+                    key: "plateGrow"
                     desc: I18n.t("plateGrowDesc")
                     OnOff {
                         current: Settings.o.plateGrow
@@ -2591,7 +2691,7 @@ Crystal {
                 SettingRow {
                     index: 7
                     baseDelay: win.rowDelay
-                    label: I18n.t("plateRunners")
+                    key: "plateRunners"
                     desc: I18n.t("plateRunnersDesc")
                     OnOff {
                         current: Settings.o.plateRunners
@@ -2601,7 +2701,7 @@ Crystal {
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
-                    label: I18n.t("plateOpenSpeed")
+                    key: "plateOpenSpeed"
                     desc: I18n.t("plateOpenSpeedDesc")
                     ValueSlider {
                         from: 50
@@ -2616,7 +2716,7 @@ Crystal {
                 SettingRow {
                     index: 9
                     baseDelay: win.rowDelay
-                    label: I18n.t("lightSweep")
+                    key: "lightSweep"
                     desc: I18n.t("lightSweepDesc")
                     OnOff {
                         current: Settings.o.lightSweep
@@ -2627,7 +2727,7 @@ Crystal {
                     visible: Settings.o.lightSweep
                     index: 10
                     baseDelay: win.rowDelay
-                    label: I18n.t("sweepEvery")
+                    key: "sweepEvery"
                     desc: I18n.t("sweepEveryDesc")
                     ValueSlider {
                         from: 6
@@ -2642,7 +2742,7 @@ Crystal {
                     visible: Settings.o.lightSweep
                     index: 11
                     baseDelay: win.rowDelay
-                    label: I18n.t("sweepStrength")
+                    key: "sweepStrength"
                     desc: I18n.t("sweepStrengthDesc")
                     ValueSlider {
                         from: 20
@@ -2658,7 +2758,7 @@ Crystal {
                     visible: Settings.o.lightSweep
                     index: 12
                     baseDelay: win.rowDelay
-                    label: I18n.t("sweepColor")
+                    key: "sweepColor"
                     desc: I18n.t("sweepColorDesc")
                     Row {
                         spacing: Theme.s2
@@ -2679,7 +2779,7 @@ Crystal {
                     last: true
                     index: 13
                     baseDelay: win.rowDelay
-                    label: I18n.t("plateRim")
+                    key: "plateRim"
                     desc: I18n.t("plateRimDesc")
                     ValueSlider {
                         from: 0
@@ -2705,13 +2805,13 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secPlace")
+                key: "secPlace"
                 kana: "場所"
 
                 SettingRow {
                     index: 0
                     baseDelay: win.rowDelay
-                    label: I18n.t("city")
+                    key: "city"
                     desc: Settings.o.city + " · " + Settings.o.latitude.toFixed(2) + ", " + Settings.o.longitude.toFixed(2)
                     Row {
                         spacing: Theme.s2
@@ -2732,7 +2832,7 @@ Crystal {
                     last: true
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("units")
+                    key: "units"
                     desc: I18n.t("unitsDesc")
                     Seg {
                         label: I18n.t("units")
@@ -2766,14 +2866,14 @@ Crystal {
 
             SettingsSection {
                 number: "01"
-                title: I18n.t("secNotifs")
+                key: "secNotifs"
                 kana: "通知"
 
                 SettingRow {
                     index: 0
                     visible: ShellState.standalone
                     baseDelay: win.rowDelay
-                    label: I18n.t("notifDaemon")
+                    key: "notifDaemon"
                     desc: I18n.t("notifDaemonDesc")
                     OnOff {
                         current: Settings.o.notifServer
@@ -2785,7 +2885,7 @@ Crystal {
                     last: true
                     index: 1
                     baseDelay: win.rowDelay
-                    label: I18n.t("dnd")
+                    key: "dnd"
                     desc: I18n.t("dndDesc")
                     OnOff {
                         current: Notifs.dnd
@@ -2796,13 +2896,13 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                title: I18n.t("secHealth")
+                key: "secHealth"
                 kana: "安定"
 
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("healthRow")
+                    key: "healthRow"
                     desc: !Health.known ? I18n.t("healthChecking") : Health.broken !== "" ? I18n.t("healthBrokenBody") : Health.mismatch ? I18n.t("healthQtBody").arg(Health.builtQt).arg(Health.systemQt) : Health.stale ? I18n.t("healthStaleBody") : I18n.t("healthOk")
                     Row {
                         spacing: Theme.s2
@@ -2822,7 +2922,7 @@ Crystal {
                     last: true
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("crashRow")
+                    key: "crashRow"
                     desc: !Health.known ? I18n.t("healthChecking") : (Health.lastCrash === null ? I18n.t("crashNone") : I18n.t("crashLast").arg(Health.crashes.length).arg(I18n.cap(I18n.shortDate(new Date(Health.lastCrash.time))) + " " + I18n.time(new Date(Health.lastCrash.time), false)).arg((Health.lastCrash.signal || "?") + (Health.lastCrash.where !== "" ? " · " + Health.lastCrash.where : "")))
                     Txt {
                         text: Health.crashes.length
@@ -2835,13 +2935,13 @@ Crystal {
 
             SettingsSection {
                 number: "03"
-                title: I18n.t("secPresets")
+                key: "secPresets"
                 kana: "設定"
 
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    label: I18n.t("exportPreset")
+                    key: "exportPreset"
                     desc: "~/sparkfrost-preset.json"
                     Btn {
                         text: I18n.t("export")
@@ -2852,7 +2952,7 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("importPreset")
+                    key: "importPreset"
                     desc: I18n.t("importPresetDesc")
                     Row {
                         spacing: Theme.s2
@@ -2875,7 +2975,7 @@ Crystal {
                     last: true
                     index: 4
                     baseDelay: win.rowDelay
-                    label: I18n.t("resetAll")
+                    key: "resetAll"
                     desc: I18n.t("resetAllDesc")
                     Btn {
                         text: sys.armReset ? I18n.t("confirm") : I18n.t("reset")

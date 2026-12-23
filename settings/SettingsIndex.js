@@ -1,0 +1,284 @@
+.pragma library
+
+// Every row of the settings, page by page, with its tags and a few more
+// words people search by (plain letters). `extra` is a section with a part of its own,
+// such as the frame workshop: the section's name finds that part.
+// tools/lint.sh checks that nothing in SettingsCard.qml is missing here.
+var tags = ["visual", "color", "motion", "sky", "sound", "info", "spaces", "profile", "game", "text", "perf", "system"];
+var icons = { visual: "appearance", color: "droplet", motion: "star", sky: "cloudSun", sound: "wave", info: "gauge", spaces: "layout", profile: "user", game: "gamepad", text: "language", perf: "bolt", system: "terminal" };
+var pages = [
+    { page: "appearance", sections: [
+        { key: "secEdition", tags: "visual color", words: "ryoku tema theme skin", extra: true, rows: [
+        ] },
+        { key: "secSurface", tags: "visual", words: "", extra: false, rows: [
+            ["transparency", "visual", "sticla glass opac"],
+            ["blur", "visual perf", "sticla glass"],
+            ["blur", "visual perf", "sticla glass"],
+            ["frost", "visual", "gheata ice sticla"],
+            ["hyprBlur", "visual perf", ""],
+            ["lightSweep", "visual motion", "raza luciu"],
+        ] },
+        { key: "secColor", tags: "color", words: "", extra: false, rows: [
+            ["accent", "color", "culoare color tema theme"],
+            ["paletteFollow", "color visual", ""],
+            ["accentCustom", "color", "hex"],
+            ["wallpaper", "color visual", "fundal background"],
+        ] },
+        { key: "secType", tags: "text", words: "", extra: false, rows: [
+            ["font", "text", "scris litere"],
+        ] },
+        { key: "secBackdrop", tags: "visual", words: "", extra: false, rows: [
+            ["wallMotion", "visual motion perf", ""],
+            ["wallMotionPath", "visual", ""],
+            ["panelArt", "visual", ""],
+            ["panelArtOpacity", "visual", ""],
+        ] },
+    ] },
+    { page: "bar", sections: [
+        { key: "secForm", tags: "sky visual", words: "stil style linie banda cioburi gravura line band shards engraved", extra: true, rows: [
+            ["skyAll", "sky visual", "munte fuji peisaj undele de sunet"],
+            ["sky", "sky visual", ""],
+            ["skyShow", "sky visual motion", ""],
+            ["skySeason", "sky visual", "zapada flori frunze snow leaves"],
+            ["skyBranch", "sky visual color", "creanga crengi copac tree berries"],
+            ["yearShow", "sky visual motion", ""],
+            ["skySize", "sky visual", "mai mare bigger creanga munte"],
+            ["skyScene", "sky visual", "munte mountain poarta gate"],
+            ["skyFill", "sky visual", ""],
+            ["skyWeather", "sky visual motion", "ploaie nori ninsoare vant rain clouds snow wind"],
+            ["skyTry", "sky visual motion", "ploaie ninsoare furtuna"],
+        ] },
+        { key: "secFigures", tags: "info", words: "", extra: false, rows: [
+            ["barTitle", "info text", "nume fereastra text"],
+            ["statSize", "info visual", "citiri cpu ram gpu mai mic smaller"],
+            ["statusSize", "info visual", "icoane icons mai mic"],
+            ["statDials", "info visual", ""],
+            ["inBar", "info", "cpu ram gpu temperatura disc retea"],
+            ["barDrives", "info system", "ssd hdd nvme"],
+            ["tempSensor", "info system", "grade cpu"],
+        ] },
+        { key: "secClock", tags: "info", words: "", extra: false, rows: [
+            ["clockFormat", "info text", "24 12 ora"],
+            ["seconds", "info", ""],
+            ["barSky", "info visual sky", ""],
+            ["barThreads", "info visual motion sound", ""],
+            ["clockFlourish", "info visual motion", ""],
+        ] },
+        { key: "secTray", tags: "system", words: "", extra: false, rows: [
+            ["trayButton", "system", ""],
+            ["trayPassive", "system", ""],
+        ] },
+        { key: "secStar", tags: "visual motion", words: "steaua star logo buton", extra: true, rows: [
+            ["lively", "visual motion", ""],
+            ["starLook", "visual motion", ""],
+            ["starSize", "visual motion", ""],
+            ["starRings", "visual motion", ""],
+            ["starDisc", "visual motion", ""],
+            ["starTails", "visual motion", ""],
+            ["starMotes", "visual motion perf", ""],
+            ["starGlow", "visual motion", ""],
+            ["starSpeed", "visual motion", ""],
+            ["starGlint", "visual motion", ""],
+            ["starMusic", "visual motion sound", ""],
+        ] },
+        { key: "secSpaces", tags: "spaces visual", words: "", extra: false, rows: [
+            ["wsLook", "spaces visual", ""],
+            ["wsMin", "spaces visual", ""],
+            ["wsNumerals", "spaces visual text", "kanji japoneza cifre numere"],
+            ["wsWindows", "spaces visual", ""],
+            ["wsApps", "spaces visual", "iconite pictograme"],
+            ["wsTrail", "spaces visual motion", ""],
+            ["wsFlow", "spaces visual motion", ""],
+            ["wsTwinkle", "spaces visual motion", ""],
+            ["wsMusic", "spaces visual sound motion", ""],
+        ] },
+    ] },
+    { page: "identity", sections: [
+        { key: "secProfile", tags: "profile", words: "", extra: false, rows: [
+            ["profileName", "profile text", ""],
+            ["avatar", "profile", "poza profil gif"],
+            ["banner", "profile", "gif poza"],
+            ["avatarSize", "profile", ""],
+            ["bannerFx", "profile visual motion", ""],
+            ["bannerFxAmount", "profile visual", ""],
+            ["bannerShade", "profile visual", ""],
+            ["profileId", "profile", ""],
+        ] },
+        { key: "secFrame", tags: "profile visual", words: "rama contur aur gold", extra: true, rows: [
+        ] },
+        { key: "secTags", tags: "profile visual", words: "eticheta etichete titlu", extra: true, rows: [
+            ["titleTag", "profile visual text color", ""],
+            ["ribbon", "profile visual", ""],
+        ] },
+        { key: "secAbout", tags: "profile text", words: "descriere bio", extra: true, rows: [
+            ["bio", "profile text", ""],
+        ] },
+        { key: "shortcuts", tags: "profile", words: "scurtaturi aplicatii apps", extra: true, rows: [
+        ] },
+    ] },
+    { page: "sound", sections: [
+        { key: "secReaction", tags: "sound motion", words: "", extra: false, rows: [
+            ["reaction", "sound motion", "unda bare de sunet egalizator visualizer vizualizator"],
+            ["waveTheme", "sound motion visual color", "unda bare de sunet vizualizator"],
+            ["ambience", "sound motion visual", ""],
+            ["sensitivity", "sound motion", ""],
+            ["smoothing", "sound motion", ""],
+        ] },
+        { key: "secEq", tags: "sound", words: "", extra: false, rows: [
+            ["equalizer", "sound", ""],
+            ["eqGameAuto", "sound", ""],
+            ["peakMeters", "sound visual info", ""],
+            ["mixer", "sound", ""],
+            ["programArt", "sound", ""],
+        ] },
+        { key: "secOutput", tags: "sound", words: "", extra: false, rows: [
+            ["eqLayer", "sound", ""],
+            ["eqNovaFix", "sound", ""],
+            ["eqDeskDip", "sound", ""],
+        ] },
+        { key: "secLoud", tags: "sound", words: "", extra: false, rows: [
+            ["eqLoudness", "sound", ""],
+            ["eqLoudRef", "sound", ""],
+        ] },
+        { key: "secHearing", tags: "sound", words: "", extra: false, rows: [
+            ["hearOn", "sound", ""],
+            ["hearDose", "sound", ""],
+            ["hearMode", "sound", ""],
+            ["hearMaxSpl", "sound", ""],
+            ["volCap", "sound", ""],
+            ["volUnlock", "sound", ""],
+        ] },
+    ] },
+    { page: "game", sections: [
+        { key: "secGameWhen", tags: "game", words: "", extra: false, rows: [
+            ["gameNow", "game", "jocuri gaming"],
+            ["gameAuto", "game", ""],
+        ] },
+        { key: "secGameWhat", tags: "game", words: "", extra: false, rows: [
+            ["gameShell", "game", ""],
+            ["gameHyprFx", "game perf motion", ""],
+            ["gameDnd", "game system", ""],
+            ["gameSky", "game sky motion", ""],
+            ["gameHideBar", "game visual", ""],
+            ["gameStats", "game info perf", "consum fps"],
+        ] },
+        { key: "secGameCost", tags: "game perf", words: "", extra: false, rows: [
+            ["gameCost", "game perf", ""],
+        ] },
+    ] },
+    { page: "language", sections: [
+        { key: "tab_language", tags: "text", words: "", extra: false, rows: [
+            ["interfaceLanguage", "text", "limba romana engleza japoneza"],
+        ] },
+    ] },
+    { page: "motion", sections: [
+        { key: "secMotion", tags: "motion", words: "", extra: false, rows: [
+            ["speed", "motion perf", "viteza repede incet"],
+            ["openingStar", "motion visual", ""],
+            ["animations", "motion perf", ""],
+        ] },
+        { key: "secSmooth", tags: "motion perf", words: "", extra: false, rows: [
+            ["ambientFps", "motion perf", "cadre fps fluid smooth 60"],
+            ["idleRest", "motion perf", "fps consum"],
+        ] },
+        { key: "secPlates", tags: "visual motion", words: "", extra: false, rows: [
+            ["scenes", "visual motion", ""],
+            ["sceneStars", "visual motion perf", ""],
+            ["sceneOrbits", "visual motion", ""],
+            ["sceneHaze", "visual motion", ""],
+            ["plateFlare", "visual motion", ""],
+            ["plateGrow", "visual motion", ""],
+            ["plateRunners", "visual motion", ""],
+            ["plateOpenSpeed", "visual motion", ""],
+            ["lightSweep", "visual motion", "raza luciu"],
+            ["sweepEvery", "visual motion", "raza luciu"],
+            ["sweepStrength", "visual motion", ""],
+            ["sweepColor", "visual motion color", ""],
+            ["plateRim", "visual motion color", ""],
+        ] },
+    ] },
+    { page: "weather", sections: [
+        { key: "secPlace", tags: "sky", words: "", extra: false, rows: [
+            ["city", "sky", "oras locatie meteo"],
+            ["units", "sky info", ""],
+        ] },
+    ] },
+    { page: "system", sections: [
+        { key: "secNotifs", tags: "system", words: "", extra: false, rows: [
+            ["notifDaemon", "system", "notificari"],
+            ["dnd", "system", ""],
+        ] },
+        { key: "secHealth", tags: "system", words: "", extra: false, rows: [
+            ["healthRow", "system", ""],
+            ["crashRow", "system", ""],
+        ] },
+        { key: "secPresets", tags: "system", words: "", extra: false, rows: [
+            ["exportPreset", "system", "salveaza backup save"],
+            ["importPreset", "system", "incarca load"],
+            ["resetAll", "system", "implicit default sterge"],
+        ] },
+    ] },
+];
+
+function plain(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+// All that a key says, in every language: a Romanian word finds the row in
+// the English interface too.
+function said(strings, key) {
+    const out = [];
+    for (const k of [key, key + "Desc"]) {
+        const e = strings[k];
+        if (e)
+            out.push(e.ro, e.en, e.ja);
+    }
+    return out.join(" ");
+}
+var texts = null;
+function build(strings) {
+    if (texts)
+        return;
+    texts = {};
+    for (const p of pages)
+        for (const s of p.sections) {
+            const place = said(strings, s.key) + " " + s.words + " " + said(strings, "tab_" + p.page);
+            const named = t => t.split(" ").map(x => said(strings, "tag_" + x)).join(" ");
+            texts[p.page + "/" + s.key] = plain(place + " " + named(s.tags));
+            for (const r of s.rows)
+                texts[p.page + "/" + r[0]] = plain(said(strings, r[0]) + " " + r[2] + " " + place + " " + named(r[1]));
+        }
+}
+// { page: { key: true } } for what holds every word asked, at the start of a
+// word of its own, and the tag; null when nothing is asked.
+function find(strings, asked, tag) {
+    const words = plain(asked).split(/[\s,]+/).filter(w => w !== "");
+    if (words.length === 0 && !tag)
+        return null;
+    build(strings);
+    const fits = (id, tags) => {
+        if (tag && tags.split(" ").indexOf(tag) < 0)
+            return false;
+        const text = texts[id];
+        // Japanese has no spaces: anywhere will do.
+        return words.every(w => /[^\x00-\x7f]/.test(w) ? text.indexOf(w) >= 0 : (" " + text.replace(/[^\x00-\x7f]|[^a-z0-9]/g, " ")).indexOf(" " + w) >= 0);
+    };
+    const out = {};
+    for (const p of pages)
+        for (const s of p.sections) {
+            const hits = s.rows.filter(r => fits(p.page + "/" + r[0], r[1])).map(r => r[0]);
+            if (s.extra && fits(p.page + "/" + s.key, s.tags))
+                hits.push(s.key);
+            for (const k of hits)
+                (out[p.page] = out[p.page] || {})[k] = true;
+        }
+    return out;
+}
+function tagsOf(page, key) {
+    for (const p of pages)
+        if (p.page === page)
+            for (const s of p.sections)
+                for (const r of s.rows)
+                    if (r[0] === key)
+                        return r[1].split(" ");
+    return [];
+}

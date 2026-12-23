@@ -7,13 +7,31 @@ Item {
     id: root
 
     property string number: "01"
-    property string title: ""
+    property string key: ""
+    property string title: root.key !== "" ? I18n.t(root.key) : ""
     property string kana: ""
     property bool folded: false
     default property alias rows: list.data
 
     width: parent ? parent.width : 400
-    implicitHeight: header.height + (root.folded ? 0 : list.implicitHeight)
+    implicitHeight: root.finding && list.implicitHeight < 1 ? 0 : header.height + (root.folded ? 0 : list.implicitHeight)
+    // On the search page: a section with nothing found takes no room, and
+    // its own part (a workshop, cards) shows only when its name was found.
+    property Item page: null
+    readonly property bool finding: (root.page?.only ?? null) !== null
+    readonly property bool whole: !root.finding || root.page.only[root.key] === true
+    onWholeChanged: root.sift()
+    function sift() {
+        for (const c of list.children)
+            if (c.key === undefined && c.count === undefined)
+                c.visible = root.whole;
+    }
+    Component.onCompleted: {
+        let p = root.parent;
+        while (p && p.settingsPage !== true)
+            p = p.parent;
+        root.page = p;
+    }
     clip: true
 
     Rectangle {

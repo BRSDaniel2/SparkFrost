@@ -61,6 +61,7 @@ Singleton {
             "droplet": "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z",
             "chevronLeft": "M15 18l-6-6 6-6",
             "chevronRight": "M9 18l6-6-6-6",
+            "search": root.circle(11, 11, 7) + "M16.2 16.2L21 21",
             "x": "M18 6L6 18M6 6l12 12",
             "camera": "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" + root.circle(12, 13, 3),
             "music": "M9 18V5l12-2v13" + root.circle(6, 18, 3) + root.circle(18, 16, 3),

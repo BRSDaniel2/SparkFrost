@@ -2099,6 +2099,91 @@ Singleton {
                 en: "Wallpaper",
                 ja: "壁紙"
             },
+            "findTitle": {
+                ro: "Caută o setare",
+                en: "Search settings",
+                ja: "設定を検索"
+            },
+            "findEnd": {
+                ro: "Închide căutarea",
+                en: "Close the search",
+                ja: "検索を閉じる"
+            },
+            "findHint": {
+                ro: "Scrie ce cauți, cu sau fără diacritice, sau alege o etichetă. Setările găsite se schimbă direct de aici",
+                en: "Type what you are looking for, or pick a tag. What is found can be changed right here",
+                ja: "探したい言葉を入力するか、タグを選んでください。見つかった設定はここで変更できます"
+            },
+            "findNone": {
+                ro: "Nicio setare nu se potrivește. Încearcă un cuvânt mai scurt sau altă etichetă",
+                en: "No setting matches. Try a shorter word or another tag",
+                ja: "一致する設定がありません。短い言葉か別のタグをお試しください"
+            },
+            "findHidden": {
+                ro: "Setarea există, dar nu se aplică la stilul sau modul de acum",
+                en: "The setting exists, but does not apply to the current style or mode",
+                ja: "設定はありますが、現在のスタイルやモードでは使えません"
+            },
+            "tag_visual": {
+                ro: "Vizual",
+                en: "Visual",
+                ja: "見た目"
+            },
+            "tag_color": {
+                ro: "Culori",
+                en: "Colours",
+                ja: "色"
+            },
+            "tag_motion": {
+                ro: "Animații",
+                en: "Motion",
+                ja: "アニメーション"
+            },
+            "tag_sky": {
+                ro: "Cer și vreme",
+                en: "Sky and weather",
+                ja: "空と天気"
+            },
+            "tag_sound": {
+                ro: "Sunet",
+                en: "Sound",
+                ja: "サウンド"
+            },
+            "tag_info": {
+                ro: "Citiri și ceas",
+                en: "Readings and clock",
+                ja: "数値と時計"
+            },
+            "tag_spaces": {
+                ro: "Spații de lucru",
+                en: "Workspaces",
+                ja: "ワークスペース"
+            },
+            "tag_profile": {
+                ro: "Profil",
+                en: "Profile",
+                ja: "プロフィール"
+            },
+            "tag_game": {
+                ro: "Jocuri",
+                en: "Games",
+                ja: "ゲーム"
+            },
+            "tag_text": {
+                ro: "Text și limbă",
+                en: "Text and language",
+                ja: "文字と言語"
+            },
+            "tag_perf": {
+                ro: "Consum",
+                en: "Performance",
+                ja: "負荷"
+            },
+            "tag_system": {
+                ro: "Sistem",
+                en: "System",
+                ja: "システム"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",

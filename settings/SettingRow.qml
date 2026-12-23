@@ -6,7 +6,9 @@ import "../common"
 Item {
     id: root
 
-    property string label: ""
+    // Its name among the texts and in SettingsIndex.js.
+    property string key: ""
+    property string label: root.key !== "" ? I18n.t(root.key) : ""
     property string desc: ""
     property int index: 0
     property bool last: false
@@ -14,6 +16,13 @@ Item {
     default property alias control: slot.data
 
     width: parent ? parent.width : 400
+    // On the search page, a row that was not found takes no room.
+    property Item page: null
+    readonly property bool finding: (root.page?.only ?? null) !== null && root.key !== ""
+    readonly property bool hit: !root.finding || root.page.only[root.key] === true
+    height: root.hit ? root.implicitHeight : 0
+    clip: !root.hit
+    enabled: root.hit
     implicitHeight: Math.max(64, texts.implicitHeight + 2 * Theme.s3, slot.childrenRect.height + 2 * Theme.s3)
     opacity: Theme.k > 0 ? 0 : 1
     transform: Translate {
@@ -21,8 +30,14 @@ Item {
         y: Theme.k > 0 ? 8 : 0
     }
 
-    Component.onCompleted: if (Theme.k > 0)
-        enter.start()
+    Component.onCompleted: {
+        let p = root.parent;
+        while (p && p.settingsPage !== true)
+            p = p.parent;
+        root.page = p;
+        if (Theme.k > 0)
+            enter.start();
+    }
 
     SequentialAnimation {
         id: enter
@@ -70,6 +85,44 @@ Item {
             font.pixelSize: Theme.fsMeta
             color: Theme.text3
             wrapMode: Text.Wrap
+        }
+        Loader {
+            active: root.finding && root.hit
+            visible: active
+            sourceComponent: Row {
+                topPadding: 4
+                spacing: 6
+
+                Repeater {
+                    model: root.page.tagsOf(root.key)
+
+                    delegate: Rectangle {
+                        id: chip
+                        required property string modelData
+                        width: chipText.implicitWidth + 12
+                        height: 18
+                        radius: 9
+                        color: chipMouse.containsMouse ? Theme.hover : "transparent"
+                        border.width: 1
+                        border.color: chipMouse.containsMouse ? Theme.hoverEdge : Theme.hairline
+
+                        Txt {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: I18n.t("tag_" + chip.modelData)
+                            font.pixelSize: 10
+                            color: Theme.gold
+                        }
+                        MouseArea {
+                            id: chipMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.page.tagPicked(chip.modelData)
+                        }
+                    }
+                }
+            }
         }
     }
 

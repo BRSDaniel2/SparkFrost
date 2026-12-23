@@ -30,4 +30,8 @@ done
 grep -rhoE --include='*.qml' 'shaders/[a-z_]+\.frag\.qsb' . | sort -u | while read -r f; do
     [ -e "$f" ] || echo "Missing shader: $f"
 done | grep . && bad=1
+# The settings search knows every row and section.
+sed -nE 's/^( {16}| {20})key: ("[A-Za-z_]+")$/\2/p' settings/SettingsCard.qml | sort -u | while read -r k; do
+    grep -qE "(\[|key: )$k," settings/SettingsIndex.js || echo "Not in settings/SettingsIndex.js: $k"
+done | grep . && bad=1
 exit $bad
