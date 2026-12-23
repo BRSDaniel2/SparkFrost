@@ -25,7 +25,7 @@ Item {
     // Minutes with their seconds, where those show.
     readonly property real minuteNow: clock.date.getMinutes() + (Settings.o.showSeconds ? clock.date.getSeconds() / 60 : 0)
 
-    implicitWidth: root.look === "emblem" ? emblem.textW + 84 : (root.look === "row" ? rowContent.implicitWidth + 44 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 56)
+    implicitWidth: root.look === "emblem" ? emblem.textW + 84 : (root.look === "row" ? 2 * Math.ceil(rowContent.implicitWidth / 2) + 44 : Math.max(stackTime.implicitWidth, stackDate.implicitWidth) + 56)
     implicitHeight: root.look === "row" ? 30 : 46
 
     activeFocusOnTab: true

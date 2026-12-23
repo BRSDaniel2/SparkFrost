@@ -31,6 +31,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.13.0: simetrie, mărimi, mișcare fină
+
+- Cerul din bara gravată e la fel de lat de o parte și de alta a ceasului și
+  își schimbă lățimea lin (se poate opri din Setări → Bară).
+- Mărimea citirilor și a pictogramelor, 60–130 %, în toate stilurile de bară.
+- Ceasul animațiilor bate la intervale egale; la 60 fps rămâne la 60 și fără
+  muzică. Cadranele se desenează o dată, se rotește doar arcul lor.
+
 ### 0.12.0: vremea pe cer, fullscreen, limba
 
 - Limba „Automat”: cea a sistemului (română, engleză, japoneză; altfel engleză).

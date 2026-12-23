@@ -796,6 +796,17 @@ Crystal {
                     visible: Theme.barStyle === "engraved"
                     index: 3
                     baseDelay: win.rowDelay
+                    label: I18n.t("skyEven")
+                    desc: I18n.t("skyEvenDesc")
+                    OnOff {
+                        current: Settings.o.skyEven
+                        onPicked: v => Settings.o.skyEven = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
                     label: I18n.t("skyWeather")
                     desc: I18n.t("skyWeatherDesc")
                     OnOff {
@@ -831,6 +842,36 @@ Crystal {
                 title: I18n.t("secFigures")
                 kana: "数値"
 
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("statSize")
+                    desc: I18n.t("statSizeDesc")
+                    ValueSlider {
+                        from: 60
+                        to: 130
+                        step: 5
+                        value: Settings.o.statSize
+                        unit: "%"
+                        label: I18n.t("statSize")
+                        onMoved: v => Settings.o.statSize = v
+                    }
+                }
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("statusSize")
+                    desc: I18n.t("statusSizeDesc")
+                    ValueSlider {
+                        from: 60
+                        to: 130
+                        step: 5
+                        value: Settings.o.statusSize
+                        unit: "%"
+                        label: I18n.t("statusSize")
+                        onMoved: v => Settings.o.statusSize = v
+                    }
+                }
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay

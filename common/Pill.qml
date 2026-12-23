@@ -13,7 +13,9 @@ Rectangle {
     property color valueColor: Theme.text1
     property bool active: false
     property string label: root.value
-    property real pad: 11
+    property real pad: 11 * root.k
+    // Its size, 1 = as drawn.
+    property real k: 1
     // The value holds a little markup (<font color=…>) for its colours.
     property bool rich: false
     // 0..1 draws the icon in a small ring gauge; below 0, bare.
@@ -22,7 +24,7 @@ Rectangle {
     signal clicked(real centerX)
     signal scrolled(int delta)
 
-    implicitHeight: 26
+    implicitHeight: 2 * Math.round(13 * root.k)
     implicitWidth: row.implicitWidth + 2 * root.pad
     radius: height / 2
     color: Theme.alpha(Theme.deepest, 0.84)
@@ -43,12 +45,12 @@ Rectangle {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 6 * root.k
 
         Dial {
             visible: root.ratio >= 0
             anchors.verticalCenter: parent.verticalCenter
-            size: 20
+            size: 2 * Math.round(10 * root.k)
             icon: root.icon
             ratio: root.ratio
             color: root.iconColor
@@ -57,7 +59,7 @@ Rectangle {
             visible: root.icon !== "" && root.ratio < 0
             anchors.verticalCenter: parent.verticalCenter
             name: root.icon
-            size: 14
+            size: 14 * root.k
             color: root.iconColor
         }
         Figure {
@@ -67,7 +69,7 @@ Rectangle {
             text: root.value
             color: root.active ? Theme.select : root.valueColor
             weight: Font.Medium
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * root.k)
         }
     }
 

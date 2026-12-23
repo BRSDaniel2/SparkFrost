@@ -15,6 +15,8 @@ Item {
     readonly property real bandH: 46
     readonly property real clockGap: 26
     readonly property real cy: bar.bandH / 2
+    // Kept free on each side of the clock, for the sun and the moon.
+    readonly property real skyRoom: Math.max(0, Math.min(130, (bar.width - 1200) * 0.4))
 
     implicitHeight: Theme.barHeight
 
@@ -75,9 +77,9 @@ Item {
     }
     MarkedBox {
         x: clock.x - 2
-        y: 5
+        y: 6
         width: clock.width + 4
-        height: bar.bandH - 11
+        height: bar.bandH - 12
         lit: clock.open
     }
 
@@ -107,7 +109,7 @@ Item {
         id: title
         x: sep.x + 14
         y: bar.cy - height / 2
-        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - 30)
+        maxWidth: Math.min(Math.max(120, bar.width * 0.15), clock.x - bar.clockGap - title.x - Math.max(30, bar.skyRoom))
     }
 
     ClockEmblem {
@@ -142,19 +144,40 @@ Item {
         id: fit
         stats: stats
         status: status
-        room: bar.width - 8 - (clock.x + clock.width + bar.clockGap)
+        room: bar.width - 8 - (clock.x + clock.width + bar.clockGap) - bar.skyRoom
         between: 14
     }
 
-    // The free stretches, where the sea is at its strongest.
+    // The free stretches, where the sea is at its strongest. Both as wide as
+    // the narrower one, so the sky is the same on either side of the clock
+    // (Settings → Bar → Sky), unless one has no room for it.
+    readonly property real roomL: Math.max(0, clock.x - 10 - (title.visible ? title.x + title.width : sep.x) - 14)
+    readonly property real roomR: Math.max(0, stats.x - 14 - clock.x - clock.width - 10)
+    readonly property real narrow: Math.min(bar.roomL, bar.roomR)
+    readonly property bool even: Settings.o.skyEven && bar.narrow >= 70
+    property real wideL: bar.even ? bar.narrow : bar.roomL
+    property real wideR: bar.even ? bar.narrow : bar.roomR
+    component Glide: NumberAnimation {
+        duration: 700
+        easing.type: Easing.OutCubic
+    }
+    // Another title, another figure: the sky widens or narrows, it never jumps.
+    Behavior on wideL {
+        enabled: sky.ready && Theme.live && bar.born >= 1
+        Glide {}
+    }
+    Behavior on wideR {
+        enabled: sky.ready && Theme.live && bar.born >= 1
+        Glide {}
+    }
     Item {
         id: left
-        x: (title.visible ? title.x + title.width : sep.x) + 14
-        width: Math.max(0, clock.x - 10 - x)
+        x: clock.x - 10 - width
+        width: bar.wideL
     }
     Item {
         id: right
         x: clock.x + clock.width + 10
-        width: Math.max(0, stats.x - 14 - x)
+        width: bar.wideR
     }
 }

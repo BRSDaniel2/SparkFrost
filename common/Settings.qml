@@ -289,6 +289,11 @@ Singleton {
             property bool scenes: true
             // The bar's figures in small ring gauges.
             property bool statDials: true
+            // Size of the figures and of the icons at the bar's right end, %.
+            property int statSize: 100
+            property int statusSize: 100
+            // The engraved bar's sky as wide on both sides of the clock.
+            property bool skyEven: true
             property real sceneStars: 100
             property real sceneOrbits: 100
             property real sceneHaze: 100

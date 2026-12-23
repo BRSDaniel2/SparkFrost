@@ -21,7 +21,8 @@ Singleton {
     // Without music the motion is slow (stars breathing, dust drifting, a
     // ring turning once in 9 s): two thirds of the frames look the same and
     // save a third of the work. With music the bar dances at the full rate.
-    readonly property int quietFps: Math.max(15, Math.round(root.fps * 2 / 3))
+    // At 60 it stays at 60: 40 does not divide a 60 Hz screen, and shows.
+    readonly property int quietFps: root.fps >= 50 ? root.fps : Math.max(15, Math.round(root.fps * 2 / 3))
     // An open panel moves at the full rate too.
     readonly property int rate: ShellState.playing || ShellState.panelOpen || ShellState.settingsOpen ? root.fps : root.quietFps
 
@@ -74,10 +75,26 @@ Singleton {
     readonly property int gentleFps: 12
     readonly property bool gentle: Theme.k > 0 && ShellState.quiet && !ShellState.safe && !root.resting && Settings.o.gameSky
 
+    // Whole milliseconds never make 60 a second, so a plain timer slips
+    // against the screen and drops or doubles a frame now and then. This one
+    // aims at evenly spaced moments, and `t` moves by the same step each time.
+    readonly property real spacing: 1000 / (Theme.live ? root.rate : root.gentleFps)
+    property real due: 0
+    onSpacingChanged: beat.interval = Math.max(1, Math.round(root.spacing))
     Timer {
-        interval: Math.round(1000 / (Theme.live ? root.rate : root.gentleFps))
+        id: beat
+        interval: 33
         repeat: true
         running: root.users > 0 && (Theme.live || root.gentle)
-        onTriggered: root.t = (root.t + interval / 1000) % 3600
+        onTriggered: {
+            const now = Date.now();
+            const late = now - root.due;
+            // Just started, or held up: begin again from here.
+            if (Math.abs(late) > 3 * root.spacing)
+                root.due = now;
+            root.due += root.spacing;
+            root.t = (root.t + root.spacing / 1000) % 3600;
+            beat.interval = Math.max(1, Math.round(root.due - now));
+        }
     }
 }

@@ -10,6 +10,8 @@ Item {
     default property alias content: row.data
     property bool active: false
     property string label: ""
+    // Its size, 1 = as drawn.
+    property real k: 1
     readonly property bool hovered: mouse.containsMouse
 
     signal clicked(real centerX)
@@ -17,7 +19,7 @@ Item {
     signal middleClicked
     signal scrolled(int delta)
 
-    implicitWidth: row.implicitWidth + 12
+    implicitWidth: row.implicitWidth + 12 * root.k
     implicitHeight: 30
 
     activeFocusOnTab: true
@@ -28,7 +30,7 @@ Item {
     Row {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 6 * root.k
     }
 
     // Under it a lens of light: a short one while the pointer is on it, a

@@ -11,6 +11,9 @@ Txt {
     property real widest: 0
 
     width: Math.max(root.implicitWidth, root.widest)
+    // Another size is another width.
+    readonly property int px: root.font.pixelSize
+    onPxChanged: root.widest = 0
     onImplicitWidthChanged: {
         if (root.implicitWidth > root.widest)
             root.widest = root.implicitWidth;

@@ -23,6 +23,7 @@ Row {
     property var screen: null
     property string look: "ruler"
     property int squeeze: 0
+    readonly property real k: Math.max(0.6, Math.min(1.3, Settings.o.statSize / 100))
 
     readonly property int tempLevel: Theme.severity(Thermals.barValue, Thermals.barLimit)
     readonly property var wanted: [Settings.o.statCpu ? "cpu" : "", Settings.o.statTemp && Thermals.barValue > 0 ? "temp" : "", Settings.o.statRam ? "ram" : "", Settings.o.statDrives && root.barDrives.length > 0 ? "drives" : "", Settings.o.statGpu && Gpu.available ? "gpu" : "", Settings.o.statNet ? "net" : ""].filter(k => k !== "")
@@ -155,6 +156,7 @@ Row {
         id: entry
 
         property var host: null
+        readonly property real k: entry.host?.k ?? 1
         property string key: ""
         property string panel: ""
         property string icon: ""
@@ -199,6 +201,7 @@ Row {
             iconColor: entry.iconColor
             valueColor: entry.valueColor
             active: entry.open
+            k: entry.k
             label: entry.label
             onClicked: x => entry.toggle(x)
 
@@ -206,7 +209,7 @@ Row {
                 visible: entry.icon2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon2
-                size: 14
+                size: 14 * entry.k
                 color: Theme.gold
                 flow: entry.flow2
                 up: true
@@ -216,7 +219,7 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 text: entry.value2
                 weight: Font.Medium
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * entry.k)
                 color: entry.valueColor
             }
         }
@@ -226,6 +229,7 @@ Row {
             visible: entry.host?.look !== "pills"
             anchors.verticalCenter: parent.verticalCenter
             active: entry.open
+            k: entry.k
             label: entry.label
             onClicked: x => entry.toggle(x)
 
@@ -233,7 +237,7 @@ Row {
                 visible: !dial.visible
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon
-                size: 15
+                size: 15 * entry.k
                 color: entry.iconColor
                 flow: entry.flow
             }
@@ -241,6 +245,7 @@ Row {
                 id: dial
                 visible: entry.ratio >= 0 && Settings.o.statDials
                 anchors.verticalCenter: parent.verticalCenter
+                size: 2 * Math.round(13 * entry.k)
                 icon: entry.icon
                 ratio: entry.ratio
                 color: entry.iconColor
@@ -250,14 +255,14 @@ Row {
                 textFormat: entry.rich ? Text.StyledText : Text.PlainText
                 text: entry.value
                 weight: Font.Medium
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * entry.k)
                 color: entry.open ? Theme.select : entry.valueColor
             }
             Arrow {
                 visible: entry.icon2 !== ""
                 anchors.verticalCenter: parent.verticalCenter
                 name: entry.icon2
-                size: 15
+                size: 15 * entry.k
                 color: entry.iconColor
                 flow: entry.flow2
                 up: true
@@ -267,7 +272,7 @@ Row {
                 anchors.verticalCenter: parent.verticalCenter
                 text: entry.value2
                 weight: Font.Medium
-                font.pixelSize: 13
+                font.pixelSize: Math.round(13 * entry.k)
                 color: entry.valueColor
             }
         }
@@ -289,7 +294,7 @@ Row {
         implicitHeight: arrow.size
 
         Icon {
-            readonly property real way: arrow.flow > 0 ? (arrow.u - 0.5) * 9 : 0
+            readonly property real way: arrow.flow > 0 ? (arrow.u - 0.5) * 0.6 * arrow.size : 0
             y: arrow.up ? -way : way
             opacity: arrow.flow > 0 ? Math.min(1, 1.7 * Math.sin(Math.PI * arrow.u) + 0.15) : 1
             name: arrow.name

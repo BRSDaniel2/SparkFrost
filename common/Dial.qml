@@ -21,40 +21,61 @@ Item {
     // their pace and never makes them jump.
     property real turned: 0
     property real lastT: -1
-    // Whole steps, so noise in the reading redraws nothing.
-    readonly property real sweep: 280 * Math.round(Math.max(0, Math.min(1, root.ratio)) * 50) / 50
+    // A new reading glides there, in whole steps, so noise redraws nothing.
+    property real level: Math.max(0, Math.min(1, root.ratio))
+    Behavior on level {
+        enabled: Theme.live && root.visible
+        NumberAnimation {
+            duration: Theme.t500
+            easing.type: Easing.OutCubic
+        }
+    }
+    readonly property real sweep: 280 * Math.round(root.level * 50) / 50
 
-    Shape {
+    // The face changes only with the reading: it is drawn once and kept as
+    // a picture, so a frame that turns the arcs costs one quad for it.
+    Item {
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
+        layer.enabled: true
 
-        ShapePath {
-            strokeColor: Theme.alpha(Theme.text1, 0.22)
-            strokeWidth: 1.2
-            fillColor: Theme.alpha(Theme.deepest, 0.45)
-            capStyle: ShapePath.RoundCap
-            PathAngleArc {
-                centerX: root.c
-                centerY: root.c
-                radiusX: root.r
-                radiusY: root.r
-                startAngle: 130
-                sweepAngle: 280
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeColor: Theme.alpha(Theme.text1, 0.22)
+                strokeWidth: 1.2
+                fillColor: Theme.alpha(Theme.deepest, 0.45)
+                capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: root.c
+                    centerY: root.c
+                    radiusX: root.r
+                    radiusY: root.r
+                    startAngle: 130
+                    sweepAngle: 280
+                }
+            }
+            ShapePath {
+                strokeColor: root.color
+                strokeWidth: 1.8
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: root.c
+                    centerY: root.c
+                    radiusX: root.r
+                    radiusY: root.r
+                    startAngle: 130
+                    sweepAngle: Math.max(1, root.sweep)
+                }
             }
         }
-        ShapePath {
-            strokeColor: root.color
-            strokeWidth: 1.8
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            PathAngleArc {
-                centerX: root.c
-                centerY: root.c
-                radiusX: root.r
-                radiusY: root.r
-                startAngle: 130
-                sweepAngle: Math.max(1, root.sweep)
-            }
+        Icon {
+            anchors.centerIn: parent
+            name: root.icon
+            size: root.size * 0.46
+            color: root.color
         }
     }
     Rectangle {
@@ -103,11 +124,5 @@ Item {
             if (dt > 0 && dt < 0.5)
                 root.turned = (root.turned + dt * (14 + 150 * Math.max(0, Math.min(1, root.ratio)))) % 360;
         }
-    }
-    Icon {
-        anchors.centerIn: parent
-        name: root.icon
-        size: 12
-        color: root.color
     }
 }

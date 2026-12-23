@@ -11,9 +11,10 @@ Row {
 
     property var screen: null
     property int squeeze: 0
+    readonly property real k: Math.max(0.6, Math.min(1.3, Settings.o.statusSize / 100))
 
     function titleCap(level) {
-        return level >= 7 ? 0 : (level >= 5 ? 60 : (level >= 1 ? 120 : 170));
+        return root.k * (level >= 7 ? 0 : (level >= 5 ? 60 : (level >= 1 ? 120 : 170)));
     }
     // The width the row would take at a squeeze level: every item at its
     // own width, the song's title cut to that level's length.
@@ -24,7 +25,7 @@ Row {
             w += items[i].implicitWidth + (i > 0 ? root.spacing : 0);
         if (media.visible) {
             const cap = root.titleCap(level);
-            w += root.spacing + 12 + marker.implicitWidth + (cap > 0 ? 6 + Math.min(title.implicitWidth, cap) : 0);
+            w += root.spacing + 12 * root.k + marker.implicitWidth + (cap > 0 ? 6 * root.k + Math.min(title.implicitWidth, cap) : 0);
         }
         return w;
     }
@@ -37,6 +38,7 @@ Row {
 
     BarItem {
         id: media
+        k: root.k
         visible: Media.present && Media.title !== ""
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("media")
@@ -56,13 +58,14 @@ Row {
             width: Math.min(implicitWidth, root.titleCap(root.squeeze))
             elide: Text.ElideRight
             text: Media.title
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * root.k)
             color: Theme.text1
         }
     }
 
     BarItem {
         id: vol
+        k: root.k
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("volume") + " " + Math.round(Audio.volume * 100) + "%"
         onClicked: x => ShellState.toggle("cc", root.screen, x)
@@ -79,12 +82,13 @@ Row {
             visible: !Settings.o.statDials
             anchors.verticalCenter: parent.verticalCenter
             name: Audio.muted ? "volumeMute" : "volume"
-            size: 16
+            size: 16 * root.k
             color: Audio.muted ? Theme.badge : Theme.text2
         }
         Dial {
             visible: Settings.o.statDials
             anchors.verticalCenter: parent.verticalCenter
+            size: 2 * Math.round(13 * root.k)
             icon: Audio.muted ? "volumeMute" : "volume"
             ratio: Audio.muted ? 0 : Audio.volume
             color: Audio.muted ? Theme.badge : Theme.gold
@@ -93,7 +97,7 @@ Row {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(Audio.volume * 100)
             weight: Font.Medium
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * root.k)
             color: Theme.text1
         }
     }
@@ -102,6 +106,7 @@ Row {
     // A gold diamond while one of them asks for attention.
     BarItem {
         id: tray
+        k: root.k
         visible: Settings.o.trayButton && Tray.count > 0
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("tray")
@@ -110,18 +115,18 @@ Row {
 
         Item {
             anchors.verticalCenter: parent.verticalCenter
-            width: 18
-            height: 18
+            width: 18 * root.k
+            height: 18 * root.k
 
             Icon {
                 anchors.centerIn: parent
                 name: "tray"
-                size: 16
+                size: 16 * root.k
                 color: root.isOpen("tray") ? Theme.select : Theme.text2
             }
             Rectangle {
                 visible: Tray.attention
-                x: 13
+                x: 13 * root.k
                 y: -1
                 width: 6
                 height: 6
@@ -134,6 +139,7 @@ Row {
 
     BarItem {
         id: net
+        k: root.k
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("network")
         label: I18n.t("network")
@@ -142,13 +148,14 @@ Row {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: !Net.connected ? "netOff" : (Net.type === "wifi" ? "wifi" : "ethernet")
-            size: 16
+            size: 16 * root.k
             color: Net.connected ? Theme.text2 : Theme.text3
         }
     }
 
     BarItem {
         id: bell
+        k: root.k
         property int before: Notifs.count
         anchors.verticalCenter: parent.verticalCenter
         label: I18n.t("notifications")
@@ -156,21 +163,21 @@ Row {
 
         Item {
             anchors.verticalCenter: parent.verticalCenter
-            width: 18
-            height: 18
+            width: 18 * root.k
+            height: 18 * root.k
 
             Icon {
                 id: bellIcon
                 anchors.centerIn: parent
                 name: Notifs.dnd ? "bellOff" : "bell"
-                size: 16
+                size: 16 * root.k
                 color: Theme.text2
                 transformOrigin: Item.Top
             }
             Sparks {
                 id: bellSpark
-                x: 9
-                y: 4
+                x: 9 * root.k
+                y: 4 * root.k
                 spread: 13
                 spark: 4
                 flareSize: 12
@@ -226,9 +233,9 @@ Row {
             }
             Badge {
                 visible: Notifs.count > 0
-                x: 9
+                x: 9 * root.k
                 y: -7
-                size: 14
+                size: Math.round(14 * Math.max(0.85, root.k))
                 label: Notifs.count > 9 ? "9+" : String(Notifs.count)
             }
         }
@@ -236,6 +243,7 @@ Row {
 
     BarItem {
         id: cc
+        k: root.k
         anchors.verticalCenter: parent.verticalCenter
         active: root.isOpen("cc")
         label: I18n.t("controlCenter")
@@ -244,7 +252,7 @@ Row {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: "sliders"
-            size: 16
+            size: 16 * root.k
             color: root.isOpen("cc") ? Theme.select : Theme.text2
         }
     }

@@ -15,23 +15,6 @@ Item {
     // The free stretches of the bar, x from and to.
     property vector2d before: Qt.vector2d(0, 0)
     property vector2d after: Qt.vector2d(0, 0)
-    // Another window's title moves the edge: the sun glides there.
-    property real beforeX: root.before.x
-    property real afterY: root.after.y
-    Behavior on beforeX {
-        enabled: root.ready && Theme.live
-        NumberAnimation {
-            duration: 900
-            easing.type: Easing.OutCubic
-        }
-    }
-    Behavior on afterY {
-        enabled: root.ready && Theme.live
-        NumberAnimation {
-            duration: 900
-            easing.type: Easing.OutCubic
-        }
-    }
     property real foot: 46
     property real born: 1
     readonly property real sunR: 15
@@ -170,8 +153,8 @@ Item {
 
     // A stretch too narrow for a disc (many figures in the bar) lends it the
     // other one.
-    readonly property vector2d roadA: Qt.vector2d(root.beforeX, root.before.y)
-    readonly property vector2d roadB: Qt.vector2d(root.after.x, root.afterY)
+    readonly property vector2d roadA: root.before
+    readonly property vector2d roadB: root.after
     readonly property bool wideBefore: root.before.y - root.before.x > 70
     readonly property bool wideAfter: root.after.y - root.after.x > 70
     readonly property vector2d sunRoad: root.wideBefore || !root.wideAfter ? root.roadA : root.roadB

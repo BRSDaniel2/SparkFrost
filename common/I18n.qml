@@ -1075,9 +1075,9 @@ Singleton {
                 ja: "アンビエントのフレーム"
             },
             "ambientFpsDesc": {
-                ro: "Câte cadre pe secundă desenează bara cu muzică: praful de stele, unda, steaua și spațiile de lucru, și cât de des ascultă muzica. Fără muzică, mișcarea lentă folosește două treimi din ele. Mai puține cruță procesorul",
-                en: "How many frames per second the bar draws with music: the stardust, the wave, the star and the workspaces, and how often it listens to the music. Without music the slow motion uses two thirds of them. Fewer spare the CPU",
-                ja: "音楽再生中のバーの毎秒フレーム数（星屑、波、星、ワークスペース）と音楽を聴く頻度。音楽がない時のゆっくりした動きはその3分の2。少ないほど軽い"
+                ro: "Câte cadre pe secundă desenează bara cu muzică: praful de stele, unda, steaua și spațiile de lucru, și cât de des ascultă muzica. La 20 și 30, fără muzică, mișcarea lentă folosește mai puține. 60 e cel mai fin. Mai puține cruță procesorul",
+                en: "How many frames per second the bar draws with music: the stardust, the wave, the star and the workspaces, and how often it listens to the music. At 20 and 30 the slow motion without music uses fewer. 60 is the smoothest. Fewer spare the CPU",
+                ja: "音楽再生中のバーの毎秒フレーム数（星屑、波、星、ワークスペース）と音楽を聴く頻度。20と30では、音楽がない時はさらに減らします。60が最も滑らかです。少ないほど軽い"
             },
             "profileName": {
                 ro: "Nume",
@@ -1963,6 +1963,36 @@ Singleton {
                 ro: "Automat",
                 en: "Automatic",
                 ja: "自動"
+            },
+            "statSize": {
+                ro: "Mărimea citirilor",
+                en: "Size of the readings",
+                ja: "数値の大きさ"
+            },
+            "statSizeDesc": {
+                ro: "Procesor, memorie, placă video, discuri, rețea; mai mici, încap mai multe",
+                en: "Processor, memory, graphics, drives, network; smaller, more of them fit",
+                ja: "CPU・メモリ・GPU・ドライブ・通信。小さくすると多く入ります"
+            },
+            "statusSize": {
+                ro: "Mărimea pictogramelor",
+                en: "Size of the icons",
+                ja: "アイコンの大きさ"
+            },
+            "statusSizeDesc": {
+                ro: "Melodia, volumul, rețeaua, clopoțelul și centrul de control",
+                en: "The song, volume, network, bell and control center",
+                ja: "曲名・音量・ネットワーク・通知・コントロールセンター"
+            },
+            "skyEven": {
+                ro: "Cer simetric",
+                en: "Even sky",
+                ja: "空を左右対称に"
+            },
+            "skyEvenDesc": {
+                ro: "La fel de lat de o parte și de alta a ceasului",
+                en: "As wide on both sides of the clock",
+                ja: "時計の両側を同じ幅にします"
             },
             "styleEngraved": {
                 ro: "Gravură",
