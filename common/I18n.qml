@@ -1249,16 +1249,6 @@ Singleton {
                 en: "What moves on the bar while music plays, and how it sounds",
                 ja: "音楽に合わせてバーで動くものと、音の調整"
             },
-            "reaction": {
-                ro: "Reacție la muzică",
-                en: "Music reaction",
-                ja: "音楽への反応"
-            },
-            "reactionDesc": {
-                ro: "Ce se întâmplă pe bară când cântă ceva",
-                en: "What happens on the bar while something plays",
-                ja: "再生中にバーで起こること"
-            },
             "noCava": {
                 ro: "Instalează cava ca să reacționeze la sunet",
                 en: "Install cava to react to sound",
@@ -1433,21 +1423,6 @@ Singleton {
                 ro: "Undă tematică",
                 en: "Themed wave",
                 ja: "テーマ波形"
-            },
-            "waveTheme": {
-                ro: "Tema undei",
-                en: "Wave theme",
-                ja: "波形のテーマ"
-            },
-            "waveThemeDesc": {
-                ro: "Cum arată sunetul pe bară, pe cardul muzicii și în egalizator",
-                en: "How sound looks on the bar, the music card and the equalizer",
-                ja: "バー、音楽カード、イコライザーでの音の見え方"
-            },
-            "wave_ice": {
-                ro: "Gheață",
-                en: "Ice",
-                ja: "氷"
             },
             "wave_aurora": {
                 ro: "Auroră",
@@ -2069,36 +2044,6 @@ Singleton {
                 en: "The mountain far off and the red gate by the clock, where there is room",
                 ja: "遠くの富士山と時計のそばの赤い鳥居。空きがある時に表示します"
             },
-            "barScene": {
-                ro: "Între grupuri",
-                en: "Between the groups",
-                ja: "グループの間"
-            },
-            "barSceneDesc": {
-                ro: "Peisajul sau undele de sunet; automat arată sunetul cât cântă ceva",
-                en: "The landscape or the sound; automatic shows the sound while something plays",
-                ja: "風景か音の波。自動では再生中に音を表示します"
-            },
-            "scene_auto": {
-                ro: "Automat",
-                en: "Automatic",
-                ja: "自動"
-            },
-            "scene_land": {
-                ro: "Peisaj",
-                en: "Landscape",
-                ja: "風景"
-            },
-            "scene_sound": {
-                ro: "Sunet",
-                en: "Sound",
-                ja: "音"
-            },
-            "scene_both": {
-                ro: "Amândouă",
-                en: "Both",
-                ja: "両方"
-            },
             "skyBranch": {
                 ro: "Culoarea crengilor",
                 en: "Colour of the branches",
@@ -2203,6 +2148,161 @@ Singleton {
                 ro: "Sistem",
                 en: "System",
                 ja: "システム"
+            },
+            "secMiddle": {
+                ro: "Mijlocul barei",
+                en: "Middle of the bar",
+                ja: "バーの中央"
+            },
+            "middle": {
+                ro: "Ce apare la muzică",
+                en: "What music does",
+                ja: "音楽で現れるもの"
+            },
+            "middleDesc": {
+                ro: "Alege din imagini ce trăiește între grupurile barei",
+                en: "Pick from the pictures what lives between the bar's groups",
+                ja: "バーの間に現れるものを絵から選びます"
+            },
+            "middle_stars": {
+                ro: "Stele pe sunet",
+                en: "Stars that hear",
+                ja: "音に動く星"
+            },
+            "middle_waves": {
+                ro: "Unde Wuthering Waves",
+                en: "Wuthering Waves",
+                ja: "鳴潮の波"
+            },
+            "middle_ice": {
+                ro: "Gheață și frig",
+                en: "Ice and frost",
+                ja: "氷と霜"
+            },
+            "middle_land": {
+                ro: "Peisajul Ryoku",
+                en: "Ryoku landscape",
+                ja: "力の風景"
+            },
+            "starMode": {
+                ro: "Felul stelelor",
+                en: "Kind of stars",
+                ja: "星の種類"
+            },
+            "starModeDesc": {
+                ro: "Toate se mișcă pe sunet",
+                en: "All of them move to the sound",
+                ja: "どれも音に合わせて動きます"
+            },
+            "waveLook": {
+                ro: "Felul undei",
+                en: "Kind of wave",
+                ja: "波の種類"
+            },
+            "waveLookDesc": {
+                ro: "Forma undei cât cântă ceva",
+                en: "The shape of the wave while something plays",
+                ja: "再生中の波の形"
+            },
+            "wave_tacet": {
+                ro: "Rezonanță",
+                en: "Resonance",
+                ja: "共鳴"
+            },
+            "waveColor": {
+                ro: "Culoarea",
+                en: "Colour",
+                ja: "色"
+            },
+            "waveColorDesc": {
+                ro: "A temei sau una a ta",
+                en: "The theme's, or one of your own",
+                ja: "テーマの色か、自分の色"
+            },
+            "waveSize": {
+                ro: "Înălțimea",
+                en: "Height",
+                ja: "高さ"
+            },
+            "waveSizeDesc": {
+                ro: "Cât loc ocupă în bară",
+                en: "How much of the bar it takes",
+                ja: "バーに占める高さ"
+            },
+            "iceCold": {
+                ro: "Reacționează la frig",
+                en: "Reacts to the cold",
+                ja: "寒さに反応"
+            },
+            "iceColdDesc": {
+                ro: "Sub 6 grade afară cresc cristale și țurțuri, și fără muzică",
+                en: "Below 6 °C outside crystals and icicles grow, even without music",
+                ja: "外が6℃を下回ると、音楽がなくても氷が育ちます"
+            },
+            "barScene": {
+                ro: "Când e liniște",
+                en: "When it is quiet",
+                ja: "静かなとき"
+            },
+            "barSceneDesc": {
+                ro: "Ce rămâne în bară când nu cântă nimic",
+                en: "What stays on the bar when nothing plays",
+                ja: "何も再生していないときに残るもの"
+            },
+            "scene_auto": {
+                ro: "Peisajul",
+                en: "Landscape",
+                ja: "風景"
+            },
+            "scene_sound": {
+                ro: "Doar efectul",
+                en: "The effect alone",
+                ja: "効果のみ"
+            },
+            "scene_both": {
+                ro: "Amândouă mereu",
+                en: "Always both",
+                ja: "常に両方"
+            },
+            "hue_theme": {
+                ro: "A temei",
+                en: "The theme's",
+                ja: "テーマ"
+            },
+            "hue_gold": {
+                ro: "Auriu",
+                en: "Gold",
+                ja: "金"
+            },
+            "hue_ice": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "hue_jade": {
+                ro: "Jad",
+                en: "Jade",
+                ja: "翡翠"
+            },
+            "hue_violet": {
+                ro: "Violet",
+                en: "Violet",
+                ja: "紫"
+            },
+            "hue_rose": {
+                ro: "Roz",
+                en: "Rose",
+                ja: "桃"
+            },
+            "hue_red": {
+                ro: "Roșu",
+                en: "Red",
+                ja: "赤"
+            },
+            "hue_white": {
+                ro: "Alb",
+                en: "White",
+                ja: "白"
             },
             "styleEngraved": {
                 ro: "Gravură",

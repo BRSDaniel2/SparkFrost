@@ -302,6 +302,13 @@ Singleton {
             // Between the bar's groups: "auto" (the sound while something plays,
             // else the landscape), "land", "sound" or "both".
             property string barScene: "auto"
+            // The stars that move to the sound, kept while another is shown.
+            property string starMode: "constellation"
+            // The waves: a colour of their own ("" is the theme's), their
+            // height in percent, and ice that grows with the cold outside.
+            property string waveColor: ""
+            property int waveSize: 100
+            property bool iceCold: true
             // The branch in the "theme"'s colours or the "wallpaper"'s.
             property string skyBranch: "wallpaper"
             // The size of its clouds, branch, leaves, birds, %.

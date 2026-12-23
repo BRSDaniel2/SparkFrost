@@ -21,3 +21,5 @@ AmountSlider 1.0 AmountSlider.qml
 SwatchTip 1.0 SwatchTip.qml
 EditionCards 1.0 EditionCards.qml
 FindPage 1.0 FindPage.qml
+DemoSound 1.0 DemoSound.qml
+PictureRow 1.0 PictureRow.qml

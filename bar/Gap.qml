@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import "../common"
 import "../services"
 
@@ -46,11 +47,14 @@ Item {
             visible: gap.roomy && gap.mode === "scene"
             sound: Sound
             from: gap.from
+            cold: Scenery.cold
+            tall: Settings.o.waveSize / 100
             // Off the middle: crystals and flames want room to grow, the threads
             // and the stars swing both ways.
             lineY: look === "ice" || look === "ember" ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
         }
         TacetWave {
+            id: tacet
             anchors.fill: parent
             anchors.leftMargin: Theme.s4
             anchors.rightMargin: Theme.s4
@@ -63,6 +67,16 @@ Item {
             playing: Media.playing
             sensitivity: Settings.o.sensitivity / 100
             debug: SunetCava.debug
+            transform: Scale {
+                origin.y: tacet.cy
+                yScale: Settings.o.waveSize / 100
+            }
+            // Its glyphs are near white: a colour of your own is laid over.
+            layer.enabled: Settings.o.waveColor !== "" && tacet.visible
+            layer.effect: MultiEffect {
+                colorization: 0.85
+                colorizationColor: Qt.lighter(Settings.o.waveColor, 1.35)
+            }
         }
         Ambience {
             anchors.fill: parent

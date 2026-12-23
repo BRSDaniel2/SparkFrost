@@ -31,6 +31,15 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.20.0: mijlocul barei, ales din imagini
+
+- Setări → Bară → Mijlocul barei: stele pe sunet, unde Wuthering Waves,
+  gheață și frig sau peisajul Ryoku, fiecare cu o imagine vie; sub ele apar
+  doar opțiunile celei alese (`Scenery.choice`).
+- Undele au culoarea și înălțimea tale (`waveColor`, `waveSize`).
+- Gheața crește și face țurțuri când e frig afară (`iceCold`), și fără muzică.
+- Rămas: imagini și la alte setări, dacă ajută.
+
 ### 0.19.0: peisaj sau sunet, automat
 
 - `barScene` (Setări → Bară → Formă): automat, peisaj, sunet sau amândouă, la

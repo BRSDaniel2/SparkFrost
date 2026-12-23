@@ -27,7 +27,7 @@ ShaderEffect {
     readonly property vector2d moon: Qt.vector2d(sky.moon.x, sky.moon.y + root.sunk)
     // Making room for the sound, the sun and the moon go down, the weather
     // clears and the branch draws in; what is laid over a bar fades away.
-    readonly property real land: Scenery.land
+    property real land: Scenery.land
     readonly property vector2d up: Qt.vector2d(sky.sunUp * root.land, sky.moonUp * root.land)
     opacity: root.free > 0 ? Math.min(1, root.land * 1.6) : 1
     visible: root.opacity > 0
@@ -52,7 +52,7 @@ ShaderEffect {
         root.lastT = root.t;
     }
     readonly property real solid: root.free > 0 ? root.veil : Math.max(0.80, Theme.glassAlpha + 0.25)
-    readonly property real strength: (ShellState.openPanel !== "" ? 0.75 : 1) * (0.55 + 0.45 * root.land)
+    readonly property real strength: (ShellState.openPanel !== "" ? 0.75 : 1) * (0.28 + 0.72 * Math.max(root.land, 1 - Scenery.wave))
     readonly property real act: Settings.o.reaction === "off" || !Theme.live ? 0 : Sound.act
     readonly property real bass: Sound.bass
     readonly property real beat: Sound.beat

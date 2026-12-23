@@ -19,8 +19,8 @@ ShaderEffect {
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
     readonly property real cy: root.lineY
-    readonly property real up: Math.max(2, root.lineY - 2)
-    readonly property real down: Math.max(2, root.height - root.lineY - 2)
+    readonly property real up: Math.max(2, (root.lineY - 2) * root.tall)
+    readonly property real down: Math.max(2, (root.height - root.lineY - 2) * root.tall)
     readonly property real t: pulse.t
     readonly property real theme: ({
             ice: 0,
@@ -43,8 +43,17 @@ ShaderEffect {
     readonly property vector4d p1: root.sound?.p1 ?? root.none
     readonly property vector4d p2: root.sound?.p2 ?? root.none
     readonly property vector4d p3: root.sound?.p3 ?? root.none
-    readonly property color accent: Theme.accent
+    // Ice stays ice under a warm accent.
+    readonly property bool warm: Theme.accent.hslHue <= 0.2 || Theme.accent.hslHue >= 0.88
+    readonly property color accent: root.look === "ice" && root.warm ? "#7cd4f0" : Theme.accent
     readonly property color gold: Theme.gold
+    // A colour over the theme's own ("" for none), and the frost outside.
+    property string dye: Settings.o.waveColor
+    readonly property color own: root.dye === "" ? "#ffffff" : root.dye
+    readonly property color tint: Qt.rgba(root.own.r, root.own.g, root.own.b, root.dye === "" ? 0 : 0.85)
+    property real cold: 0
+    // How much of the room it takes.
+    property real tall: 1
 
     fragmentShader: Qt.resolvedUrl("../shaders/soundwave.frag.qsb")
 

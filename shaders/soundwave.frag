@@ -29,6 +29,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 p0; vec4 p1; vec4 p2; vec4 p3;   // their falling peaks
     vec4 accent;
     vec4 gold;
+    vec4 tint;      // a colour of your own, a its share
+    float cold;     // the frost outside, 0..1: the ice grows without sound
 };
 
 float hash1(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
@@ -88,7 +90,8 @@ void ice(inout vec4 o, vec2 p) {
         float h1 = hash1(c), h2 = hash1(c + 41.0);
         float bx = (c + 0.5 + (h1 - 0.5) * 0.7) * pitch;
         float u = along(bx), pass = passing(u);
-        float hgt = (0.09 + level(u) * (0.55 + 0.55 * h2) + 0.10 * pass) * up;
+        float grown = max(level(u), cold * (0.22 + 0.34 * h1));
+        float hgt = (0.09 + grown * (0.55 + 0.55 * h2) + 0.10 * pass) * up;
         bool under = y < 0.0;
         float yy = under ? -y * (up / max(1.0, down)) * 0.95 : y;
         float lean = (h2 - 0.5) * 0.42 * (under ? -1.0 : 1.0);
@@ -109,6 +112,26 @@ void ice(inout vec4 o, vec2 p) {
         over(o, col, cov * (under ? 0.26 * (1.0 - s) : 0.88));
         if (!under)
             add(o, lite, exp(-length(vec2(dx, yy - hgt)) * 1.1) * (0.35 * act * level(u) + pass));
+    }
+    // In the frost icicles hang from the bar's upper edge, and rime glints.
+    if (cold > 0.02) {
+        float w = pitch * 1.7, k = floor(p.x / w);
+        for (int j = -1; j <= 1; j++) {
+            float c = k + float(j), h1 = hash1(c + 90.0), h2 = hash1(c + 170.0);
+            if (h2 < 0.45 - 0.35 * cold)
+                continue;
+            float len = up * cold * (0.10 + 0.34 * h1 * h1);
+            float dx = p.x - (c + 0.3 + 0.4 * h2) * w, s = p.y / max(1.0, len);
+            float half_ = w * (0.13 + 0.14 * h1) * pow(max(0.0, 1.0 - s), 0.8);
+            float cov = clamp(half_ - abs(dx) + 0.4, 0.0, 1.0) * clamp(len - p.y + 0.5, 0.0, 1.0);
+            over(o, mix(deep, lite, clamp(0.35 + 0.5 * exp(-abs(dx + half_ * 0.35) * 1.8) + 0.3 * s, 0.0, 1.0)), cov * 0.8);
+        }
+        vec2 g = p / 7.0, id2 = floor(g);
+        float h = hash2(id2 + 5.0);
+        if (h < 0.10 * cold) {
+            vec2 q = (fract(g) - 0.5) * 7.0;
+            add(o, lite, exp(-dot(q, q) / 0.4) * pow(0.5 + 0.5 * sin(t * 1.3 + h * 900.0), 6.0));
+        }
     }
     // Chips hang at the peaks and fall back.
     float c = floor(p.x / (pitch * 2.0));
@@ -250,6 +273,8 @@ void main() {
         ember(o, p);
     else
         astral(o, p);
+    float lum = min(1.0, max(o.r, max(o.g, o.b)));
+    o.rgb = mix(o.rgb, lum * mix(tint.rgb, vec3(1.0), 0.3 * pow(lum, 4.0)), tint.a);
     float e = smoothstep(0.0, fade, p.x) * smoothstep(0.0, fade, size.x - p.x);
     e *= smoothstep(0.0, 2.0, p.y) * smoothstep(0.0, 2.0, size.y - p.y);
     fragColor = o * e * qt_Opacity;

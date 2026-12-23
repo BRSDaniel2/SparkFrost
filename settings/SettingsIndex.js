@@ -36,7 +36,6 @@ var pages = [
     ] },
     { page: "bar", sections: [
         { key: "secForm", tags: "sky visual", words: "stil style linie banda cioburi gravura line band shards engraved", extra: true, rows: [
-            ["barScene", "sky visual sound", "munte fuji peisaj undele de sunet"],
             ["sky", "sky visual", ""],
             ["skyShow", "sky visual motion", ""],
             ["skySeason", "sky visual", "zapada flori frunze snow leaves"],
@@ -48,8 +47,17 @@ var pages = [
             ["skyWeather", "sky visual motion", "ploaie nori ninsoare vant rain clouds snow wind"],
             ["skyTry", "sky visual motion", "ploaie ninsoare furtuna"],
         ] },
+        { key: "secMiddle", tags: "visual sound", words: "mijloc unda unde bare de sunet egalizator visualizer vizualizator", extra: false, rows: [
+            ["middle", "visual sound motion sky", "stele stars gheata ice wuthering waves munte peisaj reactie muzica reaction"],
+            ["starMode", "visual sound motion", "stele constelatie"],
+            ["waveLook", "visual sound motion color", "wuthering waves tacet rezonanta"],
+            ["waveColor", "color sound visual", "culoare"],
+            ["waveSize", "visual sound", "mai mare mai mic inalt"],
+            ["iceCold", "visual sky", "gheata turturi temperatura frig"],
+            ["barScene", "visual sound sky", "munte fuji peisaj"],
+            ["barTitle", "info text", "nume fereastra text program app"],
+        ] },
         { key: "secFigures", tags: "info", words: "", extra: false, rows: [
-            ["barTitle", "info text", "nume fereastra text"],
             ["statSize", "info visual", "citiri cpu ram gpu mai mic smaller"],
             ["statusSize", "info visual", "icoane icons mai mic"],
             ["statDials", "info visual", ""],
@@ -118,8 +126,6 @@ var pages = [
     ] },
     { page: "sound", sections: [
         { key: "secReaction", tags: "sound motion", words: "", extra: false, rows: [
-            ["reaction", "sound motion", "unda bare de sunet egalizator visualizer vizualizator"],
-            ["waveTheme", "sound motion visual color", "unda bare de sunet vizualizator"],
             ["ambience", "sound motion visual", ""],
             ["sensitivity", "sound motion", ""],
             ["smoothing", "sound motion", ""],

@@ -854,35 +854,6 @@ Crystal {
                     width: parent.width
                 }
                 SettingRow {
-                    index: 2
-                    baseDelay: win.rowDelay
-                    key: "barScene"
-                    desc: I18n.t("barSceneDesc")
-                    Seg {
-                        label: I18n.t("barScene")
-                        options: [
-                            {
-                                label: I18n.t("scene_auto"),
-                                value: "auto"
-                            },
-                            {
-                                label: I18n.t("scene_land"),
-                                value: "land"
-                            },
-                            {
-                                label: I18n.t("scene_sound"),
-                                value: "sound"
-                            },
-                            {
-                                label: I18n.t("scene_both"),
-                                value: "both"
-                            }
-                        ]
-                        current: Scenery.mode
-                        onPicked: v => Settings.o.barScene = v
-                    }
-                }
-                SettingRow {
                     visible: win.hasSky
                     index: 1
                     baseDelay: win.rowDelay
@@ -1066,11 +1037,115 @@ Crystal {
 
             SettingsSection {
                 number: "02"
-                key: "secFigures"
-                kana: "数値"
+                key: "secMiddle"
+                kana: "間"
 
-                SettingRow {
+                DemoSound {
+                    id: demo
+                }
+                PictureRow {
                     index: 0
+                    baseDelay: win.rowDelay
+                    key: "middle"
+                    desc: Cava.available ? I18n.t("middleDesc") : I18n.t("noCava")
+                    sound: demo
+                    options: ["stars", "waves", "ice", "land"].map(k => ({
+                                label: I18n.t("middle_" + k),
+                                value: k
+                            }))
+                    current: Scenery.choice
+                    onPicked: v => Scenery.choose(v)
+                }
+                PictureRow {
+                    visible: Scenery.choice === "stars"
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "starMode"
+                    desc: I18n.t("starModeDesc")
+                    sound: demo
+                    options: ["constellation", "stardust", "rings", "rays", "crystals", "spectrum"].map(k => ({
+                                label: I18n.t("mode_" + k),
+                                value: k
+                            }))
+                    current: Settings.o.reaction
+                    onPicked: v => Scenery.chooseStars(v)
+                }
+                PictureRow {
+                    visible: Scenery.choice === "waves"
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "waveLook"
+                    desc: I18n.t("waveLookDesc")
+                    sound: demo
+                    options: ["tacet", "aurora", "ember", "astral"].map(k => ({
+                                label: I18n.t("wave_" + k),
+                                value: k
+                            }))
+                    current: Scenery.look
+                    onPicked: v => Scenery.chooseWave(v)
+                }
+                SettingRow {
+                    visible: ["waves", "ice"].includes(Scenery.choice)
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "waveColor"
+                    desc: I18n.t("waveColorDesc")
+                    Stepper {
+                        label: I18n.t("waveColor")
+                        options: [["theme", ""], ["gold", "#f0c869"], ["ice", "#7cd4f0"], ["jade", "#5fe0b0"], ["violet", "#a98bff"], ["rose", "#ff8fb0"], ["red", "#ff4a3d"], ["white", "#f4f1ea"]].map(c => ({
+                                    label: I18n.t("hue_" + c[0]),
+                                    value: c[1]
+                                }))
+                        current: Settings.o.waveColor
+                        onPicked: v => Settings.o.waveColor = v
+                    }
+                }
+                SettingRow {
+                    visible: ["waves", "ice"].includes(Scenery.choice)
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "waveSize"
+                    desc: I18n.t("waveSizeDesc")
+                    ValueSlider {
+                        from: 40
+                        to: 100
+                        step: 5
+                        value: Settings.o.waveSize
+                        unit: "%"
+                        label: I18n.t("waveSize")
+                        onMoved: v => Settings.o.waveSize = v
+                    }
+                }
+                SettingRow {
+                    visible: Scenery.choice === "ice"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "iceCold"
+                    desc: I18n.t("iceColdDesc")
+                    OnOff {
+                        current: Settings.o.iceCold
+                        onPicked: v => Settings.o.iceCold = v
+                    }
+                }
+                SettingRow {
+                    visible: Scenery.choice !== "land"
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "barScene"
+                    desc: I18n.t("barSceneDesc")
+                    Seg {
+                        label: I18n.t("barScene")
+                        options: ["auto", "sound", "both"].map(k => ({
+                                    label: I18n.t("scene_" + k),
+                                    value: k
+                                }))
+                        current: Scenery.mode
+                        onPicked: v => Settings.o.barScene = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    last: true
                     baseDelay: win.rowDelay
                     key: "barTitle"
                     desc: I18n.t("barTitleDesc")
@@ -1079,6 +1154,13 @@ Crystal {
                         onPicked: v => Settings.o.barTitle = v
                     }
                 }
+            }
+
+            SettingsSection {
+                number: "03"
+                key: "secFigures"
+                kana: "数値"
+
                 SettingRow {
                     index: 1
                     baseDelay: win.rowDelay
@@ -1242,7 +1324,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 key: "secClock"
                 kana: "時計"
 
@@ -1322,7 +1404,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
+                number: "05"
                 key: "secTray"
                 kana: "常駐"
 
@@ -1352,7 +1434,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
+                number: "06"
                 key: "secStar"
                 kana: "星"
 
@@ -1563,7 +1645,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "06"
+                number: "07"
                 key: "secSpaces"
                 kana: "作業"
 
@@ -1963,38 +2045,6 @@ Crystal {
                 number: "01"
                 key: "secReaction"
                 kana: "反応"
-
-                SettingRow {
-                    index: 0
-                    baseDelay: win.rowDelay
-                    key: "reaction"
-                    desc: Cava.available ? I18n.t("reactionDesc") : I18n.t("noCava")
-                    Stepper {
-                        label: I18n.t("reaction")
-                        options: ["scene", "stardust", "wave", "constellation", "rings", "rays", "crystals", "spectrum", "off"].map(k => ({
-                                    label: I18n.t("mode_" + k),
-                                    value: k
-                                }))
-                        current: Settings.o.reaction
-                        onPicked: v => Settings.o.reaction = v
-                    }
-                }
-
-                SettingRow {
-                    index: 1
-                    baseDelay: win.rowDelay
-                    key: "waveTheme"
-                    desc: I18n.t("waveThemeDesc")
-                    Stepper {
-                        label: I18n.t("waveTheme")
-                        options: ["ice", "aurora", "ember", "astral"].map(k => ({
-                                    label: I18n.t("wave_" + k),
-                                    value: k
-                                }))
-                        current: Settings.o.waveTheme
-                        onPicked: v => Settings.o.waveTheme = v
-                    }
-                }
 
                 SettingRow {
                     index: 1
