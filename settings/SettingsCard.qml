@@ -862,11 +862,11 @@ Crystal {
                     visible: Theme.barStyle === "engraved"
                     index: 3
                     baseDelay: win.rowDelay
-                    label: I18n.t("skyEven")
-                    desc: I18n.t("skyEvenDesc")
+                    label: I18n.t("skyFill")
+                    desc: I18n.t("skyFillDesc")
                     OnOff {
-                        current: Settings.o.skyEven
-                        onPicked: v => Settings.o.skyEven = v
+                        current: Settings.o.skyFill
+                        onPicked: v => Settings.o.skyFill = v
                     }
                 }
                 SettingRow {

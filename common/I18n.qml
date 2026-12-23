@@ -1984,15 +1984,15 @@ Singleton {
                 en: "The song, volume, network, bell and control center",
                 ja: "曲名・音量・ネットワーク・通知・コントロールセンター"
             },
-            "skyEven": {
-                ro: "Cer simetric",
-                en: "Even sky",
-                ja: "空を左右対称に"
+            "skyFill": {
+                ro: "Peisaj prelungit",
+                en: "Wide landscape",
+                ja: "風景を広げる"
             },
-            "skyEvenDesc": {
-                ro: "La fel de lat de o parte și de alta a ceasului",
-                en: "As wide on both sides of the clock",
-                ja: "時計の両側を同じ幅にします"
+            "skyFillDesc": {
+                ro: "Umple tot locul liber din bară; oprit, e la fel de lat de ambele părți ale ceasului",
+                en: "Fills all the free room in the bar; off, it is as wide on both sides of the clock",
+                ja: "バーの空きをすべて使います。オフにすると時計の両側が同じ幅になります"
             },
             "skySeason": {
                 ro: "Anotimpul",

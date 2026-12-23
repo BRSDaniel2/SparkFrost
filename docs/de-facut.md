@@ -31,6 +31,11 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.15.1: peisaj prelungit
+
+- Cerul umple tot locul liber din bară; „Peisaj prelungit” oprit îl face la fel
+  de lat de ambele părți ale ceasului.
+
 ### 0.15.0: un cer mai mare, iarna redesenată
 
 - Titlul ferestrei nu mai e în bară (se poate porni din Setări → Bară → Cifre);

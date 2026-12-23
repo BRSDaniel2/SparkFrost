@@ -294,8 +294,9 @@ Singleton {
             // Size of the figures and of the icons at the bar's right end, %.
             property int statSize: 100
             property int statusSize: 100
-            // The engraved bar's sky as wide on both sides of the clock.
-            property bool skyEven: true
+            // The engraved bar's sky takes all the free room; off, it is as wide
+            // on both sides of the clock.
+            property bool skyFill: true
             // The size of its clouds, branch, leaves, birds, %.
             property int skySize: 130
             // The focused window's title, after the workspaces.

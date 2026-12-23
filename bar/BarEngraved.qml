@@ -151,13 +151,13 @@ Item {
         between: 14
     }
 
-    // The free stretches, where the sea is at its strongest. Both as wide as
-    // the narrower one, so the sky is the same on either side of the clock
-    // (Settings → Bar → Sky), unless one has no room for it.
+    // The free stretches, where the sea is at its strongest. The sky
+    // fills them, up to the title or the workspaces; or both sides are as
+    // wide as the narrower one (Settings → Bar), unless that has no room.
     readonly property real roomL: Math.max(0, clock.x - 10 - (title.visible ? title.x + title.width : ws.x + ws.width) - 14)
     readonly property real roomR: Math.max(0, stats.x - 14 - clock.x - clock.width - 10)
     readonly property real narrow: Math.min(bar.roomL, bar.roomR)
-    readonly property bool even: Settings.o.skyEven && bar.narrow >= 70
+    readonly property bool even: !Settings.o.skyFill && bar.narrow >= 70
     property real wideL: bar.even ? bar.narrow : bar.roomL
     property real wideR: bar.even ? bar.narrow : bar.roomR
     component Glide: NumberAnimation {
