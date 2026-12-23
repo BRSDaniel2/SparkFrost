@@ -325,6 +325,18 @@ Singleton {
             // "" is the plain capsule in tagTone.
             property var tags: []
             property string tagCurrent: ""
+            // The profile's frames (Frames.qml); "" is the classic one.
+            property var frames: []
+            property string frameCurrent: ""
+            property real avatarSize: 92
+            // What drifts over the banner, how much, and its shaded edges.
+            property string bannerFx: "none"
+            property real bannerFxAmount: 60
+            property real bannerShade: 0
+            // Tags shown beside the one in use, by id; and the saved tag the
+            // ribbon under the portrait is drawn as ("" the bronze one).
+            property list<string> tagExtra: []
+            property string ribbonTag: ""
             property string ribbon: ""
             property string bio: ""
             property string profileId: ""

@@ -5,7 +5,7 @@ import QtQuick
 // A title tag like the game's, drawn from a tag of the workshop (Tags.qml):
 // its shape, colours, outline and glow, and its effects. One shader draws
 // the tag and its surface effects (frost, sweep, sparks, pulse, flow,
-// aurora: tag.frag); the text can wave and glitch on top. Without a
+// aurora, flame, orbit: tag.frag); the text can wave and glitch on top. Without a
 // `design` it is the plain capsule in `tone`, as the six tone chips show.
 //
 // The effects move on the shared ambient clock, only while the tag is seen
@@ -25,7 +25,13 @@ Item {
         tone: root.tone
     })
     readonly property var colors: Tags.colorsOf(root.d)
-    readonly property string shown: root.d.text !== "" ? root.d.text : root.text
+    readonly property string shown: {
+        const w = root.d.text !== "" ? root.d.text : root.text;
+        return root.d.caps ? w.toLocaleUpperCase() : w;
+    }
+    // Its size, and the colour of its words.
+    readonly property real zoom: Math.max(0.7, Math.min(1.6, (root.d.size ?? 100) / 100))
+    readonly property color ink: /^#[0-9a-fA-F]{6}$/.test(root.d.ink ?? "") ? root.d.ink : "white"
 
     function amount(e) {
         const f = root.d.fx?.[e];
@@ -56,12 +62,24 @@ Item {
             ribbon: 20,
             diamond: 22,
             shard: 17,
-            cut: 15
+            cut: 15,
+            slant: 21,
+            ticket: 20,
+            crest: 16
         })[root.d.shape] ?? 12
 
-    implicitWidth: row.implicitWidth + 2 * root.ends
-    implicitHeight: 26
+    implicitWidth: row.implicitWidth + 2 * root.ends * root.zoom
+    implicitHeight: Math.round(26 * root.zoom)
 
+    // Without a graphics card no shader draws.
+    Rectangle {
+        anchors.fill: parent
+        visible: GraphicsInfo.api === GraphicsInfo.Software
+        radius: height / 2
+        color: root.colors[0]
+        border.width: 1
+        border.color: root.colors[1]
+    }
     ShaderEffect {
         id: plate
         readonly property real margin: 18
@@ -86,15 +104,17 @@ Item {
         readonly property color deep: root.colors[0]
         readonly property color light: root.colors[1]
         readonly property vector4d fxA: Qt.vector4d(root.amount("frost"), root.amount("sweep"), root.amount("sparks"), root.amount("pulse"))
-        readonly property vector4d fxB: Qt.vector4d(root.amount("flow"), root.amount("aurora"), 0, 0)
+        readonly property vector4d fxB: Qt.vector4d(root.amount("flow"), root.amount("aurora"), root.amount("flame"), root.amount("orbit"))
         readonly property vector4d spA: Qt.vector4d(root.speed("frost"), root.speed("sweep"), root.speed("sparks"), root.speed("pulse"))
-        readonly property vector4d spB: Qt.vector4d(root.speed("flow"), root.speed("aurora"), 1, 1)
+        readonly property vector4d spB: Qt.vector4d(root.speed("flow"), root.speed("aurora"), root.speed("flame"), root.speed("orbit"))
         readonly property color cFrost: root.tint("frost")
         readonly property color cSweep: root.tint("sweep")
         readonly property color cSparks: root.tint("sparks")
         readonly property color cPulse: root.tint("pulse")
         readonly property color cFlow: root.tint("flow")
         readonly property color cAurora: root.tint("aurora")
+        readonly property color cFlame: root.tint("flame")
+        readonly property color cOrbit: root.tint("orbit")
 
         fragmentShader: Qt.resolvedUrl("../shaders/tag.frag.qsb")
     }
@@ -123,13 +143,13 @@ Item {
             id: iconBox
             visible: root.d.icon !== "none" && !(root.d.icon === "emoji" && (root.d.emoji ?? "") === "") && !(root.d.icon === "image" && (root.d.image ?? "") === "")
             anchors.verticalCenter: parent.verticalCenter
-            width: root.d.icon === "image" ? 16 : (root.d.icon === "emoji" ? emoji.implicitWidth : 11)
-            height: 16
+            width: root.d.icon === "image" ? 16 * root.zoom : (root.d.icon === "emoji" ? emoji.implicitWidth : 11 * root.zoom)
+            height: 16 * root.zoom
 
             Star {
                 visible: root.d.icon === "star"
                 anchors.centerIn: parent
-                size: 11
+                size: 11 * root.zoom
                 stretchY: 1.3
                 color: "white"
             }
@@ -138,7 +158,7 @@ Item {
                 visible: root.d.icon === "emoji"
                 anchors.centerIn: parent
                 text: root.d.emoji ?? ""
-                font.pixelSize: 13
+                font.pixelSize: 13 * root.zoom
             }
             Loader {
                 active: root.d.icon === "image" && (root.d.image ?? "") !== ""
@@ -163,10 +183,10 @@ Item {
                 opacity: root.waveAmt > 0 ? 0 : 1
                 x: root.tear * 0.5
                 text: root.shown
-                color: "white"
+                color: root.ink
                 weight: Font.DemiBold
-                font.pixelSize: 12
-                font.letterSpacing: 0.3
+                font.pixelSize: 12 * root.zoom
+                font.letterSpacing: root.d.caps ? 1.2 : 0.3
                 style: Text.Raised
                 styleColor: Qt.rgba(0, 0, 0, 0.35)
             }
@@ -181,10 +201,10 @@ Item {
                         required property int index
                         y: -2.6 * root.waveAmt * Math.sin(root.t * root.speed("wave") * 4.2 - index * 0.55)
                         text: modelData
-                        color: "white"
+                        color: root.ink
                         weight: Font.DemiBold
-                        font.pixelSize: 12
-                        font.letterSpacing: 0.3
+                        font.pixelSize: 12 * root.zoom
+                        font.letterSpacing: root.d.caps ? 1.2 : 0.3
                         style: Text.Raised
                         styleColor: Qt.rgba(0, 0, 0, 0.35)
                     }
@@ -198,8 +218,8 @@ Item {
                 color: "#5BF0FF"
                 opacity: 0.75
                 weight: Font.DemiBold
-                font.pixelSize: 12
-                font.letterSpacing: 0.3
+                font.pixelSize: 12 * root.zoom
+                font.letterSpacing: root.d.caps ? 1.2 : 0.3
             }
             Txt {
                 visible: root.glitchNow > 0
@@ -209,8 +229,8 @@ Item {
                 color: "#FF4FD8"
                 opacity: 0.7
                 weight: Font.DemiBold
-                font.pixelSize: 12
-                font.letterSpacing: 0.3
+                font.pixelSize: 12 * root.zoom
+                font.letterSpacing: root.d.caps ? 1.2 : 0.3
             }
         }
     }

@@ -413,14 +413,16 @@ Item {
                     duration: wave.index * 130
                 }
                 ParallelAnimation {
-                    ScaleAnimator {
+                    NumberAnimation {
+                        property: "scale"
                         target: wave
                         from: 0.6
                         to: wave.index === 0 ? 2.0 : 2.6
                         duration: Math.max(1, Theme.t500)
                         easing.type: Easing.OutCubic
                     }
-                    OpacityAnimator {
+                    NumberAnimation {
+                        property: "opacity"
                         target: wave
                         from: 0.95
                         to: 0
@@ -460,21 +462,24 @@ Item {
             ParallelAnimation {
                 id: sparkAnim
 
-                XAnimator {
+                NumberAnimation {
+                    property: "x"
                     target: spark
                     from: root.c - spark.width / 2
                     to: root.c - spark.width / 2 + spark.reach * Math.cos(spark.a)
                     duration: Math.max(1, Theme.t500)
                     easing.type: Easing.OutCubic
                 }
-                YAnimator {
+                NumberAnimation {
+                    property: "y"
                     target: spark
                     from: root.c - spark.height / 2
                     to: root.c - spark.height / 2 + spark.reach * Math.sin(spark.a)
                     duration: Math.max(1, Theme.t500)
                     easing.type: Easing.OutCubic
                 }
-                OpacityAnimator {
+                NumberAnimation {
+                    property: "opacity"
                     target: spark
                     from: 1
                     to: 0
@@ -484,7 +489,8 @@ Item {
             }
         }
     }
-    RotationAnimator {
+    NumberAnimation {
+        property: "rotation"
         id: spinOnce
         target: flourish
         from: 0

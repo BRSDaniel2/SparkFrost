@@ -10,9 +10,11 @@ import Quickshell
 //   id        unique
 //   text      what it says; "" is the profile's title (Profile.titleTag)
 //   icon      "star" | "emoji" | "image" | "none", with `emoji` or `image`
-//   shape     "capsule" | "ribbon" | "diamond" | "shard" | "cut"
+//   shape     "capsule" | "ribbon" | "diamond" | "shard" | "cut" |
+//             "slant" | "ticket" | "crest"
 //   tone      one of `tones`, "custom" (deep → light) or "wallpaper"
 //   outline, glow   0..100
+//   size      percent;  caps  capitals;  ink  the words' colour, "" white
 //   fx        per effect: { on, speed (percent), amount (percent), color }
 //             where color "" is the tag's own
 // Settings.o.tagCurrent names the one in use; "" keeps the plain capsule
@@ -30,9 +32,9 @@ Singleton {
             jade: ["#7BE0B5", "#1F6B53"]
         })
     readonly property var toneNames: ["ice", "amethyst", "gold", "ember", "storm", "jade"]
-    readonly property var shapes: ["capsule", "ribbon", "diamond", "shard", "cut"]
+    readonly property var shapes: ["capsule", "ribbon", "diamond", "shard", "cut", "slant", "ticket", "crest"]
     // Drawn by the tag's shader, then by the text.
-    readonly property var effects: ["frost", "sweep", "sparks", "pulse", "flow", "aurora", "wave", "glitch"]
+    readonly property var effects: ["frost", "sweep", "sparks", "pulse", "flow", "aurora", "flame", "orbit", "wave", "glitch"]
 
     function fx(on, speed, amount) {
         return {
@@ -64,6 +66,9 @@ Singleton {
             light: "#5BE2FA",
             outline: 45,
             glow: 0,
+            size: 100,
+            caps: false,
+            ink: "",
             fx: root.blankFx()
         };
         const out = Object.assign({}, base, o);
@@ -132,6 +137,26 @@ Singleton {
                 flow: root.fx(true, 140, 60),
                 sweep: root.fx(true, 160, 50)
             }
+        }), root.make({
+            id: "tpl-flame",
+            tone: "ember",
+            shape: "slant",
+            outline: 60,
+            glow: 50,
+            fx: {
+                flame: root.fx(true, 100, 80),
+                flow: root.fx(true, 90, 50)
+            }
+        }), root.make({
+            id: "tpl-orbit",
+            tone: "jade",
+            shape: "ticket",
+            outline: 50,
+            glow: 35,
+            fx: {
+                orbit: root.fx(true, 100, 85),
+                sweep: root.fx(true, 70, 45)
+            }
         })]
 
     readonly property var saved: Settings.o.tags ?? []
@@ -143,6 +168,17 @@ Singleton {
         return root.make({
             tone: Settings.o.tagTone
         });
+    }
+    // Shown after it, in the order they were picked.
+    readonly property var extras: (Settings.o.tagExtra ?? []).filter(id => id !== Settings.o.tagCurrent).map(id => root.saved.find(t => t.id === id)).filter(t => t).map(t => root.make(t))
+    function toggleExtra(id) {
+        const list = Array.from(Settings.o.tagExtra ?? []);
+        Settings.o.tagExtra = list.includes(id) ? list.filter(x => x !== id) : list.concat([id]).slice(-4);
+    }
+    // The ribbon's design; null is the bronze ribbon.
+    readonly property var ribbon: {
+        const found = Settings.o.ribbonTag !== "" ? root.saved.find(t => t.id === Settings.o.ribbonTag) : undefined;
+        return found ? root.make(found) : null;
     }
     readonly property bool custom: root.saved.some(t => t.id === Settings.o.tagCurrent)
 
@@ -204,6 +240,10 @@ Singleton {
     }
     function remove(id) {
         root.store(root.saved.filter(t => t.id !== id));
+        if ((Settings.o.tagExtra ?? []).includes(id))
+            Settings.o.tagExtra = Settings.o.tagExtra.filter(x => x !== id);
+        if (Settings.o.ribbonTag === id)
+            Settings.o.ribbonTag = "";
         if (Settings.o.tagCurrent === id)
             Settings.o.tagCurrent = "";
     }

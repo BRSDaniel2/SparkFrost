@@ -103,8 +103,8 @@ void ice(inout vec4 o, vec2 p) {
         float facet = dx < half_ * (0.10 + 0.3 * (h2 - 0.5)) ? 0.62 : 0.24;
         facet += 0.35 * exp(-abs(dx - half_ * 0.1) * 1.6) + 0.25 * s;
         // A gleam climbs each crystal at its own moment.
-        float gl = fract(t * 0.19 + h1 * 7.0) * 3.4 - 0.7;
-        facet += 0.7 * exp(-pow((s - gl) * 5.0, 2.0)) + 0.9 * pass;
+        float gleam = fract(t * 0.19 + h1 * 7.0) * 3.4 - 0.7;
+        facet += 0.7 * exp(-pow((s - gleam) * 5.0, 2.0)) + 0.9 * pass;
         vec3 col = mix(deep, lite, clamp(facet, 0.0, 1.25));
         over(o, col, cov * (under ? 0.26 * (1.0 - s) : 0.88));
         if (!under)

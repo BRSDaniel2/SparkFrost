@@ -34,11 +34,9 @@ PanelWindow {
     }
 
     // While the plate fades out the window stays up, and it hides from this
-    // timer, never from inside the fade. The fade runs on the render thread
-    // (OpacityAnimator). When an Animator's last write-back hides the window
-    // it runs in, Qt goes on to use the animator controller that the hide
-    // has just cleared: a segfault in QQuickAnimatorProxyJob::updateState.
-    // So the timer waits until the fade's last value has landed, then hides.
+    // timer, never from inside the fade: hiding a window from the last step
+    // of an animation running in it has crashed Qt (it was an Animator then,
+    // QQuickAnimatorProxyJob::updateState; the shell has none left).
     property bool lingering: false
     Timer {
         id: linger

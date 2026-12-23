@@ -1,16 +1,29 @@
 import QtQuick
 import QtQuick.Shapes
 
-// A banner ribbon with swallow-tail ends, dark bronze with a gold edge.
+// The ribbon under the portrait: swallow-tail ends, dark bronze with a gold
+// edge; or, with a `design`, any tag of the workshop saying its text.
 Item {
     id: root
 
     property string text: ""
+    property var design: null
 
-    implicitWidth: label.implicitWidth + 56
-    implicitHeight: 26
+    implicitWidth: root.design ? (own.item?.implicitWidth ?? 0) : label.implicitWidth + 56
+    implicitHeight: root.design ? (own.item?.implicitHeight ?? 26) : 26
+
+    Loader {
+        id: own
+        active: !!root.design
+        sourceComponent: TitleTag {
+            design: Object.assign({}, root.design, {
+                text: root.text
+            })
+        }
+    }
 
     Shape {
+        visible: !root.design
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
@@ -41,6 +54,7 @@ Item {
         }
     }
     Rectangle {
+        visible: !root.design
         x: 16
         y: 4
         width: root.width - 32
@@ -49,6 +63,7 @@ Item {
     }
     Txt {
         id: label
+        visible: !root.design
         anchors.centerIn: parent
         text: root.text
         color: Theme.text1

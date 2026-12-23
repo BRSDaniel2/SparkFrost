@@ -182,21 +182,24 @@ Item {
             duration: Math.round(110 * Theme.k) + root.order * Theme.stagger
         }
         ParallelAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: strip
                 from: 0
                 to: 1
                 duration: Math.max(1, Theme.t300)
                 easing.type: Easing.OutCubic
             }
-            YAnimator {
+            NumberAnimation {
+                property: "y"
                 target: strip
                 from: 6
                 to: 0
                 duration: Math.max(1, Theme.t300)
                 easing.type: Easing.OutCubic
             }
-            RotationAnimator {
+            NumberAnimation {
+                property: "rotation"
                 target: gem
                 from: -135
                 to: 45
@@ -207,7 +210,8 @@ Item {
                 PauseAnimation {
                     duration: Theme.t100
                 }
-                ScaleAnimator {
+                NumberAnimation {
+                    property: "scale"
                     target: rule
                     from: 0
                     to: 1

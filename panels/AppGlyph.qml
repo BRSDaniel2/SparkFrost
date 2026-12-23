@@ -23,36 +23,15 @@ Item {
         color: "transparent"
         border.width: 1
         border.color: Theme.alpha(Theme.accent, 0.7)
-        opacity: 0
-        scale: 0.8
+        // One breath every 1.3 s: up quickly, out slowly, growing.
+        readonly property real u: breath.on ? (breath.t / 1.32) % 1 : 0
+        opacity: !breath.on ? 0 : (u < 0.32 ? 0.9 * AmbientClock.easeOut(u / 0.32) : 0.9 * (1 - Math.pow((u - 0.32) / 0.68, 3)))
+        scale: 0.8 + 0.32 * AmbientClock.easeOut(u)
 
-        SequentialAnimation on opacity {
-            running: root.live && root.visible && ShellState.panelOpen && Theme.k > 0
-            loops: Animation.Infinite
-            alwaysRunToEnd: true
-
-            NumberAnimation {
-                to: 0.9
-                duration: Math.round(420 * Theme.k)
-                easing.type: Easing.OutCubic
-            }
-            NumberAnimation {
-                to: 0
-                duration: Math.round(900 * Theme.k)
-                easing.type: Easing.InCubic
-            }
-        }
-        SequentialAnimation on scale {
-            running: root.live && root.visible && ShellState.panelOpen && Theme.k > 0
-            loops: Animation.Infinite
-            alwaysRunToEnd: true
-
-            NumberAnimation {
-                from: 0.8
-                to: 1.12
-                duration: Math.round(1320 * Theme.k)
-                easing.type: Easing.OutCubic
-            }
+        Pulse {
+            id: breath
+            anchors.fill: parent
+            want: root.live && ShellState.panelOpen
         }
     }
 

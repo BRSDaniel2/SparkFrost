@@ -41,12 +41,12 @@ Item {
         scale: mouse.pressed ? 0.88 : (mouse.containsMouse || root.active ? 1 : 0.6)
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
         Behavior on scale {
-            ScaleAnimator {
+            NumberAnimation {
                 duration: Theme.t300
                 easing.type: Easing.OutBack
             }

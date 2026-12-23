@@ -42,6 +42,25 @@ fi
 case ":${XDG_CURRENT_DESKTOP:-}:" in
 *:GNOME:*) required+=("$(say "alt compozitor decât GNOME  (GNOME nu are layer-shell; au Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire, river)" "a compositor other than GNOME  (it has no layer-shell; Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire and river have it)")") ;;
 esac
+# Debian, Ubuntu and openSUSE cut Qt's QML modules into packages of their own;
+# without one of these the shell cannot load at all.
+qml_dirs="${QML2_IMPORT_PATH:-}:${QML_IMPORT_PATH:-}:${NIXPKGS_QT6_QML_IMPORT_PATH:-}"
+for q in qmake6 /usr/lib/qt6/bin/qmake6 /usr/lib/qt6/bin/qmake /usr/lib64/qt6/bin/qmake; do
+    command -v "$q" >/dev/null 2>&1 && { qml_dirs="$qml_dirs:$("$q" -query QT_INSTALL_QML 2>/dev/null)"; break; }
+done
+for d in /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/lib/*/qt6/qml; do [ -d "$d" ] && qml_dirs="$qml_dirs:$d"; done
+qml_has() {
+    local IFS=: d
+    for d in $qml_dirs; do [ -n "$d" ] && [ -f "$d/$1/qmldir" ] && return 0; done
+    return 1
+}
+# Only where Qt's own modules are found: elsewhere (Nix, a build of your own)
+# there is nothing to say.
+if qml_has QtQuick; then
+    for m in QtQuick/Shapes QtQuick/Effects QtQuick/Controls/Basic QtQuick/Window Qt/labs/folderlistmodel; do
+        qml_has "$m" || required+=("$(say "modulul QML ${m//\//.}  (Debian/Ubuntu: un pachet qml6-module-…)" "the QML module ${m//\//.}  (Debian/Ubuntu: a qml6-module-… package)")")
+    done
+fi
 want nmcli "networkmanager: panoul de rețea și DNS" "networkmanager: the network panel and DNS"
 want sensors "lm_sensors: temperaturi" "lm_sensors: temperatures"
 want cava "unda și praful de stele pe muzică" "the wave and the stardust on music"

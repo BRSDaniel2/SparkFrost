@@ -78,7 +78,8 @@ Item {
                     PauseAnimation {
                         duration: chip.index * Theme.stagger
                     }
-                    OpacityAnimator {
+                    NumberAnimation {
+                        property: "opacity"
                         target: chip
                         from: 0
                         to: 1

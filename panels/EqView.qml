@@ -236,7 +236,7 @@ Item {
                 opacity: root.on ? 1 : 0.5
 
                 Behavior on opacity {
-                    OpacityAnimator {
+                    NumberAnimation {
                         duration: Theme.t300
                     }
                 }
@@ -324,7 +324,7 @@ Item {
                         scale: knot.hot ? 1.6 : 1
 
                         Behavior on scale {
-                            ScaleAnimator {
+                            NumberAnimation {
                                 duration: Theme.t200
                                 easing.type: Easing.OutBack
                             }

@@ -61,14 +61,16 @@ Column {
             }
         }
 
-        XAnimator {
+        NumberAnimation {
+            property: "x"
             id: slide
             target: page.item
             to: 0
             duration: Math.max(1, Theme.t300)
             easing.type: Easing.OutCubic
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             id: fade
             target: page.item
             from: 0

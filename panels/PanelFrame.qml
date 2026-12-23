@@ -6,8 +6,8 @@ import "../common"
 import "../services"
 
 // The plate a dropdown panel sits on, with the panel inside: placed under
-// the bar item it opened from, sized to its contents, faded and lowered in
-// on the render thread. On the plate, the game's furniture: a rule from a
+// the bar item it opened from, sized to its contents, faded and lowered
+// in. On the plate, the game's furniture: a rule from a
 // dot along the top that bends down the right side, a dotted rule down the
 // left with a point of light that runs down it on opening, and the plate's
 // code with a barcode in the corner. PanelHost puts it in a window.
@@ -81,17 +81,17 @@ Crystal {
     anchor: ShellState.anchorX < 0 ? 0.85 : Math.max(0.08, Math.min(0.92, (ShellState.anchorX - root.x) / Math.max(1, root.width)))
 
     // Open: 300 ms OutCubic from 8 px above; close: 200 ms InCubic.
-    // Both on the render thread. Nothing may hide or unload this plate's
+    // Nothing may hide or unload this plate's
     // window as a direct result of these values: PanelHost hides it from a
     // timer once the fade has landed (see the note there).
     Behavior on opacity {
-        OpacityAnimator {
+        NumberAnimation {
             duration: root.shown ? Theme.t300 : Theme.t200
             easing.type: root.shown ? Easing.OutCubic : Easing.InCubic
         }
     }
     Behavior on y {
-        YAnimator {
+        NumberAnimation {
             duration: root.shown ? Theme.t300 : Theme.t200
             easing.type: root.shown ? Easing.OutCubic : Easing.InCubic
         }
@@ -279,7 +279,8 @@ Crystal {
     ParallelAnimation {
         id: runnerAnim
 
-        YAnimator {
+        NumberAnimation {
+            property: "y"
             target: runner
             from: dots.y - runner.height / 2
             to: dots.y + dots.height - runner.height / 2
@@ -287,7 +288,8 @@ Crystal {
             easing.type: Easing.InOutCubic
         }
         SequentialAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: runner
                 from: 0
                 to: 1
@@ -296,7 +298,8 @@ Crystal {
             PauseAnimation {
                 duration: Math.round(600 * Theme.k)
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: runner
                 from: 1
                 to: 0

@@ -86,7 +86,7 @@ Item {
             rotation: closeMouse.containsMouse ? 90 : 0
 
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
@@ -104,14 +104,16 @@ Item {
     ParallelAnimation {
         id: intro
 
-        RotationAnimator {
+        NumberAnimation {
+            property: "rotation"
             target: mark
             from: -90
             to: 0
             duration: Math.max(1, Theme.t500)
             easing.type: Easing.OutCubic
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: mark
             from: 0
             to: 1

@@ -39,7 +39,7 @@ Item {
         color: Theme.gold
         opacity: over.hovered ? 1 : 0.6
         Behavior on rotation {
-            RotationAnimator {
+            NumberAnimation {
                 duration: Theme.t500
                 easing.type: Easing.OutCubic
             }

@@ -251,14 +251,16 @@ Item {
                     duration: Math.round(120 * Theme.k)
                 }
                 ParallelAnimation {
-                    OpacityAnimator {
+                    NumberAnimation {
+                        property: "opacity"
                         target: glint
                         from: 0
                         to: 1
                         duration: Math.max(1, Math.round(160 * Theme.k))
                         easing.type: Easing.OutCubic
                     }
-                    ScaleAnimator {
+                    NumberAnimation {
+                        property: "scale"
                         target: glint
                         from: 0.3
                         to: 1.1
@@ -266,7 +268,8 @@ Item {
                         easing.type: Easing.OutCubic
                     }
                 }
-                OpacityAnimator {
+                NumberAnimation {
+                    property: "opacity"
                     target: glint
                     from: 1
                     to: 0
@@ -278,14 +281,16 @@ Item {
     }
     SequentialAnimation {
         id: flourish
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: minuteGlow
             from: 0
             to: 1
             duration: Math.max(1, Math.round(220 * Theme.k))
             easing.type: Easing.OutCubic
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: minuteGlow
             from: 1
             to: 0

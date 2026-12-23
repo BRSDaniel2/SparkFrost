@@ -26,7 +26,7 @@ Item {
     Keys.onSpacePressed: root.clicked()
 
     Behavior on scale {
-        ScaleAnimator {
+        NumberAnimation {
             duration: Theme.t100
             easing.type: Easing.OutCubic
         }
@@ -123,14 +123,16 @@ Item {
     SequentialAnimation {
         id: pop
 
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: glyph
             from: 0.82
             to: 1.12
             duration: Math.max(1, Theme.t200)
             easing.type: Easing.OutCubic
         }
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: glyph
             from: 1.12
             to: 1

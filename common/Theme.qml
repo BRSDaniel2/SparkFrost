@@ -131,8 +131,9 @@ Singleton {
 
     // ── Motion, on the game's own tokens: 50/100/200/300/500/1000 ms, mostly
     // OutCubic, all scaled by the speed setting; 0 with animations off. The
-    // tokens never go below 1 ms: a render-thread animator of 0 ms is a known
-    // way to crash Qt (a panel opening with one did, on Qt 6.12.1).
+    // tokens never go below 1 ms. No Animator types anywhere in the shell:
+    // Qt's render-thread animators crash when their window hides or closes
+    // under them (QQuickAnimatorProxyJob, Qt 6.12). `tools/lint.sh` checks.
     readonly property real k: Settings.o.motion ? 100 / Math.max(25, Settings.o.animSpeed) : 0
     // Whether endless effects run (the stardust, the turning rings, glints,
     // GIFs, the bar's wave): not with animations off, nor in game mode. Game

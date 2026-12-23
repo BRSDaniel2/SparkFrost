@@ -48,14 +48,16 @@ Item {
             duration: Math.round(110 * Theme.k) + root.order * Theme.stagger
         }
         ParallelAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: inner
                 from: 0
                 to: 1
                 duration: Math.max(1, Theme.t300)
                 easing.type: Easing.OutCubic
             }
-            YAnimator {
+            NumberAnimation {
+                property: "y"
                 target: inner
                 from: root.rise
                 to: 0

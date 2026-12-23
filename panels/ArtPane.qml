@@ -95,7 +95,7 @@ Item {
         opacity: picture.ready ? 1 : 0
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t500
                 easing.type: Easing.OutCubic
             }
@@ -306,7 +306,7 @@ Item {
                     rotation: root.choosing ? 180 : 0
 
                     Behavior on rotation {
-                        RotationAnimator {
+                        NumberAnimation {
                             duration: Theme.t300
                             easing.type: Easing.OutCubic
                         }

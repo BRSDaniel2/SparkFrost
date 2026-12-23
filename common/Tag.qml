@@ -15,7 +15,7 @@ Item {
     opacity: root.shown ? 1 : 0
 
     Behavior on opacity {
-        OpacityAnimator {
+        NumberAnimation {
             duration: Theme.t100
         }
     }

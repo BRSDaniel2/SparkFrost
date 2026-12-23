@@ -1,11 +1,11 @@
 {
   "id": "sparkfrost",
   "name": "SparkFrost",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "author": "BRSDaniel2",
   "upstream": "https://github.com/BRSDaniel2/sparkfrost",
   "summary": "Wuthering Waves menus, frost and a sound mixer",
-  "description": "A top bar and menus in the language of Wuthering Waves: three bar styles (a resonance line, the Terminal band, crystal shards), a star button that opens a Terminal menu with your profile, and a control center with now playing, quick toggles, sound and notifications. The sound panel plays, mixes and equalizes: each program has its own volume, a live meter and the device it plays on, beside a 10-band equalizer. Sound waves come in four themes: ice, aurora, ember and astral. Ripples, gleams, sparks and staggered entrances run on the render thread. A tag workshop designs the title tag under your name: five shapes, your colours, an icon and eight layered effects. It watches its own health: a Quickshell built for another Qt, a Qt updated under the running shell, and recent crashes show in its settings. Its own settings speak Romanian, English and Japanese. It runs on every compositor Ryoku runs: workspaces and windows come from Ryoku's Wm.",
+  "description": "A top bar and menus in the language of Wuthering Waves: three bar styles (a resonance line, the Terminal band, crystal shards), a star button that opens a Terminal menu with your profile, and a control center with now playing, quick toggles, sound and notifications. The sound panel plays, mixes and equalizes: each program has its own volume, a live meter and the device it plays on, beside a 10-band equalizer. Sound waves come in four themes: ice, aurora, ember and astral. A frame workshop dresses your portrait and banner: the classic thin gold frame, or seven styles of your own colours, shapes and stones that follow the music. A tag workshop designs the title tags beside your name: eight shapes, your colours, an icon and ten layered effects. It watches its own health: a Quickshell built for another Qt, a Qt updated under the running shell, and recent crashes show in its settings. Its own settings speak Romanian, English and Japanese. It runs on every compositor Ryoku runs: workspaces and windows come from Ryoku's Wm.",
   "tags": [
     "customizable",
     "equalizer",

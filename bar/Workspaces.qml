@@ -304,13 +304,15 @@ Item {
     SequentialAnimation {
         id: trailFade
 
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: trail
             from: 0.9
             to: 0.9
             duration: Math.round(380 * Theme.k)
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: trail
             from: 0.9
             to: 0
@@ -771,21 +773,24 @@ Item {
     ParallelAnimation {
         id: ignite
 
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: flare
             from: 0.5
             to: 2.1
             duration: Math.max(1, Theme.t500)
             easing.type: Easing.OutCubic
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             target: flare
             from: 0.95
             to: 0
             duration: Math.max(1, Theme.t500)
             easing.type: Easing.OutCubic
         }
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: heart
             from: 1.7
             to: 1

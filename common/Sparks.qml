@@ -41,13 +41,15 @@ Item {
         id: flareAnim
 
         SequentialAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: flare
                 from: 0
                 to: 1
                 duration: Math.max(1, Theme.t50)
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: flare
                 from: 1
                 to: 0
@@ -55,7 +57,8 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: flare
             from: 0.3
             to: 1.15
@@ -90,14 +93,16 @@ Item {
             ParallelAnimation {
                 id: fly
 
-                XAnimator {
+                NumberAnimation {
+                    property: "x"
                     target: s
                     from: -s.width / 2
                     to: -s.width / 2 + Math.cos(s.angle) * s.dist
                     duration: Math.max(1, Theme.t500)
                     easing.type: Easing.OutCubic
                 }
-                YAnimator {
+                NumberAnimation {
+                    property: "y"
                     target: s
                     from: -s.height / 2
                     to: -s.height / 2 + Math.sin(s.angle) * s.dist
@@ -105,13 +110,15 @@ Item {
                     easing.type: Easing.OutCubic
                 }
                 SequentialAnimation {
-                    OpacityAnimator {
+                    NumberAnimation {
+                        property: "opacity"
                         target: s
                         from: 0
                         to: 1
                         duration: Math.max(1, Theme.t50)
                     }
-                    OpacityAnimator {
+                    NumberAnimation {
+                        property: "opacity"
                         target: s
                         from: 1
                         to: 0
@@ -119,7 +126,8 @@ Item {
                         easing.type: Easing.InQuad
                     }
                 }
-                ScaleAnimator {
+                NumberAnimation {
+                    property: "scale"
                     target: s
                     from: 1.2
                     to: 0.4

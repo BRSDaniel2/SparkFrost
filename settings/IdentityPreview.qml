@@ -21,6 +21,7 @@ Item {
         x: arch.x + (arch.width * 0.86 - width) / 2
         y: 212
         text: Profile.ribbon
+        design: Tags.ribbon
     }
     Column {
         x: arch.x + arch.width * 0.86 + 34
@@ -28,9 +29,21 @@ Item {
         width: root.width - x - 12
         spacing: 10
 
-        TitleTag {
-            text: Profile.titleTag
-            design: Tags.current
+        Flow {
+            width: parent.width
+            spacing: 8
+            TitleTag {
+                text: Profile.titleTag
+                design: Tags.current
+            }
+            Repeater {
+                model: Tags.extras
+                TitleTag {
+                    required property var modelData
+                    text: Profile.titleTag
+                    design: modelData
+                }
+            }
         }
         Txt {
             width: parent.width

@@ -43,7 +43,8 @@ Item {
         }
     }
 
-    XAnimator {
+    NumberAnimation {
+        property: "x"
         id: anim
         target: band
         from: -band.width * 1.6

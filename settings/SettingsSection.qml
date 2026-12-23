@@ -66,7 +66,7 @@ Item {
             rotation: root.folded ? 0 : 90
 
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                     easing.type: Easing.OutCubic
                 }

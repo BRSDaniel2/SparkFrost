@@ -1477,6 +1477,386 @@ Singleton {
                 en: "The threads that leave the clock, the scale on the edge and the lights that run",
                 ja: "時計から伸びる糸、縁の目盛り、走る光"
             },
+            "secFrame": {
+                ro: "Rama",
+                en: "Frame",
+                ja: "枠"
+            },
+            "frameMine": {
+                ro: "Ramele tale",
+                en: "Your frames",
+                ja: "あなたの枠"
+            },
+            "frameClassic": {
+                ro: "Clasic",
+                en: "Classic",
+                ja: "クラシック"
+            },
+            "frameTemplates": {
+                ro: "Șabloane",
+                en: "Templates",
+                ja: "テンプレート"
+            },
+            "frameTemplatesDesc": {
+                ro: "Un clic pe un șablon îl face rama ta, pe care o schimbi oricât. Rama clasică rămâne mereu neatinsă.",
+                en: "Click a template to make it a frame of your own, then change it as much as you like. The classic frame always stays as it is.",
+                ja: "テンプレートをクリックすると自分の枠になり、自由に変更できます。クラシックの枠は常にそのままです。"
+            },
+            "frameStyle": {
+                ro: "Stilul",
+                en: "Style",
+                ja: "スタイル"
+            },
+            "frameStyleDesc": {
+                ro: "Din ce e făcută rama",
+                en: "What the frame is made of",
+                ja: "枠の素材"
+            },
+            "frame_gilt": {
+                ro: "Aur gravat",
+                en: "Engraved gold",
+                ja: "彫金"
+            },
+            "frame_frost": {
+                ro: "Gheață",
+                en: "Frost",
+                ja: "霜"
+            },
+            "frame_ember": {
+                ro: "Jar",
+                en: "Ember",
+                ja: "残り火"
+            },
+            "frame_aurora": {
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "frame_orbit": {
+                ro: "Orbită",
+                en: "Orbit",
+                ja: "軌道"
+            },
+            "frame_blades": {
+                ro: "Lame",
+                en: "Blades",
+                ja: "刃"
+            },
+            "frame_resonance": {
+                ro: "Rezonanță",
+                en: "Resonance",
+                ja: "共鳴"
+            },
+            "frameBanner": {
+                ro: "Forma bannerului",
+                en: "Banner shape",
+                ja: "バナーの形"
+            },
+            "frameBannerDesc": {
+                ro: "Conturul imaginii mari",
+                en: "The outline of the large picture",
+                ja: "大きな画像の輪郭"
+            },
+            "banner_arch": {
+                ro: "Arc",
+                en: "Arch",
+                ja: "アーチ"
+            },
+            "banner_round": {
+                ro: "Rotunjit",
+                en: "Rounded",
+                ja: "角丸"
+            },
+            "banner_cut": {
+                ro: "Tăiat",
+                en: "Cut",
+                ja: "角切り"
+            },
+            "banner_gate": {
+                ro: "Poartă",
+                en: "Gate",
+                ja: "門"
+            },
+            "banner_shield": {
+                ro: "Scut",
+                en: "Shield",
+                ja: "盾"
+            },
+            "frameAvatar": {
+                ro: "Forma pozei de profil",
+                en: "Portrait shape",
+                ja: "アバターの形"
+            },
+            "frameAvatarDesc": {
+                ro: "Conturul pozei de profil",
+                en: "The outline of the profile picture",
+                ja: "プロフィール画像の輪郭"
+            },
+            "avatar_circle": {
+                ro: "Cerc",
+                en: "Circle",
+                ja: "円"
+            },
+            "avatar_diamond": {
+                ro: "Romb",
+                en: "Diamond",
+                ja: "ひし形"
+            },
+            "avatar_hexagon": {
+                ro: "Hexagon",
+                en: "Hexagon",
+                ja: "六角形"
+            },
+            "avatar_square": {
+                ro: "Pătrat",
+                en: "Square",
+                ja: "四角"
+            },
+            "frameDeep": {
+                ro: "Culoarea închisă",
+                en: "Deep colour",
+                ja: "濃い色"
+            },
+            "frameDeepDesc": {
+                ro: "Umbrele și adâncimea ramei",
+                en: "The frame's shadows and depth",
+                ja: "枠の影と深み"
+            },
+            "frameLight": {
+                ro: "Culoarea luminoasă",
+                en: "Light colour",
+                ja: "明るい色"
+            },
+            "frameLightDesc": {
+                ro: "Marginile și luminile ramei",
+                en: "The frame's edges and lights",
+                ja: "枠の縁と光"
+            },
+            "frame_size": {
+                ro: "Mărimea",
+                en: "Size",
+                ja: "大きさ"
+            },
+            "frame_sizeDesc": {
+                ro: "Cât de mult iese rama în afară",
+                en: "How far the frame reaches outward",
+                ja: "枠が外へ広がる幅"
+            },
+            "frame_width": {
+                ro: "Grosimea liniilor",
+                en: "Line width",
+                ja: "線の太さ"
+            },
+            "frame_widthDesc": {
+                ro: "De la un fir subțire la o margine groasă",
+                en: "From a thin thread to a heavy edge",
+                ja: "細い糸から太い縁まで"
+            },
+            "frame_glow": {
+                ro: "Strălucirea",
+                en: "Glow",
+                ja: "輝き"
+            },
+            "frame_glowDesc": {
+                ro: "Lumina din jurul marginilor",
+                en: "The light round the edges",
+                ja: "縁のまわりの光"
+            },
+            "frame_gems": {
+                ro: "Pietrele",
+                en: "Stones",
+                ja: "宝石"
+            },
+            "frame_gemsDesc": {
+                ro: "Cele trei pietre fațetate; la 0 dispar",
+                en: "The three faceted stones; none at 0",
+                ja: "3つのカット石。0で消えます"
+            },
+            "frame_speed": {
+                ro: "Viteza",
+                en: "Speed",
+                ja: "速さ"
+            },
+            "frame_speedDesc": {
+                ro: "Cât de repede se mișcă totul pe ramă",
+                en: "How fast everything on the frame moves",
+                ja: "枠の動きの速さ"
+            },
+            "frameMusic": {
+                ro: "Urmează muzica",
+                en: "Follows the music",
+                ja: "音楽に合わせる"
+            },
+            "frameMusicDesc": {
+                ro: "Rama se aprinde pe bătăi cât cântă ceva",
+                en: "The frame lights up on the beat while something plays",
+                ja: "再生中、拍に合わせて枠が光る"
+            },
+            "avatarSize": {
+                ro: "Mărimea pozei de profil",
+                en: "Portrait size",
+                ja: "アバターの大きさ"
+            },
+            "avatarSizeDesc": {
+                ro: "Diametrul pozei de profil de pe banner",
+                en: "The portrait's width over the banner",
+                ja: "バナー上のアバターの幅"
+            },
+            "bannerFx": {
+                ro: "Efect peste banner",
+                en: "Banner effect",
+                ja: "バナーの効果"
+            },
+            "bannerFxDesc": {
+                ro: "Ce cade sau plutește peste imagine",
+                en: "What falls or drifts over the picture",
+                ja: "画像の上を舞うもの"
+            },
+            "veil_none": {
+                ro: "Nimic",
+                en: "None",
+                ja: "なし"
+            },
+            "veil_snow": {
+                ro: "Ninsoare",
+                en: "Snow",
+                ja: "雪"
+            },
+            "veil_embers": {
+                ro: "Scântei",
+                en: "Embers",
+                ja: "火の粉"
+            },
+            "veil_stars": {
+                ro: "Stele",
+                en: "Stars",
+                ja: "星"
+            },
+            "veil_rain": {
+                ro: "Ploaie",
+                en: "Rain",
+                ja: "雨"
+            },
+            "veil_petals": {
+                ro: "Petale",
+                en: "Petals",
+                ja: "花びら"
+            },
+            "veil_mist": {
+                ro: "Ceață",
+                en: "Mist",
+                ja: "霧"
+            },
+            "bannerFxAmount": {
+                ro: "Cât de mult",
+                en: "How much",
+                ja: "効果の量"
+            },
+            "bannerFxAmountDesc": {
+                ro: "Desimea efectului de peste banner",
+                en: "How dense the banner effect is",
+                ja: "バナー効果の密度"
+            },
+            "bannerShade": {
+                ro: "Umbra marginilor",
+                en: "Shaded edges",
+                ja: "縁の影"
+            },
+            "bannerShadeDesc": {
+                ro: "Întunecă marginile bannerului",
+                en: "Darkens the edges of the banner",
+                ja: "バナーの縁を暗くする"
+            },
+            "shape_slant": {
+                ro: "Înclinat",
+                en: "Slant",
+                ja: "斜め"
+            },
+            "shape_ticket": {
+                ro: "Bilet",
+                en: "Ticket",
+                ja: "チケット"
+            },
+            "shape_crest": {
+                ro: "Blazon",
+                en: "Crest",
+                ja: "紋章"
+            },
+            "fx_flame": {
+                ro: "Flăcări",
+                en: "Flames",
+                ja: "炎"
+            },
+            "fx_flameDesc": {
+                ro: "Focul urcă de pe marginea de sus",
+                en: "Fire licks up from the top edge",
+                ja: "上の縁から炎が上がる"
+            },
+            "fx_orbit": {
+                ro: "Lumini pe contur",
+                en: "Orbiting lights",
+                ja: "周回する光"
+            },
+            "fx_orbitDesc": {
+                ro: "Două lumini aleargă în jurul etichetei",
+                en: "Two lights run round the tag",
+                ja: "2つの光がタグを周回する"
+            },
+            "tagSize": {
+                ro: "Mărimea",
+                en: "Size",
+                ja: "大きさ"
+            },
+            "tagSizeDesc": {
+                ro: "Cât de mare e eticheta sub nume",
+                en: "How large the tag is in your profile",
+                ja: "プロフィールでのタグの大きさ"
+            },
+            "tagInk": {
+                ro: "Textul",
+                en: "Lettering",
+                ja: "文字"
+            },
+            "tagInkDesc": {
+                ro: "Majuscule și culoarea literelor",
+                en: "Capitals and the colour of the letters",
+                ja: "大文字と文字の色"
+            },
+            "tagCaps": {
+                ro: "MAJUSCULE",
+                en: "CAPITALS",
+                ja: "大文字"
+            },
+            "tagInkWhite": {
+                ro: "Alb",
+                en: "White",
+                ja: "白"
+            },
+            "tagExtra": {
+                ro: "Arată și",
+                en: "Also show",
+                ja: "一緒に表示"
+            },
+            "tagExtraDesc": {
+                ro: "Până la patru etichete lângă cea aleasă",
+                en: "Up to four more tags beside the one in use",
+                ja: "選択中のタグの横に最大4つ"
+            },
+            "ribbonLook": {
+                ro: "Panglica de sub poză",
+                en: "The ribbon under the portrait",
+                ja: "アバター下のリボン"
+            },
+            "frameLive": {
+                ro: "RAMA TA, PE VIU",
+                en: "YOUR FRAME, LIVE",
+                ja: "あなたの枠・ライブ"
+            },
+            "frameDelete": {
+                ro: "Șterge rama",
+                en: "Delete the frame",
+                ja: "枠を削除"
+            },
             "mode_stardust": {
                 ro: "Praf de stele",
                 en: "Stardust",
@@ -2903,9 +3283,9 @@ Singleton {
                 ja: "形"
             },
             "tagShapeDesc": {
-                ro: "Capsulă, panglică, romb, ciob de gheață sau colțuri tăiate",
-                en: "Capsule, ribbon, diamond, ice shard or cut corners",
-                ja: "カプセル、リボン、ひし形、氷の欠片、角切り"
+                ro: "Conturul etichetei: opt forme",
+                en: "The tag's outline: eight shapes",
+                ja: "タグの輪郭、8種類"
             },
             "shape_capsule": {
                 ro: "Capsulă",

@@ -2,8 +2,7 @@ import QtQuick
 
 // Touch feedback in the game's manner: where you press, a thin ring of light
 // spreads and fades, with a soft flash at its centre. A diamond outline
-// instead of a ring for square controls. burst(x, y) plays it once, on the
-// render thread; nothing runs between presses.
+// instead of a ring for square controls. burst(x, y) plays it once; nothing runs between presses.
 Item {
     id: root
 
@@ -63,7 +62,8 @@ Item {
     ParallelAnimation {
         id: anim
 
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: ring
             from: 0.22
             to: 1
@@ -71,13 +71,15 @@ Item {
             easing.type: Easing.OutCubic
         }
         SequentialAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: ring
                 from: 0
                 to: 0.85
                 duration: Math.max(1, Theme.t50)
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: ring
                 from: 0.85
                 to: 0
@@ -86,13 +88,15 @@ Item {
             }
         }
         SequentialAnimation {
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: flash
                 from: 0
                 to: 1
                 duration: Math.max(1, Theme.t50)
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: flash
                 from: 1
                 to: 0
@@ -100,7 +104,8 @@ Item {
                 easing.type: Easing.OutCubic
             }
         }
-        ScaleAnimator {
+        NumberAnimation {
+            property: "scale"
             target: flash
             from: 0.5
             to: 1.15

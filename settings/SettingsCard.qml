@@ -1408,6 +1408,66 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("avatarSize")
+                    desc: I18n.t("avatarSizeDesc")
+                    ValueSlider {
+                        from: 64
+                        to: 120
+                        step: 2
+                        value: Settings.o.avatarSize
+                        unit: "px"
+                        label: I18n.t("avatarSize")
+                        onMoved: v => Settings.o.avatarSize = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("bannerFx")
+                    desc: I18n.t("bannerFxDesc")
+                    Stepper {
+                        label: I18n.t("bannerFx")
+                        options: Profile.veils.map(k => ({
+                                    label: I18n.t("veil_" + k),
+                                    value: k
+                                }))
+                        current: Settings.o.bannerFx
+                        onPicked: v => Settings.o.bannerFx = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("bannerFxAmount")
+                    desc: I18n.t("bannerFxAmountDesc")
+                    ValueSlider {
+                        from: 10
+                        to: 100
+                        step: 5
+                        value: Settings.o.bannerFxAmount
+                        unit: "%"
+                        label: I18n.t("bannerFxAmount")
+                        onMoved: v => Settings.o.bannerFxAmount = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("bannerShade")
+                    desc: I18n.t("bannerShadeDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 100
+                        step: 5
+                        value: Settings.o.bannerShade
+                        unit: "%"
+                        label: I18n.t("bannerShade")
+                        onMoved: v => Settings.o.bannerShade = v
+                    }
+                }
+                SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
                     last: true
@@ -1424,6 +1484,16 @@ Crystal {
 
             SettingsSection {
                 number: "02"
+                title: I18n.t("secFrame")
+                kana: "枠"
+
+                FrameWorkshop {
+                    baseDelay: win.rowDelay
+                }
+            }
+
+            SettingsSection {
+                number: "03"
                 title: I18n.t("secTags")
                 kana: "札"
 
@@ -1458,7 +1528,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 title: I18n.t("secAbout")
                 kana: "紹介"
 
@@ -1493,7 +1563,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
+                number: "05"
                 title: I18n.t("shortcuts")
                 kana: "近道"
 

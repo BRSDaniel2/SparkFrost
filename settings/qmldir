@@ -15,3 +15,7 @@ ShortcutsEditor 1.0 ShortcutsEditor.qml
 StarPreview 1.0 StarPreview.qml
 PictureBrowser 1.0 PictureBrowser.qml
 TagWorkshop 1.0 TagWorkshop.qml
+FrameWorkshop 1.0 FrameWorkshop.qml
+ToneSwatch 1.0 ToneSwatch.qml
+AmountSlider 1.0 AmountSlider.qml
+SwatchTip 1.0 SwatchTip.qml

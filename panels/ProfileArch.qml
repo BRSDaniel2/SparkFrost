@@ -9,6 +9,8 @@ import "../services"
 // concentric frame lines, and the avatar in a gold-ringed circle over its foot.
 // The banner and the avatar can be GIFs or animated WebPs; they move, and
 // they sit as arranged in Settings (a point at the middle and a zoom).
+// A frame from the frame workshop (Frames.qml) takes the place of the lines
+// and the ring; without one (the classic) nothing here differs from before.
 Item {
     id: root
 
@@ -20,6 +22,9 @@ Item {
     // A GIF or an animated WebP banner or avatar moves while this is true
     // (the menu or the settings showing it is open).
     property bool play: true
+    // The frame; null is the classic.
+    property var design: Frames.current
+    readonly property bool classic: !root.design
 
     implicitWidth: 164
     implicitHeight: 214
@@ -31,6 +36,7 @@ Item {
 
     // Outer frame lines
     Shape {
+        visible: root.classic
         anchors.fill: parent
         anchors.margins: -10
         preferredRendererType: Shape.CurveRenderer
@@ -70,6 +76,14 @@ Item {
         }
     }
 
+    FrameShape {
+        id: ownMask
+        anchors.fill: parent
+        visible: false
+        layer.enabled: !root.classic
+        design: root.design
+    }
+
     // Drawn through the arch as a layer, so a moving banner keeps moving.
     Item {
         id: art
@@ -77,7 +91,7 @@ Item {
         layer.enabled: true
         layer.effect: MultiEffect {
             maskEnabled: true
-            maskSource: mask
+            maskSource: root.classic ? mask : ownMask
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1.0
         }
@@ -142,8 +156,26 @@ Item {
             frame: root.bannerFrame
             play: root.play && root.visible
         }
+        // What falls or drifts over the banner, and its shaded edges.
+        ShaderEffect {
+            anchors.fill: parent
+            visible: kind > 0 || shade > 0
+            readonly property vector2d size: Qt.vector2d(width, height)
+            readonly property real kind: Math.max(0, Profile.veils.indexOf(Settings.o.bannerFx))
+            readonly property real amount: Settings.o.bannerFxAmount / 100
+            readonly property real shade: Settings.o.bannerShade / 100
+            readonly property real t: drift.t
+            readonly property color tint: Theme.accent
+            fragmentShader: Qt.resolvedUrl("../shaders/veil.frag.qsb")
+            Pulse {
+                id: drift
+                anchors.fill: parent
+                want: root.play && Settings.o.bannerFx !== "none"
+            }
+        }
     }
     Shape {
+        visible: root.classic
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 
@@ -157,11 +189,30 @@ Item {
         }
     }
 
+    // Without a graphics card there are no masks: a plain round stands for
+    // the portrait.
+    Rectangle {
+        visible: GraphicsInfo.api === GraphicsInfo.Software
+        anchors.centerIn: avatar
+        width: avatar.width
+        height: width
+        radius: width / 2
+        color: Theme.deepest
+        border.width: 2
+        border.color: Theme.khaki
+        Txt {
+            anchors.centerIn: parent
+            text: Profile.name.slice(0, 1).toUpperCase()
+            font.pixelSize: Math.round(avatar.width * 0.435)
+            weight: Font.DemiBold
+        }
+    }
+
     // Avatar
     Item {
         id: avatar
-        width: 92
-        height: 92
+        width: Settings.o.avatarSize
+        height: Settings.o.avatarSize
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height - height + 22
 
@@ -173,13 +224,21 @@ Item {
             layer.enabled: true
             color: "white"
         }
+        FrameShape {
+            id: ownFace
+            anchors.fill: parent
+            visible: false
+            layer.enabled: !root.classic
+            design: root.design
+            face: true
+        }
         Item {
             id: face
             anchors.fill: parent
             layer.enabled: true
             layer.effect: MultiEffect {
                 maskEnabled: true
-                maskSource: circle
+                maskSource: root.classic ? circle : ownFace
                 maskThresholdMin: 0.5
                 maskSpreadAtMin: 1.0
             }
@@ -201,7 +260,7 @@ Item {
                 anchors.centerIn: parent
                 visible: root.avatarUrl === ""
                 text: (root.name || "?").charAt(0).toUpperCase()
-                font.pixelSize: 40
+                font.pixelSize: Math.round(avatar.width * 0.435)
                 weight: Font.DemiBold
                 color: Theme.text1
             }
@@ -214,10 +273,60 @@ Item {
             }
         }
         Sigil {
+            visible: root.classic
             anchors.centerIn: parent
             bare: true
-            radius: 49
+            radius: avatar.width / 2 + 3
             lit: true
+        }
+    }
+
+    // ── The frame of your own
+    Loader {
+        active: !root.classic
+        sourceComponent: ShaderEffect {
+            id: own
+            readonly property var d: root.design ?? Frames.templates[0]
+            readonly property var tones: Tags.colorsOf(own.d)
+            readonly property real reach: 8 + 18 * (own.d.size ?? 55) / 100
+            readonly property real room: own.reach + 14
+
+            x: -own.room
+            y: -own.room
+            width: root.width + 2 * own.room
+            height: root.height + 2 * own.room + 22
+
+            readonly property vector2d size: Qt.vector2d(own.width, own.height)
+            readonly property vector4d box: Qt.vector4d(own.room, own.room, root.width, root.height)
+            readonly property vector3d face: Qt.vector3d(own.room + root.width / 2, own.room + avatar.y + avatar.height / 2, avatar.width / 2)
+            readonly property real cutBox: Math.max(0, Frames.bannerShapes.indexOf(own.d.banner))
+            readonly property real cutFace: Math.max(0, Frames.avatarShapes.indexOf(own.d.avatar))
+            readonly property real style: Math.max(0, Frames.styles.indexOf(own.d.style))
+            readonly property real t: turn.t * (own.d.speed ?? 100) / 100
+            readonly property real wide: (own.d.width ?? 45) / 100
+            readonly property real glow: (own.d.glow ?? 45) / 100
+            readonly property real gems: (own.d.gems ?? 100) / 100
+            readonly property bool hears: turn.on && (own.d.music ?? true)
+            readonly property real act: own.hears ? Sound.act : 0
+            readonly property real bass: own.hears ? Sound.bass : 0
+            readonly property real beat: own.hears ? Sound.beat : -1
+            readonly property real seed: 0.37
+            readonly property vector4d l0: Sound.l0
+            readonly property vector4d l1: Sound.l1
+            readonly property vector4d l2: Sound.l2
+            readonly property vector4d l3: Sound.l3
+            readonly property color deep: own.tones[0]
+            readonly property color light: own.tones[1]
+            fragmentShader: Qt.resolvedUrl("../shaders/frame.frag.qsb")
+
+            onHearsChanged: Sound.hold(own, own.hears, true)
+            Component.onCompleted: Sound.hold(own, own.hears, true)
+            Component.onDestruction: Sound.hold(own, false, true)
+            Pulse {
+                id: turn
+                anchors.fill: parent
+                want: root.play
+            }
         }
     }
 }

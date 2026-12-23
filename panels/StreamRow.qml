@@ -290,7 +290,7 @@ Item {
                             rotation: root.expanded ? 180 : 0
 
                             Behavior on rotation {
-                                RotationAnimator {
+                                NumberAnimation {
                                     duration: Theme.t300
                                     easing.type: Easing.OutCubic
                                 }

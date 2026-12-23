@@ -89,6 +89,7 @@ Column {
                 anchors.horizontalCenter: arch.horizontalCenter
                 y: arch.y + arch.height + 30
                 text: Profile.ribbon
+                design: Tags.ribbon
             }
 
             Column {
@@ -98,9 +99,21 @@ Column {
                 width: root.width - x
                 spacing: 10
 
-                TitleTag {
-                    text: Profile.titleTag
-                    design: Tags.current
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    TitleTag {
+                        text: Profile.titleTag
+                        design: Tags.current
+                    }
+                    Repeater {
+                        model: Tags.extras
+                        TitleTag {
+                            required property var modelData
+                            text: Profile.titleTag
+                            design: modelData
+                        }
+                    }
                 }
                 Txt {
                     width: parent.width
@@ -298,7 +311,7 @@ Column {
                     height: sky.cellH - 6
                     scale: mouse.pressed ? 0.95 : 1
                     Behavior on scale {
-                        ScaleAnimator {
+                        NumberAnimation {
                             duration: Theme.t100
                         }
                     }

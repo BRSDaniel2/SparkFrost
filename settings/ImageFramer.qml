@@ -80,7 +80,7 @@ Item {
     opacity: root.shown ? 1 : 0
 
     Behavior on opacity {
-        OpacityAnimator {
+        NumberAnimation {
             duration: Theme.t200
         }
     }
@@ -158,7 +158,7 @@ Item {
                         layer.enabled: root.shown
                         layer.effect: MultiEffect {
                             maskEnabled: true
-                            maskSource: shapeMask
+                            maskSource: Frames.current ? ownMask : shapeMask
                             maskThresholdMin: 0.5
                             maskSpreadAtMin: 1.0
                         }
@@ -171,6 +171,14 @@ Item {
                         }
                     }
 
+                    FrameShape {
+                        id: ownMask
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: !!Frames.current
+                        design: Frames.current
+                        face: !root.arch
+                    }
                     Item {
                         id: shapeMask
                         anchors.fill: parent
@@ -199,9 +207,17 @@ Item {
                     }
 
                     // The frame's edge.
+                    FrameShape {
+                        anchors.fill: parent
+                        visible: !!Frames.current
+                        design: Frames.current
+                        face: !root.arch
+                        edge: 1
+                        opacity: 0.8
+                    }
                     Shape {
                         anchors.fill: parent
-                        visible: root.arch
+                        visible: root.arch && !Frames.current
                         preferredRendererType: Shape.CurveRenderer
 
                         ShapePath {
@@ -215,7 +231,7 @@ Item {
                     }
                     Rectangle {
                         anchors.fill: parent
-                        visible: !root.arch
+                        visible: !root.arch && !Frames.current
                         radius: width / 2
                         color: "transparent"
                         border.width: 2

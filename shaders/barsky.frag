@@ -109,8 +109,8 @@ void main() {
         // The scale on the edge, with a glint that wanders along it.
         float k = floor(p.x / 8.0), tx = abs(p.x - (k + 0.5) * 8.0);
         float lng = mod(k, 10.0) < 0.5 ? 5.0 : (mod(k, 5.0) < 0.5 ? 3.5 : 2.0);
-        float gl = p.x - size.x * (0.5 + 0.5 * sin(t * 0.11));
-        light += threads * clamp(1.0 - tx, 0.0, 1.0) * clamp(lng - p.y + 0.5, 0.0, 1.0) * mix(vec3(0.7, 0.8, 0.9) * 0.22, gold.rgb, exp(-gl * gl / 9000.0));
+        float gleam = p.x - size.x * (0.5 + 0.5 * sin(t * 0.11));
+        light += threads * clamp(1.0 - tx, 0.0, 1.0) * clamp(lng - p.y + 0.5, 0.0, 1.0) * mix(vec3(0.7, 0.8, 0.9) * 0.22, gold.rgb, exp(-gleam * gleam / 9000.0));
     } else if (style < 1.5) {
         // The double rule, a light that crosses it, and hatching between.
         float r1 = clamp(1.0 - abs(p.y - bandH), 0.0, 1.0), r2 = clamp(1.0 - abs(p.y - bandH - 2.5), 0.0, 1.0);

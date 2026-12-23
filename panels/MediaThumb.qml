@@ -67,7 +67,8 @@ Item {
                     opacity = 1;
             }
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             id: fadeIn
             target: img
             from: 0

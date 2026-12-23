@@ -139,7 +139,7 @@ Column {
         baseDelay: root.baseDelay
         label: I18n.t("tagShape")
         desc: I18n.t("tagShapeDesc")
-        Seg {
+        Stepper {
             label: I18n.t("tagShape")
             options: Tags.shapes.map(s => ({
                         label: I18n.t("shape_" + s),
@@ -160,7 +160,8 @@ Column {
             spacing: 8
             Repeater {
                 model: Tags.toneNames.concat(["custom", "wallpaper"])
-                Swatch {
+                ToneSwatch {
+                    of: root.cur
                     required property string modelData
                     tone: modelData
                     chosen: root.cur.tone === modelData
@@ -242,7 +243,7 @@ Column {
         baseDelay: root.baseDelay
         label: I18n.t("tagOutline")
         desc: I18n.t("tagOutlineDesc")
-        Amount {
+        AmountSlider {
             value: root.cur.outline
             onMoved: v => Tags.edit({
                     outline: v
@@ -254,11 +255,59 @@ Column {
         baseDelay: root.baseDelay
         label: I18n.t("tagGlow")
         desc: I18n.t("tagGlowDesc")
-        Amount {
+        AmountSlider {
             value: root.cur.glow
             onMoved: v => Tags.edit({
                     glow: v
                 })
+        }
+    }
+
+    SettingRow {
+        index: 8
+        baseDelay: root.baseDelay
+        label: I18n.t("tagSize")
+        desc: I18n.t("tagSizeDesc")
+        AmountSlider {
+            from: 70
+            to: 160
+            step: 5
+            value: root.cur.size
+            onMoved: v => Tags.edit({
+                    size: v
+                })
+        }
+    }
+    SettingRow {
+        index: 9
+        baseDelay: root.baseDelay
+        label: I18n.t("tagInk")
+        desc: I18n.t("tagInkDesc")
+        Row {
+            spacing: Theme.s3
+            Btn {
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.t("tagCaps")
+                primary: root.cur.caps
+                onClicked: Tags.edit({
+                    caps: !root.cur.caps
+                })
+            }
+            HuePick {
+                anchors.verticalCenter: parent.verticalCenter
+                value: root.cur.ink !== "" ? root.cur.ink : "#ffffff"
+                onPicked: hex => Tags.edit({
+                        ink: hex
+                    })
+            }
+            Btn {
+                visible: root.cur.ink !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: I18n.t("tagInkWhite")
+                onClicked: Tags.edit({
+                    ink: ""
+                })
+            }
         }
     }
 
@@ -415,6 +464,65 @@ Column {
         }
     }
 
+    // ── More of yours: beside the one in use, and as the ribbon.
+    Column {
+        x: Theme.s5
+        width: root.width - 2 * Theme.s5
+        topPadding: Theme.s3
+        spacing: Theme.s2
+        visible: Tags.saved.length > 0
+
+        Txt {
+            text: I18n.t("tagExtra")
+            weight: Font.Medium
+        }
+        Txt {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: I18n.t("tagExtraDesc")
+            font.pixelSize: Theme.fsSmall
+            color: Theme.text3
+        }
+        Flow {
+            width: parent.width
+            spacing: 10
+            Repeater {
+                model: Tags.saved.filter(t => t.id !== Settings.o.tagCurrent)
+                Chip {
+                    required property var modelData
+                    design: Tags.make(modelData)
+                    chosen: (Settings.o.tagExtra ?? []).includes(modelData.id)
+                    onPicked: Tags.toggleExtra(modelData.id)
+                }
+            }
+        }
+        Txt {
+            topPadding: Theme.s2
+            text: I18n.t("ribbonLook")
+            weight: Font.Medium
+        }
+        Flow {
+            width: parent.width
+            spacing: 10
+            Btn {
+                text: I18n.t("frameClassic")
+                primary: !Tags.ribbon
+                onClicked: Settings.o.ribbonTag = ""
+            }
+            Repeater {
+                model: Tags.saved
+                Chip {
+                    required property var modelData
+                    design: Object.assign(Tags.make(modelData), {
+                        text: Profile.ribbon
+                    })
+                    chosen: Settings.o.ribbonTag === modelData.id
+                    onPicked: Settings.o.ribbonTag = modelData.id
+                }
+            }
+        }
+    }
+
     // ── Copy or remove the one in use.
     Row {
         x: Theme.s5
@@ -478,51 +586,6 @@ Column {
         }
     }
 
-    // A tone to pick, as a small round of its two colours.
-    component Swatch: Item {
-        id: sw
-        property string tone: "ice"
-        property bool chosen: false
-        signal picked
-        readonly property var pair: Tags.colorsOf(Object.assign({}, root.cur, {
-            tone: sw.tone
-        }))
-
-        width: 30
-        height: 30
-
-        Rectangle {
-            anchors.centerIn: parent
-            width: 24
-            height: 24
-            radius: 12
-            border.width: sw.chosen ? 2 : 1
-            border.color: sw.chosen ? Theme.khaki : (swMouse.containsMouse ? Theme.hoverEdge : Theme.hairline)
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0
-                    color: sw.pair[0]
-                }
-                GradientStop {
-                    position: 1
-                    color: sw.pair[1]
-                }
-            }
-        }
-        MouseArea {
-            id: swMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: sw.picked()
-        }
-        ToolTipText {
-            shown: swMouse.containsMouse
-            text: I18n.t("tone_" + sw.tone)
-        }
-    }
-
     // A small on/off switch.
     component Switch: Item {
         id: sw2
@@ -565,50 +628,4 @@ Column {
         }
     }
 
-    // 0..100 with its number.
-    component Amount: Row {
-        id: am
-        property real value: 0
-        signal moved(real value)
-        spacing: Theme.s4
-        Slider {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 220
-            from: 0
-            to: 100
-            value: am.value
-            onMoved: v => am.moved(v)
-        }
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            width: 40
-            horizontalAlignment: Text.AlignRight
-            text: Math.round(am.value) + "%"
-            mono: true
-            color: Theme.text2
-        }
-    }
-
-    // A word over a swatch while the pointer rests on it.
-    component ToolTipText: Rectangle {
-        id: tip
-        property bool shown: false
-        property string text: ""
-        visible: tip.shown
-        z: 10
-        y: -height - 4
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: tipText.implicitWidth + 12
-        height: tipText.implicitHeight + 6
-        radius: 4
-        color: Theme.alpha(Theme.deepest, 0.92)
-        border.width: 1
-        border.color: Theme.hairline
-        Txt {
-            id: tipText
-            anchors.centerIn: parent
-            text: tip.text
-            font.pixelSize: 11
-        }
-    }
 }

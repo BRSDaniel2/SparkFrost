@@ -87,7 +87,7 @@ Rectangle {
                 antialiasing: true
                 color: outline.hot ? Theme.select : Theme.gold
                 Behavior on rotation {
-                    RotationAnimator {
+                    NumberAnimation {
                         duration: Theme.t300
                         easing.type: Easing.OutCubic
                     }

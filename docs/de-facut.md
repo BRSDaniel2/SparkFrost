@@ -3,6 +3,44 @@
 Lista cerută de tine, cu ce s-a văzut deja pe PC. Tot ce e aici se face și se
 verifică pe PC înainte să fie bifat.
 
+## Ce a mai rămas (lista la zi)
+
+Pe PC, împreună (nu se pot verifica din simulator):
+1. Instalarea versiunii noi (`tools/ryoku-install.sh`) și `tools/stability-check.sh`.
+2. Citirea rapoartelor de cădere de după 13 decembrie. De aici se vede dacă
+   mai există o cauză pe care nu o știm.
+3. Consumul real pe procesor și pe placa video, cu muzică și în joc
+   (`tools/game-verify.sh`).
+4. Rama, bannerul, etichetele, undele și egalizatorul, văzute pe viu; culorile
+   din wallpaper; rețeaua; recunoașterea jocurilor.
+5. O probă reală pe niri, Sway sau KDE (până acum doar în simulator).
+
+În cod:
+6. Ce iese din verificările de mai sus.
+7. Îmbinarea PR-ului #1 și intrarea în magazinul Ryoku, când spui tu.
+
+După ce shell-ul e gata: **bara specială de aplicații** (dock).
+
+## 23 decembrie: rama, bannerul, etichetele și căderile (0.9.0)
+
+Făcut:
+- **Rama se personalizează** (Setări → Identitate → Rama). „Clasic” e codul
+  vechi, neatins. Lângă ea: Aur gravat, Gheață, Jar, Auroră, Orbită, Lame,
+  Rezonanță. Fiecare cu forma bannerului și a pozei, culori, mărime, grosime,
+  strălucire, pietre, viteză și „urmează muzica”.
+- **Banner și poză:** ninsoare, scântei, stele, ploaie, petale sau ceață peste
+  banner, marginile umbrite, mărimea pozei de profil.
+- **Etichete:** trei forme noi (înclinat, bilet, blazon), două efecte noi
+  (flăcări, lumini pe contur), mărime, majuscule, culoarea literelor, până la
+  patru etichete în plus, panglica de sub poză desenată ca o etichetă.
+- **Căderi:** cele 111 animații pe firul de randare au fost scoase din tot
+  codul. Ele au dat căderea confirmată din Qt când o fereastră se
+  închidea. `tools/lint.sh` nu le lasă să revină.
+- **Optimizare:** ultimele animații fără sfârșit merg pe ceasul comun (cel
+  mult 30 de cadre pe secundă), nu la rata ecranului.
+- **Orice Linux:** verificat în simulator pe OpenGL ES și fără placă grafică;
+  `run.sh --check` spune ce module QML lipsesc.
+
 ## 23 decembrie: bara, egalizatorul și undele (0.8.0)
 
 Făcut:

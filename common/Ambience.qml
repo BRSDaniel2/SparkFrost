@@ -4,10 +4,8 @@ import QtQuick
 // stars breathe and the dust drifts; with music it follows the sound.
 // Modes: stardust, constellation, rings, rays, crystals, spectrum.
 //
-// One shader draws it. Below 60 fps it moves on the shared ambient clock
-// and takes the sound (sixteen numbers) on the same tick; at 60 its clock
-// runs on the render thread and the sound arrives with each update of the
-// audio feed.
+// One shader draws it. It moves on the shared ambient clock and takes the
+// sound (sixteen numbers) on the same tick.
 ShaderEffect {
     id: root
 
@@ -65,13 +63,8 @@ ShaderEffect {
         if (n > 0 && root.energy > 0.12 && root.energy > root.slowEnergy * 1.3 && now - root.lastBeat > 220) {
             root.lastBeat = now;
             root.beats = (root.beats + 1) % 997;
-            // On the clock the ticks below fade it; an animator restarted on
-            // every beat would draw the bar at the screen's full rate for as
-            // long as music plays.
-            if (root.ticking)
-                root.beatAt = AmbientClock.t;
-            else
-                beat.restart();
+            // The ticks below fade it.
+            root.beatAt = AmbientClock.t;
         }
 
         const b = new Array(16);
@@ -85,12 +78,8 @@ ShaderEffect {
         root.bass = lows > root.bass ? lows : root.bass * 0.85 + lows * 0.15;
     }
 
-    // Below 60 fps the sound is taken on the clock's tick, so a faster feed
-    // (Ryoku's analysis, or cava) does not make the bar draw more frames.
-    // Hidden, it takes none: its pulse would still run, and one animator
-    // anywhere keeps the whole bar drawing at the screen's full rate.
-    onLevelsChanged: if (root.alive && !root.ticking)
-        root.feed()
+    // The sound is taken on the clock's tick, so a faster feed (Ryoku's
+    // analysis, or cava) does not make the bar draw more frames.
     Connections {
         target: AmbientClock
         enabled: root.ticking
@@ -108,25 +97,9 @@ ShaderEffect {
         }
     }
 
-    // When the music stops the feed goes quiet: let the energy settle (on
-    // the clock's tick the feed above does it).
-    Timer {
-        interval: 50
-        repeat: true
-        running: !root.ticking && root.visible && (root.levels?.length ?? 0) === 0 && root.energy > 0.004
-        onTriggered: {
-            root.energy *= 0.8;
-            root.slowEnergy *= 0.9;
-            root.bass *= 0.8;
-        }
-    }
-
-    // The clock: at 60 fps a render-thread animator; below that (30 by
-    // default) the shared ambient clock, the same tick as the bar's other
-    // ornaments, so the bar draws that many frames at rest and no more.
-    readonly property int fps: Math.max(10, Settings.o.ambientFps)
+    // The shared ambient clock: the same tick as the bar's other ornaments.
     readonly property bool alive: root.visible && Theme.live
-    readonly property bool ticking: root.alive && root.fps < 60
+    readonly property bool ticking: root.alive
     onTickingChanged: AmbientClock.hold(root, root.ticking)
     Component.onCompleted: AmbientClock.hold(root, root.ticking)
     Component.onDestruction: AmbientClock.hold(root, false)
@@ -135,25 +108,5 @@ ShaderEffect {
         property: "time"
         value: AmbientClock.t
         when: root.ticking
-    }
-
-    UniformAnimator {
-        target: root
-        uniform: "time"
-        from: 0
-        to: 3600
-        duration: 3600000
-        loops: Animation.Infinite
-        running: root.alive && root.fps >= 60
-    }
-
-    UniformAnimator {
-        id: beat
-        target: root
-        uniform: "pulse"
-        from: 1
-        to: 0
-        duration: Math.max(1, Math.round(760 * Theme.k))
-        easing.type: Easing.OutCubic
     }
 }

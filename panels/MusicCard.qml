@@ -40,7 +40,7 @@ Item {
         opacity: root.hovered ? 1 : 0
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
@@ -57,13 +57,13 @@ Item {
         live: Media.playing && ShellState.panelOpen
 
         Behavior on x {
-            XAnimator {
+            NumberAnimation {
                 duration: Theme.t300
                 easing.type: Easing.OutCubic
             }
         }
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
@@ -320,6 +320,9 @@ Item {
         property bool large: false
 
         spacing: tb.large ? 4 : 3
+        transform: Translate {
+            id: slide
+        }
 
         Connections {
             target: Media
@@ -332,14 +335,16 @@ Item {
         ParallelAnimation {
             id: slideIn
 
-            XAnimator {
-                target: tb
-                from: tb.x + 16
-                to: tb.x
+            NumberAnimation {
+                property: "x"
+                target: slide
+                from: 16
+                to: 0
                 duration: Math.max(1, Theme.t500)
                 easing.type: Easing.OutCubic
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: tb
                 from: 0
                 to: 1
@@ -411,12 +416,12 @@ Item {
             scale: btnMouse.containsMouse || btn.active ? 1 : 0.6
 
             Behavior on opacity {
-                OpacityAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutBack
                 }
@@ -439,14 +444,16 @@ Item {
         SequentialAnimation {
             id: kick
 
-            XAnimator {
+            NumberAnimation {
+                property: "x"
                 target: glyph
                 from: 0
                 to: 4 * btn.nudge
                 duration: Math.max(1, Theme.t100)
                 easing.type: Easing.OutCubic
             }
-            XAnimator {
+            NumberAnimation {
+                property: "x"
                 target: glyph
                 from: 4 * btn.nudge
                 to: 0
@@ -507,12 +514,12 @@ Item {
             scale: pbMouse.pressed ? 0.9 : (pbMouse.containsMouse ? 1.08 : 1)
 
             Behavior on opacity {
-                OpacityAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                     easing.type: Easing.OutCubic
                 }
@@ -529,18 +536,18 @@ Item {
             scale: Media.playing ? 0.4 : 1
 
             Behavior on opacity {
-                OpacityAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                 }
             }
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
@@ -556,18 +563,18 @@ Item {
             scale: Media.playing ? 1 : 0.4
 
             Behavior on opacity {
-                OpacityAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                 }
             }
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }

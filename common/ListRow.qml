@@ -36,13 +36,13 @@ Item {
         opacity: root.marker && root.lit ? 1 : 0
 
         Behavior on x {
-            XAnimator {
+            NumberAnimation {
                 duration: Theme.t300
                 easing.type: Easing.OutCubic
             }
         }
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }

@@ -81,21 +81,11 @@ Item {
             color: Theme.alpha(Theme.text1, 0.55)
             glow: Media.playing ? 0.6 : 0
 
-            SequentialAnimation on scale {
-                running: placeholder.visible && Media.playing && ShellState.panelOpen && Theme.k > 0
-                loops: Animation.Infinite
-                alwaysRunToEnd: true
-
-                NumberAnimation {
-                    to: 1.18
-                    duration: Math.round(900 * Theme.k)
-                    easing.type: Easing.InOutSine
-                }
-                NumberAnimation {
-                    to: 1
-                    duration: Math.round(900 * Theme.k)
-                    easing.type: Easing.InOutSine
-                }
+            scale: beatP.on ? 1.09 - 0.09 * Math.cos(beatP.t * 3.5) : 1
+            Pulse {
+                id: beatP
+                anchors.fill: parent
+                want: Media.playing && ShellState.panelOpen
             }
         }
 
@@ -127,7 +117,8 @@ Item {
             }
         }
 
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             id: fadeA
             target: a
             from: 0
@@ -136,7 +127,8 @@ Item {
             easing.type: Easing.OutCubic
             onFinished: b.opacity = 0
         }
-        OpacityAnimator {
+        NumberAnimation {
+            property: "opacity"
             id: fadeB
             target: b
             from: 0
@@ -168,7 +160,8 @@ Item {
                 }
             }
         }
-        YAnimator {
+        NumberAnimation {
+            property: "y"
             id: scanAnim
             target: scan
             from: -scan.height

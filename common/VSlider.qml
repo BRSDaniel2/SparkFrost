@@ -126,13 +126,15 @@ Item {
 
         SequentialAnimation {
             id: landGlow
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: glowLine
                 from: 0
                 to: 1
                 duration: Math.max(1, Theme.t100)
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: glowLine
                 from: 1
                 to: 0
@@ -170,13 +172,13 @@ Item {
             scale: mouse.pressed ? 1.3 : (root.hot ? 1.15 : 1)
 
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                     easing.type: Easing.OutCubic
                 }

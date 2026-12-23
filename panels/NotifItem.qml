@@ -28,14 +28,16 @@ ListRow {
         id: away
 
         ParallelAnimation {
-            XAnimator {
+            NumberAnimation {
+                property: "x"
                 target: root
                 from: 0
                 to: root.width * 0.6
                 duration: Math.max(1, Theme.t300)
                 easing.type: Easing.InCubic
             }
-            OpacityAnimator {
+            NumberAnimation {
+                property: "opacity"
                 target: root
                 from: 1
                 to: 0
@@ -94,7 +96,7 @@ ListRow {
         opacity: root.hovered ? 0 : 1
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
@@ -115,7 +117,7 @@ ListRow {
         Keys.onSpacePressed: root.dismiss()
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t200
             }
         }
@@ -128,7 +130,7 @@ ListRow {
             rotation: xMouse.containsMouse ? 90 : 0
 
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }

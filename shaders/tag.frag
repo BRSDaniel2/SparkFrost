@@ -10,7 +10,9 @@
 //   sparks  four-point stars that twinkle round the tag;
 //   pulse   the tag and its glow breathing;
 //   flow    the gradient flowing along the tag;
-//   aurora  bands of aurora drifting through it.
+//   aurora  bands of aurora drifting through it;
+//   flame   fire that licks up from its top;
+//   orbit   lights that run round its outline.
 // The item is larger than the tag by `margin` on every side, for the glow,
 // the needles and the sparks. Colours are opaque; the output is
 // premultiplied.
@@ -24,7 +26,8 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;      // px, the whole item
     vec4 body;      // the tag: x, y, width, height, px
     float margin;   // px round the tag
-    float shape;    // 0 capsule, 1 ribbon, 2 diamond, 3 shard, 4 cut corners
+    float shape;    // 0 capsule, 1 ribbon, 2 diamond, 3 shard, 4 cut corners,
+                    // 5 slant, 6 ticket, 7 crest
     float t;        // seconds
     float outline;  // 0..1
     float glow;     // 0..1
@@ -32,7 +35,7 @@ layout(std140, binding = 0) uniform buf {
     vec4 deep;      // the left colour
     vec4 light;     // the right colour
     vec4 fxA;       // intensity: frost, sweep, sparks, pulse
-    vec4 fxB;       // intensity: flow, aurora
+    vec4 fxB;       // intensity: flow, aurora, flame, orbit
     vec4 spA;       // speed of the same
     vec4 spB;
     vec4 cFrost;
@@ -41,6 +44,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 cPulse;
     vec4 cFlow;
     vec4 cAurora;
+    vec4 cFlame;
+    vec4 cOrbit;
 };
 
 float hash21(vec2 p) {
@@ -118,6 +123,23 @@ float shapeDist(vec2 p, float hw, float hh) {
         float tl = ((-hw - hh + c) - (p.x + p.y)) * 0.70710678;
         float br = ((p.x + p.y) - (hw + hh - c)) * 0.70710678;
         return max(box, max(tl, br));
+    }
+    if (s == 5) {
+        // Slanted, both ends leaning the same way.
+        float k = 0.5;
+        return max(abs(p.y) - hh, (abs(p.x + p.y * k) - (hw - hh * k)) / sqrt(1.0 + k * k));
+    }
+    if (s == 6) {
+        // A ticket: a round bite out of each end.
+        float box = sdRoundBox(p, vec2(hw, hh), 2.0);
+        return max(box, hh * 0.62 - length(vec2(abs(p.x) - hw, p.y)));
+    }
+    if (s == 7) {
+        // A crest: cut shoulders and a point under the middle.
+        float a = (abs(p.x) + abs(p.y) - hw - hh + hh * 0.7) * 0.70710678;
+        float body = max(sdRoundBox(p, vec2(hw, hh), 0.0), a);
+        float point = (abs(p.x) * 0.5 + p.y - hh - hh * 0.32) / 1.118;
+        return min(body, max(point, hh * 0.5 - p.y));
     }
     // A capsule.
     return sdRoundBox(p, vec2(hw, hh), hh);
@@ -230,6 +252,34 @@ void main() {
         spark = clamp(spark * fxA.z, 0.0, 1.0);
     }
 
+    // Flame: licks up from the top edge, brighter at its root.
+    float fire = 0.0;
+    vec3 fireCol = cFlame.a > 0.0 ? cFlame.rgb : mix(light.rgb, vec3(1.0, 0.62, 0.25), 0.45);
+    if (fxB.z > 0.0) {
+        float s = t * spB.z;
+        float n = noise(vec2(px.x * 0.17, px.y * 0.16 + s * 3.0)) * 0.6 + noise(vec2(px.x * 0.37 + 7.0, px.y * 0.30 + s * 5.0)) * 0.4;
+        float h = max(d, 0.0) / (5.0 + 9.0 * fxB.z);
+        fire = smoothstep(0.0, 0.38, n - 0.16 - 0.62 * h) * smoothstep(-2.0, 0.5, d) * smoothstep(hh * 0.7, -hh * 0.6, p.y) * fxB.z;
+        fire *= smoothstep(margin, margin * 0.6, d);
+        col += fireCol * fxB.z * 0.35 * smoothstep(0.45, 0.0, v) * n;
+    }
+
+    // Orbit: two lights chase each other round the outline.
+    float ride = 0.0;
+    if (fxB.w > 0.0) {
+        float turns = t * spB.w * 0.22;
+        // How far round this point is, by the box's own edge.
+        vec2 e = vec2(clamp(p.x, -hw, hw), clamp(p.y, -hh, hh));
+        float per = 4.0 * (hw + hh);
+        float s = abs(e.y) * hw > abs(e.x) * hh ? (e.y < 0.0 ? e.x + hw : 3.0 * hw + 2.0 * hh - e.x) : (e.x > 0.0 ? 2.0 * hw + e.y + hh : 4.0 * hw + 3.0 * hh - e.y);
+        for (int i = 0; i < 2; i++) {
+            float b = fract(turns + float(i) * 0.5 - s / per) * per;
+            b = min(b, per - b + 1e3 * step(b, per - 4.0));
+            ride += exp(-b / 26.0) * exp(-d * d / 2.2) + exp(-b * b / 6.0) * exp(-abs(d) / 2.6);
+        }
+        ride = clamp(ride * fxB.w, 0.0, 1.0);
+    }
+
     // The glow round it.
     float halo = 0.0;
     if (glow > 0.0 && d > 0.0) {
@@ -243,11 +293,14 @@ void main() {
     float line = (1.0 - smoothstep(0.0, 1.1, abs(d + 0.55))) * outline;
 
     vec4 res = vec4(light.rgb, 1.0) * (halo * 0.75);
+    res = vec4(mix(fireCol, vec3(1.0, 0.95, 0.8), fire * 0.5), 1.0) * fire + res * (1.0 - fire);
     float fo = clamp(frostOut, 0.0, 1.0);
     res = vec4(frostCol, 1.0) * fo + res * (1.0 - fo);
     res = vec4(col, 1.0) * inside + res * (1.0 - inside);
     float la = line * 0.8;
     res = vec4(1.0) * la + res * (1.0 - la);
+    vec3 rideCol = cOrbit.a > 0.0 ? cOrbit.rgb : mix(light.rgb, vec3(1.0), 0.75);
+    res = vec4(rideCol, 1.0) * ride + res * (1.0 - ride);
     vec3 sparkCol = cSparks.a > 0.0 ? cSparks.rgb : mix(light.rgb, vec3(1.0), 0.65);
     res = vec4(sparkCol, 1.0) * spark + res * (1.0 - spark);
     fragColor = res * qt_Opacity;

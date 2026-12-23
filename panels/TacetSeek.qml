@@ -360,6 +360,7 @@ Item {
     Component.onCompleted: {
         Cava.watch(true);
         root.claim(root.alive);
+        AmbientClock.hold(root, root.clocked);
         const s = root.makeState();
         s.target = s.shown = root.playerTarget(s);
         root.st = s;
@@ -373,6 +374,7 @@ Item {
             SunetCava.keep(root.trackKey(), root.st.snap);
         Cava.watch(false);
         root.claim(false);
+        AmbientClock.hold(root, false);
     }
 
     Connections {
@@ -387,15 +389,33 @@ Item {
         }
     }
 
+    // On the shared clock, with the rest of the panel; at the screen's own
+    // rate only while a hand is on it.
+    readonly property bool clocked: root.alive && Theme.live && !mouse.pressed
+    property real lastT: -1
+    onClockedChanged: {
+        AmbientClock.hold(root, root.clocked);
+        root.lastT = -1;
+    }
+    Connections {
+        target: AmbientClock
+        enabled: root.clocked
+        function onTChanged() {
+            const dt = AmbientClock.t - root.lastT;
+            const first = root.lastT < 0;
+            root.lastT = AmbientClock.t;
+            root.tick(first || dt < 0 ? 0.033 : Math.min(0.1, dt));
+        }
+    }
     FrameAnimation {
-        running: root.alive && !root.still
+        running: root.alive && !root.still && mouse.pressed
         onTriggered: root.tick(frameTime)
     }
     // Without motion: the state of the moment, four times a second.
     Timer {
         interval: 250
         repeat: true
-        running: root.alive && root.still
+        running: root.alive && !root.clocked && (root.still || !mouse.pressed)
         onTriggered: root.tick(0.25)
     }
 
@@ -467,7 +487,7 @@ Item {
         opacity: mouse.containsMouse && Media.canSeek ? 1 : 0
 
         Behavior on opacity {
-            OpacityAnimator {
+            NumberAnimation {
                 duration: Theme.t100
             }
         }
@@ -558,21 +578,11 @@ Item {
                 antialiasing: true
                 color: Theme.badge
 
-                SequentialAnimation on opacity {
-                    running: Media.live && ShellState.panelOpen && Theme.k > 0
-                    loops: Animation.Infinite
-                    alwaysRunToEnd: true
-
-                    NumberAnimation {
-                        to: 0.35
-                        duration: Math.round(700 * Theme.k)
-                        easing.type: Easing.InOutSine
-                    }
-                    NumberAnimation {
-                        to: 1
-                        duration: Math.round(700 * Theme.k)
-                        easing.type: Easing.InOutSine
-                    }
+                opacity: blink.on ? 0.675 + 0.325 * Math.cos(blink.t * 4.5) : 1
+                Pulse {
+                    id: blink
+                    anchors.fill: parent
+                    want: Media.live && ShellState.panelOpen
                 }
             }
             Txt {

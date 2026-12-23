@@ -59,12 +59,12 @@ Item {
                     scale: tab.on ? 1 : 0.2
 
                     Behavior on opacity {
-                        OpacityAnimator {
+                        NumberAnimation {
                             duration: Theme.t200
                         }
                     }
                     Behavior on scale {
-                        ScaleAnimator {
+                        NumberAnimation {
                             duration: Theme.t300
                             easing.type: Easing.OutBack
                         }

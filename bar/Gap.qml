@@ -20,7 +20,7 @@ Item {
     opacity: ShellState.openPanel !== "" ? 0.4 : 1
 
     Behavior on opacity {
-        OpacityAnimator {
+        NumberAnimation {
             duration: Theme.t300
             easing.type: Easing.OutCubic
         }

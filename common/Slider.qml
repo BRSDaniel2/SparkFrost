@@ -122,13 +122,13 @@ Item {
             scale: mouse.pressed ? 1.3 : (root.hot ? 1.15 : 1)
 
             Behavior on rotation {
-                RotationAnimator {
+                NumberAnimation {
                     duration: Theme.t300
                     easing.type: Easing.OutCubic
                 }
             }
             Behavior on scale {
-                ScaleAnimator {
+                NumberAnimation {
                     duration: Theme.t200
                     easing.type: Easing.OutCubic
                 }
