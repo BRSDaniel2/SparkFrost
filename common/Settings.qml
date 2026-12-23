@@ -196,6 +196,8 @@ Singleton {
             // The weather in the engraved bar's sky, and the sky alive in game mode.
             property bool skyWeather: true
             property bool gameSky: true
+            // "auto" by the calendar, spring, summer, autumn, winter or off.
+            property string skySeason: "auto"
             // A dot under each workspace for every window on it.
             property bool wsWindows: true
             // The program's icon in place of the star.

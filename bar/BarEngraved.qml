@@ -42,6 +42,7 @@ Item {
         readonly property vector2d glow: sky.glow
         readonly property real sunR: sky.sunR
         readonly property vector4d air: Qt.vector4d(sky.cloud, sky.rain, sky.snow, sky.storm)
+        readonly property vector4d season: sky.season
         readonly property vector2d haze: Qt.vector2d(sky.fog, sky.wind)
         readonly property real t: pulse.t
         readonly property real born: bar.born

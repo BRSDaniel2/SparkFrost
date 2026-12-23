@@ -35,6 +35,7 @@ Item {
     property bool ready: false
     Component.onCompleted: {
         root.turned = root.target;
+        root.year = root.yearTarget;
         root.ready = true;
     }
     onTargetChanged: if (root.ready && !(turn.running && root.showing))
@@ -133,6 +134,54 @@ Item {
     Behavior on fog {
         enabled: root.drifts
         Drift {}
+    }
+    // The season, by the calendar and the hemisphere of the place set in
+    // Weather. Like the hour, the year shown only ever goes forward.
+    readonly property int asked: ["spring", "summer", "autumn", "winter"].indexOf(Settings.o.skySeason)
+    readonly property real yearTarget: root.asked >= 0 ? root.asked + 0.5 : Daylight.year(clock.date, Settings.o.latitude)
+    property real year: 0
+    onYearTargetChanged: if (root.ready && !yearTurn.running)
+        root.yearFollow()
+    function yearFollow() {
+        const way = ((root.yearTarget - root.year) % 4 + 4) % 4;
+        if (way < 0.0001 || way > 3.9999)
+            return;
+        if (!root.drifts) {
+            root.year = root.yearTarget;
+            return;
+        }
+        yearTurn.from = root.year;
+        yearTurn.to = root.year + way;
+        yearTurn.duration = 1500 + 1000 * way;
+        yearTurn.start();
+    }
+    NumberAnimation {
+        id: yearTurn
+        target: root
+        property: "year"
+        easing.type: Easing.InOutSine
+        onFinished: root.yearFollow()
+    }
+    Connections {
+        target: ShellState
+        function onYearShowChanged() {
+            if (!root.drifts)
+                return;
+            yearTurn.stop();
+            yearTurn.from = root.year;
+            yearTurn.to = root.year + 4;
+            yearTurn.duration = 28000;
+            yearTurn.start();
+        }
+    }
+    property real seasonal: Settings.o.skySeason === "off" && !yearTurn.running ? 0 : 1
+    Behavior on seasonal {
+        enabled: root.drifts
+        Drift {}
+    }
+    readonly property vector4d season: {
+        const s = Daylight.seasons(root.year), k = root.seasonal;
+        return Qt.vector4d(s[0] * k, s[1] * k, s[2] * k, s[3] * k);
     }
     // 0..1 for a calm to a strong wind (60 km/h).
     readonly property real wind: Math.min(1, Weather.wind / (Settings.o.units === "f" ? 37 : 60))

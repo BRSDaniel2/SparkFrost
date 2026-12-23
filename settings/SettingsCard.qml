@@ -796,6 +796,56 @@ Crystal {
                     visible: Theme.barStyle === "engraved"
                     index: 3
                     baseDelay: win.rowDelay
+                    label: I18n.t("skySeason")
+                    desc: I18n.t("skySeasonDesc")
+                    Seg {
+                        label: I18n.t("skySeason")
+                        options: [
+                            {
+                                label: I18n.t("seasonAuto"),
+                                value: "auto"
+                            },
+                            {
+                                label: I18n.t("seasonSpring"),
+                                value: "spring"
+                            },
+                            {
+                                label: I18n.t("seasonSummer"),
+                                value: "summer"
+                            },
+                            {
+                                label: I18n.t("seasonAutumn"),
+                                value: "autumn"
+                            },
+                            {
+                                label: I18n.t("seasonWinter"),
+                                value: "winter"
+                            },
+                            {
+                                label: I18n.t("off"),
+                                value: "off"
+                            }
+                        ]
+                        current: Settings.o.skySeason
+                        onPicked: v => Settings.o.skySeason = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    label: I18n.t("yearShow")
+                    desc: I18n.t("yearShowDesc")
+                    Pill {
+                        value: I18n.t("skyPlay")
+                        icon: "play"
+                        onClicked: ShellState.yearShow++
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 3
+                    baseDelay: win.rowDelay
                     label: I18n.t("skyEven")
                     desc: I18n.t("skyEvenDesc")
                     OnOff {

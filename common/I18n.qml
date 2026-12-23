@@ -1994,6 +1994,51 @@ Singleton {
                 en: "As wide on both sides of the clock",
                 ja: "時計の両側を同じ幅にします"
             },
+            "skySeason": {
+                ro: "Anotimpul",
+                en: "Season",
+                ja: "季節"
+            },
+            "skySeasonDesc": {
+                ro: "Automat urmează calendarul: flori de cireș, vară, arțar roșu, zăpadă",
+                en: "Automatic follows the calendar: cherry blossom, summer, red maple, snow",
+                ja: "自動は暦に合わせます：桜・夏・紅葉・雪"
+            },
+            "seasonAuto": {
+                ro: "Automat",
+                en: "Automatic",
+                ja: "自動"
+            },
+            "seasonSpring": {
+                ro: "Primăvară",
+                en: "Spring",
+                ja: "春"
+            },
+            "seasonSummer": {
+                ro: "Vară",
+                en: "Summer",
+                ja: "夏"
+            },
+            "seasonAutumn": {
+                ro: "Toamnă",
+                en: "Autumn",
+                ja: "秋"
+            },
+            "seasonWinter": {
+                ro: "Iarnă",
+                en: "Winter",
+                ja: "冬"
+            },
+            "yearShow": {
+                ro: "Un an întreg",
+                en: "A whole year",
+                ja: "一年を見る"
+            },
+            "yearShowDesc": {
+                ro: "Trece prin cele patru anotimpuri în 28 de secunde",
+                en: "Goes through the four seasons in 28 seconds",
+                ja: "四季を28秒で巡ります"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",

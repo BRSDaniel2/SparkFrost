@@ -31,6 +31,13 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.14.0: anotimpurile
+
+- Bara gravată urmează calendarul (și emisfera orașului): flori de cireș,
+  frunze, pescăruși și licurici, arțar roșu, zăpadă, țurțuri și sloiuri.
+  Trecerea ține cam 11 zile. Vremea reală rămâne peste ele.
+- Setări → Bară: Anotimpul (Automat, fiecare în parte, Oprit) și „Un an întreg”.
+
 ### 0.13.0: simetrie, mărimi, mișcare fină
 
 - Cerul din bara gravată e la fel de lat de o parte și de alta a ceasului și

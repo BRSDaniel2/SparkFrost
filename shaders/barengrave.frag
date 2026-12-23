@@ -22,6 +22,7 @@ layout(std140, binding = 0) uniform buf {
     float sunR;
     vec4 air;       // cloud, rain, snow, storm, 0..1
     vec2 haze;      // fog, wind
+    vec4 season;    // spring, summer, autumn, winter, 0..1
     float t;
     float born;     // 0..1, how far the lines have been cut
     float solid;    // the plate's opacity
@@ -74,6 +75,23 @@ vec2 bank(vec2 px, float cell, float pace, float foot, float s, float seed, floa
     return vec2(max(rim * 0.95, cut * body * 0.75), body);
 }
 
+float seg(vec2 p, vec2 a, vec2 b) {
+    vec2 q = p - a, d = b - a;
+    return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0));
+}
+vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x + s * p.y, c * p.y - s * p.x); }
+vec4 over(vec4 o, vec3 c, float a) { return vec4(c * a, a) + o * (1.0 - a); }
+// Distances to a cherry blossom, a maple leaf, a plain leaf and a petal,
+// each about r px from its middle to its tip.
+float blossom(vec2 p, float r) { return length(p) - r * (0.55 + 0.45 * sqrt(abs(cos(2.5 * atan(p.x, -p.y))))); }
+float maple(vec2 p, float r) {
+    float a = atan(p.x, -p.y), k = abs(cos(2.5 * a));
+    float d = length(p) - r * (0.46 + 0.54 * k * k) * (0.76 + 0.24 * cos(a));
+    return min(d, seg(p, vec2(0.0), vec2(0.0, r * 1.15)) - 0.45);
+}
+float leaf(vec2 p, float r) { return (length(vec2(abs(p.x) + r * 0.75, p.y)) - r * 1.25) * 0.9; }
+float petal(vec2 p, float r) { return max(length(p * vec2(1.5, 1.0)) - r, r * 0.55 - length(p - vec2(0.0, -r * 1.15))); }
+
 void main() {
     vec2 px = qt_TexCoord0 * size;
     float h = size.y - 4.0;
@@ -99,6 +117,8 @@ void main() {
     float dusk = glow.y * exp(-dx * dx / 26000.0);
     float crest = glow.y * exp(-dx * dx / 2600.0);
     float q = px.y + swell * (0.4 + 0.6 * low) + (lvl * 19.0 * chop + run * 6.0 + crest * 7.0) * hump;
+    // Summer: the air over the sea trembles under the sun.
+    q += season.y * up.x * 1.5 * exp(-pow((px.x - sun.x) / 46.0, 2.0)) * sin(px.x * 0.55 + t * 3.1) * sin(px.y * 0.8 - t * 4.3);
     vec2 ps = px - sun, pm = px - moon;
     float ds = length(ps) - sunR, dm = length(pm) - sunR;
     float litS = up.x * exp(-max(ds, 0.0) / 34.0);
@@ -217,6 +237,139 @@ void main() {
         }
         white = clamp(white, 0.0, 1.0) * open_ * 0.9;
         o = vec4(ink.rgb * white, white) + o * (1.0 - white);
+    }
+    // The season. One branch hangs in from the outer end of each side, the
+    // same on both, and goes through the year: it blossoms, comes into leaf,
+    // turns to red maple, and carries snow.
+    vec3 pink = mix(ink.rgb, accent.rgb, 0.42), amber = vec3(0.95, 0.76, 0.36);
+    float any = max(max(season.x, season.y), max(season.z, season.w));
+    if (any > 0.01) {
+        float edge = strength * cutting * step(px.y, h - 1.0) * smoothstep(-4.0, 4.0, far);
+        float blow = 0.35 + haze.y;
+        // Winter: slabs of ice on the sea, a glint of frost here and there.
+        if (season.w > 0.01) {
+            float x = px.x - t * 1.6, i = floor(x / 58.0), r = eHash(vec2(i, 301.0));
+            vec2 p = vec2(x - (i + 0.5) * 58.0 - 8.0 * (r - 0.5), px.y - (h - 6.0) - 0.8 * sin(t * 0.8 + r * 6.0));
+            float w = (12.0 + 10.0 * eHash(vec2(i, 303.0))) * season.w;
+            float d = max(abs(p.x + p.y * 0.8) - w + 0.9 * p.y, max(-p.y, p.y - 4.5));
+            float slab = clamp(0.5 - d, 0.0, 1.0) * step(r, 0.8) * open_;
+            o = over(o, mix(paper.rgb, ink.rgb, p.y < 1.2 ? 0.95 : 0.30 + 0.25 * step(0.5, fract((p.x - p.y) / 5.0))), slab * 0.92);
+            vec2 gc = vec2(19.0, 11.0), gi = floor(px / gc), gp = abs(px - (gi + 0.25 + 0.5 * vec2(eHash(gi + 311.0), eHash(gi + 317.0))) * gc);
+            float gleam = pow(max(0.0, sin(t * (0.5 + eHash(gi + 319.0)) + 40.0 * eHash(gi + 323.0))), 14.0);
+            float g = gleam * step(eHash(gi + 331.0), 0.5) * max(0.0, 1.0 - min(gp.x, gp.y) * 1.6) * max(0.0, 1.0 - max(gp.x, gp.y) / 3.6);
+            o = over(o, vec3(1.0), clamp(g * season.w * open_, 0.0, 1.0));
+            // A falling star, now and then, in a clear night.
+            float k = floor(t / 13.0), at = (t - k * 13.0 - 9.0 * eHash(vec2(k, 341.0))) / 0.9;
+            if (at > 0.0 && at < 1.0) {
+                vec2 side = eHash(vec2(k, 343.0)) < 0.5 ? gapL : gapR;
+                vec2 a = vec2(mix(side.x + 50.0, side.y - 20.0, eHash(vec2(k, 347.0))), 5.0), v = vec2(-58.0, 17.0);
+                vec2 rel = px - a - v * at;
+                float back = clamp(dot(rel, -v) / dot(v, v) / 0.5, 0.0, 1.0);
+                float tr = clamp(1.4 - length(rel + v * 0.5 * back), 0.0, 1.0) * (1.0 - back) * sin(3.1416 * at);
+                o = over(o, vec3(1.0), tr * up.y * (1.0 - air.x) * season.w * open_);
+            }
+        }
+        // Summer: gulls by day, fireflies by night.
+        if (season.y > 0.01) {
+            float x = px.x - t * (5.0 + 6.0 * haze.y), i = floor(x / 74.0), r = eHash(vec2(i, 401.0));
+            vec2 p = vec2(x - (i + 0.5) * 74.0 - 24.0 * (r - 0.5), px.y - 8.0 - 11.0 * eHash(vec2(i, 403.0)));
+            float s = 4.0 + 2.5 * eHash(vec2(i, 407.0)), ax = abs(p.x) / s;
+            float wing = -(2.6 + 1.8 * sin(t * 4.0 + r * 20.0)) * sin(min(ax, 1.0) * 2.2);
+            float gull = clamp(1.25 - abs(p.y - wing), 0.0, 1.0) * step(ax, 1.0) * step(r, 0.62);
+            o = over(o, ink.rgb, gull * up.x * season.y * open_ * 0.95);
+            float fire = 0.0;
+            for (int n = 0; n < 2; n++) {
+                float f = float(n);
+                vec2 c = vec2(37.0, 23.0), z = px + vec2(f * 17.0, f * 9.0), j = floor(z / c);
+                float a = eHash(j + 411.0 + f), b = eHash(j + 419.0 + f);
+                vec2 m = (j + 0.5) * c + vec2(11.0 * sin(t * (0.23 + 0.2 * a) + a * 40.0), 6.0 * sin(t * (0.31 + 0.2 * b) + b * 40.0));
+                float d = length(z - m), on = pow(0.5 + 0.5 * sin(t * (0.9 + a) + b * 40.0), 3.0);
+                fire += step(b, 0.72) * on * (clamp(1.7 - d, 0.0, 1.0) + 0.42 * exp(-d / 3.2));
+            }
+            fire = clamp(fire, 0.0, 1.0) * up.y * season.y * open_ * (1.0 - 0.8 * air.y) * smoothstep(3.0, 9.0, px.y);
+            o = over(o, amber, fire);
+        }
+        // Petals and red leaves on the wind, and on the water.
+        for (int n = 0; n < 3; n++) {
+            float f = float(n), w = max(season.x, season.z);
+            if (w < 0.01) break;
+            vec2 c = vec2(46.0 + 9.0 * f, 31.0), z, m, j;
+            float a, b;
+            if (n < 2) {
+                z = px - t * vec2(5.0 + 16.0 * blow, 6.5 + 2.5 * f) + vec2(f * 23.0, f * 13.0);
+                j = floor(z / c); a = eHash(j + 501.0 + f); b = eHash(j + 509.0 + f);
+                m = (j + 0.5) * c + vec2(14.0 * (a - 0.5) + 6.0 * sin(t * (0.8 + a) + b * 30.0), 12.0 * (b - 0.5));
+            } else {
+                z = vec2(px.x - t * 3.0, px.y); j = vec2(floor(z.x / c.x), 0.0);
+                a = eHash(j + 521.0); b = eHash(j + 523.0);
+                m = vec2((j.x + 0.5) * c.x + 20.0 * (a - 0.5), h - 6.0 + 1.3 * sin(t * 0.9 + a * 20.0));
+            }
+            float keep = step(eHash(j + 541.0 + f), 0.55), lie = n < 2 ? 0.45 + 0.55 * abs(sin(t * (0.9 + b) + a * 20.0)) : 0.5;
+            vec2 p = z - m;
+            p = n < 2 ? turn(p, t * (0.5 + a) * (b < 0.5 ? 1.0 : -1.0) + a * 6.28) * vec2(1.0, 1.0 / lie) : turn(p * vec2(1.0, 2.0), a * 6.28);
+            float pe = clamp(0.5 - petal(p, 3.3) * lie, 0.0, 1.0) * season.x * keep;
+            float ma = clamp(0.5 - maple(p, 5.6) * lie, 0.0, 1.0) * season.z * keep;
+            float rim2 = clamp(1.6 - (season.z > season.x ? maple(p, 5.6) : petal(p, 3.3)) * lie, 0.0, 1.0) * w * keep;
+            o = over(o, paper.rgb, rim2 * 0.55 * open_);
+            o = over(o, mix(pink, ink.rgb, 0.35 * a), pe * open_);
+            o = over(o, accent.rgb * (0.72 + 0.4 * b), ma * open_);
+        }
+        // The branch.
+        bool onLeft = px.x < mid;
+        float wideOf = onLeft ? gapL.y - gapL.x : gapR.y - gapR.x;
+        vec2 e = vec2(onLeft ? px.x - gapL.x : gapR.y - px.x, px.y);
+        if (wideOf > 150.0 && e.x > -8.0 && e.x < 104.0) {
+            e.y -= (0.6 + 1.2 * haze.y) * sin(t * 0.9 + e.x * 0.03) * e.x / 60.0;
+            float show = any * edge * smoothstep(-8.0, 8.0, e.x);
+            float d = seg(e, vec2(-10.0, 3.0), vec2(20.0, 9.0)) - 1.5;
+            d = min(d, seg(e, vec2(20.0, 9.0), vec2(45.0, 8.5)) - 1.15);
+            d = min(d, seg(e, vec2(45.0, 8.5), vec2(74.0, 15.0)) - 0.75);
+            d = min(d, seg(e, vec2(20.0, 9.0), vec2(38.0, 20.0)) - 0.8);
+            d = min(d, seg(e, vec2(45.0, 8.5), vec2(60.0, 3.5)) - 0.65);
+            d = min(d, seg(e, vec2(60.0, 11.8), vec2(68.0, 21.0)) - 0.5);
+            o = over(o, paper.rgb, clamp(2.2 - d, 0.0, 1.0) * 0.8 * show);
+            o = over(o, ink.rgb * (0.82 - 0.30 * season.w), clamp(0.5 - d, 0.0, 1.0) * show);
+            // Snow along its upper side.
+            float cap = min(min(seg(e, vec2(-10.0, 0.6), vec2(20.0, 6.6)), seg(e, vec2(20.0, 6.6), vec2(45.0, 6.3))) - 0.7, min(seg(e, vec2(45.0, 6.9), vec2(74.0, 13.4)), seg(e, vec2(23.0, 8.4), vec2(39.0, 18.6))) - 0.35);
+            cap -= 1.5 * eNoise(vec2(e.x * 0.28, 3.0)) - 0.3;
+            // It lies on the wood, not under it.
+            cap = max(cap, -d - 0.7);
+            o = over(o, vec3(0.96), clamp(0.5 - cap, 0.0, 1.0) * season.w * show);
+            for (int n = 0; n < 9; n++) {
+                float f = float(n), r = eHash(vec2(f, 601.0));
+                vec2 c = n < 3 ? (n == 0 ? vec2(12.0, 9.0) : (n == 1 ? vec2(30.0, 14.5) : vec2(39.0, 21.0)))
+                    : (n < 6 ? (n == 3 ? vec2(37.0, 7.0) : (n == 4 ? vec2(60.0, 4.5) : vec2(50.0, 11.0)))
+                    : (n == 6 ? vec2(64.0, 13.5) : (n == 7 ? vec2(76.0, 16.5) : vec2(68.0, 22.0))));
+                vec2 p = turn(e - c, (r - 0.5) * 2.4 + 0.12 * sin(t * (0.9 + r) + r * 9.0));
+                if (season.x > 0.01) {
+                    float z = (3.6 + 1.7 * r) * season.x, b = blossom(p, z);
+                    o = over(o, paper.rgb, clamp(1.4 - b, 0.0, 1.0) * 0.7 * show * season.x);
+                    o = over(o, mix(pink, ink.rgb, 0.45 * r + 0.25 * clamp(length(p) / z, 0.0, 1.0)), clamp(0.5 - b, 0.0, 1.0) * show);
+                    o = over(o, accent.rgb * 0.75, clamp(1.4 - length(p), 0.0, 1.0) * show * season.x);
+                }
+                if (season.y > 0.01) {
+                    for (int k = 0; k < 2; k++) {
+                        vec2 g = turn(p - vec2(0.0, 2.0), k == 0 ? 0.9 : -0.8) - vec2(0.0, 3.4);
+                        float z = (4.4 + 1.6 * r) * season.y, l = leaf(g, z);
+                        o = over(o, paper.rgb, clamp(1.3 - l, 0.0, 1.0) * 0.75 * show * season.y);
+                        o = over(o, mix(paper.rgb, ink.rgb, 0.62 + 0.3 * step(0.0, g.x)), clamp(0.5 - l, 0.0, 1.0) * show);
+                    }
+                }
+                if (season.z > 0.01) {
+                    float z = (5.4 + 2.2 * r) * season.z, b = maple(p, z);
+                    o = over(o, paper.rgb, clamp(1.5 - b, 0.0, 1.0) * 0.75 * show * season.z);
+                    o = over(o, accent.rgb * (0.66 + 0.5 * r), clamp(0.5 - b, 0.0, 1.0) * show);
+                }
+                if (season.w > 0.01) {
+                    // An icicle under it, that catches the light.
+                    vec2 g = e - c - vec2(0.0, 1.0);
+                    float z = (5.0 + 6.0 * r) * season.w, l = max(abs(g.x) - 1.7 * (1.0 - g.y / z), max(-g.y, g.y - z));
+                    float shine = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(t * (0.6 + r) + r * 30.0), 6.0);
+                    o = over(o, paper.rgb, clamp(1.6 - l, 0.0, 1.0) * 0.7 * show * season.w);
+                    o = over(o, ink.rgb * 1.2, clamp(0.5 - l, 0.0, 1.0) * show * shine);
+                }
+            }
+        }
     }
     if (haze.x > 0.01) {
         float m = eNoise(vec2(px.x * 0.011 - t * 0.10, px.y * 0.09 + 3.0)) * 0.6 + eNoise(vec2(px.x * 0.03 + t * 0.07, px.y * 0.16)) * 0.4;
