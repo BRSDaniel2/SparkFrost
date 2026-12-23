@@ -28,5 +28,5 @@ float sunDisc(vec2 p, float r) {
 }
 // The moon: the disc less a bite.
 float moonDisc(vec2 p, float r) {
-    return clamp(0.5 - (length(p) - r), 0.0, 1.0) * clamp(length(p - vec2(r * 0.45, -r * 0.22)) - r * 0.86 + 0.5, 0.0, 1.0);
+    return clamp(0.5 - (length(p) - r), 0.0, 1.0) * clamp(length(p - vec2(r * 0.56, -r * 0.26)) - r * 0.84 + 0.5, 0.0, 1.0);
 }

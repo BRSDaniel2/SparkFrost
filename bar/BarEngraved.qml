@@ -1,12 +1,11 @@
 import QtQuick
-import Quickshell
 import "../common"
 import "../services"
 
 // The Ryoku edition's bar: a black plate engraved with a sea, line by line.
-// The sun crosses it from left to right between six and eighteen, the moon
-// through the night; what plays swells the sea out from the clock, which
-// stands in a bare box with marked corners. The button is Ryoku's 力.
+// By day a red sun rides the sea before the clock, by night the moon the one
+// after it (SkyClock.qml); what plays swells the sea out from the clock,
+// which stands in a bare box with marked corners. The button is Ryoku's 力.
 Item {
     id: bar
 
@@ -19,13 +18,12 @@ Item {
 
     implicitHeight: Theme.barHeight
 
-    SystemClock {
+    SkyClock {
         id: sky
-        precision: SystemClock.Minutes
-        readonly property real hour: sky.date.getHours() + sky.date.getMinutes() / 60
-        readonly property bool day: sky.hour >= 6 && sky.hour < 18
-        // How far it has come, 0..1.
-        readonly property real way: ((sky.hour + 18) % 12) / 12
+        before: Qt.vector2d(left.x, left.x + left.width)
+        after: Qt.vector2d(right.x, right.x + right.width)
+        foot: bar.bandH
+        born: bar.born
     }
 
     ShaderEffect {
@@ -36,9 +34,11 @@ Item {
         readonly property vector2d gapL: Qt.vector2d(left.x, left.x + left.width)
         readonly property vector2d gapR: Qt.vector2d(right.x, right.x + right.width)
         readonly property vector2d box: Qt.vector2d(clock.x - 6, clock.x + clock.width + 6)
-        readonly property vector2d sun: Qt.vector2d(40 + (bar.width - 80) * sky.way, bar.bandH + 3 - 24 * Math.sin(Math.PI * sky.way))
-        readonly property real sunR: 15
-        readonly property real day: sky.day ? 1 : 0
+        readonly property vector2d sun: sky.sun
+        readonly property vector2d moon: sky.moon
+        readonly property vector2d up: Qt.vector2d(sky.sunUp, sky.moonUp)
+        readonly property vector2d glow: sky.glow
+        readonly property real sunR: sky.sunR
         readonly property real t: pulse.t
         readonly property real born: bar.born
         readonly property real solid: Math.max(0.80, Theme.glassAlpha + 0.25)

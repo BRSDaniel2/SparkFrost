@@ -1882,14 +1882,54 @@ Singleton {
                 en: "Engraved on black, Hyperion's sun and the sign 力, for Ryoku Linux",
                 ja: "黒に彫られた線、ヒュペリオンの太陽、そして力。Ryoku Linux のために"
             },
+            "sky": {
+                ro: "Cerul",
+                en: "Sky",
+                ja: "空"
+            },
+            "skyDesc": {
+                ro: "Ziua soarele, noaptea luna, după răsăritul și apusul din orașul tău",
+                en: "The sun by day, the moon by night, at your city's sunrise and sunset",
+                ja: "昼は太陽、夜は月。お住まいの街の日の出と日の入りに合わせます"
+            },
+            "skyAuto": {
+                ro: "După oră",
+                en: "By the hour",
+                ja: "時刻に合わせる"
+            },
+            "skySun": {
+                ro: "Soare",
+                en: "Sun",
+                ja: "太陽"
+            },
+            "skyMoon": {
+                ro: "Lună",
+                en: "Moon",
+                ja: "月"
+            },
+            "skyShow": {
+                ro: "O zi întreagă",
+                en: "A whole day",
+                ja: "一日を見る"
+            },
+            "skyShowDesc": {
+                ro: "Arată în bară o zi și o noapte, în 20 de secunde",
+                en: "Plays a day and a night in the bar, in 20 seconds",
+                ja: "昼と夜を20秒でバーに映します"
+            },
+            "skyPlay": {
+                ro: "Arată",
+                en: "Play",
+                ja: "再生"
+            },
             "styleEngraved": {
                 ro: "Gravură",
                 en: "Engraved",
                 ja: "彫刻"
             },
             "styleEngravedDesc": {
-                ro: "O mare gravată, cu soarele la ora zilei",
-                en: "An engraved sea, with the sun at the hour of the day",
+                ro: "O mare gravată, cu soare ziua și lună noaptea",
+                en: "An engraved sea, the sun by day and the moon by night",
                 ja: "彫られた海と、時刻どおりに昇る太陽"
             },
             "acc_sun": {

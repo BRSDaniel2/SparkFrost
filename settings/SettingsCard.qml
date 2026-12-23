@@ -754,6 +754,44 @@ Crystal {
                 FormCards {
                     width: parent.width
                 }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 1
+                    baseDelay: win.rowDelay
+                    label: I18n.t("sky")
+                    desc: I18n.t("skyDesc")
+                    Seg {
+                        label: I18n.t("sky")
+                        options: [
+                            {
+                                label: I18n.t("skyAuto"),
+                                value: "auto"
+                            },
+                            {
+                                label: I18n.t("skySun"),
+                                value: "sun"
+                            },
+                            {
+                                label: I18n.t("skyMoon"),
+                                value: "moon"
+                            }
+                        ]
+                        current: Settings.o.skyMode
+                        onPicked: v => Settings.o.skyMode = v
+                    }
+                }
+                SettingRow {
+                    visible: Theme.barStyle === "engraved"
+                    index: 2
+                    baseDelay: win.rowDelay
+                    label: I18n.t("skyShow")
+                    desc: I18n.t("skyShowDesc")
+                    Pill {
+                        value: I18n.t("skyPlay")
+                        icon: "play"
+                        onClicked: ShellState.skyShow++
+                    }
+                }
             }
 
             SettingsSection {

@@ -10,6 +10,8 @@ Singleton {
 
     // "" | "cc" | "media" | "network" | "thermals" | "storage" | "gpu" | "calendar"
     property string openPanel: ""
+    // Counts the asks to play a whole day in the engraved bar (SkyClock.qml).
+    property int skyShow: 0
     property var panelScreen: null
     property real anchorX: 0
     property bool settingsOpen: false

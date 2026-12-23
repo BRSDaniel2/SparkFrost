@@ -31,6 +31,13 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.11.0: cerul din bara gravată
+
+- Ziua soarele roșu în stânga ceasului, noaptea luna în dreapta, după răsăritul
+  și apusul din orașul tău (calculate local, `common/Daylight.js`).
+- La apus o lumină roșie trece pe sub ceas; stele, inele de lumină, valuri.
+- Setări → Bară → Formă: Cerul (După oră / Soare / Lună) și „O zi întreagă”.
+
 ### 0.10.1: pe PC, în Ryoku-ul nou
 
 - Ryoku a înlocuit „barstyles” cu „subshells” pe 13 decembrie; SparkFrost se

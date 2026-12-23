@@ -192,6 +192,7 @@ Singleton {
             property int wsMin: 6
             // "arabic", "roman", "kanji" or "none".
             property string wsNumerals: "arabic"
+            property string skyMode: "auto"
             // A dot under each workspace for every window on it.
             property bool wsWindows: true
             // The program's icon in place of the star.
