@@ -36,7 +36,7 @@ var pages = [
     ] },
     { page: "bar", sections: [
         { key: "secForm", tags: "sky visual", words: "stil style linie banda cioburi gravura line band shards engraved", extra: true, rows: [
-            ["skyAll", "sky visual", "munte fuji peisaj undele de sunet"],
+            ["barScene", "sky visual sound", "munte fuji peisaj undele de sunet"],
             ["sky", "sky visual", ""],
             ["skyShow", "sky visual motion", ""],
             ["skySeason", "sky visual", "zapada flori frunze snow leaves"],

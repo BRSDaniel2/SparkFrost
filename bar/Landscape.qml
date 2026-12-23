@@ -22,16 +22,22 @@ ShaderEffect {
     readonly property alias ready: sky.ready
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
-    readonly property vector2d sun: sky.sun
-    readonly property vector2d moon: sky.moon
-    readonly property vector2d up: Qt.vector2d(sky.sunUp, sky.moonUp)
-    readonly property vector2d glow: sky.glow
+    readonly property real sunk: (1 - root.land) * (sky.sunR + 26)
+    readonly property vector2d sun: Qt.vector2d(sky.sun.x, sky.sun.y + root.sunk)
+    readonly property vector2d moon: Qt.vector2d(sky.moon.x, sky.moon.y + root.sunk)
+    // Making room for the sound, the sun and the moon go down, the weather
+    // clears and the branch draws in; what is laid over a bar fades away.
+    readonly property real land: Scenery.land
+    readonly property vector2d up: Qt.vector2d(sky.sunUp * root.land, sky.moonUp * root.land)
+    opacity: root.free > 0 ? Math.min(1, root.land * 1.6) : 1
+    visible: root.opacity > 0
+    readonly property vector2d glow: Qt.vector2d(sky.glow.x, sky.glow.y * root.land)
     readonly property real sunR: sky.sunR
-    readonly property vector4d air: Qt.vector4d(sky.cloud, sky.rain, sky.snow, sky.storm)
-    readonly property real scene: Settings.o.skyScene ? 1 : 0
+    readonly property vector4d air: Qt.vector4d(sky.cloud * root.land, sky.rain * root.land, sky.snow * root.land, sky.storm * root.land)
+    readonly property real scene: Settings.o.skyScene ? root.land : 0
     readonly property real big: sky.big
-    readonly property vector4d season: sky.season
-    readonly property vector2d haze: Qt.vector2d(sky.fog, sky.wind)
+    readonly property vector4d season: sky.season.times(root.land)
+    readonly property vector2d haze: Qt.vector2d(sky.fog * root.land, sky.wind)
     // How hard the branch is shaken: by the wind, and by rain and storm.
     readonly property real gust: Math.min(1, Math.max(sky.wind, 0.8 * sky.rain, sky.storm, 0.3 * sky.snow))
     readonly property real t: pulse.t
@@ -46,7 +52,7 @@ ShaderEffect {
         root.lastT = root.t;
     }
     readonly property real solid: root.free > 0 ? root.veil : Math.max(0.80, Theme.glassAlpha + 0.25)
-    readonly property real strength: ShellState.openPanel !== "" ? 0.75 : 1
+    readonly property real strength: (ShellState.openPanel !== "" ? 0.75 : 1) * (0.55 + 0.45 * root.land)
     readonly property real act: Settings.o.reaction === "off" || !Theme.live ? 0 : Sound.act
     readonly property real bass: Sound.bass
     readonly property real beat: Sound.beat

@@ -138,10 +138,28 @@ Item {
         id: left
         x: clock.x - 10 - width
         width: bar.wideL
+        height: bar.bandH
+
+        Gap {
+            anchors.fill: parent
+            anchors.margins: 3
+            from: "right"
+            line: false
+            show: Scenery.wave
+        }
     }
     Item {
         id: right
         x: clock.x + clock.width + 10
         width: bar.wideR
+        height: bar.bandH
+
+        Gap {
+            anchors.fill: parent
+            anchors.margins: 3
+            from: "left"
+            line: false
+            show: Scenery.wave
+        }
     }
 }

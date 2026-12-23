@@ -9,6 +9,8 @@ Item {
 
     property real lineY: gap.height / 2
     property bool line: true
+    // How much of the sound shows, 0..1; the hairline always stays.
+    property real show: 1
     // Which end the clock is at: the bass, and every beat, start there.
     property string from: "left"
 
@@ -17,9 +19,10 @@ Item {
 
     // While a panel is open the bar steps back, like the game muting the
     // world under a menu.
-    opacity: ShellState.openPanel !== "" ? 0.4 : 1
+    property real back: ShellState.openPanel !== "" ? 0.4 : 1
+    opacity: gap.back
 
-    Behavior on opacity {
+    Behavior on back {
         NumberAnimation {
             duration: Theme.t300
             easing.type: Easing.OutCubic
@@ -33,35 +36,41 @@ Item {
         y: gap.lineY - 2
     }
 
-    SoundWave {
+    Item {
         anchors.fill: parent
-        visible: gap.roomy && gap.mode === "scene"
-        sound: Sound
-        from: gap.from
-        // Off the middle: crystals and flames want room to grow, the threads
-        // and the stars swing both ways.
-        lineY: look === "ice" || look === "ember" ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
-    }
-    TacetWave {
-        anchors.fill: parent
-        anchors.leftMargin: Theme.s4
-        anchors.rightMargin: Theme.s4
-        anchors.topMargin: 2
-        anchors.bottomMargin: 2
-        visible: gap.roomy && gap.mode === "wave"
-        // On the bar's hairline.
-        cy: gap.lineY + 0.5 - anchors.topMargin
-        levels: Cava.levels
-        playing: Media.playing
-        sensitivity: Settings.o.sensitivity / 100
-        debug: SunetCava.debug
-    }
-    Ambience {
-        anchors.fill: parent
-        anchors.leftMargin: Theme.s2
-        anchors.rightMargin: Theme.s2
-        visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "scene" && gap.mode !== "off"
-        mode: gap.mode
-        levels: Cava.levels
+        opacity: gap.show
+        visible: gap.show > 0
+
+        SoundWave {
+            anchors.fill: parent
+            visible: gap.roomy && gap.mode === "scene"
+            sound: Sound
+            from: gap.from
+            // Off the middle: crystals and flames want room to grow, the threads
+            // and the stars swing both ways.
+            lineY: look === "ice" || look === "ember" ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
+        }
+        TacetWave {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.s4
+            anchors.rightMargin: Theme.s4
+            anchors.topMargin: 2
+            anchors.bottomMargin: 2
+            visible: gap.roomy && gap.mode === "wave"
+            // On the bar's hairline.
+            cy: gap.lineY + 0.5 - anchors.topMargin
+            levels: Cava.levels
+            playing: Media.playing
+            sensitivity: Settings.o.sensitivity / 100
+            debug: SunetCava.debug
+        }
+        Ambience {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.s2
+            anchors.rightMargin: Theme.s2
+            visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "scene" && gap.mode !== "off"
+            mode: gap.mode
+            levels: Cava.levels
+        }
     }
 }

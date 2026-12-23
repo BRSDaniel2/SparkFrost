@@ -21,7 +21,7 @@ ShaderEffect {
     readonly property real style: root.look === "band" ? 1 : (root.look === "shards" ? 2 : 0)
     readonly property real stars: Settings.o.barSky / 100
     // A step back while a panel is open, as the sound does.
-    property real threads: (Settings.o.skyAll ? 0 : Settings.o.barThreads / 100) * (ShellState.openPanel !== "" ? 0.45 : 1)
+    property real threads: Settings.o.barThreads / 100 * (1 - Scenery.land) * (ShellState.openPanel !== "" ? 0.45 : 1)
     Behavior on threads {
         NumberAnimation {
             duration: Theme.t300

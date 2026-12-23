@@ -31,6 +31,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.19.0: peisaj sau sunet, automat
+
+- `barScene` (Setări → Bară → Formă): automat, peisaj, sunet sau amândouă, la
+  fel în toate cele patru bare; înlocuiește `skyAll`.
+- Pe automat, la muzică soarele coboară, vremea se limpezește și apar undele;
+  la 4 secunde după oprire revine peisajul.
+- Bara gravată (Ryoku) arată și ea undele de sunet.
+
 ### 0.18.0: căutare și etichete în Setări
 
 - Un câmp de căutare (și Ctrl+F) găsește orice setare, în română, engleză sau

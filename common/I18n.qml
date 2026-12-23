@@ -2069,15 +2069,35 @@ Singleton {
                 en: "The mountain far off and the red gate by the clock, where there is room",
                 ja: "遠くの富士山と時計のそばの赤い鳥居。空きがある時に表示します"
             },
-            "skyAll": {
-                ro: "Peisaj în bară",
-                en: "Landscape in the bar",
-                ja: "バーの風景"
+            "barScene": {
+                ro: "Între grupuri",
+                en: "Between the groups",
+                ja: "グループの間"
             },
-            "skyAllDesc": {
-                ro: "Soarele, luna, vremea și anotimpul, în culorile temei; oprit, revin firele de lumină",
-                en: "Sun, moon, weather and season in the theme's colours; off, the threads of light return",
-                ja: "太陽・月・天気・季節をテーマの色で表示。オフにすると光の糸に戻ります"
+            "barSceneDesc": {
+                ro: "Peisajul sau undele de sunet; automat arată sunetul cât cântă ceva",
+                en: "The landscape or the sound; automatic shows the sound while something plays",
+                ja: "風景か音の波。自動では再生中に音を表示します"
+            },
+            "scene_auto": {
+                ro: "Automat",
+                en: "Automatic",
+                ja: "自動"
+            },
+            "scene_land": {
+                ro: "Peisaj",
+                en: "Landscape",
+                ja: "風景"
+            },
+            "scene_sound": {
+                ro: "Sunet",
+                en: "Sound",
+                ja: "音"
+            },
+            "scene_both": {
+                ro: "Amândouă",
+                en: "Both",
+                ja: "両方"
             },
             "skyBranch": {
                 ro: "Culoarea crengilor",

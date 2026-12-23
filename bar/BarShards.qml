@@ -15,7 +15,7 @@ Item {
     // The shards on both sides keep at least this far from the clock's.
     readonly property real clockGap: 22
     // Kept free for the landscape on each side of the clock.
-    readonly property real skyRoom: Settings.o.skyAll ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
+    readonly property real skyRoom: Scenery.mode !== "sound" ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
 
     implicitHeight: Theme.barHeight
 
@@ -29,7 +29,6 @@ Item {
 
     Landscape {
         id: land
-        visible: Settings.o.skyAll
         y: bar.topY + 1
         width: parent.width
         height: bar.shardH + 2
@@ -142,6 +141,7 @@ Item {
     }
 
     Gap {
+        show: Scenery.wave
         id: left
         from: "right"
         x: s1.x + s1.width + 10
@@ -151,6 +151,7 @@ Item {
         line: false
     }
     Gap {
+        show: Scenery.wave
         id: right
         from: "left"
         x: s2.x + s2.width + 10

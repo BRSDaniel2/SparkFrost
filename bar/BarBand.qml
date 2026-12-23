@@ -16,7 +16,7 @@ Item {
     readonly property real clockGap: 26
     readonly property real cy: bar.bandH / 2
     // Kept free for the landscape on each side of the clock.
-    readonly property real skyRoom: Settings.o.skyAll ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
+    readonly property real skyRoom: Scenery.mode !== "sound" ? Math.max(0, Math.min(230, (bar.width - 1200) * 0.32)) : 0
 
     implicitHeight: Theme.barHeight
 
@@ -33,7 +33,6 @@ Item {
 
     Landscape {
         id: land
-        visible: Settings.o.skyAll
         y: 0
         width: parent.width
         height: bar.bandH + 4
@@ -152,6 +151,7 @@ Item {
     }
 
     Gap {
+        show: Scenery.wave
         id: left
         from: "right"
         x: (title.visible ? title.x + title.width : ws.x + ws.width) + 20
@@ -161,6 +161,7 @@ Item {
         line: false
     }
     Gap {
+        show: Scenery.wave
         id: right
         from: "left"
         x: clock.x + clock.width + 20

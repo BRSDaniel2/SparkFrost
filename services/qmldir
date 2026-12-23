@@ -24,3 +24,4 @@ singleton Hearing 1.0 Hearing.qml
 singleton Health 1.0 Health.qml
 singleton Tray 1.0 Tray.qml
 SafeTracker 1.0 SafeTracker.qml
+singleton Scenery 1.0 Scenery.qml

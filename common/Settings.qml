@@ -299,8 +299,9 @@ Singleton {
             property bool skyFill: true
             // A mountain and a red gate in it.
             property bool skyScene: true
-            // The landscape in the other bar styles too.
-            property bool skyAll: true
+            // Between the bar's groups: "auto" (the sound while something plays,
+            // else the landscape), "land", "sound" or "both".
+            property string barScene: "auto"
             // The branch in the "theme"'s colours or the "wallpaper"'s.
             property string skyBranch: "wallpaper"
             // The size of its clouds, branch, leaves, birds, %.

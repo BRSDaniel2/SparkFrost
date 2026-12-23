@@ -116,7 +116,7 @@ Crystal {
         const same = p === current || (kind === "avatar" && current === "" && p === "~/.face");
         framer.open(kind, Profile.expand(p), same ? (kind === "avatar" ? Settings.o.avatarFrame : Settings.o.bannerFrame) : null);
     }
-    readonly property bool hasSky: Theme.barStyle === "engraved" || Settings.o.skyAll
+    readonly property bool hasSky: Settings.o.barScene !== "sound"
     readonly property real rowDelay: win.fromOpen ? (Settings.o.openingStar ? 320 : 80) * Theme.k : 0
 
     cut: 16
@@ -854,14 +854,32 @@ Crystal {
                     width: parent.width
                 }
                 SettingRow {
-                    visible: Theme.barStyle !== "engraved"
                     index: 2
                     baseDelay: win.rowDelay
-                    key: "skyAll"
-                    desc: I18n.t("skyAllDesc")
-                    OnOff {
-                        current: Settings.o.skyAll
-                        onPicked: v => Settings.o.skyAll = v
+                    key: "barScene"
+                    desc: I18n.t("barSceneDesc")
+                    Seg {
+                        label: I18n.t("barScene")
+                        options: [
+                            {
+                                label: I18n.t("scene_auto"),
+                                value: "auto"
+                            },
+                            {
+                                label: I18n.t("scene_land"),
+                                value: "land"
+                            },
+                            {
+                                label: I18n.t("scene_sound"),
+                                value: "sound"
+                            },
+                            {
+                                label: I18n.t("scene_both"),
+                                value: "both"
+                            }
+                        ]
+                        current: Scenery.mode
+                        onPicked: v => Settings.o.barScene = v
                     }
                 }
                 SettingRow {
