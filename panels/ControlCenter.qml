@@ -49,7 +49,7 @@ Column {
             label: I18n.t("lock")
             onClicked: {
                 ShellState.close();
-                Quickshell.execDetached(["sh", "-c", "command -v hyprlock >/dev/null && exec hyprlock || exec loginctl lock-session"]);
+                Session.run("lock");
             }
         }
         GlyphBtn {
@@ -126,18 +126,15 @@ Column {
             model: [
                 {
                     key: "shutdown",
-                    icon: "power",
-                    cmd: ["systemctl", "poweroff"]
+                    icon: "power"
                 },
                 {
                     key: "reboot",
-                    icon: "reboot",
-                    cmd: ["systemctl", "reboot"]
+                    icon: "reboot"
                 },
                 {
                     key: "logout",
-                    icon: "logout",
-                    cmd: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]
+                    icon: "logout"
                 }
             ]
 
@@ -150,7 +147,7 @@ Column {
                 on: root.armed === modelData.key
                 onClicked: {
                     if (root.armed === modelData.key)
-                        Quickshell.execDetached(modelData.cmd);
+                        Session.run(modelData.key);
                     else
                         root.armed = modelData.key;
                 }

@@ -3,6 +3,15 @@
 Lista cerută de tine, cu ce s-a văzut deja pe PC. Tot ce e aici se face și se
 verifică pe PC înainte să fie bifat.
 
+
+## 0.27.0: pe orice compozitor și distribuție
+
+- Rulat adevărat, nu simulat: Sway, niri, labwc, Wayfire, KWin și COSMIC pe
+  Arch; Sway pe Debian sid și Fedora 45. KWin fără poze (cade singur la captură
+  când nu are placă video), dar cu desktopurile virtuale verificate prin
+  `ipc call sparkfrost report`.
+- De văzut pe un calculator adevărat: KDE cu Plasma, două monitoare pe COSMIC.
+
 ## Ce a mai rămas (lista la zi)
 
 Pe PC, împreună (nu se pot verifica din simulator):

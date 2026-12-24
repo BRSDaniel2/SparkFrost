@@ -72,6 +72,9 @@ Singleton {
     }
 
     function refresh() {
+        // The settings file is read by now; an empty city is a first start.
+        if (Settings.o.city === "")
+            return root.guess();
         root.askedAt = Date.now();
         const lat = Settings.o.latitude, lon = Settings.o.longitude;
         const f = Settings.o.units === "f";
@@ -108,6 +111,31 @@ Singleton {
         });
     }
 
+    // Before a city is chosen: the one this computer's time zone is named
+    // after, with the coordinates the system's own table has for it. Nothing
+    // is asked of anybody. Without that table the sun follows the time zone
+    // and there is no weather until a city is set.
+    function guess() {
+        guesser.run(["sh", "-c", "z=${TZ#:}; case $z in */*) ;; *) z=$(readlink -f /etc/localtime | sed 's|.*/zoneinfo/||');; esac; case $z in */*) ;; *) z=$(cat /etc/timezone 2>/dev/null);; esac; for t in zone1970.tab zone.tab; do for d in /usr/share/zoneinfo /etc/zoneinfo /run/current-system/sw/share/zoneinfo; do [ -r \"$d/$t\" ] && awk -F'\\t' -v z=\"$z\" '$3 == z {print $1 \"\\t\" $2 \"\\t\" $3; exit}' \"$d/$t\"; done; done | head -n1"], text => {
+            if (Settings.o.city !== "")
+                return;
+            const p = String(text).trim().split("\t");
+            const c = (p[1] ?? "").match(/^([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$/);
+            if (!c) {
+                root.error = "nocity";
+                Settings.o.longitude = Math.round(-new Date().getTimezoneOffset() / 4);
+                return;
+            }
+            const deg = (sign, d, m, s) => (sign === "-" ? -1 : 1) * Math.round((Number(d) + Number(m) / 60 + Number(s ?? 0) / 3600) * 10000) / 10000;
+            Settings.o.latitude = deg(c[1], c[2], c[3], c[4]);
+            Settings.o.longitude = deg(c[5], c[6], c[7], c[8]);
+            if (p[0].split(",")[0] === "US")
+                Settings.o.units = "f";
+            Settings.o.city = p[2].split("/").pop().replace(/_/g, " ");
+            root.refresh();
+        });
+    }
+
     // City name → coordinates, then refresh.
     function locate(name) {
         const q = encodeURIComponent(String(name).trim());
@@ -131,6 +159,9 @@ Singleton {
     }
     Cmd {
         id: geo
+    }
+    Cmd {
+        id: guesser
     }
 
     Timer {

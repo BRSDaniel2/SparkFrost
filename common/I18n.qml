@@ -667,6 +667,11 @@ Singleton {
                 en: "Next hours",
                 ja: "今後の天気"
             },
+            "weatherNoCity": {
+                ro: "Alege orașul din Setări → Vreme",
+                en: "Choose your city in Settings → Weather",
+                ja: "設定 → 天気 で都市を選んでください"
+            },
             "weatherOffline": {
                 ro: "Vremea nu e disponibilă acum",
                 en: "Weather is unavailable right now",
@@ -1553,6 +1558,16 @@ Singleton {
                 ro: "Reglează blur-ul în Hyprland",
                 en: "Set Hyprland's blur",
                 ja: "Hyprland のぼかしを調整"
+            },
+            "askBlur": {
+                ro: "Blur în spatele sticlei",
+                en: "Blur behind the glass",
+                ja: "ガラスの背後をぼかす"
+            },
+            "askBlurDesc": {
+                ro: "Îl desenează compozitorul, dacă știe: niri 26.04+, KDE Plasma, COSMIC",
+                en: "Your compositor draws it, where it can: niri 26.04+, KDE Plasma, COSMIC",
+                ja: "対応コンポジターが描画します(niri 26.04 以降、KDE Plasma、COSMIC)"
             },
             "blurRyokuDesc": {
                 ro: "Blur-ul din spatele sticlei îl setează Ryoku, la Window Manager",

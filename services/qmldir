@@ -27,3 +27,5 @@ singleton Tray 1.0 Tray.qml
 SafeTracker 1.0 SafeTracker.qml
 singleton Scenery 1.0 Scenery.qml
 singleton WebArt 1.0 WebArt.qml
+singleton Session 1.0 Session.qml
+Frosted 1.0 Frosted.qml

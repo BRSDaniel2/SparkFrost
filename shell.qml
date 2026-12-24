@@ -2,7 +2,8 @@
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QSG_RENDER_LOOP=threaded
 
-// SparkFrost: a frosted crystal shell for Wayland compositors (Hyprland, niri, Sway), inspired by the quiet
+// SparkFrost: a frosted crystal shell for Wayland compositors (Hyprland, niri, Sway,
+// KDE Plasma, COSMIC, labwc, Wayfire and others), inspired by the quiet
 // menus of resonance games: ice glass, starlight and sound.
 // Run it with:  qs -p /path/to/sparkfrost
 
@@ -92,6 +93,31 @@ ShellRoot {
                         menu: i.hasMenu,
                         icon: Tray.iconOf(i).slice(0, 80)
                     })));
+        }
+        // What SparkFrost found on this computer, for a bug report. It holds
+        // no names of windows, networks, files or places.
+        function report(): string {
+            const c = Compositor;
+            return JSON.stringify({
+                compositor: c.kind,
+                desktop: Quickshell.env("XDG_CURRENT_DESKTOP") ?? "",
+                screens: Quickshell.screens.map(s => s.width + "x" + s.height + " @" + s.devicePixelRatio),
+                workspaces: c.workspaces.map(w => (w.output ? w.output + ":" : "") + w.index + (w.focused ? "*" : w.active ? "+" : "")).join(" "),
+                perOutput: c.perOutput,
+                blur: c.blurs ? "asked" : c.kind === "hyprland" ? "rules" : "none",
+                networkManager: Net.managed,
+                connected: Net.connected,
+                warmLight: NightLight.bridged ? "ryoku" : NightLight.tool || "none",
+                quickshellForQt: Health.builtQt,
+                qt: Health.systemQt,
+                healthy: Health.ok,
+                safe: ShellState.safe,
+                gameMode: GameMode.active
+            }, null, 1);
+        }
+        // To the next or the previous workspace: 1 or -1.
+        function workspace(step: int): void {
+            Compositor.cycleWorkspace(step < 0 ? -1 : 1, ShellState.focusedScreen()?.name ?? "");
         }
         // Whether game mode is on now: "on" or "off".
         function gameState(): string {

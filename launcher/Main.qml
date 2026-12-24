@@ -119,7 +119,13 @@ Scope {
                 acceptedButtons: Qt.AllButtons
                 onPressed: root.hide()
             }
+            Frosted {
+                window: win
+                plate: plate
+                on: root.open && plate.opacity > 0.4
+            }
             LauncherPlate {
+                id: plate
                 areaWidth: win.width
                 areaHeight: win.height
                 shown: root.open

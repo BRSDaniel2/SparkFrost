@@ -119,4 +119,9 @@ PanelWindow {
 
         Keys.onEscapePressed: ShellState.close()
     }
+    Frosted {
+        window: win
+        plate: frame
+        on: win.shown && frame.opacity > 0.4
+    }
 }

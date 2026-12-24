@@ -254,7 +254,7 @@ Row {
 
             Txt {
                 visible: !Weather.ready
-                text: Weather.error === "offline" ? I18n.t("weatherOffline") : I18n.t("loading")
+                text: Weather.error === "offline" ? I18n.t("weatherOffline") : Weather.error === "nocity" ? I18n.t("weatherNoCity") : I18n.t("loading")
                 color: Theme.text3
             }
 

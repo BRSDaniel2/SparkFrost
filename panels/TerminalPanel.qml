@@ -17,6 +17,7 @@ Column {
 
     spacing: 14
 
+    readonly property bool low: (ShellState.panelScreen?.height ?? 1080) < 860
     function run(action) {
         switch (action) {
         case "settings":
@@ -32,9 +33,13 @@ Column {
         case "gpu":
             ShellState.toggle(action, ShellState.panelScreen, -1);
             return;
+        case "terminal":
+            ShellState.close();
+            Quickshell.execDetached(Session.inTerminal([]));
+            return;
         case "lock":
             ShellState.close();
-            Quickshell.execDetached(["loginctl", "lock-session"]);
+            Session.run("lock");
             return;
         default:
             ShellState.close();
@@ -213,7 +218,8 @@ Column {
             id: sky
             readonly property int columns: 4
             readonly property real cellW: width / columns
-            readonly property real cellH: 92
+            // A little closer together on a low screen (1280 by 800).
+            readonly property real cellH: root.low ? 82 : 92
             readonly property int count: (Settings.o.shortcuts ?? []).length
             readonly property int rows: Math.ceil(sky.count / sky.columns)
             width: root.width
@@ -399,30 +405,28 @@ Column {
                 model: [
                     {
                         key: "shutdown",
-                        icon: "power",
-                        cmd: ["systemctl", "poweroff"]
+                        icon: "power"
                     },
                     {
                         key: "reboot",
-                        icon: "reboot",
-                        cmd: ["systemctl", "reboot"]
+                        icon: "reboot"
                     },
                     {
                         key: "logout",
-                        icon: "logout",
-                        cmd: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]
+                        icon: "logout"
                     }
                 ]
 
                 delegate: QuickToggle {
                     required property var modelData
                     width: (root.width - 16) / 3
+                    implicitHeight: root.low ? 72 : 78
                     icon: modelData.icon
                     text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
                     on: root.armed === modelData.key
                     onClicked: {
                         if (root.armed === modelData.key)
-                            Quickshell.execDetached(modelData.cmd);
+                            Session.run(modelData.key);
                         else
                             root.armed = modelData.key;
                     }

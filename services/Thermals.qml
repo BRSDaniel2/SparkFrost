@@ -18,6 +18,12 @@ Singleton {
     property string cpuLabel: ""
     property var drives: []         // [{ name, value, limit }]
     property bool available: true
+    // No lm_sensors on this computer: asked once.
+    property bool bare: false
+    onBareChanged: {
+        root.available = root.cpuPath !== "";
+        root.readQuick();
+    }
 
     property int watchers: 0
     readonly property bool active: root.watchers > 0 || Settings.o.statTemp
@@ -183,8 +189,14 @@ Singleton {
         running: root.active && !(root.slow && Settings.o.gameStats === "off")
         triggeredOnStart: true
         onTriggered: {
-            if (root.watchers > 0 || root.cpuPath === "")
-                sensors.run(["sensors", "-j"], text => root.parse(text));
+            // Without lm_sensors the kernel's files have to do.
+            if (!root.bare && (root.watchers > 0 || root.cpuPath === ""))
+                sensors.run(["sh", "-c", "command -v sensors >/dev/null 2>&1 && exec sensors -j; echo none"], text => {
+                    if (String(text).trim() === "none")
+                        root.bare = true;
+                    else
+                        root.parse(text);
+                });
             else
                 root.readQuick();
         }

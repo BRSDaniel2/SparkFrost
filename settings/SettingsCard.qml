@@ -328,7 +328,7 @@ Crystal {
                         anchors.right: parent.right
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.kanji[tab.modelData.key] ?? ""
+                        text: Theme.cjk ? win.kanji[tab.modelData.key] ?? "" : ""
                         font.pixelSize: 12
                         color: tab.current ? Theme.gold : Theme.text3
                     }
@@ -579,7 +579,7 @@ Crystal {
                 }
 
                 SettingRow {
-                    visible: ShellState.standalone
+                    visible: Compositor.kind === "hyprland"
                     index: 1
                     baseDelay: win.rowDelay
                     key: "blur"
@@ -610,11 +610,12 @@ Crystal {
                 }
 
                 SettingRow {
-                    visible: ShellState.standalone
+                    visible: Compositor.kind === "hyprland" || Compositor.blurs
                     index: 4
                     baseDelay: win.rowDelay
                     key: "hyprBlur"
-                    desc: I18n.t("hyprBlurDesc")
+                    label: I18n.t(Compositor.blurs ? "askBlur" : "hyprBlur")
+                    desc: I18n.t(Compositor.blurs ? "askBlurDesc" : "hyprBlurDesc")
                     OnOff {
                         current: Settings.o.hyprBlur
                         onPicked: v => Settings.o.hyprBlur = v
@@ -2872,6 +2873,7 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    visible: Host.inRyoku || Compositor.kind === "hyprland"
                     index: 3
                     baseDelay: win.rowDelay
                     key: "gameHyprFx"

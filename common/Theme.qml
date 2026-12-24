@@ -96,6 +96,9 @@ Singleton {
     readonly property color panelTop: Qt.rgba(panelTopInk.r, panelTopInk.g, panelTopInk.b, panelAlpha)
 
     // ── Type. A humanist sans at medium weight, as in the game's menus; the
+    // Whether a font here can draw Japanese signs; without one the small kanji
+    // beside the titles would be empty boxes, so they are left out.
+    readonly property bool cjk: Qt.fontFamilies().some(f => /CJK|Noto S(ans|erif) JP|Source Han|IPA|Takao|VL ?Gothic|Sawarabi|M ?PLUS|WenQuanYi|Droid Sans Fallback|Unifont|Yu Gothic|Meiryo|BIZ UD|Zen (Kaku|Maru|Old)/i.test(f))
     // CJK cut when the interface is in Japanese.
     readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (root.ryoku && root.hasGeologica && I18n.lang !== "ja" ? "Geologica" : (I18n.lang === "ja" ? "Noto Sans CJK JP" : "Noto Sans"))
     // Ryoku's own face, where it is installed.

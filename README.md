@@ -11,8 +11,29 @@ Ryoku Settings → Appearance → Bar) sau singur, cu `qs -p`:
 
 - **În Ryoku:** pe toate compozitoarele lui (Hyprland, niri, Wayfire), prin
   serviciul neutru `Wm` al lui Ryoku.
-- **Singur:** pe Hyprland, niri și Sway. Pe alte compozitoare cu layer-shell
-  merge fără spații de lucru, dacă nu au protocolul ext-workspace.
+- **Singur:** pe compozitoarele din tabelul de mai jos, cu `./run.sh`.
+
+| Compozitor | Bară, panouri, lansator | Spații de lucru | Blur în spatele sticlei | Lumină caldă |
+| --- | --- | --- | --- | --- |
+| Hyprland | da | da | da | `hyprsunset` |
+| niri | da | da, pe fiecare ecran | da, de la 26.04 | `wlsunset` sau `gammastep` |
+| Sway | da | da | nu are | `wlsunset` sau `gammastep` |
+| KDE Plasma | da | da (desktopurile virtuale) | da | a lui Plasma |
+| COSMIC | da | da | da | – |
+| labwc | da | da | nu are | `wlsunset` sau `gammastep` |
+| Wayfire | da | nu le spune | nu are | `wlsunset` sau `gammastep` |
+| river 0.5 | doar cu un manager de ferestre care acceptă layer-shell | – | – | – |
+| GNOME, Cinnamon | nu (nu au layer-shell) | – | – | – |
+
+Rulat pe Arch (Quickshell 0.3.2, Qt 6.12), Debian sid (0.3.2, Qt 6.11) și
+Fedora 45 (0.2.1, Qt 6.11: fără blur, iar spațiile de lucru doar pe Hyprland,
+niri, Sway și KDE). Fără NetworkManager, `lm_sensors` sau `cava` pornește
+normal; lipsește doar ce fac ele. `./run.sh --check` spune ce lipsește și cum
+se numește pachetul.
+
+Când ceva nu merge, `qs -p ~/sparkfrost ipc call sparkfrost report` arată ce a
+găsit shell-ul (compozitor, ecrane, versiuni), fără nume de ferestre, rețele,
+fișiere sau locuri.
 
 Tot ce ține de compozitor stă în `services/Compositor.qml`, cu câte un modul
 pentru fiecare în `services/wm/`.

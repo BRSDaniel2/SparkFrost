@@ -6,8 +6,8 @@ import Quickshell
 import Quickshell.Io
 import "../common"
 
-// NetworkManager state through nmcli, link speed from sysfs, DNS presets and
-// a small speed test against Cloudflare.
+// NetworkManager state through nmcli (or what the kernel says without it),
+// link speed from sysfs, DNS presets and a small speed test against Cloudflare.
 Singleton {
     id: root
 
@@ -66,8 +66,43 @@ Singleton {
         return out;
     }
 
+    // nmcli speaks the system's language; the words read here are English.
+    function nm(...args) {
+        return ["env", "-u", "LC_ALL", "-u", "LANGUAGE", "LC_MESSAGES=C", "nmcli"].concat(args);
+    }
+    // Without NetworkManager (systemd-networkd, iwd, connman, dhcpcd) the
+    // kernel still says which way out it uses. Nothing is sent: `ip route
+    // get` only looks the address up.
+    property bool managed: true
+    function plain() {
+        kernel.run(["sh", "-c", "r=$(ip -4 route get 1.1.1.1 2>/dev/null | head -n1); [ -n \"$r\" ] || r=$(ip -6 route get 2606:4700:4700::1111 2>/dev/null | head -n1); echo \"$r\"; d=${r#* dev }; d=${d%% *}; [ -n \"$d\" ] && [ -d \"/sys/class/net/$d/wireless\" ] && { echo wifi; iw dev \"$d\" link 2>/dev/null; }; true"], text => {
+            const lines = String(text).split("\n");
+            const pick = word => (lines[0].match(new RegExp(" " + word + " (\\S+)")) ?? [])[1] ?? "";
+            root.device = pick("dev");
+            root.connected = root.device !== "" && root.device !== "lo";
+            root.gateway = pick("via");
+            root.ip = pick("src");
+            root.type = !root.connected ? "" : lines[1] === "wifi" ? "wifi" : "ethernet";
+            root.connection = "";
+            const link = lines.slice(2).join("\n");
+            root.ssid = (link.match(/SSID: (.+)/) ?? [])[1] ?? "";
+            const dbm = Number((link.match(/signal: (-?\d+)/) ?? [])[1] ?? NaN);
+            root.signal = isNaN(dbm) ? 0 : Math.max(0, Math.min(100, 2 * (dbm + 100)));
+            speedFile.path = "/sys/class/net/" + (root.device || "lo") + "/speed";
+            speedFile.reload();
+            const s = Number(speedFile.text().trim());
+            root.linkSpeed = s > 0 ? s : 0;
+        });
+    }
+
     function refresh() {
-        devices.run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"], text => {
+        devices.run(root.nm("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"), (text, code) => {
+            if (String(text).trim() === "") {
+                root.managed = false;
+                root.plain();
+                return;
+            }
+            root.managed = true;
             let found = null, wifiCard = false;
             const tunnels = [];
             for (const line of String(text).split("\n")) {
@@ -94,11 +129,11 @@ Singleton {
             if (found)
                 root.details();
         });
-        radio.run(["nmcli", "radio", "wifi"], text => root.wifiEnabled = String(text).trim() === "enabled");
+        radio.run(root.nm("radio", "wifi"), text => root.wifiEnabled = String(text).trim() === "enabled");
     }
 
     function details() {
-        info.run(["nmcli", "-t", "-f", "IP4.ADDRESS,IP4.GATEWAY", "device", "show", root.device], text => {
+        info.run(root.nm("-t", "-f", "IP4.ADDRESS,IP4.GATEWAY", "device", "show", root.device), text => {
             for (const line of String(text).split("\n")) {
                 const f = root.fields(line);
                 if (f[0] === "IP4.ADDRESS[1]")
@@ -112,7 +147,7 @@ Singleton {
         const s = Number(speedFile.text().trim());
         root.linkSpeed = s > 0 ? s : 0;
         if (root.type === "wifi") {
-            wifi.run(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,RATE", "device", "wifi", "list", "--rescan", "no"], text => {
+            wifi.run(root.nm("-t", "-f", "IN-USE,SSID,SIGNAL,RATE", "device", "wifi", "list", "--rescan", "no"), text => {
                 for (const line of String(text).split("\n")) {
                     const f = root.fields(line);
                     if (f[0] === "*") {
@@ -123,7 +158,7 @@ Singleton {
                 }
             });
         }
-        dns.run(["nmcli", "-t", "-f", "ipv4.dns,ipv4.ignore-auto-dns", "connection", "show", root.connection], text => {
+        dns.run(root.nm("-t", "-f", "ipv4.dns,ipv4.ignore-auto-dns", "connection", "show", root.connection), text => {
             let servers = "", ignore = false;
             for (const line of String(text).split("\n")) {
                 const f = root.fields(line);
@@ -147,12 +182,13 @@ Singleton {
         if (root.connection === "")
             return;
         const servers = provider === "custom" ? String(custom ?? "").trim() : (root.dnsPresets[provider] ?? "");
-        const args = provider === "dhcp" ? ["nmcli", "connection", "modify", root.connection, "ipv4.dns", "", "ipv4.ignore-auto-dns", "no"] : ["nmcli", "connection", "modify", root.connection, "ipv4.dns", servers, "ipv4.ignore-auto-dns", "yes"];
-        apply.run(args, () => reapply.run(["nmcli", "device", "reapply", root.device], () => root.details()));
+        const args = provider === "dhcp" ? root.nm("connection", "modify", root.connection, "ipv4.dns", "", "ipv4.ignore-auto-dns", "no") : root.nm("connection", "modify", root.connection, "ipv4.dns", servers, "ipv4.ignore-auto-dns", "yes");
+        apply.run(args, () => reapply.run(root.nm("device", "reapply", root.device), () => root.details()));
     }
 
     function setWifi(on) {
-        radio.run(["nmcli", "radio", "wifi", on ? "on" : "off"], () => root.refresh());
+        if (root.managed)
+            radio.run(root.nm("radio", "wifi", on ? "on" : "off"), () => root.refresh());
     }
 
     function speedTest() {
@@ -179,11 +215,16 @@ Singleton {
     }
 
     function openSettings() {
-        Quickshell.execDetached(["sh", "-c", "command -v nm-connection-editor >/dev/null && exec nm-connection-editor || exec ${TERMINAL:-kitty} -e nmtui"]);
+        const tui = Session.inTerminal(["nmtui"]);
+        // KDE has its own page, COSMIC and GNOME theirs; then the editor.
+        Quickshell.execDetached(["sh", "-c", "case \":$XDG_CURRENT_DESKTOP:\" in *:KDE:*) command -v systemsettings >/dev/null && exec systemsettings kcm_networkmanagement;; *:COSMIC:*) command -v cosmic-settings >/dev/null && exec cosmic-settings network;; esac; command -v nm-connection-editor >/dev/null && exec nm-connection-editor; exec \"$@\"", "sh"].concat(tui));
     }
 
     Cmd {
         id: devices
+    }
+    Cmd {
+        id: kernel
     }
     Cmd {
         id: radio
@@ -218,7 +259,8 @@ Singleton {
     // VPN); a burst of lines becomes one refresh a moment later.
     Process {
         id: monitor
-        command: ["nmcli", "monitor"]
+        // Without NetworkManager the kernel's own news: links and addresses.
+        command: root.managed ? root.nm("monitor") : ["ip", "monitor", "link", "address", "route"]
         running: true
         stdout: SplitParser {
             onRead: _ => changed.restart()

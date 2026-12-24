@@ -42,7 +42,7 @@ Flickable {
             }
             Txt {
                 anchors.baseline: head.baseline
-                text: "検索"
+                text: Theme.cjk ? "検索" : ""
                 font.pixelSize: 18
                 color: Theme.gold
             }

@@ -15,7 +15,9 @@ import "../common"
 //   hyprland  on its own under Hyprland
 //   niri      on its own under niri
 //   sway      on its own under Sway or i3
-//   other     anywhere else: ext-workspace, when the compositor has it
+//   kde       on its own under KDE Plasma: its virtual desktops, over D-Bus
+//   other     anywhere else (COSMIC, labwc, mango, river, Wayfire):
+//             ext-workspace, when the compositor has it
 //
 // Every workspace comes out the same: { id, index, name, output, active,
 // focused, urgent, windows, apps }. `id` is only for actions; `index` is the
@@ -34,6 +36,16 @@ Singleton {
     // has none, and falls back to the neutral protocols).
     readonly property string kind: root.ryoku ? "ryoku" : (detect.item?.kind ?? (root.ryokuFailed ? "other" : ""))
     readonly property var backend: loader.item
+    // A Quickshell older than 0.3 has no ext-workspace: the names of windows
+    // are all there is then.
+    Timer {
+        running: root.kind === "other" && !loader.item
+        interval: 2000
+        onTriggered: root.plain = !loader.item
+    }
+    property bool plain: false
+    // Compositors that blur behind a plate when it asks (Frosted.qml).
+    readonly property bool blurs: ["niri", "kde", "other"].includes(root.kind)
 
     LazyLoader {
         id: detect
@@ -49,8 +61,9 @@ Singleton {
             ryoku: "wm/RyokuWm.qml",
             hyprland: "wm/HyprlandWm.qml",
             niri: "wm/NiriWm.qml",
-            sway: "wm/SwayWm.qml"
-        }[root.kind] ?? "wm/GenericWm.qml")
+            sway: "wm/SwayWm.qml",
+            kde: "wm/KdeWm.qml"
+        }[root.kind] ?? (root.plain ? "wm/PlainWm.qml" : "wm/GenericWm.qml"))
     }
     Timer {
         running: root.kind === "ryoku" && !loader.item

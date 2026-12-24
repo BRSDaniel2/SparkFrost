@@ -23,7 +23,8 @@ Singleton {
     }
 
     function refresh() {
-        df.run(["df", "-B1", "--output=source,target,size,used,avail", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"], dfText => {
+        // BusyBox's df (Alpine) has no --output: the same columns by awk.
+        df.run(["sh", "-c", "df -B1 --output=source,target,size,used,avail -x tmpfs -x devtmpfs -x efivarfs -x overlay -x squashfs 2>/dev/null || df -P -k | awk 'NR == 1 || $1 ~ /^\\//{printf \"%s %s %.0f %.0f %.0f\\n\", $1, $6, $2 * 1024, $3 * 1024, $4 * 1024}'"], dfText => {
             lsblk.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,MODEL,SIZE,TYPE,ROTA,TRAN,FSTYPE,LABEL,MOUNTPOINTS"], lsText => root.build(dfText, lsText));
         });
     }

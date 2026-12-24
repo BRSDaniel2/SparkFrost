@@ -104,7 +104,12 @@ Singleton {
         return screens.length > 0 ? screens[0] : null;
     }
 
+    readonly property var panels: ["cc", "media", "network", "thermals", "storage", "gpu", "calendar", "terminal", "tray"]
     function toggle(name, screen, x) {
+        if (!root.panels.includes(name)) {
+            console.warn("SparkFrost: no panel called " + name + "; there are: " + root.panels.join(", "));
+            return;
+        }
         const target = screen ?? root.focusedScreen();
         if (root.openPanel === name && root.panelScreen === target) {
             root.openPanel = "";

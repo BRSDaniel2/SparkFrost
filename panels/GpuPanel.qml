@@ -99,7 +99,7 @@ Column {
             text: I18n.t("openBtop")
             onClicked: {
                 ShellState.close();
-                Quickshell.execDetached(["sh", "-c", "exec ${TERMINAL:-kitty} -e btop"]);
+                Quickshell.execDetached(Session.inTerminal(["sh", "-c", "for t in btop nvtop htop top; do command -v $t >/dev/null 2>&1 && exec $t; done"]));
             }
         }
     }

@@ -60,7 +60,7 @@ Column {
             Field {
                 width: 170
                 text: line.item?.run ?? ""
-                placeholderText: "kitty · media · lock"
+                placeholderText: "terminal · media · lock"
                 onEditingFinished: root.write(line.index, "run", text)
             }
         }

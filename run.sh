@@ -38,9 +38,19 @@ QS="$(command -v qs || command -v quickshell || true)"
 if [ -z "${WAYLAND_DISPLAY:-}" ]; then
     required+=("$(say "o sesiune Wayland  (SparkFrost nu merge pe X11)" "a Wayland session  (SparkFrost does not run on X11)")")
 fi
-# The bar is a layer-shell surface, and GNOME's compositor has no layer-shell.
+# Quickshell 0.3 brought the workspace and blur protocols; Fedora's 0.2.1 is
+# late enough for all the rest.
+if [ -n "$QS" ]; then
+    v="$("$QS" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)"
+    case "$v" in
+    0.0* | 0.1* | 0.2 | 0.2.0) required+=("$(say "Quickshell 0.3 sau mai nou  (ai $v)" "Quickshell 0.3 or newer  (you have $v)")") ;;
+    0.2.*) optional+=("$(say "Quickshell 0.3  (ai $v: merge, dar fără blur, iar spațiile de lucru doar pe Hyprland, niri, Sway și KDE)" "Quickshell 0.3  (you have $v: it works, without the blur, and with workspaces only on Hyprland, niri, Sway and KDE)")") ;;
+    esac
+fi
+# The bar is a layer-shell surface, and these desktops have no layer-shell.
 case ":${XDG_CURRENT_DESKTOP:-}:" in
-*:GNOME:*) required+=("$(say "alt compozitor decât GNOME  (GNOME nu are layer-shell; au Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire, river)" "a compositor other than GNOME  (it has no layer-shell; Hyprland, niri, Sway, KDE Plasma, labwc, Wayfire and river have it)")") ;;
+*:X-Cinnamon:* | *:Pantheon:* | *:Unity:*) required+=("$(say "alt compozitor decât cel din $XDG_CURRENT_DESKTOP  (nu are layer-shell; au Hyprland, niri, Sway, KDE Plasma, COSMIC, labwc, Wayfire)" "a compositor other than the one in $XDG_CURRENT_DESKTOP  (it has no layer-shell; Hyprland, niri, Sway, KDE Plasma, COSMIC, labwc and Wayfire have it)")") ;;
+*:GNOME:*) required+=("$(say "alt compozitor decât GNOME  (GNOME nu are layer-shell; au Hyprland, niri, Sway, KDE Plasma, COSMIC, labwc, Wayfire)" "a compositor other than GNOME  (it has no layer-shell; Hyprland, niri, Sway, KDE Plasma, COSMIC, labwc and Wayfire have it)")") ;;
 esac
 # Debian, Ubuntu and openSUSE cut Qt's QML modules into packages of their own;
 # without one of these the shell cannot load at all.
@@ -57,11 +67,30 @@ qml_has() {
 # Only where Qt's own modules are found: elsewhere (Nix, a build of your own)
 # there is nothing to say.
 if qml_has QtQuick; then
+    # Debian's names: qml6-module- and the module's, in small letters.
+    pkgs=
     for m in QtQuick/Shapes QtQuick/Effects QtQuick/Controls/Basic QtQuick/Window Qt/labs/folderlistmodel; do
-        qml_has "$m" || required+=("$(say "modulul QML ${m//\//.}  (Debian/Ubuntu: un pachet qml6-module-…)" "the QML module ${m//\//.}  (Debian/Ubuntu: a qml6-module-… package)")")
+        qml_has "$m" && continue
+        n="$(printf %s "${m%/Basic}" | tr 'A-Z/' 'a-z-')"
+        pkgs="$pkgs qml6-module-$n"
+        required+=("$(say "modulul QML ${m//\//.}" "the QML module ${m//\//.}")")
     done
+    if [ -n "$pkgs" ] && command -v apt >/dev/null 2>&1; then
+        required+=("$(say "adică:  sudo apt install$pkgs" "that is:  sudo apt install$pkgs")")
+    fi
 fi
-want nmcli "networkmanager: panoul de rețea și DNS" "networkmanager: the network panel and DNS"
+# Qt's plugins: how a window appears on Wayland at all, and the kinds of
+# pictures it can open. Distributions cut these into packages too.
+plug=
+for d in ${qml_dirs//:/ }; do
+    for p in "${d%/qml}/plugins"; do [ -z "$plug" ] && [ -d "$p/platforms" ] && plug="$p"; done
+done
+if [ -n "$plug" ]; then
+    [ -e "$plug/wayland-shell-integration/libxdg-shell.so" ] || required+=("$(say "partea Wayland a lui Qt  (Debian/Ubuntu: qt6-wayland; Fedora: qt6-qtwayland; Arch: qt6-wayland)" "Qt's Wayland part  (Debian/Ubuntu: qt6-wayland; Fedora: qt6-qtwayland; Arch: qt6-wayland)")")
+    [ -e "$plug/imageformats/libqsvg.so" ] || optional+=("$(say "iconițele SVG  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)" "SVG icons  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)")")
+    [ -e "$plug/imageformats/libqwebp.so" ] || optional+=("$(say "poze WebP  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)" "WebP pictures  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)")")
+fi
+want nmcli "networkmanager: comutatorul Wi-Fi și DNS" "networkmanager: the Wi-Fi switch and DNS"
 want sensors "lm_sensors: temperaturi" "lm_sensors: temperatures"
 want cava "unda și praful de stele pe muzică" "the wave and the stardust on music"
 want pactl "libpulse: egalizatorul" "libpulse: the equalizer"
@@ -70,7 +99,11 @@ want curl "vremea și testul de viteză" "the weather and the speed test"
 want lsblk "util-linux: stocare" "util-linux: storage"
 want notify-send "libnotify: avertismentele shell-ului" "libnotify: the shell's own warnings"
 want matugen "accentul din wallpaper" "the accent from the wallpaper"
-want hyprsunset "lumina caldă, pe Hyprland" "the warm light, on Hyprland"
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+*:Hyprland:*) want hyprsunset "lumina caldă" "the warm light" ;;
+*:KDE:* | *:COSMIC:*) ;;
+*) command -v gammastep >/dev/null 2>&1 || want wlsunset "sau gammastep: lumina caldă" "or gammastep: the warm light" ;;
+esac
 want btop "butonul din panoul GPU" "the button in the GPU panel"
 if command -v fc-list >/dev/null 2>&1; then
     fc-list | grep -qi "Noto Sans" || optional+=("$(say "fontul Noto Sans  (și Noto Sans CJK pentru japoneză)" "the Noto Sans font  (and Noto Sans CJK for Japanese)")")

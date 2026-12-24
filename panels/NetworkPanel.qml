@@ -161,11 +161,13 @@ Column {
     }
 
     Divider {
+        visible: Net.managed
         width: parent.width
     }
 
-    // ── DNS
+    // ── DNS, which NetworkManager sets
     Reveal {
+        visible: Net.managed
         width: root.width
         order: 3
 

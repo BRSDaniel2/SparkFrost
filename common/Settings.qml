@@ -431,7 +431,7 @@ Singleton {
                 {
                     "icon": "terminal",
                     "label": "Terminal",
-                    "run": "kitty"
+                    "run": "terminal"
                 },
                 {
                     "icon": "folder",
@@ -461,9 +461,10 @@ Singleton {
             ]
 
             // Weather
-            property string city: "București"
-            property real latitude: 44.4268
-            property real longitude: 26.1025
+            // Empty: the city of this computer's time zone (Weather.guess).
+            property string city: ""
+            property real latitude: 45
+            property real longitude: 0
             property string units: "c"
 
             // System

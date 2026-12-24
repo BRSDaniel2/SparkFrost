@@ -105,7 +105,7 @@ Item {
                 font.letterSpacing: 0.4
             }
             Txt {
-                visible: root.kana !== ""
+                visible: root.kana !== "" && Theme.cjk
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.kana
                 color: Theme.alpha(Theme.gold, 0.6)

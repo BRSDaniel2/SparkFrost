@@ -55,6 +55,11 @@ PanelWindow {
         }
     }
 
+    Frosted {
+        window: win
+        plate: card
+        on: win.open && card.opacity > 0.4
+    }
     SettingsCard {
         id: card
         open: win.open

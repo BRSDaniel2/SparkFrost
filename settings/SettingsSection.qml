@@ -69,7 +69,7 @@ Item {
             }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.kana
+                text: Theme.cjk ? root.kana : ""
                 font.pixelSize: 12
                 color: Theme.text3
             }

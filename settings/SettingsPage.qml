@@ -59,7 +59,7 @@ Flickable {
                 }
                 Txt {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.kana
+                    text: Theme.cjk ? root.kana : ""
                     font.pixelSize: 12
                     color: Theme.gold
                 }
@@ -112,7 +112,7 @@ Flickable {
                 }
                 Txt {
                     anchors.baseline: titleText.baseline
-                    visible: root.kana !== ""
+                    visible: root.kana !== "" && Theme.cjk
                     text: root.kana
                     font.pixelSize: 18
                     color: Theme.gold

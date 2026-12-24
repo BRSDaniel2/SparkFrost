@@ -1,0 +1,56 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import "../common"
+
+// Lock, sleep, log out, restart, shut down: the one place that knows how, on
+// any compositor and with systemd or elogind. Inside Ryoku, Ryoku does it.
+Singleton {
+    id: root
+
+    // A locker of the compositor's own family first. KDE and COSMIC lock when
+    // logind asks; elsewhere logind's request reaches nobody unless an idle
+    // daemon listens, so a lock screen that is installed is started itself.
+    readonly property string lockScript: `
+        pgrep -x "hyprlock|swaylock|gtklock|waylock" >/dev/null 2>&1 && exit 0
+        case "$1" in
+        kde) ;;
+        hyprland) set -- hyprlock swaylock gtklock waylock ;;
+        *) set -- swaylock gtklock hyprlock waylock ;;
+        esac
+        case ":$XDG_CURRENT_DESKTOP:" in *:COSMIC:*|*:KDE:*) set -- ;; esac
+        for l in "$@"; do command -v "$l" >/dev/null 2>&1 && exec "$l"; done
+        exec loginctl lock-session`
+
+    readonly property string logoutScript: `
+        [ "$1" = kde ] && gdbus call --session --dest org.kde.Shutdown --object-path /Shutdown --method org.kde.Shutdown.logout >/dev/null 2>&1 && exit 0
+        id=$XDG_SESSION_ID
+        [ -n "$id" ] || id=$(loginctl show-user "$(id -u)" -p Display --value 2>/dev/null)
+        [ -n "$id" ] && exec loginctl terminate-session "$id"
+        exec loginctl terminate-user "$(id -u)"`
+
+    // A command in the terminal there is; with none, the terminal itself.
+    function inTerminal(cmd) {
+        return ["sh", "-c", "for t in \"$TERMINAL\" xdg-terminal-exec kitty foot alacritty ghostty wezterm konsole gnome-terminal xterm; do [ -n \"$t\" ] && command -v \"$t\" >/dev/null 2>&1 || continue; [ $# -eq 0 ] && exec \"$t\"; case $t in xdg-terminal-exec|kitty|foot) exec \"$t\" \"$@\";; wezterm) exec \"$t\" start -- \"$@\";; gnome-terminal) exec \"$t\" -- \"$@\";; *) exec \"$t\" -e \"$@\";; esac; done", "sh"].concat(cmd ?? []);
+    }
+
+    // verb: lock | suspend | logout | reboot | shutdown
+    function run(verb) {
+        const bridge = Host.ryoku;
+        if (bridge && typeof bridge.session === "function" && bridge.session(verb))
+            return;
+        const kind = Compositor.kind;
+        const power = {
+            suspend: "suspend",
+            reboot: "reboot",
+            shutdown: "poweroff"
+        }[verb];
+        if (verb === "lock")
+            Quickshell.execDetached(["sh", "-c", root.lockScript, "sh", kind]);
+        else if (verb === "logout")
+            Quickshell.execDetached(["sh", "-c", root.logoutScript, "sh", kind]);
+        else if (power)
+            Quickshell.execDetached(["sh", "-c", "command -v systemctl >/dev/null 2>&1 && exec systemctl \"$1\"; exec loginctl \"$1\"", "sh", power]);
+    }
+}

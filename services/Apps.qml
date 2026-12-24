@@ -192,11 +192,6 @@ Singleton {
             }))
     function act(name) {
         const screen = ShellState.focusedScreen();
-        const bridge = Host.ryoku;
-        const session = (verb, cmd) => {
-            if (!(bridge && typeof bridge.session === "function" && bridge.session(verb)))
-                Quickshell.execDetached(cmd);
-        };
         switch (name) {
         case "settings":
             return ShellState.openSettings("");
@@ -218,15 +213,15 @@ Singleton {
         case "lnNext":
             return Media.next();
         case "lock":
-            return session("lock", ["loginctl", "lock-session"]);
+            return Session.run("lock");
         case "lnSleep":
-            return session("suspend", ["systemctl", "suspend"]);
+            return Session.run("suspend");
         case "logout":
-            return session("logout", ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""]);
+            return Session.run("logout");
         case "reboot":
-            return session("reboot", ["systemctl", "reboot"]);
+            return Session.run("reboot");
         case "shutdown":
-            return session("shutdown", ["systemctl", "poweroff"]);
+            return Session.run("shutdown");
         }
     }
 
@@ -448,7 +443,7 @@ Singleton {
         const cmd = Array.from((action ?? entry).command ?? []).map(a => String(a));
         if (cmd.length === 0)
             return;
-        const line = entry.runInTerminal ? ["sh", "-c", "for t in \"$TERMINAL\" xdg-terminal-exec kitty foot alacritty ghostty wezterm konsole gnome-terminal xterm; do [ -n \"$t\" ] && command -v \"$t\" >/dev/null 2>&1 || continue; case $t in xdg-terminal-exec|kitty|foot) exec \"$t\" \"$@\";; wezterm) exec \"$t\" start -- \"$@\";; gnome-terminal) exec \"$t\" -- \"$@\";; *) exec \"$t\" -e \"$@\";; esac; done", "sh"].concat(cmd) : cmd;
+        const line = entry.runInTerminal ? Session.inTerminal(cmd) : cmd;
         Quickshell.execDetached({
             command: line,
             workingDirectory: entry.workingDirectory || Quickshell.env("HOME") || "/"
