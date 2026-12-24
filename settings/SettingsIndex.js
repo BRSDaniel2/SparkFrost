@@ -107,7 +107,7 @@ var pages = [
             ["avatar", "profile", "poza profil gif"],
             ["banner", "profile", "gif poza"],
             ["avatarSize", "profile", ""],
-            ["weFolder", "profile visual", "wallpaper engine steam ryogami gif video banner folder"],
+            ["weFolder", "profile visual", "wallpaper engine steam ryogami gif video banner folder lively screenplay komorebi hidamari waypaper variety"],
             ["bannerFx", "profile visual motion", ""],
             ["bannerFxAmount", "profile visual", ""],
             ["bannerShade", "profile visual", ""],

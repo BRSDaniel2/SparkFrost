@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.21.3: și alte aplicații de wallpaper
+
+- La alegerea pozei apar și Ryogami, Hidamari, Waypaper, Variety, Komorebi, ScreenPlay și Lively, dacă sunt pe calculator.
+
 ### 0.21.2: ploaia dinainte, totul la rata aleasă
 
 - Ploaia e din nou cea veche. Dispare doar cât jocul e în față (sau cu modul de joc pornit de mână).

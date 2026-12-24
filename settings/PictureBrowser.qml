@@ -11,7 +11,8 @@ import "../common"
 // Videos, Desktop, home and the folders used lately); a path to type; GIFs
 // move under the pointer. Click a picture to select it, double-click or
 // "Choose" to take it. Videos are taken too, as moving pictures, and so are
-// the wallpapers Wallpaper Engine has on this computer (Clips.qml). The system's own file window is still one button
+// the wallpapers that Wallpaper Engine and apps like it have on this computer
+// (Clips.qml). The system's own file window is still one button
 // away, for anything else.
 Item {
     id: root
@@ -24,10 +25,11 @@ Item {
     // "time": newest first; "name": A to Z.
     property string sort: "time"
     property var places: []
-    // On the shelf of Wallpaper Engine instead of a folder.
-    property bool engine: false
+    // On the shelf of an app's wallpapers (Clips.apps) instead of a folder.
+    property string app: ""
+    readonly property bool engine: root.app !== ""
     property string find: ""
-    readonly property var shelf: root.engine ? clips.walls.filter(w => root.find === "" || w.title.toLowerCase().includes(root.find.toLowerCase())) : []
+    readonly property var shelf: root.engine ? clips.walls.filter(w => w.app === root.app).filter(w => root.find === "" || w.title.toLowerCase().includes(root.find.toLowerCase())) : []
 
     Clips {
         id: clips
@@ -84,7 +86,7 @@ Item {
             p = root.home + p.slice(1);
         if (p.length > 1 && p.endsWith("/"))
             p = p.slice(0, -1);
-        root.engine = false;
+        root.app = "";
         root.folder = p;
         root.selected = "";
         grid.positionViewAtBeginning();
@@ -109,7 +111,20 @@ Item {
 
     // The usual folders that exist here: the XDG ones first (they carry the
     // names of the system's language), then the English and Romanian names.
-    readonly property string placesScript: 'for k in PICTURES DOWNLOAD VIDEOS DESKTOP; do d=$(xdg-user-dir $k 2>/dev/null); [ -n "$d" ] && [ "$d" != "$HOME" ] && [ -d "$d" ] && echo "$k $d"; done; ' + 'for p in "PICTURES $HOME/Pictures" "PICTURES $HOME/Imagini" "DOWNLOAD $HOME/Downloads" "DOWNLOAD $HOME/Descărcări" "VIDEOS $HOME/Videos" "VIDEOS $HOME/Videoclipuri" "DESKTOP $HOME/Desktop" "WALLS $HOME/Pictures/Wallpapers" "WALLS $HOME/Wallpapers" "SHOTS $HOME/Pictures/Screenshots"; do ' + 'd=${p#* }; [ -d "$d" ] && echo "$p"; done'
+    readonly property string placesScript: 'for k in PICTURES DOWNLOAD VIDEOS DESKTOP; do d=$(xdg-user-dir $k 2>/dev/null); [ -n "$d" ] && [ "$d" != "$HOME" ] && [ -d "$d" ] && echo "$k $d"; done; ' + 'for p in "PICTURES $HOME/Pictures" "PICTURES $HOME/Imagini" "DOWNLOAD $HOME/Downloads" "DOWNLOAD $HOME/Descărcări" "VIDEOS $HOME/Videos" "VIDEOS $HOME/Videoclipuri" "DESKTOP $HOME/Desktop" "WALLS $HOME/Pictures/Wallpapers" "WALLS $HOME/Wallpapers" "SHOTS $HOME/Pictures/Screenshots"; do ' + 'd=${p#* }; [ -d "$d" ] && echo "$p"; done; ' + root.appPlaces
+    // Wallpaper apps that keep plain files in a folder: Ryogami, Hidamari,
+    // Waypaper (its list of folders) and Variety.
+    readonly property string appPlaces: `
+c="\${XDG_CONFIG_HOME:-$HOME/.config}"
+say() { d=$(printf '%s' "$2" | sed "s|^~|$HOME|"); [ -n "$d" ] && [ -d "$d" ] && echo "$1 $d"; }
+ryo() { [ -r "$c/ryoku/ryogami.json" ] && sed -n 's/.*"'"$1"'"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' "$c/ryoku/ryogami.json" | head -n1; }
+if [ -d "$c/ryoku" ]; then say RYOGAMI "$(ryo wallpaper)"; say RYOGAMI "$(ryo videoWallpaper)"; say RYOGAMI "$HOME/Pictures/livewalls"; fi
+v=$(xdg-user-dir VIDEOS 2>/dev/null)
+say HIDAMARI "\${v:-$HOME/Videos}/Hidamari"
+[ -r "$c/waypaper/config.ini" ] && awk '/^folder[ \\t]*=/{sub(/^[^=]*=[ \\t]*/,"");print;f=1;next} f&&/^[ \\t]+[^ \\t]/{sub(/^[ \\t]+/,"");print;next} {f=0}' "$c/waypaper/config.ini" | while IFS= read -r d; do say WAYPAPER "$d"; done
+say VARIETY "$c/variety/Favorites"; say VARIETY "$c/variety/Downloaded"
+true
+`
     function readPlaces(text) {
         const names = {
             PICTURES: I18n.t("pbPictures"),
@@ -119,6 +134,12 @@ Item {
             WALLS: I18n.t("pbWallpapers"),
             SHOTS: I18n.t("pbScreenshots")
         };
+        const apps = {
+            RYOGAMI: "Ryogami",
+            HIDAMARI: "Hidamari",
+            WAYPAPER: "Waypaper",
+            VARIETY: "Variety"
+        };
         const seen = {};
         const kinds = {};
         const list = [];
@@ -127,12 +148,13 @@ Item {
             if (i < 0)
                 continue;
             const kind = line.slice(0, i), path = line.slice(i + 1);
-            if (seen[path] || (kinds[kind] && kind !== "WALLS" && kind !== "SHOTS"))
+            if (seen[path] || (kinds[kind] && kind !== "WALLS" && kind !== "SHOTS" && !apps[kind]))
                 continue;
+            const again = kinds[kind];
             seen[path] = true;
             kinds[kind] = true;
             list.push({
-                label: names[kind] ?? path,
+                label: apps[kind] ? apps[kind] + (again ? " · " + path.split("/").pop() : "") : (names[kind] ?? path),
                 path: path,
                 icon: kind === "VIDEOS" ? "camera" : (kind === "DOWNLOAD" ? "arrowDown" : (kind === "DESKTOP" ? "monitor" : "image"))
             });
@@ -290,15 +312,19 @@ Item {
                     onClicked: root.go(modelData.path)
                 }
             }
-            Btn {
-                visible: clips.walls.length > 0
-                text: "Wallpaper Engine · " + clips.walls.length
-                icon: "layout"
-                selected: root.engine
-                onClicked: {
-                    root.engine = true;
-                    root.selected = "";
-                    grid.positionViewAtBeginning();
+            Repeater {
+                model: clips.apps
+
+                Btn {
+                    required property var modelData
+                    text: modelData.name + " · " + modelData.count
+                    icon: "layout"
+                    selected: root.app === modelData.id
+                    onClicked: {
+                        root.app = modelData.id;
+                        root.selected = "";
+                        grid.positionViewAtBeginning();
+                    }
                 }
             }
             Repeater {

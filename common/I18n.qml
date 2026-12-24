@@ -3585,9 +3585,9 @@ Singleton {
                 ja: "Wallpaper Engineのフォルダー"
             },
             "weFolderDesc": {
-                ro: "Gol, se găsește singur: din Ryogami sau din bibliotecile Steam. Altfel scrie unde descarcă Steam wallpaperele. Se citesc doar fișierele de pe calculator; nu e nevoie de cont Steam.",
-                en: "Empty, it is found by itself: from Ryogami or Steam's libraries. Otherwise write where Steam downloads the wallpapers. Only files on this computer are read; no Steam account is needed.",
-                ja: "空欄ならRyogamiやSteamライブラリから自動で見つけます。別の場所なら、Steamのダウンロード先を入力してください。PC内のファイルを読むだけで、Steamアカウントは不要です。"
+                ro: "Gol, se găsește singur: din Ryogami sau din bibliotecile Steam. Altfel scrie unde descarcă Steam wallpaperele. Merge și cu folderul bibliotecii Lively. Se citesc doar fișierele de pe calculator; nu e nevoie de cont Steam.",
+                en: "Empty, it is found by itself: from Ryogami or Steam's libraries. Otherwise write where Steam downloads the wallpapers. Lively's library folder works too. Only files on this computer are read; no Steam account is needed.",
+                ja: "空欄ならRyogamiやSteamライブラリから自動で見つけます。別の場所なら、Steamのダウンロード先を入力してください。Livelyのライブラリも使えます。PC内のファイルを読むだけで、Steamアカウントは不要です。"
             },
             "pbPictures": {
                 ro: "Imagini",
