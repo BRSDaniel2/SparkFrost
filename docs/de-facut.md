@@ -42,6 +42,13 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.27.5: proba pe Hyprland simplu
+
+- Rulat pe un calculator real, într-o sesiune Hyprland separată, cu setări goale: bara, panourile, spațiile de lucru, al doilea ecran pus și scos, modul de joc, `hyprctl reload`, deschideri rapide, repornire după oprire forțată. Nicio cădere.
+- Reparat: lansatorul rămânea peste panouri și setări, iar `close` nu îl închidea; `run.sh` pornea din nou după delogare; raportul spunea că lipsește lumina caldă; un avertisment de la sclipirea plăcilor.
+- `ryostore test --check`: siguranța trece; motivele de acces, versiunea Ryoku și README-ul scurt sunt completate. Adresa publică se pune la lansare.
+- Nu s-a probat: pornirea direct din ecranul de login, fără Ryoku.
+
 ### 0.27.4: prezentarea, pregătită în privat
 
 - README în engleză, cu poze, tabelul compozitoarelor testate și ce cere shell-ul de pe internet. Cel în română e în `README.ro.md`.

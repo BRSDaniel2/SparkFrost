@@ -38,7 +38,7 @@ def toml(value):
 
 
 def item_toml(entry):
-    lines = [f"{key} = {toml(entry[key])}" for key in ("id", "name", "version", "summary", "description", "license")]
+    lines = [f"{key} = {toml(entry[key])}" for key in ("id", "name", "version", "summary", "description", "license", "ryoku")]
     lines += [
         f"authors = {toml([entry['author']])}",
         f"tags = {toml(entry['tags'])}",

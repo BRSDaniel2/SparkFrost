@@ -29,9 +29,12 @@
     "screenshots/settings.webp"
   ],
   "license": "GPL-3.0-only",
+  "ryoku": "2.0",
   "access": {
     "commands": "Reads the state of the computer (nmcli, sensors, nvidia-smi, lsblk) and does what you press: opens programs, moves a program's sound to another output (pw-metadata), locks or powers off.",
-    "network": "The weather of the city you set (Open-Meteo). The cover of what you play and of your Steam games when none is on disk. The speed test (Cloudflare) and a web search only when you start them. No account, no telemetry.",
+    "network": "The weather of the city you set, at first the one your time zone is named after (Open-Meteo). The cover of what you play and of your Steam games when none is on disk. The speed test (Cloudflare) and a web search only when you start them. No account, no telemetry.",
+    "settings": "Reads the launcher choices you made in Ryoku (~/.config/ryoku/launcher.json), so its own launcher follows them. It never writes there.",
+    "clipboard": "Copies the result of a sum when you pick it in the launcher. It never reads the clipboard.",
     "cache": "Keeps covers and still pictures of animated banners in ~/.cache/sparkfrost, so they are made once.",
     "microphone": "Shows and changes the volume of your microphones and which one is the default. The mixer's meter reads the level while it is open. Nothing is recorded.",
     "notifications": "Shows Ryoku's notifications in the control center and clears them when you ask.",
