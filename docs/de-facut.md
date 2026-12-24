@@ -10,6 +10,8 @@ verifică pe PC înainte să fie bifat.
   Arch; Sway pe Debian sid și Fedora 45. KWin fără poze (cade singur la captură
   când nu are placă video), dar cu desktopurile virtuale verificate prin
   `ipc call sparkfrost report`.
+- Hyprland: regulile pentru blur verificate cu `--verify-config` pe 0.52, 0.54
+  și 0.57 (trei scrieri diferite; shell-ul o găsește singur pe cea bună).
 - De văzut pe un calculator adevărat: KDE cu Plasma, două monitoare pe COSMIC.
 
 ## Ce a mai rămas (lista la zi)

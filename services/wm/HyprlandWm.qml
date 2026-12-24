@@ -72,7 +72,9 @@ Scope {
         if (root.lua)
             Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true }) hl.layer_rule({ name = 'sparkfrost:bar', match = { namespace = 'sparkfrost-bar' }, xray = true })"]);
         else
-            Quickshell.execDetached(["hyprctl", "--batch", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.* ; keyword layerrule xray 1,sparkfrost-bar"]);
+            // 0.53 changed how a rule is written: the new way first, and the
+            // old one where Hyprland answers anything but "ok".
+            Quickshell.execDetached(["sh", "-c", 'r=$(hyprctl --batch "$1" | tr -d "[:space:]"); [ -z "$(printf %s "$r" | sed "s/ok//g")" ] || exec hyprctl --batch "$2"', "sh", "keyword layerrule blur on, match:namespace sparkfrost-.* ; keyword layerrule ignore_alpha 0.05, match:namespace sparkfrost-.* ; keyword layerrule no_anim on, match:namespace sparkfrost-.* ; keyword layerrule xray 1, match:namespace sparkfrost-bar", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.* ; keyword layerrule xray 1,sparkfrost-bar"]);
     }
 
     // The blur size is a global compositor setting, so it is set only with
@@ -152,7 +154,7 @@ Scope {
         id: probe
     }
     Component.onCompleted: probe.run(["hyprctl", "eval", "return 1"], text => {
-        root.lua = !/unknown request|invalid|not supported/i.test(String(text));
+        root.lua = !/unknown request|invalid|not supported|only supported/i.test(String(text));
         root.probed = true;
         root.applyLayerRules();
         root.applyBlurSize();
