@@ -154,7 +154,7 @@ la 1.0 încoace (`copy`, `linear`, `bq_raw`, `bq_highpass`, `bq_lowshelf`, `mult
 totuși nu le poate încărca primește lanțul simplu, unde o schimbare e o singură
 comandă.
 
-## Corecția pentru ieșire: Nova 7 și boxe
+## Corecția pentru ieșire: căști și boxe
 
 Presetările sunt gândite pentru căști. Peste ele, egalizatorul pune un strat
 pentru dispozitivul în care cântă, înainte de calculul rezervei. Stratul se

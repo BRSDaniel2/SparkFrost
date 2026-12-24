@@ -1,7 +1,7 @@
-# De făcut (notat pe 13 decembrie, pentru ziua următoare)
+# De făcut și ce s-a făcut
 
-Lista cerută de tine, cu ce s-a văzut deja pe PC. Tot ce e aici se face și se
-verifică pe PC înainte să fie bifat.
+Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
+calculator real, nu doar în simulator.
 
 
 ## 0.27.0: pe orice compozitor și distribuție
@@ -16,7 +16,7 @@ verifică pe PC înainte să fie bifat.
 
 ## Ce a mai rămas (lista la zi)
 
-Pe PC, împreună (nu se pot verifica din simulator):
+Pe un calculator real (nu se pot verifica din simulator):
 1. Instalarea versiunii noi (`tools/ryoku-install.sh`) și `tools/stability-check.sh`.
 2. Citirea rapoartelor de cădere de după 13 decembrie. De aici se vede dacă
    mai există o cauză pe care nu o știm.
@@ -28,7 +28,7 @@ Pe PC, împreună (nu se pot verifica din simulator):
 
 În cod:
 6. Ce iese din verificările de mai sus.
-7. Îmbinarea PR-ului #1 și intrarea în magazinul Ryoku, când spui tu.
+7. Îmbinarea PR-ului #1 și intrarea în magazinul Ryoku, la lansare.
 
 După ce shell-ul e gata: **bara specială de aplicații** (dock).
 
@@ -40,14 +40,14 @@ Făcut:
 - Bara „Gravură”, butonul 力, rama „Gravură”, eticheta și tonurile „Soare” și
   „Os”, efectul de banner „Gravură vie”. Fiecare se poate alege și separat.
 
-De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
+De verificat pe viu: cum arată liniile fine și consumul.
 
 ### 0.27.4: prezentarea, pregătită în privat
 
 - README în engleză, cu poze, tabelul compozitoarelor testate și ce cere shell-ul de pe internet. Cel în română e în `README.ro.md`.
 - Cinci poze pentru magazin, imaginea principală și planșa cu cele patru bare. Toate cu date, coperte și fundaluri inventate.
 - Descrierea are sub 600 de caractere; motivele de acces și pozele intră singure în pachet.
-- Istoricul git verificat: fără e-mail, parole, chei sau poze de pe calculator.
+- Istoricul git verificat: fără e-mail, parole sau chei.
 - Rămas, doar când se decide lansarea: videoclipul, repo-ul public, trimiterea la magazin.
 
 ### 0.26.0
@@ -230,14 +230,14 @@ De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 - La apus o lumină roșie trece pe sub ceas; stele, inele de lumină, valuri.
 - Setări → Bară → Formă: Cerul (După oră / Soare / Lună) și „O zi întreagă”.
 
-### 0.10.1: pe PC, în Ryoku-ul nou
+### 0.10.1: în Ryoku-ul nou
 
 - Ryoku a înlocuit „barstyles” cu „subshells” pe 13 decembrie; SparkFrost se
   împachetează acum așa (`tools/pack-subshell.py`) și trece de `ryostore test`.
 - Mixajul arăta programele care înregistrează (Cava) în locul celor care cântă.
   Reparat, la fel și „Cântă pe”.
 - Cifrele, vremea și doza de sunet nu mai citesc nimic când nu se uită nimeni.
-- Măsurat pe RTX 2070, două monitoare, cu sunet: 48% dintr-un nucleu la 60 de
+- Măsurat cu placă NVIDIA și două monitoare, cu sunet: 48% dintr-un nucleu la 60 de
   cadre, 35% la 30, 22% la 15 (tot shell-ul Ryoku la un loc).
 - Pentru magazinul public mai trebuie: 5 imagini, descriere sub 600 de
   caractere, `repo` public, motivele de acces în `item.toml`, README pe secțiuni.
@@ -275,12 +275,11 @@ Făcut:
 - **Egalizatorul:** curba vie cu spectrul sub ea și ecouri, zece canale de
   energie cu sunetul fiecărei benzi în spate. Toate glisoarele la fel.
 
-De verificat pe PC: consumul real pe placa video și cum arată cu muzică reală
+De verificat pe viu: consumul real pe placa video și cum arată cu muzică reală
 (simulatorul are un spectru inventat).
 
-## Plan până vineri, 18 decembrie (lucrez singur pe GitHub)
+## Plan pentru 15–18 decembrie
 
-Cerut pe 15 decembrie:
 - cercetare, rafinare la elementele shell-ului și multă optimizare;
 - fără căderi „din nimic”;
 - optimizarea făcută din oficiu, fără să fie cerută de fiecare dată.
@@ -306,9 +305,9 @@ Cerut pe 15 decembrie:
      >   Quickshell-ul instalat dacă pornește și pentru ce Qt e făcut. Pachetul
      >   păstrează versiunea din depozit (0.3.2-1.1), deci `pacman -Syu` nu-l
      >   înlocuiește cu cel vechi, dar orice recompilare nouă din depozit
-     >   ajunge peste el. Pe PC, pachetul făcut de mână pe 13 decembrie are
-     >   0.3.2-2 și ar opri recompilările 1.x ale CachyOS: scriptul îl aduce
-     >   înapoi la numerotarea depozitului la următoarea rulare.
+     >   ajunge peste el. Un pachet făcut de mână cu
+     >   un număr mai mare ar opri recompilările din depozit: scriptul îl
+     >   aduce înapoi la numerotarea depozitului la următoarea rulare.
      > - O eroare din jurnal la închiderea alegerii de dispozitiv (panoul
      >   de sunet) e reparată.
      > - O ipoteză pentru căderile PipeWire din 13 decembrie, din citirea
@@ -320,7 +319,7 @@ Cerut pe 15 decembrie:
      >   din `node_demarshal_info`. Listele urmărite (sunet, mixer,
      >   egalizator) și contoarele de nivel se schimbă acum abia după ce
      >   evenimentul s-a încheiat (`services/SafeTracker.qml`). De verificat
-     >   pe PC vineri: `coredumpctl` fără căderi noi în PipeWire.
+     >   pe un calculator real: `coredumpctl` fără căderi noi în PipeWire.
      > - Setări → Sistem → Stabilitate arată și căderile din ultimele 14
      >   zile, din rapoartele Quickshell: câte au fost, când a fost ultima,
      >   semnalul și funcția în care a căzut. Așa se vede dacă reparațiile
@@ -346,7 +345,7 @@ Cerut pe 15 decembrie:
      > - Ceasul comun numără cine îl folosește după obiect: o componentă
      >   care se înregistra de două ori îl ținea pornit după ce se oprea.
      > - Statisticile (procesor, memorie, rețea) se citesc la 5 secunde, iar
-     >   temperaturile și GPU-ul la 10, cât nu ești la PC sau un joc pe tot
+     >   temperaturile și GPU-ul la 10, cât nu ești la calculator sau un joc pe tot
      >   ecranul acoperă bara. Discurile se citesc o dată pe minut (nu la 30
      >   de secunde) și deloc cât nu se văd.
      > - Rețeaua se bazează pe evenimentele NetworkManager; doar semnalul
@@ -380,9 +379,9 @@ Cerut pe 15 decembrie:
      > și 4); în plus, la fiecare minut nou ceasul are o lumină scurtă în
      > spatele orei și o sclipire pe semilune (Setări → Bară → Ceasul; sub o
      > secundă, o dată pe minut, nimic în pauză). Profilul din Terminal
-     > așteaptă să-l verificăm împreună pe PC.
+     > rămâne de verificat pe un calculator real.
 4. **Vineri:**
-   - instalare, căutare de căderi și măsurarea consumului pe PC, dacă e conectat:
+   - instalare, căutare de căderi și măsurarea consumului pe un calculator real:
      `tools/stability-check.sh` (căderi din 13 decembrie încoace, jurnalul,
      procesorul și memoria) și `tools/game-verify.sh` (consumul cu și fără
      modul joc);
@@ -403,13 +402,13 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 > tava) și toate paginile de setări derulate de sus până jos, în română,
 > engleză și japoneză. Nicio suprapunere. A găsit în schimb erori în jurnal
 > la schimbarea limbii (cardurile stilurilor de bară) și la rândurile din
-> Terminal; sunt reparate. Rămâne de văzut pe PC cu nume lungi reale
+> Terminal; sunt reparate. Rămâne de văzut pe viu cu nume lungi reale
 > (melodii, dispozitive, rețele).
 
 - **Bara (stilul Linie):** grupul din dreapta (procesor, temperatură, RAM,
   GPU, rețea, ce cântă, volum, tava, rețea, clopoțel) crește spre stânga fără
   limită și ajunge peste ceas.
-  - În captura de la 02:20, iconița procesorului stă peste rombul și arcul
+  - Iconița procesorului stă peste rombul și arcul
     din dreapta ale ceasului, iar „5%” apare de două ori, unul peste altul.
   - De făcut: o distanță minimă garantată de o parte și de alta a ceasului,
     egală stânga–dreapta.
@@ -419,8 +418,8 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
     3. renunță întâi la GPU și la temperatură.
   - Același lucru pentru titlul ferestrei din stânga.
 - **Restul shell-ului:** de trecut prin toate panourile și setările după
-  elemente suprapuse sau nealiniate. Tu ai zis că „sunt toate suprapuse și
-  nimic nu merge”, deci trebuie verificat fiecare ecran, nu doar bara.
+  elemente suprapuse sau nealiniate. Trebuie verificat
+  fiecare ecran, nu doar bara.
 
 ## 2. Egalizatorul: poza
 
@@ -435,22 +434,22 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 >   dublul înălțimii arătate.
 > - Pozele jocurilor se găsesc și în noul cache al Steam (dosare pe joc, cu
 >   subdosare), cu antetul jocului de rezervă.
-> - De verificat cu tine pe PC: ce anume nu se potrivea înainte.
+> - De verificat pe viu.
 
 - Poza din jumătatea de artă (jocul sau melodia) nu e sincronizată cu ce
   rulează de fapt. Nici imaginea nu arată cum trebuie (încadrare, calitate).
 - De verificat: cum se alege sursa între artă de joc și coperta melodiei,
   memorarea pozei, încadrarea, rezoluția.
 
-## 3. Profil și banner, cu poze și GIF-uri de pe PC
+## 3. Profil și banner, cu poze și GIF-uri de pe calculator
 
 > **Făcut pe 13 decembrie:** butonul „Alege” deschide un explorator de poze
 > chiar în setări, cu miniaturi, dosare, locuri rapide, cale scrisă și
-> GIF-uri care se mișcă sub mouse. Rămâne de verificat cu tine pe PC.
+> GIF-uri care se mișcă sub mouse. Rămâne de verificat pe viu.
 
 - De refăcut sistemul de profil (nume, avatar, banner) din meniul Terminal.
-- **Poze și GIF-uri de pe PC.** Acum se pot pune practic doar de pe net, iar
-  tu vrei și din PC.
+- **Poze și GIF-uri de pe calculator.** Până acum se puteau pune practic doar
+  de pe net.
   - Alegerea mergea prin zenity, care se deschidea sub setări, deci nu putea
     fi folosit. Reparația din 13 decembrie dă setările la o parte, dar nu e
     verificată cu un clic real.
@@ -483,8 +482,7 @@ Fiecare zi se încheie cu un commit pe GitHub și cu bifele de aici actualizate.
 >   (cât de des, cât de puternic, ce culoare) și lumina de pe muchie.
 
 Tag-ul de sub nume (tonul „ice”, cu gheață) trebuie să devină mult mai
-personalizabil. Tu vrei să poți crea un tag unic, cu animații unice, și să
-pui pe el ce vrei.
+personalizabil: un tag unic, cu animații unice și cu orice pe el.
 
 - **Conținut:** orice text, plus o iconiță, un emoji sau o poză/GIF mică
   lângă el.
@@ -513,7 +511,7 @@ pui pe el ce vrei.
 
 - Făcut pe 13 decembrie: tot shell-ul ia paleta wallpaperului din Ryoku
   (`~/.cache/ryoku/colors.json`), cu intensitate reglabilă din Setări → Aspect.
-- De verificat cu tine pe mai multe wallpapere că se schimbă tot: panourile,
+- De verificat pe mai multe wallpapere că se schimbă tot: panourile,
   textul, iconițele, ramele. De găsit ce a rămas cu culori fixe (iconițe din
   alte surse, efecte).
 
@@ -525,7 +523,7 @@ pui pe el ce vrei.
   - actualizarea imediată;
   - butonul „Cablu” în locul celui de Wi-Fi;
   - Tailscale în panou.
-- De aflat de la tine ce anume încă nu merge cum trebuie.
+- De verificat pe mai multe rețele.
 
 ## 7. De verificat cu un joc pornit
 
@@ -536,14 +534,14 @@ pui pe el ce vrei.
 
 ## 8. Steaua și taburile din stânga barei: mai multe detalii și mai multă viață
 
-> **Făcut pe 13 decembrie** și verificat pe PC. Totul se reglează din Setări
+> **Făcut pe 13 decembrie** și verificat pe viu. Totul se reglează din Setări
 > → Bară → 05 Steaua și 06 Spațiile de lucru.
 
-Cerut pe 13 decembrie, cu captura barei: steaua (butonul Terminal) și
-spațiile de lucru de lângă ea (1–6) sunt prea simple, fără efecte și fără
-viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
+Steaua (butonul Terminal) și
+spațiile de lucru de lângă ea (1–6) erau prea simple, fără efecte și fără
+viață.
 
-- **Steaua, ca în poză:**
+- **Steaua:**
   - disc întunecat în spate;
   - inel subțire auriu și un inel de puncte mici, cu romburi la stânga,
     la dreapta și jos;
@@ -574,7 +572,7 @@ viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
 
 - Quickshell 0.3.2 era compilat pentru Qt 6.12.0 și rula pe 6.12.1.
   **Făcut pe 13 decembrie:**
-  - recompilat pe PC din rețeta Arch, ca 0.3.2-2, ca un `pacman -Syu` să nu
+  - recompilat din rețeta Arch, ca 0.3.2-2, ca un `pacman -Syu` să nu
     aducă înapoi pachetul vechi (0.3.2-1.1);
   - avertismentul a dispărut;
   - shell-ul nu mai cade la deschideri și închideri rapide ale centrului de
@@ -597,5 +595,5 @@ viață. Nu arată ca poza trimisă pe 7 decembrie (steaua aurie în cerc).
   SparkFrost credea că rulează pe Hyprland (reparat); merge și cu un Quickshell
   fără modulul Bluetooth; un monitor scos nu mai lasă un panou deschis în gol;
   `run.sh` repornește shell-ul și are mod sigur.
-- **De verificat pe PC:** cât consumă placa video cu un panou deschis și
+- **De verificat pe viu:** cât consumă placa video cu un panou deschis și
   repornirea cu un Quickshell adevărat. Până acum doar în simulator.

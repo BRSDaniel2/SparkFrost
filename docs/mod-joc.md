@@ -61,9 +61,9 @@ nu sunt limitate de ecran), bara singură, 5 s:
 | Acum, în repaus | ~47 cadre/s (30 de la ceasul comun, restul sclipiri scurte și citiri) | ~137 cadre/s (bara reacționează la muzică) |
 | Acum, în modul joc | **0 cadre/s** | **0 cadre/s** |
 
-Pe calculatorul țintă (Ryoku, Hyprland 0.57, PipeWire 1.6.12, două monitoare de
-240 și 60 Hz, RTX 2070, Warframe pornit pe tot ecranul), cu `tools/game-verify.sh`,
-20 s fiecare. „Shell” e tot procesul Ryoku, cu bara SparkFrost în el:
+Pe un calculator cu Ryoku, Hyprland 0.57, PipeWire 1.6.12, două monitoare (240 și
+60 Hz) și placă NVIDIA, cu un joc pe tot ecranul, cu `tools/game-verify.sh`, 20 s
+fiecare. „Shell” e tot procesul Ryoku, cu bara SparkFrost în el:
 
 | | Shell (CPU, % dintr-un nucleu) | Hyprland |
 | --- | --- | --- |
