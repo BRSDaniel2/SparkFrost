@@ -2795,6 +2795,16 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    key: "launcherHideTitles"
+                    desc: I18n.t("launcherHideTitlesDesc")
+                    OnOff {
+                        current: Settings.o.launcherHideTitles
+                        onPicked: v => Settings.o.launcherHideTitles = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 8
                     baseDelay: win.rowDelay

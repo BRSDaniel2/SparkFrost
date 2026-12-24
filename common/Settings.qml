@@ -404,6 +404,8 @@ Singleton {
             // it may learn).
             property var launcherPins: []
             property bool launcherLearn: true
+            // Open windows by their program's name, never by their title.
+            property bool launcherHideTitles: false
             property var launcherUses: ({})
             property real bannerFxAmount: 60
             property real bannerShade: 0

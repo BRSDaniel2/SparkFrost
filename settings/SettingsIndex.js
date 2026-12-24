@@ -127,6 +127,7 @@ var pages = [
             ["launcherGames", "game", "launcher lansator steam heroic lutris epic gog jocuri"],
             ["launcherWeb", "system", "launcher lansator google duckduckgo brave internet"],
             ["launcherWays", "system", "launcher lansator administrator root sandbox offline gamemode mangohud"],
+            ["launcherHideTitles", "system", "launcher lansator titluri titles ferestre windows ascunde hide privacy streaming screenshot poza"],
             ["launcherLearn", "system", "launcher lansator istoric history favorite privacy"],
         ] },
     ] },

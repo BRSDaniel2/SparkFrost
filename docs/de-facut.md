@@ -42,6 +42,10 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.28.0: titlurile ferestrelor se pot ascunde
+
+- Setări → Lansator → „Ascunde titlurile ferestrelor”, oprită la început. Ferestrele deschise apar cu numele programului (numerotate când sunt mai multe) și nu se mai găsesc după titlu.
+
 ### 0.27.5: proba pe Hyprland simplu
 
 - Rulat pe un calculator real, într-o sesiune Hyprland separată, cu setări goale: bara, panourile, spațiile de lucru, al doilea ecran pus și scos, modul de joc, `hyprctl reload`, deschideri rapide, repornire după oprire forțată. Nicio cădere.

@@ -1184,6 +1184,16 @@ Singleton {
                 en: "The last row searches the web for what you typed, only when you pick it",
                 ja: "最後の行で入力内容をウェブ検索（選んだときだけ）"
             },
+            "launcherHideTitles": {
+                ro: "Ascunde titlurile ferestrelor",
+                en: "Hide window titles",
+                ja: "ウィンドウのタイトルを隠す"
+            },
+            "launcherHideTitlesDesc": {
+                ro: "Ferestrele deschise apar doar cu numele programului. Bun pentru poze și transmisiuni în direct",
+                en: "Open windows show only their program's name. Good for screenshots and streaming",
+                ja: "開いているウィンドウはアプリ名だけで表示。スクリーンショットや配信に便利"
+            },
             "launcherLearn": {
                 ro: "Ține minte ce folosești",
                 en: "Learn what you use",
@@ -1308,6 +1318,16 @@ Singleton {
                 ro: "Mergi la: %1",
                 en: "Go to: %1",
                 ja: "移動: %1"
+            },
+            "lnGoWindow": {
+                ro: "Mergi la fereastră",
+                en: "Go to the window",
+                ja: "ウィンドウへ移動"
+            },
+            "lnWindow": {
+                ro: "Fereastră deschisă",
+                en: "Open window",
+                ja: "開いているウィンドウ"
             },
             "lnRun": {
                 ro: "Pornește",

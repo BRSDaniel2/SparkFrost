@@ -145,13 +145,19 @@ Singleton {
     }
 
     // ── Windows
-    readonly property var windows: (ToplevelManager.toplevels?.values ?? []).filter(t => t && (t.title || t.appId)).map((t, i) => {
+    // With launcherHideTitles no title leaves this list: a window has the name
+    // of its program, with a number when the program has several, and is not
+    // found by its title either.
+    readonly property var windows: (ToplevelManager.toplevels?.values ?? []).filter(t => t && (t.title || t.appId)).map((t, i, all) => {
         const app = root.appOf(t.appId) ?? root.games.find(g => g.game.launcher === "steam" && t.appId === "steam_app_" + g.game.id);
+        const hide = Settings.o.launcherHideTitles;
+        const name = app?.title || t.appId || I18n.t("lnWindow");
+        const same = hide ? all.filter(o => o.appId === t.appId) : [];
         return {
             kind: "window",
             id: "window:" + i,
-            title: t.title || t.appId,
-            sub: app?.title ?? t.appId ?? "",
+            title: !hide ? t.title || t.appId : same.length > 1 ? name + " " + (same.indexOf(t) + 1) : name,
+            sub: hide ? I18n.t("lnWindow") : app?.title ?? t.appId ?? "",
             icon: app?.icon || root.iconOf(t.appId),
             tall: app?.tall ?? "",
             glyph: "layout",
