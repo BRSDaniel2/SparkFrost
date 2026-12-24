@@ -208,9 +208,10 @@ void main() {
     }
     // Each beat runs along the foot, in from the screen's edge.
     if (beat >= 0.0) o.rgb += accent.rgb * exp(-pow((x - (1.0 - beat) * W) / 16.0, 2.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * 0.8 * s * max(sheet, ground);
-    // Glints.
-    vec2 q = vec2(x, y) / vec2(37.0, 17.0), gi = floor(q), e = abs(q - gi - 0.25 - 0.5 * vec2(eHash(gi + 3.0), eHash(gi + 9.0))) * vec2(37.0, 17.0);
+    // Glints, on the eave only: never by the words.
+    float gx = floor(x / 31.0);
+    vec2 gi = vec2(gx, 2.0), e = abs(vec2(x - (gx + 0.25 + 0.5 * eHash(gi + 3.0)) * 31.0, y - 2.5 - 2.5 * eHash(gi + 9.0)));
     float spark = pow(max(0.0, sin(t * (0.4 + eHash(gi + 13.0)) + 40.0 * eHash(gi + 17.0))), 14.0) * step(eHash(gi + 21.0), 0.5);
-    o.rgb += WHITE * spark * reach * s * parts.w * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.5, 0.0, 1.0);
+    o.rgb += WHITE * spark * reach * s * parts.w * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.0, 0.0, 1.0);
     fragColor = vec4(min(o.rgb, vec3(1.0)), clamp(max(o.a, max(o.r, max(o.g, o.b))), 0.0, 1.0)) * qt_Opacity;
 }

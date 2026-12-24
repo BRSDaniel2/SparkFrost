@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.25.3
+
+- Sclipirile gheții și stelele mari ale cerului nu mai apar lângă text.
+
 ### 0.25.2
 
 - Numerele spațiilor de lucru: mai luminoase, puțin mai mari, mai sus, cu contur închis.

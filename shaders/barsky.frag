@@ -101,7 +101,10 @@ void main() {
     float n = noise(vec2(p.x / 150.0 + t * 0.015, p.y / 60.0)) * 0.6 + noise(vec2(p.x / 58.0 - t * 0.03, p.y / 26.0 + 5.0)) * 0.4;
     col += stars * smoothstep(0.45, 0.85, n) * mix(vec3(0.05, 0.08, 0.16), accent.rgb * 0.17, n) * (0.8 + 0.8 * bass);
     col *= a;
-    vec3 light = stars * sky * (starsAt(p + vec2(t * 0.5, 0.0), 17.0, 0.18, 0.0) * 0.34 + starsAt(p + vec2(t * 1.3, 0.0), 61.0, 0.22, 1.0) * 0.55) * mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.95, 0.82), 0.3);
+    // The bright ones only where nothing is written.
+    float clear_ = max(smoothstep(gapL.x + 6.0, gapL.x + 16.0, p.x) * smoothstep(gapL.y - 6.0, gapL.y - 16.0, p.x),
+                       smoothstep(gapR.x + 6.0, gapR.x + 16.0, p.x) * smoothstep(gapR.y - 6.0, gapR.y - 16.0, p.x));
+    vec3 light = stars * sky * (starsAt(p + vec2(t * 0.5, 0.0), 17.0, 0.18, 0.0) * 0.34 + starsAt(p + vec2(t * 1.3, 0.0), 61.0, 0.22, 1.0) * 0.55 * clear_) * mix(vec3(0.78, 0.88, 1.0), vec3(1.0, 0.95, 0.82), 0.3);
 
     light += threads * (strands(p, gapL, 1.0) + strands(p, gapR, 0.0));
 
