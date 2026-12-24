@@ -70,7 +70,7 @@ Singleton {
 
     function step(dt) {
         const l = Cava.levels, n = l?.length ?? 0;
-        const playing = n > 0 && Media.playing;
+        const playing = n > 0 && Cava.heard;
         // Nothing heard and all settled: leave every value alone.
         if (!playing && root.act === 0 && root.beat < 0)
             return;

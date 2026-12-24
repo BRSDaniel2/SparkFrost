@@ -31,6 +31,11 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.21.1: ploaia și rama pozei din egalizator
+
+- Ploaia: linii subțiri, toate la același unghi, așezate egal, pe trei adâncimi. În modul de joc nu mai plouă și nu mai fulgeră.
+- Poza din egalizator are margini alese din setări: ramă gravată (implicit pe Ryoku), efectul din bară sau fără. Rama se mișcă după sunet, și după al jocului.
+
 ### 0.21.0: poze, jocuri, Wallpaper Engine
 
 - Anotimpurile, vremea, cerul, culoarea stelei și inelele ei se aleg din imagini vii.

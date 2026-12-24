@@ -135,6 +135,7 @@ var pages = [
             ["equalizer", "sound", ""],
             ["eqGameAuto", "sound", ""],
             ["peakMeters", "sound visual info", ""],
+            ["artEdge", "sound visual games", "equalizer egalizator picture poza joc margine rama gheata ice frame ryoku edge"],
             ["webCovers", "sound visual", "youtube soundcloud browser imagini coperta poza istoric"],
             ["mixer", "sound", ""],
             ["programArt", "sound", ""],

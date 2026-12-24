@@ -1930,9 +1930,9 @@ Singleton {
                 ja: "ゲーム中も空を動かす"
             },
             "gameSkyDesc": {
-                ro: "Soarele, luna și vremea din bara gravată merg mai departe, rar",
-                en: "The engraved bar's sun, moon and weather go on, at few frames",
-                ja: "彫刻バーの太陽・月・天気を低いフレーム数で動かします"
+                ro: "Soarele, luna, norii și zăpada merg mai departe, rar; ploaia dispare",
+                en: "Sun, moon, clouds and snow go on, at few frames; rain disappears",
+                ja: "太陽・月・雲・雪を低いフレーム数で動かします。雨は消えます"
             },
             "langAuto": {
                 ro: "Automat",
@@ -3688,6 +3688,36 @@ Singleton {
                 ro: "Nume",
                 en: "Name",
                 ja: "名前"
+            },
+            "artEdge": {
+                ro: "Marginile pozei din egalizator",
+                en: "Edges of the equalizer picture",
+                ja: "イコライザーの画像の縁"
+            },
+            "artEdgeDesc": {
+                ro: "Ce se mișcă cu sunetul în jurul pozei jocului sau a melodiei",
+                en: "What moves with the sound round the game or song picture",
+                ja: "ゲームや曲の画像のまわりで音に合わせて動くもの"
+            },
+            "edge_auto": {
+                ro: "După temă",
+                en: "By theme",
+                ja: "テーマに合わせる"
+            },
+            "edge_frame": {
+                ro: "Ramă gravată",
+                en: "Engraved frame",
+                ja: "彫刻の枠"
+            },
+            "edge_wave": {
+                ro: "Efectul din bară",
+                en: "The bar effect",
+                ja: "バーと同じ効果"
+            },
+            "edge_none": {
+                ro: "Fără efect",
+                en: "No effect",
+                ja: "なし"
             },
             "webCovers": {
                 ro: "Coperte clare din browser",

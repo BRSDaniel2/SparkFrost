@@ -15,7 +15,9 @@ Singleton {
     property int watchers: 0
     // The bar's ornaments react only where someone sees them: not in game
     // mode and not behind full-screen windows (a panel still asks).
-    readonly property bool wanted: Media.playing && ((Settings.o.reaction !== "off" && !ShellState.quiet && !ShellState.covered) || root.watchers > 0)
+    // Something to listen to: a player, or, while a panel asks, a game.
+    readonly property bool heard: Media.playing || (root.watchers > 0 && Games.sounding !== null)
+    readonly property bool wanted: root.heard && ((Settings.o.reaction !== "off" && !ShellState.quiet && !ShellState.covered) || root.watchers > 0)
 
     readonly property bool bridged: Host.inRyoku
     readonly property var levels: root.bridged ? Host.ryoku.levels : root.ownLevels

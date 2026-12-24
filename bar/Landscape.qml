@@ -38,13 +38,22 @@ ShaderEffect {
     visible: root.opacity > 0
     readonly property vector2d glow: Qt.vector2d(sky.glow.x, sky.glow.y * root.land)
     readonly property real sunR: sky.sunR
-    readonly property vector4d air: Qt.vector4d(sky.cloud * root.land, sky.rain * root.land, sky.snow * root.land, sky.storm * root.land)
+    // Rain needs many frames to fall well: game mode, which gives the sky a
+    // few, has none, no lightning either, and the branch only breathes.
+    property real dry: ShellState.quiet && !root.picture ? 1 : 0
+    Behavior on dry {
+        enabled: Theme.k > 0
+        NumberAnimation {
+            duration: 400
+        }
+    }
+    readonly property vector4d air: Qt.vector4d(sky.cloud * root.land, sky.rain * root.land * (1 - root.dry), sky.snow * root.land, sky.storm * root.land * (1 - root.dry))
     readonly property real scene: Settings.o.skyScene ? root.land : 0
     readonly property real big: sky.big
     readonly property vector4d season: sky.season.times(root.land)
     readonly property vector2d haze: Qt.vector2d(sky.fog * root.land, sky.wind)
     // How hard the branch is shaken: by the wind, and by rain and storm.
-    readonly property real gust: Math.min(1, Math.max(sky.wind, 0.8 * sky.rain, sky.storm, 0.3 * sky.snow))
+    readonly property real gust: Math.min(1, Math.max(sky.wind, 0.8 * sky.rain, sky.storm, 0.3 * sky.snow)) * (1 - 0.85 * root.dry)
     readonly property real t: pulse.t
     // The way the wind has gone, a sum: a new speed never moves what is
     // already in the sky.

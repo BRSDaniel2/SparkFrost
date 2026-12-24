@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import "../bar"
 import "../common"
+import "../panels"
 import "../services"
 
 // A setting whose choices are pictures: each card draws, live and in your
@@ -20,7 +21,8 @@ Item {
     property string current: ""
     property var sound: null
     // What the pictures are of: "" the bar's middle (by value), or "hour",
-    // "season", "weather" (values are WMO codes), "star", "rings".
+    // "season", "weather" (values are WMO codes), "star", "rings", or
+    // "edge", the edges of the equalizer's picture.
     property string of: ""
     signal picked(string value)
 
@@ -82,7 +84,7 @@ Item {
 
                     // What it draws: "land", "tacet", a theme of SoundWave,
                     // or a mode of Ambience.
-                    readonly property string shows: root.of !== "" ? (["star", "rings"].includes(root.of) ? "star" : "land") : ({
+                    readonly property string shows: root.of === "edge" ? "edge" : root.of !== "" ? (["star", "rings"].includes(root.of) ? "star" : "land") : ({
                             land: "land",
                             ice: "ice",
                             waves: Scenery.choice === "waves" ? Scenery.look : "tacet",
@@ -107,6 +109,39 @@ Item {
                             gapL: Qt.vector2d(0, width)
                             gapR: Qt.vector2d(width + 400, width + 400)
                             box: Qt.vector2d(width + 100, width + 300)
+                        }
+                    }
+                    Loader {
+                        asynchronous: true
+                        active: pic.shows === "edge"
+                        anchors.fill: parent
+                        sourceComponent: Item {
+                            id: art
+                            readonly property string wears: card.value !== "auto" ? card.value : (Theme.ryoku ? "frame" : "wave")
+                            PrintScene {
+                                anchors.fill: parent
+                                opacity: 0.8
+                            }
+                            Loader {
+                                anchors.fill: parent
+                                active: art.wears === "frame"
+                                sourceComponent: ArtEdge {
+                                    sound: root.sound
+                                    cut: 10
+                                    gap: 2
+                                    reach: 6
+                                    disc: 4
+                                }
+                            }
+                            Loader {
+                                width: parent.width
+                                height: parent.height
+                                active: art.wears === "wave"
+                                sourceComponent: SoundWave {
+                                    sound: root.sound
+                                    lineY: look === "ice" || look === "ember" ? height - 9 : height / 2
+                                }
+                            }
                         }
                     }
                     Loader {
@@ -144,7 +179,7 @@ Item {
                     }
                     Loader {
                         asynchronous: true
-                        active: pic.shows !== "land" && pic.shows !== "star" && pic.shows !== "tacet" && !pic.scene
+                        active: pic.shows !== "land" && pic.shows !== "star" && pic.shows !== "edge" && pic.shows !== "tacet" && !pic.scene
                         anchors.fill: parent
                         sourceComponent: Ambience {
                             mode: pic.shows

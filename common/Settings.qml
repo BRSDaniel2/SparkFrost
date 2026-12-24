@@ -212,6 +212,8 @@ Singleton {
 
             // Sound reaction and equalizer
             property string reaction: "scene"
+            // The equalizer picture's edges: "auto", "frame", "wave", "none".
+            property string artEdge: "auto"
             // The theme of the sound's wave, on the bar and in the panels:
             // ice, aurora, ember or astral.
             property string waveTheme: "ice"

@@ -2132,6 +2132,23 @@ Crystal {
                         onPicked: v => Settings.o.peakMeters = v
                     }
                 }
+                DemoSound {
+                    id: edgeDemo
+                }
+                PictureRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "artEdge"
+                    desc: I18n.t("artEdgeDesc")
+                    sound: edgeDemo
+                    of: "edge"
+                    options: ["auto", "frame", "wave", "none"].map(k => ({
+                                label: I18n.t("edge_" + k),
+                                value: k
+                            }))
+                    current: Settings.o.artEdge
+                    onPicked: v => Settings.o.artEdge = v
+                }
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay

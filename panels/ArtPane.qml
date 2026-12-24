@@ -44,6 +44,12 @@ Item {
     readonly property string suggestion: root.mode === "game" ? Games.genre : ""
     property bool choosing: false
 
+    // What the picture's edges wear (Settings → Sound): an engraved frame
+    // moved by the sound, or the bar's wave over its foot; on its own, the
+    // frame in the Ryoku edition and the wave in the others.
+    readonly property string edge: Settings.o.artEdge !== "auto" ? Settings.o.artEdge : (Theme.ryoku ? "frame" : "wave")
+    readonly property bool framed: root.edge === "frame"
+
     clip: true
 
     onSourceChanged: {
@@ -127,7 +133,7 @@ Item {
     // Dust over the picture, with the sound.
     Ambience {
         anchors.fill: parent
-        visible: ShellState.panelOpen && root.mode !== "none"
+        visible: ShellState.panelOpen && root.mode !== "none" && root.edge === "wave"
         mode: "stardust"
         levels: Cava.levels
         opacity: 0.55
@@ -161,7 +167,7 @@ Item {
         width: root.width
         height: Math.min(90, root.height * 0.2)
         y: Math.max(root.height * 0.36, foot.y - height + 2)
-        visible: ShellState.panelOpen && root.mode !== "none"
+        visible: ShellState.panelOpen && root.mode !== "none" && root.edge === "wave"
         sound: Sound
         ask: true
         fadeLen: 40
@@ -173,8 +179,16 @@ Item {
         color: Qt.rgba(1, 0.97, 0.85, 0.12)
     }
 
+    Loader {
+        id: edge
+        anchors.fill: parent
+        active: root.framed
+        sourceComponent: ArtEdge {}
+    }
+
     // Frame and corner ticks.
     Rectangle {
+        visible: !root.framed
         anchors.fill: parent
         color: "transparent"
         border.width: 1
@@ -186,6 +200,7 @@ Item {
         delegate: Item {
             id: tick
             required property var modelData
+            visible: !root.framed
             x: tick.modelData[0] * (root.width - 1) + (tick.modelData[2] > 0 ? 4 : -4)
             y: tick.modelData[1] * (root.height - 1) + (tick.modelData[3] > 0 ? 4 : -4)
 
@@ -207,8 +222,8 @@ Item {
     // Game or music, when there are both.
     Row {
         visible: Games.present && Media.present
-        x: 12
-        y: 12
+        x: root.framed ? (root.width - width) / 2 : 12
+        y: root.framed ? 32 : 12
         spacing: 6
 
         Pill {
@@ -234,10 +249,10 @@ Item {
     // What it is.
     Column {
         id: foot
-        x: 18
+        x: root.framed ? 28 : 18
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
-        width: root.width - 36
+        anchors.bottomMargin: root.framed ? 28 : 18
+        width: root.width - 2 * x
         spacing: 6
 
         Row {
