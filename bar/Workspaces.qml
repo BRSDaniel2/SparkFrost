@@ -140,8 +140,10 @@ Item {
     readonly property bool wide: root.numerals && ((Settings.o.wsNumerals === "kanji" && root.highest > 20) || (Settings.o.wsNumerals === "roman" && root.highest > 12))
     readonly property int step: (root.tabs ? (root.apps ? 50 : 36) : 30) + (root.wide ? (root.tabs ? 12 : 6) : 0)
     readonly property real lineY: root.tabs ? root.height / 2 : (root.compact && root.windowDots ? 19 : 15)
-    readonly property real labelY: root.lineY + 12
-    readonly property real dotsY: root.compact ? root.lineY - 11 : (root.numerals ? root.lineY + 26 : root.lineY + 13)
+    readonly property real labelY: root.lineY + (Settings.o.wsNumerals === "kanji" ? 9 : 10)
+    // With numbers under the stars the dots go above, clear of the snow.
+    readonly property bool dotsAbove: root.compact || root.numerals
+    readonly property real dotsY: root.dotsAbove ? root.lineY - 11 : root.lineY + 13
 
     readonly property bool alive: root.visible && Theme.live && !ShellState.coveredOutputs.includes(root.Screen.name)
     readonly property real auroraT: Settings.o.starLook === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
@@ -481,12 +483,15 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.labelY
                 text: root.numeral(ws.wsId)
-                font.pixelSize: Settings.o.wsNumerals === "kanji" ? 10 : 9
-                weight: ws.active ? Font.DemiBold : Font.Medium
-                color: ws.active ? root.tone.mid : (ws.used ? Theme.alpha(Theme.text1, 0.85) : Theme.text3)
+                font.pixelSize: Settings.o.wsNumerals === "kanji" ? 11 : 10
+                weight: ws.active || ws.used ? Font.DemiBold : Font.Medium
+                color: ws.active ? root.tone.mid : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.68))
+                // Clear of the ice, the rain and the snow behind it.
+                style: Text.Outline
+                styleColor: Theme.alpha(Theme.deepest, 0.75)
             }
             Row {
-                visible: !root.tabs && root.windowDots && ws.windows > 0 && !(root.compact && ws.active)
+                visible: !root.tabs && root.windowDots && ws.windows > 0 && !(root.dotsAbove && ws.active)
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.dotsY
                 spacing: 2
@@ -544,7 +549,7 @@ Item {
                     text: root.numerals ? root.numeral(ws.wsId) : (ws.icon === "" ? "◆" : "")
                     font.pixelSize: root.numerals ? (root.wide ? 12 : (Settings.o.wsNumerals === "kanji" && ws.wsId > 10 ? 13 : 14)) : 8
                     weight: ws.active ? Font.DemiBold : Font.Medium
-                    color: ws.urgent && !ws.active ? Theme.critical : (ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.text3))
+                    color: ws.urgent && !ws.active ? Theme.critical : (ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.62)))
                 }
             }
             Row {

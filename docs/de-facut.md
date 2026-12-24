@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.25.2
+
+- Numerele spațiilor de lucru: mai luminoase, puțin mai mari, mai sus, cu contur închis.
+
 ### 0.25.1
 
 - Gheața de sub cifre ia culoarea temei; albastrul rămâne doar un reflex în țurțuri și cristale.
