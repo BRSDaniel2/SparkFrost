@@ -42,6 +42,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.27.4: prezentarea, pregătită în privat
+
+- README în engleză, cu poze, tabelul compozitoarelor testate și ce cere shell-ul de pe internet. Cel în română e în `README.ro.md`.
+- Cinci poze pentru magazin, imaginea principală și planșa cu cele patru bare. Toate cu date, coperte și fundaluri inventate.
+- Descrierea are sub 600 de caractere; motivele de acces și pozele intră singure în pachet.
+- Istoricul git verificat: fără e-mail, parole, chei sau poze de pe calculator.
+- Rămas, doar când se decide lansarea: videoclipul, repo-ul public, trimiterea la magazin.
+
 ### 0.26.0
 
 - Din scenele Wallpaper Engine se ia imaginea (sau videoul) din `scene.pkg`, nu coperta cu scris a autorului (`settings/scenepic.py`). Alegere „Imaginea / Coperta”. Figurile tăiate în bucăți pentru animație rămân la copertă.

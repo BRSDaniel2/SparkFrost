@@ -3,7 +3,7 @@
 
     <out>/sparkfrost/item.toml      what the store shows and how Ryoku loads it
     <out>/sparkfrost/qml/Scene.qml  the entry, with everything it imports
-    <out>/sparkfrost/README.md, LICENSE, PROVENANCE.txt, preview.webp
+    <out>/sparkfrost/README.md, LICENSE, PROVENANCE.txt, preview.webp, screenshots/
 
 Ryoku replaced its `barstyles` store category with `subshells`; this writes the
 new layout. Check and install the folder with the store's own command:
@@ -27,7 +27,7 @@ MARK = ".sparkfrost-pack"
 PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "notifications", "panels", "services", "settings", "shaders"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
-SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")} | {"assets/preview.png"}
+SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
 # Text Ryoku refuses on niri and Wayfire, even in a comment.
 FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland", b"NIRI_SOCKET", b"SWAYSOCK", b"Quickshell.I3"]
 
@@ -46,7 +46,7 @@ def item_toml(entry):
         f"accent = {toml(entry['accent'])}",
         f"surface = {toml(entry['surface'])}",
         'preview = "preview.webp"',
-        "screenshots = []",
+        f"screenshots = {toml(entry['screenshots'])}",
         "",
         "[access]",
         *[f"{key} = {toml(text)}" for key, text in entry.get("access", {}).items()],
@@ -120,7 +120,10 @@ def main():
     for name in ("LICENSE", "PROVENANCE.txt"):
         shutil.copy(ROOT / name, item / name)
     shutil.copy(ROOT / "tools/subshell/README.md", item / "README.md")
-    shutil.copy(ROOT / "tools/subshell/preview.webp", item / "preview.webp")
+    shutil.copy(ROOT / entry["preview"], item / "preview.webp")
+    for name in entry["screenshots"]:
+        (item / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / "tools/subshell" / name, item / name)
     preset = item / "data/presets" / f"{ID}-default.json"
     preset.parent.mkdir(parents=True)
     preset.write_text(json.dumps({"components": {"bar": ID, "launcher": ID}, "settings": {}}, indent=2) + "\n")

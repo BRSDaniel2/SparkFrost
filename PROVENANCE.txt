@@ -4,8 +4,9 @@ Source: https://github.com/BRSDaniel2/sparkfrost
 Author: BRSDaniel
 License: GNU General Public License version 3; see LICENSE
 
-A top bar and menus in the visual language of Wuthering Waves' menus: three bar
-styles (a resonance line, the Terminal band, crystal shards), an animated star
+A top bar and menus in the visual language of Wuthering Waves' menus: four bar
+styles (a resonance line, the Terminal band, crystal shards, an engraved sea), a
+launcher, an animated star
 button that opens a Terminal menu with a customisable profile, a control
 center, a sound panel (now playing, a mixer with per-program volume, meters and
 output device, a 10-band equalizer), network, thermals, storage, GPU, calendar
@@ -16,6 +17,9 @@ Romanian, English and Japanese.
 SparkFrost is not affiliated with Kuro Games. No game assets are included; the
 palette, proportions and timings were measured from public screenshots and
 publicly datamined configuration, and only described here.
+
+The pictures of the shell were made in a test bench: the wallpapers, the covers
+and the names in them were made for SparkFrost.
 
 Third-party: the line icons in common/Icons.qml follow the shapes of Lucide
 (https://lucide.dev), under the ISC License:

@@ -1,23 +1,37 @@
 # SparkFrost
 
-A top bar and menus in the language of Wuthering Waves, for Ryoku.
+A top bar, a launcher and menus of ice, gold and starlight, for Ryoku.
 
-- Four bar styles: a resonance line, the Terminal band, crystal shards and an
-  engraved sea.
-- A Terminal menu with your profile, a control center, a calendar with the
-  weather, and pages for sound, network, storage, graphics and temperatures.
-- A sound mixer with a volume and an output device for each program, and a
-  10-band equalizer.
-- A Ryoku edition: bone ink on black, the sign 力, and Hyperion's sun crossing
-  the bar with the day.
-- Everything can be changed in its own settings, in Romanian, English and
-  Japanese.
+## What it does
 
-Open the settings from the bar, from Ryoku Settings, or with
-`ryoku-shell ipc call sparkfrost settings`.
+- **Bar** in four styles: a line of stars, a band, crystal shards, an engraved
+  sea. Between its groups lives a landscape that follows the hour, the season
+  and the weather, or waves that follow your music.
+- **Launcher** for programs, games with their covers, open windows and actions.
+- **Control center, network, storage, graphics, temperatures, calendar.**
+- **Sound**: what plays, a mixer with a volume and an output for each program,
+  and a 10-band equalizer with presets for music and for kinds of games.
+- **Terminal**: your profile, with frames, tags and a banner you design.
+- **Ryoku edition**: one click, bone lines on black, the sign 力 and a red sun.
+  Another click brings your own look back.
 
-Settings are kept in `~/.config/sparkfrost/settings.json`. SparkFrost draws the
-bar and its panels; Ryoku keeps the notifications, the dock and the rest.
+## How you use it
 
-Fan-made; not affiliated with Kuro Games or Ryoku. The art and the shaders were
+Pick SparkFrost in Ryoku Settings, as the shell and as the launcher. The star at
+the left of the bar opens the Terminal; the last button at the right opens the
+control center. Open the settings from there, from Ryoku Settings, or with
+`ryoku-shell ipc call sparkfrost settings`. They have a search and show in
+pictures what each choice looks like.
+
+Your choices are kept in `~/.config/sparkfrost/settings.json`. Ryoku keeps the
+dock, the notifications and the rest.
+
+## Why install it
+
+- Everything moves, and it rests: nothing is drawn after a minute away, behind a
+  full-screen window, or for a game.
+- It has no account and no telemetry, and says what it asks the network for.
+- It speaks English, Romanian and Japanese.
+
+Fan-made: not affiliated with Kuro Games or Ryoku. The art and the shaders were
 made for SparkFrost (see PROVENANCE.txt).
