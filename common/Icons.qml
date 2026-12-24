@@ -69,6 +69,8 @@ Singleton {
             "arrowDown": "M12 5v14M19 12l-7 7-7-7",
             "arrowUp": "M12 19V5M5 12l7-7 7 7",
             "terminal": "M4 17l6-6-6-6M12 19h8",
+            "shield": "M12 3l8 3v6c0 5-3.5 8-8 9.5C7.5 20 4 17 4 12V6zM9 12l2 2 4-4",
+            "grid": "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
             "layout": "M3 4h5v5H3zM10 4h4v5h-4zM16 4h5v5h-5z",
             "appearance": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 9h18",
             "wave": "M2 12h3l2-5 3 10 3-14 3 14 2-5h4",

@@ -105,9 +105,16 @@ var pages = [
         { key: "secLnOpen", tags: "system", words: "launcher lansator super space", extra: false, rows: [
             ["lnKey", "system", "super space launcher lansator tasta key shortcut ryoku"],
             ["launcherPlace", "visual", "launcher lansator pozitie position"],
+            ["launcherOpening", "visual motion", "launcher lansator cerneala ink gheata ice animatie"],
+            ["launcherOpenSpeed", "motion", "launcher lansator viteza speed"],
             ["launcherDim", "visual", "launcher lansator intuneric dark"],
         ] },
         { key: "secLnLook", tags: "visual", words: "launcher lansator", extra: false, rows: [
+            ["launcherStyle", "visual motion", "launcher lansator simplu simple plin full"],
+            ["launcherSky", "visual", "launcher lansator anotimp season weather vreme"],
+            ["launcherFall", "visual motion", "launcher lansator petale frunze zapada ploaie leaves snow"],
+            ["launcherHome", "visual", "launcher lansator lista list icons"],
+            ["launcherShelf", "visual game", "launcher lansator jocuri games"],
             ["launcherSize", "visual", "launcher lansator mare mic"],
             ["launcherIcons", "visual", "launcher lansator medalion rama icons"],
             ["launcherLead", "visual info", "launcher lansator detalii preview"],
@@ -115,6 +122,7 @@ var pages = [
         { key: "secLnFind", tags: "system", words: "launcher lansator search cautare", extra: false, rows: [
             ["launcherGames", "game", "launcher lansator steam heroic lutris epic gog jocuri"],
             ["launcherWeb", "system", "launcher lansator google duckduckgo brave internet"],
+            ["launcherWays", "system", "launcher lansator administrator root sandbox offline gamemode mangohud"],
             ["launcherLearn", "system", "launcher lansator istoric history favorite privacy"],
         ] },
     ] },

@@ -10,6 +10,8 @@ ShaderEffect {
     property real cut: 12
     property real seed: 0.3
     property bool mirrored: false
+    // The sun of the Ryoku edition in the middle.
+    property bool centred: false
     // How far the constellation has been drawn; open() draws it in.
     property real grown: 1
     property bool constellation: true
@@ -29,7 +31,7 @@ ShaderEffect {
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
     property vector2d pointer: Qt.vector2d(0, 0)
     readonly property real t: pulse.t
-    readonly property real flip: root.mirrored ? 1 : 0
+    readonly property real flip: root.mirrored ? 1 : (root.centred ? 0.5 : 0)
     readonly property real stars: Settings.o.sceneStars / 100
     readonly property real orbits: root.constellation ? Settings.o.sceneOrbits / 100 : 0
     readonly property real haze: Settings.o.sceneHaze / 100

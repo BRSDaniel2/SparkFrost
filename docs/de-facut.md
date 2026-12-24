@@ -31,6 +31,14 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.23.0: lansatorul viu și simetric
+
+- Căutarea la mijloc, cu peisajul din bară de o parte și de alta; două panouri egale; raftul cu jocuri dedesubt.
+- Anotimpul și vremea din bară trec și prin lansator: petale, frunze, zăpadă, ploaie.
+- Se deschide cu cerneală care curge din bară (Ryoku) sau cu gheață (restul).
+- „Deschide altfel” (Shift + Enter): administrator, fără internet, fără fișierele mele, prioritate mică, terminal, GameMode, MangoHud, Gamescope, XWayland, fereastră liberă, spațiu de lucru. Se poate ține minte pentru fiecare aplicație.
+- Settings → Launcher: stil plin sau simplu, deschiderea și viteza ei, peisajul, ce cade, iconițe sau listă, raftul.
+
 ### 0.22.0: lansatorul de aplicații (SUPER + SPACE)
 
 - Caută aplicații, jocuri instalate (Steam, Heroic, Lutris), ferestre și acțiuni; face calcule și caută pe web.

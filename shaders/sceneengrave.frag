@@ -37,7 +37,7 @@ void main() {
     vec3 col = vec3(0.010, 0.009, 0.008);
     float sea = size.y * 0.80 + pointer.y * 3.0;
     float R = clamp(min(size.x, size.y) * 0.15, 14.0, 76.0);
-    float sx = size.x * (flip > 0.5 ? 0.26 : 0.74) - pointer.x * 7.0;
+    float sx = size.x * (flip > 0.75 ? 0.26 : (flip > 0.25 ? 0.5 : 0.74)) - pointer.x * 7.0;
     float rise = mix(R * 1.2, -R * 0.35, grown);
     vec2 ps = px - vec2(sx, sea + rise);
     float ds = length(ps) - R;

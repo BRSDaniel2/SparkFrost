@@ -2449,6 +2449,43 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    visible: Settings.o.launcherStyle !== "simple"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherOpening"
+                    desc: I18n.t("launcherOpeningDesc")
+                    Seg {
+                        label: I18n.t("launcherOpening")
+                        options: [
+                            {
+                                label: I18n.t("lnFlow"),
+                                value: "flow"
+                            },
+                            {
+                                label: I18n.t("lnFade"),
+                                value: "fade"
+                            }
+                        ]
+                        current: Settings.o.launcherOpening
+                        onPicked: v => Settings.o.launcherOpening = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherOpenSpeed"
+                    desc: I18n.t("launcherOpenSpeedDesc")
+                    ValueSlider {
+                        from: 50
+                        to: 200
+                        step: 10
+                        value: Settings.o.launcherOpenSpeed
+                        unit: "%"
+                        label: I18n.t("launcherOpenSpeed")
+                        onMoved: v => Settings.o.launcherOpenSpeed = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 2
                     baseDelay: win.rowDelay
@@ -2471,6 +2508,86 @@ Crystal {
                 key: "secLnLook"
                 kana: "姿"
 
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherStyle"
+                    desc: I18n.t("launcherStyleDesc")
+                    Seg {
+                        label: I18n.t("launcherStyle")
+                        options: [
+                            {
+                                label: I18n.t("lnFull"),
+                                value: "full"
+                            },
+                            {
+                                label: I18n.t("lnSimple"),
+                                value: "simple"
+                            }
+                        ]
+                        current: Settings.o.launcherStyle
+                        onPicked: v => Settings.o.launcherStyle = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.launcherStyle !== "simple"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherSky"
+                    desc: I18n.t("launcherSkyDesc")
+                    OnOff {
+                        current: Settings.o.launcherSky
+                        onPicked: v => Settings.o.launcherSky = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.launcherStyle !== "simple"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherFall"
+                    desc: I18n.t("launcherFallDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 100
+                        step: 5
+                        value: Settings.o.launcherFall
+                        unit: "%"
+                        label: I18n.t("launcherFall")
+                        onMoved: v => Settings.o.launcherFall = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherHome"
+                    desc: I18n.t("launcherHomeDesc")
+                    Seg {
+                        label: I18n.t("launcherHome")
+                        options: [
+                            {
+                                label: I18n.t("lnTiles"),
+                                value: "tiles"
+                            },
+                            {
+                                label: I18n.t("lnRows"),
+                                value: "rows"
+                            }
+                        ]
+                        current: Settings.o.launcherHome
+                        onPicked: v => Settings.o.launcherHome = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.launcherGames
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherShelf"
+                    desc: I18n.t("launcherShelfDesc")
+                    OnOff {
+                        current: Settings.o.launcherShelf
+                        onPicked: v => Settings.o.launcherShelf = v
+                    }
+                }
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
@@ -2584,6 +2701,28 @@ Crystal {
                         ]
                         current: Settings.o.launcherWeb
                         onPicked: v => Settings.o.launcherWeb = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherWays"
+                    desc: I18n.t("launcherWaysDesc")
+                    Row {
+                        spacing: 12
+                        Txt {
+                            anchors.verticalCenter: parent.verticalCenter
+                            readonly property int many: Object.keys(Settings.o.launcherWays ?? {}).length
+                            text: many > 0 ? String(many) : I18n.t("lnWaysNone")
+                            color: Theme.gold
+                        }
+                        Btn {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Object.keys(Settings.o.launcherWays ?? {}).length > 0
+                            ends: false
+                            text: I18n.t("lnForget")
+                            onClicked: Settings.o.launcherWays = ({})
+                        }
                     }
                 }
                 SettingRow {

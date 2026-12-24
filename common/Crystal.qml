@@ -32,6 +32,7 @@ Item {
     property bool scene: false
     property real sceneSeed: 0.3
     property bool sceneMirrored: false
+    property alias sceneCentred: sky.centred
     property bool constellation: true
     property alias sceneAim: sky.aim
     property alias sceneRunning: sky.running

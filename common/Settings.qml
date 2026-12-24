@@ -375,6 +375,18 @@ Singleton {
             // The launcher (launcher/): where it opens, how big, how its
             // icons sit, the pane at the right, games, how dark the screen
             // behind it goes, and the web search ("none" for no web).
+            // "full": the season and the weather of the bar in it, ink (or
+            // ice) running down from the bar to open it. "simple": a quiet
+            // plate that fades in.
+            property string launcherStyle: "full"       // "full" | "simple"
+            property string launcherOpening: "flow"     // "flow" | "fade"
+            property real launcherOpenSpeed: 100
+            property bool launcherSky: true
+            property real launcherFall: 70
+            property string launcherHome: "tiles"       // "tiles" | "rows"
+            property bool launcherShelf: true
+            // How each program is opened (Ways.js), by its id.
+            property var launcherWays: ({})
             property string launcherPlace: "middle"     // "middle" | "top"
             property string launcherSize: "normal"      // "compact" | "normal" | "large"
             property string launcherIcons: "medal"      // "medal" | "box" | "plain"

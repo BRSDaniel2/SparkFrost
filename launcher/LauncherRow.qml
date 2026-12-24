@@ -20,23 +20,8 @@ Item {
     Loader {
         anchors.fill: parent
         active: root.kind === "head"
-        sourceComponent: Item {
-            Txt {
-                id: head
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 7
-                text: String(root.line.text).toUpperCase()
-                font.pixelSize: 11
-                font.letterSpacing: 2.4
-                weight: Font.DemiBold
-                color: Theme.gold
-            }
-            Rule {
-                anchors.verticalCenter: head.verticalCenter
-                x: head.width + 14
-                width: parent.width - x - 4
-                color: Theme.alpha(Theme.text1, 0.18)
-            }
+        sourceComponent: PlateHead {
+            text: String(root.line?.text ?? "")
         }
     }
 
@@ -54,7 +39,8 @@ Item {
                     readonly property bool picked: root.current && root.plate.col === cell.index
                     width: root.width / (root.line?.per ?? 1)
                     height: root.height
-                    x: cell.index * width
+                    // A shelf that is not full stands in the middle.
+                    x: (cell.index + (root.line?.shelf ? ((root.line.per ?? 1) - root.line.items.length) / 2 : 0)) * width
 
                     Loader {
                         anchors.fill: parent
@@ -96,8 +82,18 @@ Item {
             readonly property int running: result.item?.kind === "window" ? 0 : Apps.windowsOf(result.item).length
             readonly property bool big: result.item?.kind === "sum"
 
+            Txt {
+                x: 10
+                width: 22
+                anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignRight
+                text: String(root.line?.n ?? 0).padStart(2, "0")
+                mono: true
+                font.pixelSize: 11
+                color: root.current ? Theme.accent : Theme.text3
+            }
             AppIcon {
-                x: 12
+                x: 44
                 anchors.verticalCenter: parent.verticalCenter
                 item: result.item
                 size: 34
@@ -112,7 +108,7 @@ Item {
                 }
             }
             Column {
-                x: 60 + (root.current ? 4 : 0)
+                x: 92 + (root.current ? 4 : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 width: tail.x - x - 12
                 spacing: 1
@@ -167,18 +163,19 @@ Item {
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: (root.line?.n ?? 99) <= 9
-                    width: 20
+                    visible: root.current
+                    width: key.implicitWidth + 12
                     height: 20
                     color: "transparent"
                     border.width: 1
-                    border.color: Theme.alpha(Theme.khaki, root.current ? 0.8 : 0.3)
+                    border.color: Theme.alpha(Theme.khaki, 0.8)
                     Txt {
+                        id: key
                         anchors.centerIn: parent
-                        text: String(root.line?.n ?? "")
+                        text: "Enter"
                         mono: true
-                        font.pixelSize: 11
-                        color: root.current ? Theme.select : Theme.text3
+                        font.pixelSize: 10
+                        color: Theme.select
                     }
                 }
             }

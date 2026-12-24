@@ -4,15 +4,28 @@ import QtQuick
 import "../common"
 import "../services"
 
-// The picked thing in full, at the right of the launcher: a game's art under
-// its logo, or a program's icon in a turning medallion; what it is; and what
-// can be done with it (Tab goes there).
+// The picked thing in full, in the launcher's right card: a game's art under
+// its logo, or a program's icon in a turning medallion before the sun, with
+// its number; what it is; and what can be done with it (Tab goes there).
 Item {
     id: root
 
     property var item: null
     property var plate: null
+    // Which one of the list it is.
+    property int number: 1
+    readonly property int pad: 16
+    // The art gives way to the steps when there is little room.
+    // The list of ways takes its place.
+    property real stageHeight: root.plate?.inWays ? 0 : Math.max(96, Math.min(180, Math.round(root.height * 0.34)))
     readonly property var steps: root.plate?.steps ?? []
+    Behavior on stageHeight {
+        enabled: root.plate?.inWays !== undefined && Theme.k > 0
+        NumberAnimation {
+            duration: Theme.t200
+            easing.type: Easing.OutCubic
+        }
+    }
     readonly property bool wide: root.item?.kind === "game" && String(root.item?.wide ?? "") !== ""
     readonly property string itemId: root.item?.id ?? ""
 
@@ -40,12 +53,6 @@ Item {
         }
     }
 
-    Rule {
-        vertical: true
-        height: parent.height
-        color: Theme.alpha(Theme.text1, 0.22)
-    }
-
     Item {
         id: body
         width: root.width
@@ -55,15 +62,33 @@ Item {
         // ── Picture
         Item {
             id: stage
-            x: 22
-            width: root.width - 22
-            height: 178
+            readonly property real mid: stage.height / 2 + 14
+            readonly property real k: Math.min(1, stage.height / 150)
+            x: root.pad
+            y: root.pad - 6
+            width: root.width - 2 * root.pad
+            height: root.stageHeight
             clip: true
+            opacity: Math.min(1, stage.height / 90)
+
+            // Its number, large and faint.
+            Txt {
+                visible: !root.wide
+                anchors.right: parent.right
+                anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: String(root.number).padStart(2, "0")
+                font.pixelSize: Math.round(stage.height * 0.72)
+                weight: Font.Light
+                color: Theme.alpha(Theme.text1, 0.16)
+            }
 
             // A program's: Ryoku's sun, or a star, behind its medallion.
             Rectangle {
                 visible: !root.wide && Theme.ryoku
-                anchors.centerIn: parent
+                x: stage.mid - 75
+                y: stage.height / 2 - 75
+                scale: stage.k * 0.96
                 width: 150
                 height: 150
                 radius: 75
@@ -83,15 +108,18 @@ Item {
             }
             Star {
                 visible: !root.wide && !Theme.ryoku
-                anchors.centerIn: parent
-                size: 250
+                x: stage.mid - width / 2
+                y: stage.height / 2 - height / 2
+                size: stage.height * 0.8
                 stretchY: 0.75
                 rotation: 4 * Math.sin(pulse.t * 0.25)
                 color: Theme.alpha(Theme.accent, 0.16)
                 glow: 0.30 + 0.08 * Math.sin(pulse.t * 0.9)
             }
             Loader {
-                anchors.centerIn: parent
+                x: stage.mid - width / 2
+                y: stage.height / 2 - height / 2
+                scale: stage.k * 0.9
                 active: !root.wide
                 sourceComponent: Item {
                     implicitWidth: 116
@@ -183,94 +211,149 @@ Item {
         // ── What it is
         Column {
             id: words
-            x: 22
-            y: stage.height + 14
-            width: root.width - 22
-            spacing: 4
+            x: root.pad
+            y: stage.y + stage.height + 8
+            width: root.width - 2 * root.pad
+            spacing: 2
 
             Txt {
                 width: parent.width
                 text: root.item?.title ?? ""
-                font.pixelSize: root.item?.kind === "sum" ? 28 : 20
+                font.pixelSize: root.item?.kind === "sum" ? 28 : 19
                 weight: Font.DemiBold
                 wrapMode: Text.Wrap
-                maximumLineCount: 2
+                maximumLineCount: root.height > 420 ? 2 : 1
                 color: Theme.select
             }
             Txt {
                 width: parent.width
-                text: root.item?.about || root.item?.sub || ""
+                text: root.note !== "" ? root.note : (root.item?.about || root.item?.sub || "")
                 visible: text !== ""
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
-                maximumLineCount: 2
-                color: Theme.text2
+                maximumLineCount: root.height > 420 || root.note !== "" ? 2 : 1
+                color: root.note !== "" ? Theme.gold : Theme.text2
             }
         }
 
         // ── What to do with it
-        Column {
-            x: 22
-            y: words.y + words.height + 14
-            width: root.width - 22
-            spacing: 4
+        ListView {
+            id: acts
+            x: root.pad
+            y: words.y + words.height + 8
+            width: root.width - 2 * root.pad
+            // Whole lines only.
+            height: Math.max(1, Math.floor((root.height - y - 13) / 35)) * 35 - 3
+            clip: true
+            spacing: 3
+            boundsBehavior: Flickable.StopAtBounds
+            // A number, so a ticked way keeps its line and its place.
+            model: root.steps.length
+            readonly property int want: root.plate.inSteps ? root.plate.step : 0
+            onWantChanged: acts.positionViewAtIndex(acts.want, ListView.Contain)
+            onCountChanged: acts.positionViewAtIndex(Math.min(acts.want, acts.count - 1), ListView.Contain)
 
-            Repeater {
-                // Only as many as fit.
-                model: Math.min(root.steps.length, Math.max(1, Math.floor((root.height - words.y - words.height - 14) / 38)))
-                delegate: Item {
-                    id: step
-                    required property int index
-                    readonly property var what: root.steps[step.index] ?? null
-                    readonly property bool on: root.plate.inSteps && root.plate.step === step.index
-                    width: parent.width
-                    height: 34
+            delegate: Item {
+                id: step
+                required property int index
+                readonly property var what: root.steps[step.index] ?? null
+                readonly property bool on: root.plate.inSteps && root.plate.step === step.index
+                readonly property bool ticks: step.what?.checked !== undefined
+                width: ListView.view.width
+                height: 32
 
+                Rectangle {
+                    anchors.fill: parent
+                    color: step.on ? Theme.alpha(Theme.lift, 0.95) : (over.containsMouse ? Theme.hover : Theme.alpha(Theme.raised, 0.5))
+                    border.width: 1
+                    border.color: step.on ? Theme.khaki : (over.containsMouse ? Theme.hoverEdge : Theme.hairline)
+                }
+                Rectangle {
+                    width: 2
+                    height: step.on ? parent.height : 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.accent
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: Theme.t200
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+                Icon {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: step.what?.icon ?? "chevronRight"
+                    size: 14
+                    color: step.on ? Theme.select : Theme.gold
+                }
+                Txt {
+                    x: 38
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: end.x - 48
+                    text: step.what?.text ?? ""
+                    font.pixelSize: 13
+                    color: step.on || step.what?.checked === true ? Theme.select : Theme.text1
+                }
+                Item {
+                    id: end
+                    x: parent.width - width - 10
+                    width: step.ticks ? 16 : key.width
+                    height: parent.height
+                    Txt {
+                        id: key
+                        visible: !step.ticks
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: step.index === 0 ? "Enter" : String(step.index + 1).padStart(2, "0")
+                        mono: true
+                        font.pixelSize: 10
+                        color: step.on ? Theme.gold : Theme.text3
+                    }
                     Rectangle {
-                        anchors.fill: parent
-                        color: step.on ? Theme.alpha(Theme.lift, 0.95) : (over.containsMouse ? Theme.hover : Theme.alpha(Theme.raised, 0.5))
+                        visible: step.ticks
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        height: 16
+                        color: step.what?.checked === true ? Theme.alpha(Theme.accent, 0.9) : "transparent"
                         border.width: 1
-                        border.color: step.on ? Theme.khaki : (over.containsMouse ? Theme.hoverEdge : Theme.hairline)
+                        border.color: step.what?.checked === true ? Theme.accent : Theme.alpha(Theme.khaki, 0.6)
+                        Icon {
+                            anchors.centerIn: parent
+                            visible: step.what?.checked === true
+                            name: "check"
+                            size: 11
+                            color: Theme.select
+                        }
                     }
-                    Blade {
-                        x: -width / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: parent.height * 1.3
-                        lit: step.on
-                    }
-                    Icon {
-                        x: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        name: step.what?.icon ?? "chevronRight"
-                        size: 15
-                        color: step.on ? Theme.select : Theme.gold
-                    }
-                    Txt {
-                        x: 38
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 38 - (step.index === 0 ? 46 : 12)
-                        text: step.what?.text ?? ""
-                        font.pixelSize: 13
-                        color: step.on ? Theme.select : Theme.text1
-                    }
-                    Txt {
-                        visible: step.index === 0
-                        anchors.right: parent.right
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Enter"
-                        font.pixelSize: 11
-                        color: Theme.text3
-                    }
-                    MouseArea {
-                        id: over
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: step.what?.run()
-                    }
+                }
+                MouseArea {
+                    id: over
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: step.what?.run()
                 }
             }
         }
+    }
+    // More below than fits.
+    Icon {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height - 15 + 1.5 * Math.sin(pulse2.t * 2.2)
+        visible: root.item !== null && !acts.atYEnd
+        name: "chevronDown"
+        size: 11
+        color: Theme.gold
+        Pulse {
+            id: pulse2
+            anchors.fill: parent
+        }
+    }
+    // What the chosen way does; else the ways this program always opens.
+    readonly property string note: {
+        if (root.plate?.inWays)
+            return root.steps[root.plate.step]?.note ?? "";
+        const kept = root.item?.kind === "app" ? Apps.waysOf(root.item.id) : [];
+        return kept.length > 0 ? I18n.t("lnWaysOn").replace("%1", kept.map(w => w.startsWith("ws:") ? I18n.t("lnWay_ws").replace("%1", w.slice(3)) : I18n.t("lnWay_" + w)).join(", ")) : "";
     }
 }

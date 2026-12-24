@@ -2,11 +2,15 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "../common"
+import "../bar"
 import "../services"
+import "../services/Ways.js" as Ways
 
-// The launcher's plate: a line to type in, what it finds (or, before you
-// type, your favourites and games), and the picked thing in full beside it.
-// The keyboard never leaves the line; every key is read here.
+// The launcher's plate, the same left and right of its middle: a line to type
+// in with the bar's landscape on both sides, the tabs, two cards of one size
+// (what it finds, and the picked thing in full), and the games under both.
+// Ink or ice running down from the bar makes it (InkFall.qml). The keyboard
+// never leaves the line; every key is read here.
 Crystal {
     id: root
 
@@ -15,16 +19,26 @@ Crystal {
     property real areaHeight: 1080
     signal dismissed
 
-    // Width, height, icons and covers in a row, rows of favourites.
+    // Width, height, icons and covers in a row.
     readonly property var sizes: ({
-            compact: [860, 540, 5, 4, 1],
-            normal: [1000, 634, 6, 5, 2],
-            large: [1200, 740, 7, 6, 3]
+            compact: [880, 640, 4, 7],
+            normal: [1000, 742, 4, 8],
+            large: [1240, 880, 5, 9]
         })
     readonly property var size: root.sizes[Settings.o.launcherSize] ?? root.sizes.normal
+    readonly property bool full: Settings.o.launcherStyle !== "simple"
     readonly property bool leading: Settings.o.launcherLead
-    readonly property int leadWidth: root.leading ? Math.round(root.width * 0.34) : 0
+    readonly property int pad: 28
+    readonly property int cardTop: 126
+    readonly property int cardWidth: root.leading ? Math.floor((root.width - 2 * root.pad - 16) / 2) : root.width - 2 * root.pad
+    readonly property int cardHeight: root.height - root.cardTop - 46 - (root.shelf ? root.shelfHeight + 12 : 0)
+    readonly property int tilePer: root.leading ? root.size[2] : Math.round(root.size[2] * 1.5)
     readonly property int coverPer: root.size[3]
+    // The games under both cards, on the first page.
+    readonly property bool shelving: Settings.o.launcherShelf && Apps.games.length > 0
+    readonly property bool shelf: root.rows.length > 0 && root.rows[root.rows.length - 1].shelf === true
+    readonly property int shelfHeight: 30 + Math.round((root.width - 2 * root.pad) / root.coverPer * 1.42)
+    readonly property bool shelved: root.shelf && root.row === root.rows.length - 1
 
     property string tab: "all"
     property int row: 0
@@ -33,6 +47,11 @@ Crystal {
     // In the pane at the right, on this step.
     property bool inSteps: false
     property int step: 0
+    // The other ways to open the picked program (services/Ways.js): the list
+    // is open, what is chosen for this once, and whether to remember it.
+    property bool inWays: false
+    property var ways: []
+    property bool keeping: false
     // A grave action asked for once; a second time runs it.
     property string armed: ""
 
@@ -70,7 +89,7 @@ Crystal {
         return out;
     }
     function build(text, tab) {
-        const q = text.trim(), per = root.size[2], out = [];
+        const q = text.trim(), per = root.tilePer, out = [];
         const head = key => out.push({
                 kind: "head",
                 text: I18n.t(key)
@@ -83,20 +102,24 @@ Crystal {
                 }));
         if (q === "") {
             if (tab === "all") {
+                // As many as the card has room for.
+                const room = root.height - root.cardTop - 46 - 16 - 34 - (root.shelving ? root.shelfHeight + 12 : 0);
                 head("lnFavourites");
-                out.push(...root.chunk("tiles", Apps.favourites(per * root.size[4]), per));
-                if (Apps.games.length > 0) {
-                    head("lnGames");
-                    out.push(...root.chunk("covers", Apps.games.slice(0, root.coverPer), root.coverPer));
-                }
-                if (Apps.games.length === 0 && Apps.windows.length > 0) {
-                    head("lnWindows");
-                    list(Apps.windows.slice(0, 6));
-                }
+                if (Settings.o.launcherHome === "rows")
+                    list(Apps.favourites(Math.max(9, Math.floor(room / 54))));
+                else
+                    out.push(...root.chunk("tiles", Apps.favourites(per * Math.max(1, Math.floor(room / 102))), per));
+                if (root.shelving)
+                    out.push({
+                        kind: "covers",
+                        items: Apps.games.slice(0, root.coverPer),
+                        per: root.coverPer,
+                        shelf: true
+                    });
             } else if (tab === "apps") {
                 out.push(...root.chunk("tiles", Apps.apps, per));
             } else if (tab === "games") {
-                out.push(...root.chunk("covers", Apps.games, root.coverPer));
+                out.push(...root.chunk("covers", Apps.games, root.leading ? root.tilePer : root.coverPer));
             } else {
                 list(Apps.search("", tab));
             }
@@ -120,11 +143,11 @@ Crystal {
     function heightOf(line) {
         switch (line?.kind) {
         case "head":
-            return 32;
+            return 34;
         case "tiles":
             return 102;
         case "covers":
-            return Math.round(list.width / root.coverPer * 1.42);
+            return Math.round((list.width - 16) / line.per * 1.42);
         }
         return 54;
     }
@@ -142,6 +165,7 @@ Crystal {
         root.row = r;
         root.col = col;
         root.inSteps = false;
+        root.inWays = false;
         root.armed = "";
         root.picks++;
         root.settle();
@@ -151,12 +175,13 @@ Crystal {
     // puts it back.
     function settle() {
         list.forceLayout();
-        list.currentIndex = root.row;
+        list.currentIndex = root.shelved ? -1 : root.row;
     }
     function home() {
         root.row = Math.max(0, root.rows.findIndex(r => (r.items?.length ?? 0) > 0));
         root.col = 0;
         root.inSteps = false;
+        root.inWays = false;
         root.armed = "";
         root.picks++;
         glide.stop();
@@ -174,9 +199,11 @@ Crystal {
                 root.slide(() => list.positionViewAtBeginning());
             return;
         }
-        // Straight up or down, whatever the number of columns.
-        const a = root.rows[root.row]?.per ?? 1, b = root.rows[r].per;
-        root.pick(r, a === b ? root.col : Math.floor((root.col + 0.5) / a * b));
+        // Straight up or down, whatever the number of columns; the shelf is
+        // as wide as both cards.
+        const from = root.rows[root.row], to = root.rows[r];
+        const a = from?.per ?? 1, b = to.per, wide = l => l?.shelf || !root.leading ? 1 : 0.5;
+        root.pick(r, a === b && wide(from) === wide(to) ? root.col : Math.floor(Math.min(0.999, (root.col + 0.5) / a * wide(from) / wide(to)) * b));
     }
     function moveCol(by) {
         const n = root.rows[root.row]?.items?.length ?? 0;
@@ -190,7 +217,8 @@ Crystal {
     }
     // The list glides to what was picked.
     function reach() {
-        root.slide(() => list.positionViewAtIndex(root.row, ListView.Contain));
+        if (!root.shelved)
+            root.slide(() => list.positionViewAtIndex(root.row, ListView.Contain));
     }
     function slide(place) {
         const was = list.contentY;
@@ -230,11 +258,37 @@ Crystal {
         if (!it)
             return [];
         const out = [], open = Apps.windowsOf(it);
-        const add = (text, icon, run) => out.push({
+        const add = (text, icon, run, more) => out.push(Object.assign({
                 text: text,
                 icon: icon,
                 run: run
+            }, more ?? {}));
+        if (root.inWays) {
+            const ws = Ways.workspace(root.ways);
+            add(I18n.t("lnOpenSo"), "arrowUpRight", () => root.take(it, null));
+            for (const w of Apps.waysFor(it)) {
+                if (w.name === "ws")
+                    add(I18n.t("lnWay_ws").replace("%1", ws > 0 ? ws : "–"), w.icon, () => root.setWays(Ways.turnWorkspace(root.ways, 1)), {
+                        turn: by => root.setWays(Ways.turnWorkspace(root.ways, by)),
+                        checked: ws > 0,
+                        note: I18n.t("lnWayNote_ws")
+                    });
+                else
+                    add(I18n.t("lnWay_" + w.name), w.icon, () => root.setWays(Ways.toggle(root.ways, w.name)), {
+                        checked: root.ways.includes(w.name),
+                        note: I18n.t("lnWayNote_" + w.name)
+                    });
+            }
+            add(I18n.t("lnWaysKeep"), "star", () => {
+                root.keeping = !root.keeping;
+                Apps.keepWays(it.id, root.keeping ? root.ways : []);
+            }, {
+                checked: root.keeping,
+                note: I18n.t("lnWaysKeepNote")
             });
+            add(I18n.t("lnWaysBack"), "chevronLeft", () => root.closeWays());
+            return out;
+        }
         const first = {
             app: ["lnOpen", "arrowUpRight"],
             game: ["lnPlay", "play"],
@@ -244,6 +298,10 @@ Crystal {
             web: ["lnSearch", "search"]
         }[it.kind];
         add(root.armed === it.id ? I18n.t("confirm") : I18n.t(first[0]), first[1], () => root.take(it, null));
+        if (it.kind === "app")
+            add(I18n.t("lnWays"), "sliders", () => root.openWays(), {
+                note: ""
+            });
         for (const w of open.slice(0, 3))
             add(I18n.t("lnGoTo").replace("%1", w.title), "layout", () => root.take(w, null));
         if (it.kind === "app")
@@ -254,6 +312,25 @@ Crystal {
         if (it.kind === "window")
             add(I18n.t("lnClose"), "x", () => it.window.close());
         return out;
+    }
+    function openWays() {
+        const it = root.picked;
+        if (it?.kind !== "app")
+            return;
+        root.ways = Apps.waysOf(it.id);
+        root.keeping = root.ways.length > 0;
+        root.inWays = true;
+        root.inSteps = true;
+        root.step = 1;
+    }
+    function closeWays() {
+        root.inWays = false;
+        root.step = 1;
+    }
+    function setWays(ways) {
+        root.ways = ways;
+        if (root.keeping)
+            Apps.keepWays(root.picked.id, ways);
     }
     function take(item, action) {
         if (!item || !root.shown)
@@ -267,9 +344,10 @@ Crystal {
             root.dismissed();
             return;
         }
+        const ways = root.inWays && item.kind === "app" && item.id === root.picked?.id ? root.ways : null;
         root.dismissed();
         // Once the keyboard is given back, so a window can take it.
-        Qt.callLater(() => Apps.open(item, action));
+        Qt.callLater(() => Apps.open(item, action, ways));
     }
 
     readonly property var tabs: ["all", "apps"].concat(Settings.o.launcherGames && Apps.games.length > 0 ? ["games"] : [], ["windows", "actions"])
@@ -288,7 +366,9 @@ Crystal {
         const k = event.key;
         event.accepted = true;
         if (k === Qt.Key_Escape) {
-            if (root.inSteps)
+            if (root.inWays)
+                root.closeWays();
+            else if (root.inSteps)
                 root.inSteps = false;
             else if (root.query !== "")
                 field.text = "";
@@ -305,8 +385,12 @@ Crystal {
             else if (!root.inSteps && n > 1) {
                 root.inSteps = true;
                 root.step = k === Qt.Key_Tab ? 1 : n - 1;
-            } else if (root.inSteps)
+            } else if (root.inSteps) {
                 root.inSteps = false;
+                root.inWays = false;
+            }
+        } else if (shift && root.leading && !root.inWays && (k === Qt.Key_Return || k === Qt.Key_Enter)) {
+            root.openWays();
         } else if (k === Qt.Key_Return || k === Qt.Key_Enter) {
             if (root.inSteps)
                 root.steps[root.step]?.run();
@@ -325,8 +409,14 @@ Crystal {
         } else if (k === Qt.Key_PageDown || k === Qt.Key_PageUp) {
             for (let i = 0; i < 4; i++)
                 root.moveRow(k === Qt.Key_PageDown ? 1 : -1);
-        } else if (root.inSteps && k === Qt.Key_Left) {
-            root.inSteps = false;
+        } else if (root.inSteps && (k === Qt.Key_Left || k === Qt.Key_Right)) {
+            const turn = root.steps[root.step]?.turn;
+            if (turn)
+                turn(k === Qt.Key_Right ? 1 : -1);
+            else if (k === Qt.Key_Left && root.inWays)
+                root.closeWays();
+            else if (k === Qt.Key_Left)
+                root.inSteps = false;
         } else if (wide && root.query === "" && (k === Qt.Key_Left || k === Qt.Key_Right)) {
             root.moveCol(k === Qt.Key_Right ? 1 : -1);
         } else if ((k === Qt.Key_Right || k === Qt.Key_End) && !shift && field.cursorPosition === field.text.length && ghost.rest !== "") {
@@ -347,7 +437,12 @@ Crystal {
         }
     }
 
-    onShownChanged: root.begin()
+    onShownChanged: {
+        if (root.shown)
+            root.begin();
+        else
+            fall.leave();
+    }
     Component.onCompleted: root.begin()
     function begin() {
         if (!root.shown)
@@ -357,45 +452,32 @@ Crystal {
         root.pointer = Qt.point(-1, -1);
         root.home();
         field.forceActiveFocus();
-        root.bloom();
-        ShellState.panelEpoch++;
+        fall.come();
     }
 
     // ── The plate
     cut: 14
     tint: Theme.panel
     tintTop: Theme.panelTop
-    scene: true
+    scene: root.full
     sceneSeed: 0.62
+    sceneCentred: true
+    // The ice editions' orbits stand on one side only.
+    constellation: Theme.ryoku
     sceneRunning: root.shown
     anchor: 0.5
     art: Settings.o.panelArt !== "" ? "file://" + encodeURI(Settings.o.panelArt) : ""
     artOpacity: Settings.o.panelArtOpacity / 100
     artPlay: root.shown
-    width: Math.min(root.leading ? root.size[0] : Math.round(root.size[0] * 0.68), root.areaWidth - 48)
+    width: Math.min(root.leading ? root.size[0] : Math.round(root.size[0] * 0.72), root.areaWidth - 48)
     height: Math.min(root.size[1], root.areaHeight - 48)
     x: Math.round((root.areaWidth - width) / 2)
-    y: Math.round((root.areaHeight - height) * (Settings.o.launcherPlace === "top" ? 0.12 : 0.5)) + (root.shown ? 0 : 14)
-    opacity: root.shown ? 1 : 0
-    scale: root.shown ? 1 : 0.97
-
-    Behavior on opacity {
-        NumberAnimation {
-            duration: root.shown ? Theme.t300 : Theme.t200
-            easing.type: root.shown ? Easing.OutCubic : Easing.InCubic
-        }
-    }
-    Behavior on y {
-        NumberAnimation {
-            duration: root.shown ? Theme.t300 : Theme.t200
-            easing.type: root.shown ? Easing.OutCubic : Easing.InCubic
-        }
-    }
-    Behavior on scale {
-        NumberAnimation {
-            duration: root.shown ? Theme.t300 : Theme.t200
-            easing.type: Easing.OutCubic
-        }
+    y: Settings.o.launcherPlace === "top" ? Math.min(Theme.barHeight + 26, root.areaHeight - height - 12) : Math.round((root.areaHeight - height) / 2)
+    opacity: fall.shows
+    // Over the ink it comes from.
+    z: 1
+    transform: Translate {
+        y: fall.flowing ? 0 : 14 * (1 - fall.shows)
     }
 
     // Clicks between things do not fall through and close it.
@@ -404,18 +486,64 @@ Crystal {
         acceptedButtons: Qt.AllButtons
     }
 
+    // ── The season and the weather outside, as in the bar
+    ShaderEffect {
+        id: shed
+        anchors.fill: parent
+        visible: root.full && Settings.o.launcherFall > 0 && GraphicsInfo.api !== GraphicsInfo.Software
+        readonly property vector2d size: Qt.vector2d(width, height)
+        readonly property vector4d season: land.season
+        readonly property vector4d air: land.air
+        readonly property vector2d up: land.up
+        readonly property real t: land.t
+        readonly property real gone: land.gone
+        readonly property real strength: Settings.o.launcherFall / 100
+        readonly property real cut: root.cut
+        readonly property color paper: land.paper
+        readonly property color ink: land.ink
+        readonly property color accent: land.accent
+        readonly property color fire: land.fire
+        fragmentShader: Qt.resolvedUrl("../shaders/seasonfall.frag.qsb")
+    }
+    Landscape {
+        id: land
+        x: 3
+        y: 3
+        width: root.width - 6
+        height: 72
+        visible: root.full && (Settings.o.launcherSky || shed.visible)
+        opacity: Settings.o.launcherSky ? 1 : 0
+        free: 1
+        land: 1
+        // The mountain and the gate stand on one side only.
+        sights: false
+        born: fall.cut
+        gapL: Qt.vector2d(6, line.x - 10)
+        gapR: Qt.vector2d(line.x + line.width + 4, width - 6)
+        box: Qt.vector2d(line.x - 3, line.x + line.width - 3)
+        ink: Theme.ryoku ? Theme.khaki : Theme.text2
+    }
+
     // ── The line
+    MarkedBox {
+        x: line.x
+        y: line.y
+        width: line.width
+        height: line.height
+        lit: root.query !== "" || mark.hit > 0
+    }
     Item {
         id: line
-        x: 28
-        y: 18
-        width: root.width - 56
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 14
+        width: Math.round(root.width * (root.leading ? 0.48 : 0.6))
         height: 48
 
         Item {
             id: mark
-            width: 34
-            height: 34
+            x: 12
+            width: 30
+            height: 30
             anchors.verticalCenter: parent.verticalCenter
 
             // A key struck: the mark answers.
@@ -433,7 +561,7 @@ Crystal {
                 anchors.centerIn: parent
                 active: Theme.ryoku
                 sourceComponent: RyokuMark {
-                    size: 28
+                    size: 24
                     tip: Theme.accent
                     scale: 1 + 0.14 * mark.hit
                 }
@@ -441,7 +569,7 @@ Crystal {
             Star {
                 visible: !Theme.ryoku
                 anchors.centerIn: parent
-                size: 30
+                size: 26
                 color: Theme.select
                 glow: 0.35 + 0.6 * mark.hit + 0.08 * Math.sin(breath.t * 1.6)
                 rotation: 45 * mark.hit
@@ -456,12 +584,12 @@ Crystal {
 
         TextInput {
             id: field
-            x: 48
+            x: 54
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - x - 130
+            width: parent.width - x - 16
             clip: true
             font.family: Theme.sans
-            font.pixelSize: 23
+            font.pixelSize: 20
             color: Theme.text1
             selectionColor: Theme.alpha(Theme.accent, 0.4)
             selectedTextColor: Theme.text1
@@ -488,10 +616,10 @@ Crystal {
         Txt {
             x: field.x + 6
             anchors.verticalCenter: parent.verticalCenter
-            width: field.width
+            width: field.width - 6
             visible: field.text === ""
             text: I18n.t("lnAsk")
-            font.pixelSize: 23
+            font.pixelSize: 20
             color: Theme.text3
         }
         // The rest of the first name found, faint after what is typed.
@@ -506,28 +634,20 @@ Crystal {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, field.width - field.contentWidth)
             text: ghost.rest
-            font.pixelSize: 23
+            font.pixelSize: 20
             color: Theme.alpha(Theme.text1, 0.28)
-        }
-        Txt {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.query !== ""
-            text: I18n.t("lnFound").replace("%1", root.found)
-            font.pixelSize: 12
-            color: Theme.text3
         }
     }
     // The rule under it lights from the middle as you type.
     Rectangle {
-        x: 28
-        y: 70
-        width: root.width - 56
+        x: root.pad
+        y: 76
+        width: root.width - 2 * root.pad
         height: 1
         color: Theme.alpha(Theme.text1, 0.16)
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width * (root.query === "" ? 0.12 : Math.min(1, 0.25 + root.query.length * 0.09))
+            width: parent.width * (root.query === "" ? 0.24 : Math.min(1, 0.3 + root.query.length * 0.09))
             height: 2
             opacity: 0.55 + 0.45 * mark.hit
             gradient: Gradient {
@@ -555,12 +675,14 @@ Crystal {
     }
 
     Reveal {
-        x: 28
-        y: 80
-        width: root.width - 56 - root.leadWidth
-        height: 34
-        Tabs {
-            width: parent.width
+        x: root.pad
+        y: 84
+        width: root.width - 2 * root.pad
+        height: 32
+        PageTabs {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width, 124 * root.tabs.length)
+            height: 32
             options: root.tabs.map(t => ({
                         label: I18n.t("lnTab_" + t),
                         value: t
@@ -575,24 +697,27 @@ Crystal {
 
     // ── What was found
     Reveal {
-        x: 28
-        y: 120
-        width: root.width - 56 - root.leadWidth - (root.leading ? 8 : 0)
-        height: root.height - 120 - 50
+        x: root.pad
+        y: root.cardTop
+        width: root.cardWidth
+        height: root.cardHeight
         order: 1
 
+        PlateCard {
+            anchors.fill: parent
+        }
         ListView {
             id: list
             // Room for the frame's corners.
-            x: -8
-            width: parent.width + 16
-            height: parent.height
-            leftMargin: 0
+            x: 4
+            y: 8
+            width: parent.width - 8
+            height: parent.height - 16
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             cacheBuffer: 200
             // A number, so a new list changes the lines instead of remaking them.
-            model: root.rows.length
+            model: root.rows.length - (root.shelf ? 1 : 0)
             keyNavigationEnabled: false
             highlightFollowsCurrentItem: false
             onMovementStarted: glide.stop()
@@ -617,7 +742,7 @@ Crystal {
                 id: frame
                 parent: list.contentItem
                 z: 0
-                visible: root.picked !== null
+                visible: root.picked !== null && !root.shelved
                 epoch: root.picks
                 tight: spot.line?.kind === "covers"
                 opacity: root.inSteps ? 0.45 : 1
@@ -692,38 +817,105 @@ Crystal {
         active: root.leading
         sourceComponent: Reveal {
             parent: root
-            x: root.width - 28 - width
-            y: 84
-            width: root.leadWidth - 12
-            height: root.height - 84 - 50
-            order: 2
+            x: root.width - root.pad - width
+            y: root.cardTop
+            width: root.cardWidth
+            height: root.cardHeight
+            order: 1
+            PlateCard {
+                anchors.fill: parent
+            }
             LeadPane {
                 width: parent.width
                 height: parent.height
                 item: root.picked
+                number: root.numberOf(root.row, root.col)
                 plate: root
             }
+        }
+    }
+    // Which one it is, counted from the first.
+    function numberOf(row, col) {
+        let n = col + 1;
+        for (let i = 0; i < row; i++)
+            n += root.rows[i]?.items?.length ?? 0;
+        return n;
+    }
+
+    // ── The games, under both cards
+    Reveal {
+        id: shelfBox
+        x: root.pad
+        y: root.height - 46 - root.shelfHeight
+        width: root.width - 2 * root.pad
+        height: root.shelfHeight
+        visible: root.shelf
+        order: 2
+        readonly property var games: root.shelf ? root.rows[root.rows.length - 1] : null
+
+        PlateHead {
+            width: parent.width
+            height: 30
+            text: I18n.t("lnGames")
+        }
+        PickFrame {
+            readonly property real cell: parent.width / root.coverPer
+            visible: root.shelved
+            tight: true
+            epoch: root.picks
+            opacity: root.inSteps ? 0.45 : 1
+            x: (root.coverPer - (shelfBox.games?.items.length ?? 0)) / 2 * cell + root.col * cell + 5
+            y: 35
+            width: cell - 10
+            height: root.shelfHeight - 40
+            Behavior on x {
+                enabled: root.shelved
+                NumberAnimation {
+                    duration: Theme.t200
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+        LauncherRow {
+            y: 30
+            width: parent.width
+            height: root.shelfHeight - 30
+            line: shelfBox.games
+            at: root.rows.length - 1
+            plate: root
         }
     }
 
     // ── The keys
     Row {
-        x: 28
-        y: root.height - 38
-        spacing: 16
+        id: hints
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height - 33
+        spacing: 14
         Repeater {
-            model: [["Enter", "lnKeyOpen"], ["Tab", root.leading ? "lnKeyMore" : "lnKeyTab"], ["Ctrl D", "lnKeyPin"], ["Alt 1–9", "lnKeyQuick"], ["Esc", "lnKeyClose"]]
+            model: [["Enter", "lnKeyOpen"]].concat(root.leading ? [["Shift Enter", "lnKeyWays"]] : [], [["Tab", root.leading ? "lnKeyMore" : "lnKeyTab"], ["Ctrl D", "lnKeyPin"], ["Alt 1–9", "lnKeyQuick"], ["Esc", "lnKeyClose"]])
             delegate: Row {
                 id: hint
                 required property var modelData
                 spacing: 6
-                Txt {
-                    text: hint.modelData[0]
-                    mono: true
-                    font.pixelSize: 11
-                    color: Theme.gold
+                Rectangle {
+                    width: cap.implicitWidth + 10
+                    height: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.alpha(Theme.deepest, 0.7)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.khaki, 0.4)
+                    Txt {
+                        id: cap
+                        anchors.centerIn: parent
+                        text: hint.modelData[0]
+                        mono: true
+                        font.pixelSize: 10
+                        color: Theme.gold
+                    }
                 }
                 Txt {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: I18n.t(hint.modelData[1])
                     font.pixelSize: 11
                     color: Theme.text3
@@ -731,22 +923,40 @@ Crystal {
             }
         }
     }
-    Row {
-        anchors.right: parent.right
-        anchors.rightMargin: 28
-        visible: root.width > 720
-        y: root.height - 26
-        spacing: 8
-        Txt {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "SF · LN-09"
-            mono: true
-            font.pixelSize: 9
-            font.letterSpacing: 1.2
-            color: Theme.alpha(Theme.text1, 0.4)
-        }
-        Barcode {
-            anchors.verticalCenter: parent.verticalCenter
+    Txt {
+        x: root.pad
+        y: root.height - 30
+        visible: hints.x - x > width + 14
+        text: "SF · LN-09"
+        mono: true
+        font.pixelSize: 9
+        font.letterSpacing: 1.2
+        color: Theme.alpha(Theme.text1, 0.4)
+    }
+    Txt {
+        x: root.width - root.pad - width
+        y: root.height - 30
+        visible: hints.x - root.pad > width + 14
+        text: I18n.t("lnFound").replace("%1", String(root.found).padStart(3, "0"))
+        mono: true
+        font.pixelSize: 9
+        font.letterSpacing: 1.2
+        color: Theme.alpha(Theme.text1, 0.4)
+    }
+
+    // ── The way in and out
+    InkFall {
+        id: fall
+        parent: root.parent
+        areaWidth: root.areaWidth
+        areaHeight: root.areaHeight
+        plateBox: Qt.rect(root.x, root.y, root.width, root.height)
+        season: land.season
+        flowing: root.full && Settings.o.launcherOpening === "flow" && Theme.k > 0 && GraphicsInfo.api !== GraphicsInfo.Software
+        // Its contents come in once the plate is there.
+        onLanded: {
+            root.bloom();
+            ShellState.panelEpoch++;
         }
     }
 }

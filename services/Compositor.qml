@@ -120,6 +120,13 @@ Singleton {
             root.backend.cycleWorkspace(delta, output);
     }
 
+    // Whether a program's next window can be placed, and doing it.
+    readonly property bool places: root.backend?.places === true
+    function place(names, workspace, floating) {
+        if (root.places)
+            root.backend.place(names, workspace, floating);
+    }
+
     // Compositor effects off while a game plays, and back after. Only where
     // SparkFrost owns them (Hyprland on its own); inside Ryoku, Ryoku's game
     // mode does it on every compositor.

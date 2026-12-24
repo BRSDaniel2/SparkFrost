@@ -47,7 +47,8 @@ ShaderEffect {
         }
     }
     readonly property vector4d air: Qt.vector4d(sky.cloud * root.land, sky.rain * root.land * (1 - root.dry), sky.snow * root.land, sky.storm * root.land * (1 - root.dry))
-    readonly property real scene: Settings.o.skyScene ? root.land : 0
+    property bool sights: Settings.o.skyScene
+    readonly property real scene: root.sights ? root.land : 0
     readonly property real big: sky.big
     readonly property vector4d season: sky.season.times(root.land)
     readonly property vector2d haze: Qt.vector2d(sky.fog * root.land, sky.wind)

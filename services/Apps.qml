@@ -8,6 +8,7 @@ import Quickshell.Wayland
 import "../common"
 import "AppSearch.js" as Find
 import "GameFinds.js" as Finds
+import "Ways.js" as Ways
 
 // Everything the launcher (launcher/) can find and start: programs, the
 // games installed through Steam, Heroic and Lutris, open windows, the
@@ -21,6 +22,10 @@ Singleton {
 
     function begin() {
         root.now = Date.now();
+        if (!root.probed) {
+            root.probed = true;
+            probe.run(["sh", "-c", Ways.PROBE], text => root.have = Ways.readProbe(text));
+        }
         if (Settings.o.launcherGames && root.now - root.lookedAt > 60000) {
             root.lookedAt = root.now;
             library.run(["sh", "-c", Find.libraryScript], text => {
@@ -379,11 +384,11 @@ Singleton {
     // ── Starting things
     // `action` is one of a program's own (New window …). The launcher closes
     // first; a sum is copied while it is still open.
-    function open(item, action) {
+    function open(item, action, ways) {
         switch (item.kind) {
         case "app":
             root.used(item.id);
-            root.start(item.entry, action ?? null);
+            root.start(item.entry, action ?? null, ways ?? root.waysOf(item.id));
             return;
         case "game":
             root.used(item.id);
@@ -403,7 +408,11 @@ Singleton {
             return;
         }
     }
-    function start(entry, action) {
+    function start(entry, action, ways) {
+        if (ways.length > 0) {
+            root.startSo(entry, action, ways);
+            return;
+        }
         // Ryoku knows your terminal and starts programs clear of the shell.
         const bridge = Host.ryoku;
         if (bridge && typeof bridge.launch === "function" && bridge.launch(entry, action))
@@ -416,6 +425,53 @@ Singleton {
             command: line,
             workingDirectory: entry.workingDirectory || Quickshell.env("HOME") || "/"
         });
+    }
+
+    // ── Other ways to open a program (Ways.js), kept for each by its id
+    property bool probed: false
+    property var have: ({
+            tools: [],
+            gpus: 0
+        })
+    readonly property var allWays: Settings.o.launcherWays ?? ({})
+    function waysOf(id) {
+        return Array.from(root.allWays[id] ?? []);
+    }
+    function keepWays(id, ways) {
+        const all = Object.assign({}, root.allWays);
+        if (ways.length > 0)
+            all[id] = ways;
+        else
+            delete all[id];
+        Settings.o.launcherWays = all;
+    }
+    function waysFor(item) {
+        return item?.kind === "app" ? Ways.offered(Array.from(item.entry.command ?? []), root.have, Compositor.places) : [];
+    }
+    function startSo(entry, action, ways) {
+        const argv = Array.from((action ?? entry).command ?? []).map(a => String(a));
+        if (argv.length === 0)
+            return;
+        const so = Ways.wrap(argv, ways, {
+            home: Quickshell.env("HOME") || "/",
+            runtime: Quickshell.env("XDG_RUNTIME_DIR") || "",
+            wayland: Quickshell.env("WAYLAND_DISPLAY") || "",
+            display: Quickshell.env("DISPLAY") || "",
+            xauthority: Quickshell.env("XAUTHORITY") || ""
+        }, I18n.t("lnHold"));
+        if (Ways.workspace(ways) > 0 || ways.includes("float"))
+            Compositor.place(root.names({
+                entry: entry
+            }), Ways.workspace(ways), ways.includes("float"));
+        root.start({
+            id: entry.id,
+            command: so.argv,
+            runInTerminal: entry.runInTerminal || so.terminal,
+            workingDirectory: entry.workingDirectory
+        }, null, []);
+    }
+    Cmd {
+        id: probe
     }
 
     Cmd {

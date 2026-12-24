@@ -48,4 +48,42 @@ Scope {
     function cycleWorkspace(delta, output) {
         Wm.cycleWorkspace(delta);
     }
+
+    // The next new window of a program goes where the launcher was told: to
+    // a workspace, or floating. names: what its class may be.
+    readonly property bool places: true
+    property var due: null
+    function place(names, workspace, floating) {
+        root.due = {
+            names: names,
+            workspace: workspace,
+            floating: floating,
+            known: (Wm.windows || []).map(w => String(w.id))
+        };
+        patience.restart();
+    }
+    function settle() {
+        const d = root.due;
+        const w = d ? (Wm.windows || []).find(w => !d.known.includes(String(w.id)) && d.names.includes(String(w.appId || "").toLowerCase())) : null;
+        if (!w)
+            return;
+        root.due = null;
+        patience.stop();
+        if (d.floating && w.floating !== true)
+            Wm.floatWindow(w.id);
+        if (d.workspace > 0)
+            Wm.moveWindowToWorkspace(w.id, String(d.workspace));
+    }
+    Connections {
+        target: Wm
+        enabled: root.due !== null
+        function onWindowsChanged() {
+            Qt.callLater(root.settle);
+        }
+    }
+    Timer {
+        id: patience
+        interval: 20000
+        onTriggered: root.due = null
+    }
 }

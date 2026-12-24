@@ -804,6 +804,281 @@ Singleton {
                 en: "In use",
                 ja: "使用中"
             },
+            "launcherStyle": {
+                ro: "Stilul",
+                en: "Style",
+                ja: "スタイル"
+            },
+            "launcherStyleDesc": {
+                ro: "Plin: anotimpul, vremea și cerneala din bară. Simplu: o fereastră liniștită",
+                en: "Full: the bar's season, weather and ink. Simple: a quiet window",
+                ja: "フル：バーの季節・天気・墨。シンプル：静かなウィンドウ"
+            },
+            "lnFull": {
+                ro: "Plin",
+                en: "Full",
+                ja: "フル"
+            },
+            "lnSimple": {
+                ro: "Simplu",
+                en: "Simple",
+                ja: "シンプル"
+            },
+            "launcherOpening": {
+                ro: "Cum se deschide",
+                en: "How it opens",
+                ja: "開き方の演出"
+            },
+            "launcherOpeningDesc": {
+                ro: "Cerneala (sau gheața) coboară din bară și se face fereastră",
+                en: "Ink (or ice) runs down from the bar and becomes the window",
+                ja: "バーから墨（氷）が流れ落ちてウィンドウになります"
+            },
+            "lnFlow": {
+                ro: "Curge din bară",
+                en: "Flows from the bar",
+                ja: "バーから流れる"
+            },
+            "lnFade": {
+                ro: "Apare lin",
+                en: "Fades in",
+                ja: "フェード"
+            },
+            "launcherOpenSpeed": {
+                ro: "Viteza deschiderii",
+                en: "Opening speed",
+                ja: "開く速さ"
+            },
+            "launcherOpenSpeedDesc": {
+                ro: "Poți scrie din prima clipă, oricât ar dura animația",
+                en: "You can type from the first moment, however long it takes",
+                ja: "演出中でもすぐ入力できます"
+            },
+            "launcherSky": {
+                ro: "Peisajul din bară",
+                en: "The bar's landscape",
+                ja: "バーの風景"
+            },
+            "launcherSkyDesc": {
+                ro: "Soarele, luna, vremea și crengile, de o parte și de alta a căutării",
+                en: "Sun, moon, weather and branches on both sides of the search",
+                ja: "検索欄の両側に太陽・月・天気・枝"
+            },
+            "launcherFall": {
+                ro: "Ce cade prin fereastră",
+                en: "What falls through it",
+                ja: "舞い落ちるもの"
+            },
+            "launcherFallDesc": {
+                ro: "Petale, frunze, zăpadă sau ploaie, după anotimp și vreme. 0 = nimic",
+                en: "Petals, leaves, snow or rain, by season and weather. 0 = nothing",
+                ja: "季節と天気で花びら・葉・雪・雨。0でなし"
+            },
+            "launcherHome": {
+                ro: "Prima pagină",
+                en: "First page",
+                ja: "最初のページ"
+            },
+            "launcherHomeDesc": {
+                ro: "Iconițe mari sau o listă numerotată",
+                en: "Large icons or a numbered list",
+                ja: "大きなアイコンか番号付きリスト"
+            },
+            "lnTiles": {
+                ro: "Iconițe",
+                en: "Icons",
+                ja: "アイコン"
+            },
+            "lnRows": {
+                ro: "Listă",
+                en: "List",
+                ja: "リスト"
+            },
+            "launcherShelf": {
+                ro: "Raftul cu jocuri",
+                en: "Shelf of games",
+                ja: "ゲーム棚"
+            },
+            "launcherShelfDesc": {
+                ro: "Ultimele jocuri, cu coperțile lor, sub cele două panouri",
+                en: "Your latest games with their covers, under both cards",
+                ja: "最近のゲームのカバーを下に並べます"
+            },
+            "launcherWays": {
+                ro: "Aplicații deschise altfel",
+                en: "Programs opened another way",
+                ja: "別の方法で開くアプリ"
+            },
+            "launcherWaysDesc": {
+                ro: "Cele la care ai bifat „Ține minte”: administrator, fără internet și altele",
+                en: "The ones you ticked Remember for: administrator, no internet and so on",
+                ja: "「記憶する」を選んだもの（管理者、ネットなしなど）"
+            },
+            "lnWaysNone": {
+                ro: "Niciuna",
+                en: "None",
+                ja: "なし"
+            },
+            "lnWays": {
+                ro: "Deschide altfel…",
+                en: "Open another way…",
+                ja: "別の方法で開く…"
+            },
+            "lnWaysOn": {
+                ro: "Se deschide mereu: %1",
+                en: "Always opens: %1",
+                ja: "常に：%1"
+            },
+            "lnOpenSo": {
+                ro: "Deschide așa",
+                en: "Open like this",
+                ja: "この方法で開く"
+            },
+            "lnWaysKeep": {
+                ro: "Ține minte pentru aplicația asta",
+                en: "Remember for this program",
+                ja: "このアプリで記憶する"
+            },
+            "lnWaysKeepNote": {
+                ro: "De acum se deschide mereu așa",
+                en: "From now on it always opens like this",
+                ja: "今後は常にこの方法で開きます"
+            },
+            "lnWaysBack": {
+                ro: "Înapoi",
+                en: "Back",
+                ja: "戻る"
+            },
+            "lnHold": {
+                ro: "Gata. Apasă Enter ca să închizi.",
+                en: "Done. Press Enter to close.",
+                ja: "終了しました。Enterで閉じます。"
+            },
+            "lnKeyWays": {
+                ro: "altfel",
+                en: "another way",
+                ja: "別の方法"
+            },
+            "lnWay_admin": {
+                ro: "Ca administrator",
+                en: "As administrator",
+                ja: "管理者として"
+            },
+            "lnWayNote_admin": {
+                ro: "Are drepturi depline; îți cere parola. Doar pentru aplicații care chiar au nevoie",
+                en: "Full rights; asks for your password. Only for programs that need it",
+                ja: "全権限。パスワードが必要です。必要なアプリだけに"
+            },
+            "lnWay_offline": {
+                ro: "Fără internet",
+                en: "No internet",
+                ja: "ネットなし"
+            },
+            "lnWayNote_offline": {
+                ro: "Aplicația nu vede rețeaua. Închide-o întâi, dacă e deja pornită",
+                en: "The program sees no network. Close it first if it is already running",
+                ja: "ネットに接続できません。起動中なら先に閉じてください"
+            },
+            "lnWay_private": {
+                ro: "Fără fișierele mele",
+                en: "Without my files",
+                ja: "個人ファイルなし"
+            },
+            "lnWayNote_private": {
+                ro: "Vede un folder personal gol și uită tot la închidere. Nu te apără de viruși",
+                en: "Sees an empty home folder and forgets everything on closing. Not a guard against viruses",
+                ja: "空のホームで起動し、終了時に消えます。ウイルス対策ではありません"
+            },
+            "lnWay_low": {
+                ro: "Cu prioritate mică",
+                en: "Low priority",
+                ja: "低い優先度"
+            },
+            "lnWayNote_low": {
+                ro: "Lasă procesorul altora: bun lângă un joc",
+                en: "Leaves the processor to others: good beside a game",
+                ja: "CPUを他に譲ります。ゲーム中に便利"
+            },
+            "lnWay_terminal": {
+                ro: "În terminal",
+                en: "In a terminal",
+                ja: "ターミナルで"
+            },
+            "lnWayNote_terminal": {
+                ro: "Vezi ce mesaje dă; bun când nu pornește",
+                en: "Shows its messages; good when it will not start",
+                ja: "メッセージを表示。起動しない時に"
+            },
+            "lnWay_gamemode": {
+                ro: "Cu GameMode",
+                en: "With GameMode",
+                ja: "GameModeで"
+            },
+            "lnWayNote_gamemode": {
+                ro: "Procesorul trece pe viteză maximă cât rulează",
+                en: "The processor runs at full speed while it is open",
+                ja: "実行中はCPUを最大性能に"
+            },
+            "lnWay_mangohud": {
+                ro: "Cu MangoHud",
+                en: "With MangoHud",
+                ja: "MangoHudで"
+            },
+            "lnWayNote_mangohud": {
+                ro: "Arată FPS și temperaturi peste imagine",
+                en: "Shows FPS and temperatures over the picture",
+                ja: "FPSと温度を表示"
+            },
+            "lnWay_gamescope": {
+                ro: "Prin Gamescope",
+                en: "Through Gamescope",
+                ja: "Gamescopeで"
+            },
+            "lnWayNote_gamescope": {
+                ro: "Pe tot ecranul, în propria lui fereastră de joc",
+                en: "Full screen, in a game window of its own",
+                ja: "専用のゲーム画面で全画面表示"
+            },
+            "lnWay_gpu": {
+                ro: "Pe placa video puternică",
+                en: "On the stronger graphics card",
+                ja: "高性能GPUで"
+            },
+            "lnWayNote_gpu": {
+                ro: "Pentru laptopuri cu două plăci video",
+                en: "For laptops with two graphics cards",
+                ja: "GPUが2つあるノートPC向け"
+            },
+            "lnWay_x11": {
+                ro: "Prin XWayland",
+                en: "Through XWayland",
+                ja: "XWaylandで"
+            },
+            "lnWayNote_x11": {
+                ro: "Modul vechi de afișare, când ceva pâlpâie sau nu merge",
+                en: "The older way to draw, when something flickers or fails",
+                ja: "表示がおかしい時の旧方式"
+            },
+            "lnWay_float": {
+                ro: "Fereastră liberă",
+                en: "Floating window",
+                ja: "フローティング"
+            },
+            "lnWayNote_float": {
+                ro: "Plutește peste celelalte, nu se așază lângă ele",
+                en: "Floats over the others instead of tiling",
+                ja: "他の上に浮かべます"
+            },
+            "lnWay_ws": {
+                ro: "Pe spațiul de lucru: %1",
+                en: "On workspace: %1",
+                ja: "ワークスペース：%1"
+            },
+            "lnWayNote_ws": {
+                ro: "← → schimbă numărul",
+                en: "← → change the number",
+                ja: "← → で番号を変更"
+            },
             "launcherPlace": {
                 ro: "Locul pe ecran",
                 en: "Place on the screen",

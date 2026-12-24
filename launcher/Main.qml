@@ -58,7 +58,7 @@ Scope {
     // PanelHost).
     Timer {
         id: linger
-        interval: Theme.t200 + 60
+        interval: Theme.launcherLeaving + 80
         onTriggered: root.lingering = false
     }
     // Closed a while: give its memory back.
