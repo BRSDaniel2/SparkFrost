@@ -67,6 +67,18 @@ Scope {
         running: root.wanted && !root.shown
         onTriggered: root.wanted = false
     }
+    // A panel or the settings window takes its place.
+    Connections {
+        target: ShellState
+        function onOpenPanelChanged() {
+            if (ShellState.openPanel !== "")
+                root.hide();
+        }
+        function onSettingsOpenChanged() {
+            if (ShellState.settingsOpen)
+                root.hide();
+        }
+    }
     Connections {
         target: Quickshell
         function onScreensChanged() {

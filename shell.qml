@@ -43,6 +43,7 @@ ShellRoot {
         GameMode.active;
         Hearing.on;
         Health.ok;
+        NightLight.available;
     }
 
     // Keybinds: qs -p <path> ipc call sparkfrost toggle cc
@@ -65,6 +66,7 @@ ShellRoot {
         }
         function close(): void {
             ShellState.closeAll();
+            launcherHost.item?.hide();
         }
         function playPause(): void {
             Media.toggle();

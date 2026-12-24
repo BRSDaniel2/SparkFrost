@@ -189,14 +189,18 @@ Item {
             if (!beamRun.on)
                 beamRun.want = false;
         }
+        function finish() {
+            beamRun.want = false;
+        }
         onTChanged: {
             if (!beamRun.want || !beamRun.on)
                 return;
             if (beamRun.began < 0 || beamRun.t < beamRun.began)
                 beamRun.began = beamRun.t;
             const u = (beamRun.t - beamRun.began) / Math.max(0.6, 1.5 * Theme.k);
+            // Not from here: `t` itself depends on `want`.
             if (u >= 1)
-                beamRun.want = false;
+                Qt.callLater(beamRun.finish);
             else
                 plate.beam = 0.5 - 0.5 * Math.cos(Math.PI * u);
         }

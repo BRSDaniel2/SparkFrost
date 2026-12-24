@@ -144,6 +144,10 @@ while :; do
     code=$?
     child=
     case $code in 0 | 130 | 143) exit 0 ;; esac
+    # The session ended (a log out): nothing to start again on.
+    sleep 0.3
+    case "$WAYLAND_DISPLAY" in /*) sock="$WAYLAND_DISPLAY" ;; *) sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$WAYLAND_DISPLAY" ;; esac
+    [ -S "$sock" ] || exit 0
     now=$(date +%s)
     # A shell that ran for a minute starts the count afresh.
     [ $((now - began)) -ge 60 ] && falls=0
