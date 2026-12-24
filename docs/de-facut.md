@@ -31,6 +31,13 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.24.0: alegere imediată, cinci deschideri, calculator, gheață pe margini
+
+- Lansator: alegerea cu un mouse rapid mergea doar la salturi de 2 px pe raport; acum se socotește de unde a stat. Panoul din dreapta nu se mai golește la fiecare alegere, iar rama ajunge în 120 ms.
+- Cinci deschideri (șuvoi, perdea, din margini, pensulă, picături), alta de fiecare dată sau una aleasă.
+- Calculator: „=” sau apasă pe tasta din josul ferestrei; taste pe ecran, √ π ^ %, ultimele opt rezultate, Tab continuă cu rezultatul.
+- Bara, stilurile de gheață: țurțuri, brumă, cristale și zăpadă pe ambele capete (Settings → Bar → „Gheața de pe margini”).
+
 ### 0.23.2: steaua de gheață din lansator
 
 - În stilul de gheață, perechea soarelui: o stea mare care răsare din trei rânduri de nori în mișcare, cu inel de brumă și două stele mici pe el.

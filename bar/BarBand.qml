@@ -31,6 +31,13 @@ Item {
         gapR: Qt.vector2d(right.x, right.x + right.width)
     }
 
+    BarEnds {
+        width: parent.width
+        height: bar.bandH + 4
+        from: left.x - 10
+        to: right.x + right.width + 10
+    }
+
     Landscape {
         id: land
         y: 0

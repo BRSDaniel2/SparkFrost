@@ -29,37 +29,37 @@ Item {
     readonly property bool wide: root.item?.kind === "game" && String(root.item?.wide ?? "") !== ""
     readonly property string itemId: root.item?.id ?? ""
 
+    // The words change at once; the sun comes up anew only when you stop on
+    // something, not for each one passed on the way.
+    property real lastPick: 0
     onItemIdChanged: {
-        if (Theme.k > 0)
-            enter.restart();
+        const now = Date.now(), passing = now - root.lastPick < 260;
+        root.lastPick = now;
+        if (Theme.k <= 0)
+            return;
+        if (!passing) {
+            slide.restart();
+            dawn.restart();
+        } else if (!dawn.running)
+            sun.rise = 1;
     }
-    ParallelAnimation {
-        id: enter
-        // The sun comes up anew for each.
-        NumberAnimation {
-            target: sun
-            property: "rise"
-            from: 0.35
-            to: 1
-            duration: Theme.t500
-            easing.type: Easing.OutCubic
-        }
-        NumberAnimation {
-            target: body
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theme.t300
-            easing.type: Easing.OutCubic
-        }
-        NumberAnimation {
-            target: body
-            property: "x"
-            from: 14
-            to: 0
-            duration: Theme.t300
-            easing.type: Easing.OutCubic
-        }
+    NumberAnimation {
+        id: dawn
+        target: sun
+        property: "rise"
+        from: 0.45
+        to: 1
+        duration: Theme.t500
+        easing.type: Easing.OutCubic
+    }
+    NumberAnimation {
+        id: slide
+        target: body
+        property: "x"
+        from: 8
+        to: 0
+        duration: Theme.t200
+        easing.type: Easing.OutCubic
     }
 
     Item {

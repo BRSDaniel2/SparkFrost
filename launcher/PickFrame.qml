@@ -21,7 +21,7 @@ Item {
         property: "away"
         from: 7
         to: 0
-        duration: Theme.t300
+        duration: Theme.t200
         easing.type: Easing.OutBack
     }
 

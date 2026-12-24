@@ -1388,6 +1388,22 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    visible: !Theme.ryoku && ["line", "band"].includes(Theme.barStyle)
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "barEnds"
+                    desc: I18n.t("barEndsDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 150
+                        step: 10
+                        value: Settings.o.barEnds
+                        unit: "%"
+                        label: I18n.t("barEnds")
+                        onMoved: v => Settings.o.barEnds = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 5
                     baseDelay: win.rowDelay
@@ -2454,20 +2470,28 @@ Crystal {
                     baseDelay: win.rowDelay
                     key: "launcherOpening"
                     desc: I18n.t("launcherOpeningDesc")
-                    Seg {
-                        label: I18n.t("launcherOpening")
-                        options: [
-                            {
-                                label: I18n.t("lnFlow"),
-                                value: "flow"
-                            },
-                            {
-                                label: I18n.t("lnFade"),
-                                value: "fade"
-                            }
-                        ]
-                        current: Settings.o.launcherOpening
-                        onPicked: v => Settings.o.launcherOpening = v
+                    Column {
+                        spacing: 6
+                        Seg {
+                            anchors.right: parent.right
+                            label: I18n.t("launcherOpening")
+                            options: ["flow", "run", "curtain", "sides"].map(v => ({
+                                        label: I18n.t("lnIn_" + v),
+                                        value: v
+                                    }))
+                            current: Settings.o.launcherOpening
+                            onPicked: v => Settings.o.launcherOpening = v
+                        }
+                        Seg {
+                            anchors.right: parent.right
+                            label: I18n.t("launcherOpening")
+                            options: ["strokes", "drops", "fade"].map(v => ({
+                                        label: I18n.t("lnIn_" + v),
+                                        value: v
+                                    }))
+                            current: Settings.o.launcherOpening
+                            onPicked: v => Settings.o.launcherOpening = v
+                        }
                     }
                 }
                 SettingRow {

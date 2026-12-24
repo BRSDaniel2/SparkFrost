@@ -70,6 +70,7 @@ var pages = [
             ["seconds", "info", ""],
             ["barSky", "info visual sky", ""],
             ["barThreads", "info visual motion sound", ""],
+            ["barEnds", "visual motion", "gheata margini capete ice frost edges"],
             ["clockFlourish", "info visual motion", ""],
         ] },
         { key: "secTray", tags: "system", words: "", extra: false, rows: [

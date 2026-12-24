@@ -222,6 +222,7 @@ Singleton {
             // The bar's night sky and the threads of light, percent.
             property real barSky: 100
             property real barThreads: 100
+            property real barEnds: 100
             property bool waveMoved: false
             property real ambience: 60
             property bool lightSweep: true
@@ -379,7 +380,7 @@ Singleton {
             // ice) running down from the bar to open it. "simple": a quiet
             // plate that fades in.
             property string launcherStyle: "full"       // "full" | "simple"
-            property string launcherOpening: "flow"     // "flow" | "fade"
+            property string launcherOpening: "flow"     // "flow" (another each time) | "run" | "curtain" | "sides" | "strokes" | "drops" | "fade"
             property real launcherOpenSpeed: 100
             property bool launcherSky: true
             property real launcherFall: 70

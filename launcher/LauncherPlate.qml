@@ -134,9 +134,18 @@ Crystal {
             list(Apps.search(q.slice(1), "actions"));
             return out;
         }
+        if (q.startsWith("=")) {
+            list([Apps.calc(q)]);
+            const past = Apps.pastSums();
+            if (past.length > 0) {
+                head("lnPast");
+                list(past);
+            }
+            return out;
+        }
         const sum = tab === "all" ? Apps.sumOf(q) : null;
-        const hits = q.startsWith("=") ? [] : Apps.search(q, tab);
-        const web = tab === "all" && !q.startsWith("=") ? Apps.web(q) : null;
+        const hits = Apps.search(q, tab);
+        const web = tab === "all" ? Apps.web(q) : null;
         list([].concat(sum ? [sum] : [], hits, web ? [web] : []));
         return out;
     }
@@ -233,13 +242,19 @@ Crystal {
         glide.to = to;
         glide.restart();
     }
+    // The frame is there before the eye is.
+    readonly property int glideTime: Math.max(1, Math.round(120 * Theme.k))
     property point pointer: Qt.point(-1, -1)
     function point(r, c, at) {
         // The first report after opening is only where the pointer rests.
-        const still = root.pointer.x < 0 || (Math.abs(at.x - root.pointer.x) < 2 && Math.abs(at.y - root.pointer.y) < 2);
-        root.pointer = at;
-        if (!still)
+        // Told from there, not from the last report: a fast mouse sends steps
+        // of a pixel or less.
+        if (root.pointer.x < 0)
+            root.pointer = at;
+        else if (Math.abs(at.x - root.pointer.x) + Math.abs(at.y - root.pointer.y) > 1.5) {
+            root.pointer = at;
             root.pick(r, c);
+        }
     }
     function press(r, c, button) {
         root.pick(r, c);
@@ -250,6 +265,39 @@ Crystal {
             return;
         }
         root.take(root.picked, null);
+    }
+
+    // ── The calculator
+    readonly property bool calc: root.query.trim().startsWith("=") || root.picked?.kind === "sum"
+    // Struck on the pad: at the cursor, with the "=" before it.
+    function strike(what) {
+        if (!root.query.trim().startsWith("="))
+            field.text = "=" + field.text;
+        if (what === "C") {
+            field.text = "=";
+        } else if (what === "⌫") {
+            if (field.cursorPosition > 1)
+                field.remove(field.cursorPosition - 1, field.cursorPosition);
+        } else if (what === "=") {
+            root.carry();
+        } else {
+            field.insert(Math.max(1, field.cursorPosition), what);
+        }
+        field.forceActiveFocus();
+    }
+    // Go on from the result.
+    function carry() {
+        const it = root.picked;
+        if (it?.kind !== "sum" || it.open)
+            return;
+        Apps.keepSum(it);
+        field.text = "=" + it.title;
+    }
+    // Begin a line with its sign ("=", "?", "/"), for the mouse.
+    function begins(sign) {
+        const rest = field.text.trim().replace(/^[=?\/]\s*/, "");
+        field.text = field.text.trim().startsWith(sign) ? rest : sign + rest;
+        field.forceActiveFocus();
     }
 
     // ── Doing
@@ -294,9 +342,15 @@ Crystal {
             game: ["lnPlay", "play"],
             window: ["lnGo", "arrowUpRight"],
             action: ["lnRun", it.glyph],
-            sum: ["lnCopy", "check"],
             web: ["lnSearch", "search"]
         }[it.kind];
+        if (it.kind === "sum") {
+            if (!it.open) {
+                add(I18n.t("lnCopy"), "check", () => root.take(it, null));
+                add(I18n.t("lnCarry"), "chevronRight", () => root.carry());
+            }
+            return out;
+        }
         add(root.armed === it.id ? I18n.t("confirm") : I18n.t(first[0]), first[1], () => root.take(it, null));
         if (it.kind === "app")
             add(I18n.t("lnWays"), "sliders", () => root.openWays(), {
@@ -340,6 +394,8 @@ Crystal {
             return;
         }
         if (item.kind === "sum") {
+            if (item.open)
+                return;
             Apps.open(item, null);
             root.dismissed();
             return;
@@ -380,7 +436,9 @@ Crystal {
             root.turn(-1);
         } else if (k === Qt.Key_Tab || k === Qt.Key_Backtab) {
             const n = root.steps.length;
-            if (!root.leading)
+            if (root.calc)
+                root.carry();
+            else if (!root.leading)
                 root.turn(k === Qt.Key_Tab ? 1 : -1);
             else if (!root.inSteps && n > 1) {
                 root.inSteps = true;
@@ -763,26 +821,26 @@ Crystal {
                 Behavior on x {
                     enabled: root.shown && root.picks > 1
                     NumberAnimation {
-                        duration: Theme.t200
+                        duration: root.glideTime
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on y {
                     enabled: root.shown && root.picks > 1
                     NumberAnimation {
-                        duration: Theme.t200
+                        duration: root.glideTime
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on width {
                     NumberAnimation {
-                        duration: Theme.t200
+                        duration: root.glideTime
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on height {
                     NumberAnimation {
-                        duration: Theme.t200
+                        duration: root.glideTime
                         easing.type: Easing.OutCubic
                     }
                 }
@@ -791,7 +849,7 @@ Crystal {
                 id: glide
                 target: list
                 property: "contentY"
-                duration: Theme.t200
+                duration: root.glideTime
                 easing.type: Easing.OutCubic
             }
         }
@@ -825,7 +883,19 @@ Crystal {
             PlateCard {
                 anchors.fill: parent
             }
+            Loader {
+                anchors.fill: parent
+                active: root.calc || pad.item !== null
+                id: pad
+                visible: root.calc
+                sourceComponent: CalcPad {
+                    plate: root
+                    item: root.picked?.kind === "sum" ? root.picked : null
+                    typed: root.query
+                }
+            }
             LeadPane {
+                visible: !root.calc
                 width: parent.width
                 height: parent.height
                 item: root.picked
@@ -871,7 +941,7 @@ Crystal {
             Behavior on x {
                 enabled: root.shelved
                 NumberAnimation {
-                    duration: Theme.t200
+                    duration: root.glideTime
                     easing.type: Easing.OutCubic
                 }
             }
@@ -891,20 +961,31 @@ Crystal {
         id: hints
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height - 33
-        spacing: 14
+        spacing: root.width < 1100 ? 10 : 14
         Repeater {
-            model: [["Enter", "lnKeyOpen"]].concat(root.leading ? [["Shift Enter", "lnKeyWays"]] : [], [["Tab", root.leading ? "lnKeyMore" : "lnKeyTab"], ["Ctrl D", "lnKeyPin"], ["Alt 1–9", "lnKeyQuick"], ["Esc", "lnKeyClose"]])
+            // The signs a line can begin with stay, whatever the width.
+            model: root.calc ? [["Enter", "lnKeyCopy"], ["Tab", "lnKeyCarry"], ["Esc", "lnKeyClose"]] : [["Enter", "lnKeyOpen"]].concat(root.leading ? [["Shift Enter", "lnKeyWays"]] : [], [["Tab", root.leading ? "lnKeyMore" : "lnKeyTab"]], root.width < 940 ? [] : [["Ctrl D", "lnKeyPin"], ["Alt 1–9", "lnKeyQuick"]], [["=", "lnKeyCalc"], ["?", "lnKeyWeb"], ["/", "lnKeyDo"], ["Esc", "lnKeyClose"]]).filter(k => k[0] !== "?" || Apps.engines[Settings.o.launcherWeb])
             delegate: Row {
                 id: hint
                 required property var modelData
+                readonly property bool sign: ["=", "?", "/"].includes(hint.modelData[0])
                 spacing: 6
                 Rectangle {
-                    width: cap.implicitWidth + 10
+                    width: Math.max(18, cap.implicitWidth + 10)
                     height: 18
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.alpha(Theme.deepest, 0.7)
+                    color: hint.sign && way.containsMouse ? Theme.hover : Theme.alpha(Theme.deepest, 0.7)
                     border.width: 1
-                    border.color: Theme.alpha(Theme.khaki, 0.4)
+                    border.color: hint.sign && way.containsMouse ? Theme.accent : Theme.alpha(Theme.khaki, 0.4)
+                    MouseArea {
+                        id: way
+                        width: hint.width
+                        height: hint.height
+                        enabled: hint.sign
+                        hoverEnabled: true
+                        cursorShape: hint.sign ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: root.begins(hint.modelData[0])
+                    }
                     Txt {
                         id: cap
                         anchors.centerIn: parent
@@ -952,7 +1033,8 @@ Crystal {
         areaHeight: root.areaHeight
         plateBox: Qt.rect(root.x, root.y, root.width, root.height)
         season: land.season
-        flowing: root.full && Settings.o.launcherOpening === "flow" && Theme.k > 0 && GraphicsInfo.api !== GraphicsInfo.Software
+        want: Settings.o.launcherOpening
+        flowing: root.full && Settings.o.launcherOpening !== "fade" && Theme.k > 0 && GraphicsInfo.api !== GraphicsInfo.Software
         // Its contents come in once the plate is there.
         onLanded: {
             root.bloom();

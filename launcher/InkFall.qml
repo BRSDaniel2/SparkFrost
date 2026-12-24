@@ -13,6 +13,14 @@ Item {
     property rect plateBox: Qt.rect(0, 0, 0, 0)
     property vector4d season: Qt.vector4d(0, 0, 0, 0)
     property bool flowing: true
+    // "flow" is another way each time; else one of `ways`.
+    property string want: "flow"
+    readonly property var ways: ["run", "curtain", "sides", "strokes", "drops"]
+    property int way: 0
+    function choose() {
+        const at = root.ways.indexOf(root.want), n = root.ways.length;
+        root.way = at >= 0 ? at : (root.way + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    }
     signal landed
 
     // 0 gone, 1 there.
@@ -28,6 +36,7 @@ Item {
         coming.stop();
         root.flows = root.flowing;
         ink.seed = Math.random() * 40;
+        root.choose();
         if (Theme.k <= 0) {
             root.p = 1;
             root.cut = 1;
@@ -62,7 +71,7 @@ Item {
             target: root
             property: "p"
             to: root.flows ? 0.55 : 0.1
-            duration: Math.max(1, Math.round((root.flows ? 430 : 30) * root.k))
+            duration: Math.max(1, Math.round((root.flows ? 330 : 20) * root.k))
         }
         ScriptAction {
             script: root.landed()
@@ -72,7 +81,7 @@ Item {
                 target: root
                 property: "p"
                 to: 1
-                duration: Math.max(1, Math.round((root.flows ? 400 : 200) * root.k))
+                duration: Math.max(1, Math.round((root.flows ? 330 : 160) * root.k))
             }
             NumberAnimation {
                 target: root
@@ -109,6 +118,7 @@ Item {
         readonly property real p: root.p
         readonly property real ice: Theme.ryoku ? 0 : 1
         property real seed: 1
+        readonly property real way: root.way
         readonly property vector4d season: root.season
         readonly property color paper: Theme.deepest
         readonly property color ink: Theme.ryoku ? Theme.khaki : Theme.text1

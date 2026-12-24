@@ -13,6 +13,8 @@ Item {
     property bool star: false
     // The ring alone, round something else (a portrait).
     property bool bare: false
+    // Lights up at once (a thing picked with the keys).
+    property bool swift: false
     property real radius: 20
     property real iconSize: 20
     property color iconColor: root.lit || root.hot ? Theme.select : Theme.text1
@@ -25,7 +27,7 @@ Item {
     property real hotNow: root.hot ? 1 : 0
     Behavior on onNow {
         NumberAnimation {
-            duration: Theme.t500
+            duration: root.swift ? Theme.t200 : Theme.t500
             easing.type: Easing.OutCubic
         }
     }

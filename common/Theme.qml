@@ -133,7 +133,7 @@ Singleton {
             engraved: "engraved"
         })[Settings.o.barStyle] ?? "line"
     // How long the launcher takes to go; its window waits for it.
-    readonly property int launcherLeaving: Math.round((Settings.o.launcherStyle !== "simple" && Settings.o.launcherOpening === "flow" ? 330 : 180) * Theme.k * 100 / Math.max(25, Settings.o.launcherOpenSpeed))
+    readonly property int launcherLeaving: Math.round((Settings.o.launcherStyle !== "simple" && Settings.o.launcherOpening !== "fade" ? 330 : 180) * Theme.k * 100 / Math.max(25, Settings.o.launcherOpenSpeed))
     readonly property int barHeight: barStyle === "band" || barStyle === "engraved" ? 50 : (barStyle === "shards" ? 52 : 54)
     readonly property int barMargin: 0
     readonly property int panelGap: 8

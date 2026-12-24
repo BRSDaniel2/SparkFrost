@@ -28,6 +28,13 @@ Item {
         gapR: Qt.vector2d(right.x, right.x + right.width)
     }
 
+    BarEnds {
+        width: parent.width
+        height: bar.height
+        from: left.x - 6
+        to: right.x + right.width + 6
+    }
+
     Landscape {
         id: land
         y: 0
@@ -120,6 +127,7 @@ Item {
 
     // Corner furniture
     Row {
+        visible: Settings.o.barEnds < 10
         anchors.right: parent.right
         anchors.rightMargin: 14
         y: bar.height - 12

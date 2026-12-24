@@ -319,6 +319,29 @@ Singleton {
             return root.answer(t, root.units.value);
         return null;
     }
+    // The calculator (a line that begins with "="): what it comes to so far,
+    // then the last ones you kept. Those live only as long as the shell runs.
+    property var sums: []
+    function calc(text) {
+        const t = String(text).trim().replace(/^=\s*/, "");
+        const now = root.sumOf(text) ?? (/^-?\d+([.,]\d+)?$/.test(t) ? root.answer(t, t.replace(",", ".")) : null);
+        return Object.assign(now ?? root.answer(t, t === "" ? "0" : "…"), {
+            open: now === null
+        });
+    }
+    function keepSum(item) {
+        if (item?.kind !== "sum" || item.open || !/\D/.test(item.sub))
+            return;
+        root.sums = [{
+                text: item.sub,
+                value: item.title
+            }].concat(root.sums.filter(s => s.text !== item.sub)).slice(0, 8);
+    }
+    function pastSums() {
+        return root.sums.map((s, i) => Object.assign(root.answer(s.text, s.value), {
+                id: "sum:" + i
+            }));
+    }
     function answer(text, value) {
         return {
             kind: "sum",
@@ -326,7 +349,7 @@ Singleton {
             title: value,
             sub: text,
             icon: "",
-            glyph: "equalizer"
+            glyph: "calc"
         };
     }
     property var units: ({
@@ -401,6 +424,9 @@ Singleton {
             root.act(item.run);
             return;
         case "sum":
+            if (item.open)
+                return;
+            root.keepSum(item);
             Quickshell.clipboardText = item.title;
             return;
         case "web":

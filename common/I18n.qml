@@ -830,19 +830,9 @@ Singleton {
                 ja: "開き方の演出"
             },
             "launcherOpeningDesc": {
-                ro: "Cerneala (sau gheața) coboară din bară și se face fereastră",
-                en: "Ink (or ice) runs down from the bar and becomes the window",
-                ja: "バーから墨（氷）が流れ落ちてウィンドウになります"
-            },
-            "lnFlow": {
-                ro: "Curge din bară",
-                en: "Flows from the bar",
-                ja: "バーから流れる"
-            },
-            "lnFade": {
-                ro: "Apare lin",
-                en: "Fades in",
-                ja: "フェード"
+                ro: "Cerneala (sau gheața) coboară din bară în cinci feluri; „Mereu alta” le schimbă la fiecare deschidere",
+                en: "Ink (or ice) comes down from the bar in five ways; Always different changes it every time",
+                ja: "墨（氷）がバーから五通りに降りてきます。「毎回変える」は開くたびに変わります"
             },
             "launcherOpenSpeed": {
                 ro: "Viteza deschiderii",
@@ -1318,6 +1308,76 @@ Singleton {
                 ro: "Pornește",
                 en: "Run",
                 ja: "実行"
+            },
+            "lnIn_flow": {
+                ro: "Mereu alta",
+                en: "Always different",
+                ja: "毎回変える"
+            },
+            "lnIn_run": {
+                ro: "Șuvoi",
+                en: "One run",
+                ja: "一筋"
+            },
+            "lnIn_curtain": {
+                ro: "Perdea",
+                en: "Curtain",
+                ja: "幕"
+            },
+            "lnIn_sides": {
+                ro: "Din margini",
+                en: "From the sides",
+                ja: "両側から"
+            },
+            "lnIn_strokes": {
+                ro: "Pensulă",
+                en: "Brush",
+                ja: "筆"
+            },
+            "lnIn_drops": {
+                ro: "Picături",
+                en: "Drops",
+                ja: "滴"
+            },
+            "lnIn_fade": {
+                ro: "Simplu",
+                en: "Fades in",
+                ja: "フェード"
+            },
+            "lnPast": {
+                ro: "Dinainte",
+                en: "Earlier",
+                ja: "履歴"
+            },
+            "lnCarry": {
+                ro: "Continuă cu rezultatul",
+                en: "Go on with the result",
+                ja: "結果で続ける"
+            },
+            "lnKeyCopy": {
+                ro: "copiază",
+                en: "copy",
+                ja: "コピー"
+            },
+            "lnKeyCarry": {
+                ro: "continuă",
+                en: "go on",
+                ja: "続ける"
+            },
+            "lnKeyCalc": {
+                ro: "calculează",
+                en: "calculate",
+                ja: "計算"
+            },
+            "lnKeyWeb": {
+                ro: "web",
+                en: "web",
+                ja: "ウェブ"
+            },
+            "lnKeyDo": {
+                ro: "acțiuni",
+                en: "actions",
+                ja: "操作"
             },
             "lnCopy": {
                 ro: "Copiază rezultatul",
@@ -2098,6 +2158,16 @@ Singleton {
                 ro: "Firele de lumină",
                 en: "Threads of light",
                 ja: "光の糸"
+            },
+            "barEnds": {
+                ro: "Gheața de pe margini",
+                en: "Ice on the ends",
+                ja: "両端の氷"
+            },
+            "barEndsDesc": {
+                ro: "Țurțuri, brumă, cristale și zăpadă sub spațiile de lucru și sub indicatori",
+                en: "Icicles, frost, crystals and snow under the workspaces and the status",
+                ja: "ワークスペースとステータスの下に氷柱、霜、結晶、雪"
             },
             "barThreadsDesc": {
                 ro: "Firele care pleacă de la ceas, scala de pe margine și luminile care aleargă",

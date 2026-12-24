@@ -2,7 +2,10 @@
 #extension GL_GOOGLE_include_directive : require
 // The launcher's way in: ink runs down from the bar, pools, and spreads into
 // the plate; in the ice editions an icicle grows down and freezes outward
-// into it. The season is thrown up where it lands. p goes 0..1 opening and
+// into it. That is `way` 0; the others: 1 a curtain down from the whole width
+// of the bar, 2 two runs that close in from both sides, 3 strokes of a brush
+// (sheets of ice) one under another, 4 drops that burst and join. Each is the
+// same left and right. The season is thrown up where it lands. p goes 0..1 opening and
 // back again closing. Output is premultiplied.
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -17,6 +20,7 @@ layout(std140, binding = 0) uniform buf {
     float p;
     float ice;
     float seed;
+    float way;
     vec4 season;
     vec4 paper;
     vec4 ink;
@@ -35,6 +39,80 @@ float facet(vec2 q) {
     return mix(mix(eHash(i), eHash(i + vec2(1.0, 0.0)), f.x), mix(eHash(i + vec2(0.0, 1.0)), eHash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 float rough(vec2 q) { return ice > 0.5 ? facet(q * 1.5) * 0.65 + facet(q * 3.7) * 0.35 : eNoise(q) * 0.7 + eNoise(q * 2.6) * 0.3; }
+
+float box(vec2 q, vec2 c, vec2 hs) { q = abs(q - c) - hs; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0); }
+// How the plate comes in ways 1 to 4: a distance, as way 0 finds it.
+float other(vec2 px) {
+    vec2 mid = plate.xy + plate.zw * 0.5, hs = plate.zw * 0.5;
+    float ax = abs(px.x - mid.x), foot = plate.y + plate.w;
+    float whole = box(px, mid, hs), d = 1e3;
+    float broken = rough(vec2(ax, px.y) * 0.021 + seed) - 0.5;
+    if (way < 1.5) {
+        // Every column at its own pace, in drips; the last of it lets go.
+        float u = ax / hs.x, cell = ice > 0.5 ? 34.0 : 46.0, c = ax / cell + seed, i = floor(c);
+        float pace = mix(eHash(vec2(i, 3.0)), eHash(vec2(i + 1.0, 3.0)), ice > 0.5 ? step(0.5, fract(c)) : smoothstep(0.2, 0.8, fract(c)));
+        float tip = ice > 0.5 ? 1.0 - abs(fract(c + 0.5) - 0.5) * 2.0 : 0.5 + 0.5 * cos(6.2832 * c);
+        float go = clamp((p - 0.02 - 0.12 * pace - 0.10 * u) / 0.52, 0.0, 1.0);
+        float front = from.y + (foot + 90.0 - from.y) * go * go * (1.6 - 0.6 * go) - (1.0 - tip) * 80.0 * min(1.0, go * 3.0);
+        float top = mix(from.y, plate.y, smoothstep(0.42, 0.68, p)) - 20.0 * (1.0 - smoothstep(0.60, 0.70, p)) * broken;
+        d = max(max(px.y - front, top - px.y), ax - hs.x + 22.0 * (1.0 - smoothstep(0.5, 0.68, p)) * (broken + 0.5));
+        return max(d, px.y - foot);
+    }
+    if (way < 2.5) {
+        // Down at either side, then in to the middle.
+        float x0 = hs.x * 0.80, fall = clamp(p / 0.30, 0.0, 1.0), gone = smoothstep(0.44, 0.66, p);
+        float head = mix(from.y, foot - 40.0, ice > 0.5 ? ease(fall) : fall * fall * (1.4 - 0.4 * fall));
+        float down = px.y - from.y, sway = (rough(vec2(2.0, px.y * 0.016 - p * 2.0) + seed) - 0.5) * (ice > 0.5 ? 8.0 : 22.0);
+        float thick = (5.0 + 16.0 * exp(-max(down, 0.0) / 16.0) + 7.0 * broken) * (1.0 - gone) - 2.0 * gone;
+        d = max(abs(ax - x0 - sway) - thick, max(-down, px.y - head));
+        d = smin(d, length((vec2(ax - x0 - sway, px.y - head)) * vec2(1.0, ice > 0.5 ? 0.5 : 0.8)) - 15.0 * smoothstep(0.02, 0.15, p) * (1.0 - gone), 14.0);
+        float in_ = ease((p - 0.24) / 0.44);
+        if (in_ > 0.0) {
+            float a = mix(x0 - 6.0, -30.0, in_) + 46.0 * broken * (1.0 - smoothstep(0.7, 1.0, in_)) + 26.0 * sin(px.y * 0.02 + seed) * (1.0 - in_);
+            float b = mix(x0 + 6.0, hs.x, ease((p - 0.24) / 0.30));
+            float tall = hs.y * ease((p - 0.20) / 0.34);
+            d = smin(d, max(max(a - ax, ax - b), abs(px.y - mid.y) - tall + 16.0 * broken * (1.0 - in_)), 14.0 * (1.0 - gone) + 1.0);
+        }
+        return d;
+    }
+    if (way < 3.5) {
+        // Six strokes, each out from the middle as the last is under way.
+        float n = 6.0, h = plate.w / n, i = clamp(floor((px.y - plate.y) / h), 0.0, n - 1.0);
+        for (float k = max(0.0, i - 1.0); k <= min(n - 1.0, i + 1.0); k += 1.0) {
+            float go = ease((p - 0.10 - 0.062 * k) / 0.30);
+            if (go <= 0.0) continue;
+            float hair = ice > 0.5 ? facet(vec2(px.y * 0.16, k + seed) * 1.0) : eNoise(vec2(px.y * 0.55, k * 9.0 + seed));
+            float run = hs.x * go * (1.0 - 0.22 * (1.0 - go)) - hair * 90.0 * (1.0 - smoothstep(0.75, 1.0, go)) + 90.0 * smoothstep(0.75, 1.0, go);
+            float bow = (ice > 0.5 ? 0.10 * (ax - 90.0) : 9.0 * sin(ax * 0.011 + k * 2.0)) * (1.0 - smoothstep(0.52, 0.68, p));
+            float th = h * (0.40 + 0.14 * smoothstep(0.4, 1.0, go) + 0.10 * (eNoise(vec2(ax * 0.02, k + seed)) - 0.5));
+            d = min(d, max(ax - run, abs(px.y - plate.y - (k + 0.5) * h - bow) - th));
+        }
+        // What the brush was dipped in: a run from the bar to the first.
+        float gone = smoothstep(0.26, 0.46, p), down = px.y - from.y;
+        float thick = (4.0 + 18.0 * exp(-max(down, 0.0) / 15.0)) * (1.0 - gone) - 2.0 * gone;
+        return smin(max(d, whole), max(ax - thick, max(-down, px.y - mix(from.y, plate.y + 40.0, clamp(p / 0.16, 0.0, 1.0)))), 12.0);
+    }
+    // Drops, the middle one first, then two by two.
+    float fell = 1e3;
+    for (int n = 0; n < 5; n++) {
+        float f = float(n), a = eHash(vec2(f, seed)), start = 0.055 * f;
+        vec2 at = vec2(n == 0 ? 0.0 : hs.x * (0.22 + 0.19 * f), plate.y + plate.w * (n == 0 ? 0.42 : 0.18 + 0.66 * fract(a + 0.37 * f)));
+        float fall = clamp((p - start) / 0.24, 0.0, 1.0), y0 = from.y - 10.0;
+        vec2 q = vec2(ax - at.x, px.y - mix(y0, at.y, fall * fall));
+        float r = 8.0 + 5.0 * a, stretch = 1.0 - 0.45 * fall;
+        float drop = (ice > 0.5 ? (abs(q.x) * 1.6 + abs(q.y) * 0.6) - r : length(q * vec2(1.25, stretch)) - r) + (px.y < from.y ? 9.0 : 0.0);
+        float burst = ease((p - start - 0.23) / 0.46);
+        if (fall < 1.0) fell = min(fell, drop);
+        if (burst > 0.0) {
+            vec2 w = vec2(ax - at.x, px.y - at.y);
+            float an = atan(w.y, w.x), rad = burst * hs.x * 0.62;
+            // Fingers thrown out by a drop; six arms of frost.
+            float arm = ice > 0.5 ? pow(abs(cos(an * 3.0 + a)), 3.0) : 0.5 + 0.5 * sin(an * 11.0 + a * 30.0) * eNoise(vec2(an * 3.0, f));
+            d = smin(d, length(w) - rad * (0.80 + 0.34 * arm * (1.0 - burst * 0.6)) - 60.0 * broken * burst * (1.0 - burst), 22.0);
+        }
+    }
+    return min(max(d, whole), fell);
+}
 
 void main() {
     vec2 px = qt_TexCoord0 * size;
@@ -85,6 +163,12 @@ void main() {
             float drop = (ice > 0.5 ? abs(r.x) + abs(r.y) : length(r)) - rad;
             d = go > 0.001 && go < 1.0 ? min(d, drop) : d;
         }
+    }
+
+    if (way > 0.5) {
+        d = other(px);
+        // The last of it closes wherever it was still open.
+        if (p > 0.6) d = min(d, box(px, mid, plate.zw * 0.5) + 60.0 * (1.0 - smoothstep(0.60, 0.72, p)));
     }
 
     float body = clamp(0.5 - d, 0.0, 1.0), depth = max(-d, 0.0);

@@ -25,7 +25,7 @@ Item {
 
         Behavior on scale {
             NumberAnimation {
-                duration: Theme.t300
+                duration: Theme.t200
                 easing.type: Easing.OutBack
             }
         }
@@ -35,6 +35,7 @@ Item {
             active: root.look === "medal"
             sourceComponent: Sigil {
                 radius: 28
+                swift: true
                 bare: true
                 lit: root.picked
                 icon: String(root.item?.id ?? "")
