@@ -124,9 +124,11 @@ void main() {
     if (strength < 0.01 || W < 40.0 || (join < 0.01 && x > W + 60.0)) { fragColor = vec4(0.0); return; }
     float s = min(strength, 1.0), more = max(strength, 1.0);
     float clock_ = left ? box.x - px.x : px.x - box.y;  // px short of the clock
-    // Ice is blue in its depth, whatever the theme, and takes its light from it.
-    vec3 cold = mix(ink.rgb, vec3(0.56, 0.79, 0.97), 0.45);
-    vec3 deep = mix(paper.rgb, vec3(0.03, 0.10, 0.17), 0.55);
+    // The sheet is the theme's own colour, so it is one with the landscape;
+    // icicles and crystals keep a little blue in their depth.
+    vec3 cold = mix(ink.rgb, vec3(0.56, 0.79, 0.97), 0.24);
+    vec3 deep = mix(paper.rgb, vec3(0.03, 0.10, 0.17), 0.28);
+    vec3 pale = mix(ink.rgb, accent.rgb, 0.22), dark = paper.rgb;
 
     // Alone, a sheet breaks off by the crystals; joined, it thins out far
     // into the landscape.
@@ -153,17 +155,17 @@ void main() {
         float cloud = eNoise(vec2(x * 0.035, y * 0.09) + 7.0) * 0.6 + eNoise(vec2(x * 0.10, y * 0.22)) * 0.4;
         float light = 0.03 + 0.17 * smoothstep(-0.5, 0.7, tilt) + 0.05 * turn_ + 0.11 * sweep + 0.07 * bass;
         light += 0.20 * rims * cloud;
-        vec3 col = mix(deep, cold, light * more);
+        vec3 col = mix(dark, pale, light * more);
         o = on(o, col, sheet * 0.66);
         // A split is seen twice: its bright lip, and its shade within.
         float lip = clamp(1.1 - split * 0.9, 0.0, 1.0), shade = exp(-pow((split - 3.0) / 1.8, 2.0));
         float some = smoothstep(0.25, 0.6, eHash(mine + 77.0)) * (0.25 + 0.75 * rims);
         o.rgb *= 1.0 - 0.30 * shade * some;
-        o.rgb += mix(cold, WHITE, 0.4) * lip * some * sheet * (0.20 + 0.35 * sweep);
+        o.rgb += mix(pale, WHITE, 0.4) * lip * some * sheet * (0.20 + 0.35 * sweep);
         // Air caught in it.
         vec2 bc = vec2(11.0, 9.0), bi = floor(vec2(x, y) / bc), bp = vec2(x, y) - (bi + 0.2 + 0.6 * vec2(eHash(bi + 41.0), eHash(bi + 43.0))) * bc;
         float br = 0.5 + 1.2 * eHash(bi + 47.0);
-        o.rgb += cold * sheet * step(eHash(bi + 53.0), 0.10) * clamp(1.0 - abs(length(bp) - br), 0.0, 1.0) * (0.06 + 0.22 * rims);
+        o.rgb += pale * sheet * step(eHash(bi + 53.0), 0.10) * clamp(1.0 - abs(length(bp) - br), 0.0, 1.0) * (0.06 + 0.22 * rims);
         // Frost out of the corners.
         float grow = 0.90 + 0.10 * sin(t * 0.21) + 0.10 * bass;
         vec2 lo = vec2(x, foot - 4.0 - y), hi = vec2(x, y - 4.0);
