@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.26.0
+
+- Din scenele Wallpaper Engine se ia imaginea (sau videoul) din `scene.pkg`, nu coperta cu scris a autorului (`settings/scenepic.py`). Alegere „Imaginea / Coperta”. Figurile tăiate în bucăți pentru animație rămân la copertă.
+
 ### 0.25.3
 
 - Sclipirile gheții și stelele mari ale cerului nu mai apar lângă text.

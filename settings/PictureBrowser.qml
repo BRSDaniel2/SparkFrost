@@ -52,14 +52,25 @@ Item {
         root.shown = false;
         root.callback = null;
     }
-    // A video becomes a moving picture first; a wallpaper that is a scene or
-    // a page, which only its own engine can draw, gives its moving preview.
+    // For a scene: the picture inside it, or its author's cover, which moves.
+    property bool cover: false
+    readonly property var picked: root.engine ? (clips.walls.find(w => w.path === root.selected) ?? null) : null
+    // A video becomes a moving picture first; a scene gives the picture it is
+    // made of; a page, which only its own engine can draw, its preview.
     function take(path) {
         if (clips.preparing === 1)
             return;
         const wall = root.engine ? clips.walls.find(w => w.path === path) : null;
-        if (wall)
-            path = wall.file || wall.preview;
+        if (wall && wall.pack && !root.cover) {
+            clips.scene(wall.pack, found => {
+                if (root.shown)
+                    root.use(found || wall.preview);
+            });
+            return;
+        }
+        root.use(wall ? wall.file || wall.preview : path);
+    }
+    function use(path) {
         if (clips.isClip(path)) {
             const from = path;
             clips.ready(path, made => {
@@ -577,6 +588,22 @@ true
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 8
 
+                Seg {
+                    visible: !!root.picked?.pack
+                    label: I18n.t("pbScene")
+                    options: [
+                        {
+                            label: I18n.t("pbSceneArt"),
+                            value: false
+                        },
+                        {
+                            label: I18n.t("pbSceneCover"),
+                            value: true
+                        }
+                    ]
+                    current: root.cover
+                    onPicked: v => root.cover = v
+                }
                 Btn {
                     text: I18n.t("cancel")
                     onClicked: root.close()

@@ -4325,19 +4325,34 @@ Singleton {
                 ja: "壁紙を名前で探す"
             },
             "pbPreparing": {
-                ro: "Pregătesc videoclipul… durează câteva secunde, o singură dată",
-                en: "Preparing the video… a few seconds, only once",
-                ja: "動画を準備中… 初回のみ数秒かかります"
+                ro: "Pregătesc imaginea… durează câteva secunde, o singură dată",
+                en: "Preparing the picture… a few seconds, only once",
+                ja: "画像を準備中… 初回のみ数秒かかります"
             },
             "pbNoVideo": {
                 ro: "Videoclipul nu a putut fi pregătit. E nevoie de ffmpeg.",
                 en: "The video could not be prepared. It needs ffmpeg.",
                 ja: "動画を準備できませんでした。ffmpegが必要です。"
             },
+            "pbScene": {
+                ro: "Din scenă",
+                en: "From the scene",
+                ja: "シーンから"
+            },
+            "pbSceneArt": {
+                ro: "Imaginea",
+                en: "Picture",
+                ja: "画像"
+            },
+            "pbSceneCover": {
+                ro: "Coperta",
+                en: "Cover",
+                ja: "カバー"
+            },
             "pbEngineHint": {
-                ro: "Wallpaperele tale descărcate. Cele VIDEO se mișcă întregi; SCENE și WEB, prin previzualizarea lor.",
-                en: "Your downloaded wallpapers. VIDEO ones move whole; SCENE and WEB ones through their preview.",
-                ja: "ダウンロード済みの壁紙。VIDEOはそのまま、SCENEとWEBはプレビューで動きます。"
+                ro: "Wallpaperele tale descărcate. VIDEO se mișcă întregi; SCENE dau imaginea din ele, fără scrisul de pe copertă; WEB, previzualizarea.",
+                en: "Your downloaded wallpapers. VIDEO ones move whole; SCENE ones give the picture inside, without the cover's writing; WEB ones their preview.",
+                ja: "ダウンロード済みの壁紙。VIDEOはそのまま、SCENEは中の画像、WEBはプレビューを使います。"
             },
             "weFolder": {
                 ro: "Folderul Wallpaper Engine",

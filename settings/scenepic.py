@@ -6,12 +6,13 @@
 Workshop covers carry the author's writing; the scene itself holds the real
 picture. Its flat layers are laid over one another as the scene places them
 and written to OUT.jpg, or OUT.mp4 when the scene is a video. What only the
-engine can draw (warps, particles, scripts) is left out. Prints the file it
+engine can draw (warps, particles, scripts) is left out, and so are logos. Prints the file it
 made; prints nothing when there is no picture to have. Reads one local file,
 runs nothing from it, and needs only ffmpeg.
 """
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -20,6 +21,11 @@ import tempfile
 
 BIG = 400 << 20  # the most any one picture may unpack to
 WIDE = 2560
+NOTES = re.compile(r"logo|watermark|signature|clock|album|visuali[sz]er", re.I)
+
+
+class Puppet(Exception):
+    """A figure cut in pieces, which only the engine puts together."""
 
 
 class Bytes:
@@ -177,7 +183,12 @@ def nums(x, other):
 def layers(pack, scene, W, H):
     for o in scene.get("objects", []):
         try:
-            if not o.get("image") or not val(o.get("visible"), True) or o.get("parent") is not None:
+            if not o.get("image") or not val(o.get("visible"), True) or NOTES.search(str(o.get("name"))):
+                continue
+            if o.get("parent") is not None:
+                w, h = nums(o.get("size"), (0, 0))[:2]
+                if w * h > 0.02 * W * H and pack.json(o["image"]).get("puppet"):
+                    raise Puppet
                 continue
             alpha = float(val(o.get("alpha"), 1))
             if alpha < 0.05 or int(val(o.get("colorBlendMode"), 0)) != 0:
@@ -188,11 +199,17 @@ def layers(pack, scene, W, H):
             one = pack.json(model["material"])["passes"][0]
             if one.get("blending", "translucent") not in ("translucent", "normal"):
                 continue
-            kind, raw, w, h, iw, ih = texture(pack.get("materials/%s.tex" % one["textures"][0]))
+            if NOTES.search(str(one["textures"][0])):
+                continue
             sx, sy = nums(o.get("scale"), (1, 1))[:2]
+            if model.get("puppet"):
+                w, h = nums(o.get("size"), (0, 0))[:2]
+                if abs(w * sx * h * sy) > 0.25 * W * H:
+                    raise Puppet
+            kind, raw, w, h, iw, ih = texture(pack.get("materials/%s.tex" % one["textures"][0]))
             dw, dh = nums(o.get("size"), (iw, ih))[:2]
             x, y = nums(o.get("origin"), (W / 2, H / 2))[:2]
-            yield kind, raw, w, h, iw, ih, x, y, dw * sx, dh * sy, alpha, bool(model.get("puppet"))
+            yield kind, raw, w, h, iw, ih, x, y, dw * sx, dh * sy, alpha
         except (KeyError, IndexError, ValueError, TypeError, AttributeError, struct.error):
             continue
 
@@ -209,7 +226,7 @@ def main(path, out):
     tmp = tempfile.mkdtemp(prefix="sparkfrost-")
     try:
         args, chain, last, n, covered = [], ["color=black:s=%dx%d,format=rgba[v0]" % (cw, ch)], "v0", 0, 0.0
-        for kind, raw, w, h, iw, ih, x, y, dw, dh, alpha, puppet in layers(pack, scene, W, H):
+        for kind, raw, w, h, iw, ih, x, y, dw, dh, alpha in layers(pack, scene, W, H):
             tw, th = round(abs(dw) * s), round(abs(dh) * s)
             left, top = round(x * s - tw / 2), round(ch - y * s - th / 2)
             over = max(0, min(cw, left + tw) - max(0, left)) * max(0, min(ch, top + th) - max(0, top)) / (cw * ch)

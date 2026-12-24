@@ -10,6 +10,8 @@ import "../common"
 //    ScreenPlay (Steam too), Lively and Komorebi. Apps that only keep a
 //    folder of files are places of the browser instead;
 //  - thumb(): a still of a video, kept in the cache;
+//  - scene(): the picture, or the video, inside a Wallpaper Engine scene
+//    (scenepic.py), without the writing authors put on their covers;
 //  - ready(): a video as a moving picture (its first 12 seconds, 540 lines
 //    high), made once with ffmpeg and kept in ~/.cache/sparkfrost/moving.
 Item {
@@ -93,6 +95,7 @@ Item {
                     title: String(doc.title ?? dir.split("/").pop()).trim(),
                     kind: ["video", "scene", "web"].includes(kind) ? kind : "",
                     preview: preview,
+                    pack: app === "we" && kind === "scene" ? dir + "/scene.pkg" : "",
                     file: root.isClip(file) ? file : ""
                 });
             }
@@ -181,6 +184,18 @@ command -v ffmpeg >/dev/null || exit 0
 mkdir -p "$d" || exit 0
 k=$(stat -L -c '%n %s %Y' "$src" | md5sum | cut -c1-20)
 `
+    // cb gets what is inside a scene, or "" when only its cover can be had.
+    readonly property string scenePic: decodeURIComponent(String(Qt.resolvedUrl("scenepic.py")).replace(/^file:\/\//, ""))
+    function scene(pack, cb) {
+        root.preparing = 1;
+        opener.run(["sh", "-c", root.keepScript + `
+for e in mp4 jpg; do [ -s "$d/$k.$e" ] && { printf '%s' "$d/$k.$e"; exit 0; }; done
+command -v python3 >/dev/null && nice python3 -I "$3" "$src" "$d/$k" 2>/dev/null
+`, "sh", pack, "scene", root.scenePic], text => {
+            root.preparing = 0;
+            cb(String(text).trim());
+        });
+    }
     // cb gets the moving picture's path.
     function ready(path, cb) {
         root.preparing = 1;
@@ -204,6 +219,9 @@ fi
     }
     Cmd {
         id: drawer
+    }
+    Cmd {
+        id: opener
     }
     Cmd {
         id: maker
