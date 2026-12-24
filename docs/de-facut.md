@@ -42,6 +42,10 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.28.1: se poate ascunde și ce asculți
+
+- Setări → Sunet → „Ascunde ce asculți”, oprită la început. Titlul, artistul, situl și coperta dispar din panoul de sunet, centrul de control și bară; rămâne numele programului. Jocurile își păstrează numele și coperta.
+
 ### 0.28.0: titlurile ferestrelor se pot ascunde
 
 - Setări → Lansator → „Ascunde titlurile ferestrelor”, oprită la început. Ferestrele deschise apar cu numele programului (numerotate când sunt mai multe) și nu se mai găsesc după titlu.

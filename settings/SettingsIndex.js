@@ -167,6 +167,7 @@ var pages = [
             ["peakMeters", "sound visual info", ""],
             ["artEdge", "sound visual games", "equalizer egalizator picture poza joc margine rama gheata ice frame ryoku edge"],
             ["webCovers", "sound visual", "youtube soundcloud browser imagini coperta poza istoric"],
+            ["mediaHideTitles", "sound system", "titluri titles melodie song artist coperta cover ascunde hide privacy streaming screenshot poza"],
             ["mixer", "sound", ""],
             ["programArt", "sound", ""],
         ] },

@@ -37,12 +37,14 @@ Item {
     readonly property string art: root.playerArt || root.chosenArt || root.gameArt.url
     readonly property string spare: root.playerArt !== "" ? root.picture.fallback : (root.chosenArt !== "" ? "" : root.gameArt.fallback)
     readonly property string name: I18n.cap(root.player && !Media.isBrowser(root.player) ? root.player.identity : (Games.infoOf(root.game).name || root.game?.name || Mixer.appName(root.stream)))
-    readonly property string title: root.player?.trackTitle || (root.game ? "" : Mixer.mediaName(root.stream)) || root.name
+    readonly property string title: (Media.hidden ? "" : root.player?.trackTitle) || (root.game ? "" : Mixer.mediaName(root.stream)) || root.name
     readonly property string subtitle: {
         if (root.game)
             return root.game.run?.store ?? (root.game.appid > 0 ? "Steam" : "");
         if (!root.player)
             return root.title === root.name ? "" : root.name;
+        if (Media.hidden)
+            return "";
         const where = Media.siteFor(root.player) || root.player.identity || root.name;
         return [root.player.trackArtist ?? "", where].filter(x => x !== "").join(" · ");
     }

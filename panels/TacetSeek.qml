@@ -187,7 +187,7 @@ Item {
         }
     }
     function trackKey() {
-        return Media.title + "\u0001" + Media.artist + "\u0001" + Math.round(Media.length);
+        return Media.track + "\u0001" + Math.round(Media.length);
     }
 
     // One frame of the reference's frame(), dt seconds after the last.

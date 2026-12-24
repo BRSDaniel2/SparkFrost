@@ -234,6 +234,9 @@ Singleton {
             property bool wsNumbers: true
             property real sensitivity: 100
             property real smoothing: 60
+            // What plays by its program's name only: no title, artist, site or
+            // cover, anywhere the shell shows it (services/Media.qml).
+            property bool mediaHideTitles: false
             property bool eqEnabled: false
             property string eqPreset: "flat"
             // A recognized game plays its kind's preset; when it closes the

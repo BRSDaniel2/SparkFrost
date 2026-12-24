@@ -172,7 +172,7 @@ Singleton {
         const p = n?.properties ?? {};
         const m = String(p["media.name"] ?? "");
         const app = root.appName(n);
-        if (m === "" || m === app || /^(playback|play ?stream|audio ?stream|output|audio|webrtc.*)$/i.test(m))
+        if (Settings.o.mediaHideTitles || m === "" || m === app || /^(playback|play ?stream|audio ?stream|output|audio|webrtc.*)$/i.test(m))
             return "";
         return m;
     }

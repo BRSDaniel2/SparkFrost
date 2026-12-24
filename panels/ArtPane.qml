@@ -268,7 +268,7 @@ Item {
             }
             Txt {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.mode === "game" ? (Games.store || I18n.t("game")).toUpperCase() : (root.mode === "music" ? (Media.site !== "" ? Media.site : Media.source).toUpperCase() : I18n.t("sound").toUpperCase())
+                text: root.mode === "game" ? (Games.store || I18n.t("game")).toUpperCase() : (root.mode === "music" && !Media.hidden ? (Media.site !== "" ? Media.site : Media.source).toUpperCase() : I18n.t("sound").toUpperCase())
                 font.pixelSize: 11
                 font.letterSpacing: 1.6
                 weight: Font.DemiBold

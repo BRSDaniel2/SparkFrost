@@ -30,9 +30,13 @@ Singleton {
     readonly property MprisPlayer audible: root.players.find(p => p.isPlaying) ?? root.player
     readonly property bool anyPlaying: root.audible?.isPlaying ?? false
     readonly property var audibleArt: root.pictureFor(root.audible)
-    readonly property string title: root.player?.trackTitle ?? ""
-    readonly property string artist: root.player?.trackArtist ?? ""
-    readonly property string album: root.player?.trackAlbum ?? ""
+    // With mediaHideTitles everything here that is shown says the program and
+    // nothing of the track; `track` is for telling two tracks apart only.
+    readonly property bool hidden: Settings.o.mediaHideTitles
+    readonly property string track: (root.player?.trackTitle ?? "") + "\u0001" + (root.player?.trackArtist ?? "")
+    readonly property string title: root.titleOf(root.player)
+    readonly property string artist: root.hidden ? "" : root.player?.trackArtist ?? ""
+    readonly property string album: root.hidden ? "" : root.player?.trackAlbum ?? ""
     readonly property var picture: root.pictureFor(root.player)
     readonly property string art: root.picture.url
     readonly property string artFallback: root.picture.fallback
@@ -59,7 +63,12 @@ Singleton {
     // Counts up with every new song, so the cards can play their change.
     property int trackSerial: 0
 
-    onTitleChanged: root.trackSerial++
+    onTrackChanged: root.trackSerial++
+
+    function titleOf(p) {
+        const t = p?.trackTitle ?? "";
+        return root.hidden && t !== "" ? I18n.cap(p.identity || I18n.t("program")) : t;
+    }
 
     function choose(p) {
         root.manual = p;
@@ -82,7 +91,7 @@ Singleton {
     // that comes: { url, fallback }. A Chromium browser sends a tiny one and
     // no address; WebArt can find the page, if you let it.
     function pictureFor(p) {
-        if (!p)
+        if (!p || root.hidden)
             return {
                 url: "",
                 fallback: ""
@@ -99,7 +108,7 @@ Singleton {
         }
         return Match.pictureOf(sent, page);
     }
-    readonly property string unknownPages: root.players.filter(p => root.isBrowser(p) && !p.metadata?.["xesam:url"] && p.trackTitle).map(p => p.trackTitle).join("\n")
+    readonly property string unknownPages: root.hidden ? "" : root.players.filter(p => root.isBrowser(p) && !p.metadata?.["xesam:url"] && p.trackTitle).map(p => p.trackTitle).join("\n")
     onUnknownPagesChanged: root.askPages()
     Connections {
         target: Settings.o
@@ -113,7 +122,7 @@ Singleton {
     }
     // youtube.com, twitch.tv …: where a browser's track plays.
     function siteFor(p) {
-        return Match.site(p?.metadata?.["xesam:url"]);
+        return root.hidden ? "" : Match.site(p?.metadata?.["xesam:url"]);
     }
     // A stream with no end: a live broadcast, a radio.
     function isLive(p) {

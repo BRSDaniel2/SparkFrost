@@ -2230,6 +2230,16 @@ Crystal {
                 SettingRow {
                     index: 5
                     baseDelay: win.rowDelay
+                    key: "mediaHideTitles"
+                    desc: I18n.t("mediaHideTitlesDesc")
+                    OnOff {
+                        current: Settings.o.mediaHideTitles
+                        onPicked: v => Settings.o.mediaHideTitles = v
+                    }
+                }
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
                     key: "mixer"
                     desc: I18n.t("mixerDesc")
                     Btn {

@@ -219,7 +219,7 @@ Item {
                     spacing: 5
 
                     Row {
-                        visible: Media.source !== ""
+                        visible: Media.source !== "" && (!Media.hidden || Media.live)
                         spacing: 7
 
                         Rectangle {
@@ -232,6 +232,7 @@ Item {
                         }
                         Txt {
                             anchors.verticalCenter: parent.verticalCenter
+                            visible: !Media.hidden
                             text: Media.site !== "" ? Media.source + " · " + Media.site : Media.source
                             font.pixelSize: 12
                             weight: Font.Medium

@@ -1184,6 +1184,16 @@ Singleton {
                 en: "The last row searches the web for what you typed, only when you pick it",
                 ja: "最後の行で入力内容をウェブ検索（選んだときだけ）"
             },
+            "mediaHideTitles": {
+                ro: "Ascunde ce asculți",
+                en: "Hide what you play",
+                ja: "再生中の内容を隠す"
+            },
+            "mediaHideTitlesDesc": {
+                ro: "Apare doar numele programului, fără titlu, artist, site sau copertă, în panoul de sunet, centrul de control și bară. Bun pentru poze și transmisiuni în direct",
+                en: "Only the program's name shows, with no title, artist, site or cover, in the sound panel, the control center and the bar. Good for screenshots and streaming",
+                ja: "サウンドパネル、コントロールセンター、バーではアプリ名だけを表示し、曲名・アーティスト・サイト・カバーは出しません。スクリーンショットや配信に便利"
+            },
             "launcherHideTitles": {
                 ro: "Ascunde titlurile ferestrelor",
                 en: "Hide window titles",
