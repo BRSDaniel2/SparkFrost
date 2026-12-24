@@ -53,6 +53,10 @@ Crystal {
             icon: "layout"
         },
         {
+            key: "launcher",
+            icon: "search"
+        },
+        {
             key: "identity",
             icon: "user"
         },
@@ -134,6 +138,7 @@ Crystal {
     readonly property var kanji: ({
             appearance: "外観",
             bar: "帯",
+            launcher: "起動",
             identity: "印",
             sound: "音",
             language: "言語",
@@ -403,6 +408,8 @@ Crystal {
             switch (ShellState.settingsTab) {
             case "bar":
                 return barPage;
+            case "launcher":
+                return launcherPage;
             case "identity":
                 return identityPage;
             case "sound":
@@ -2388,6 +2395,215 @@ Crystal {
                                 win.pinNote = ok ? "" : (Hearing.locked ? I18n.t("pinWrong") : I18n.t("pinShort"));
                                 pin.text = "";
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: launcherPage
+
+        SettingsPage {
+            title: I18n.t("tab_launcher")
+            desc: I18n.t("launcherDesc")
+            kana: "ランチャー"
+
+            SettingsSection {
+                number: "01"
+                key: "secLnOpen"
+                kana: "開"
+
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "lnKey"
+                    desc: ShellState.standalone ? I18n.t("lnKeyAlone") : I18n.t("lnKeyRyoku")
+                    Btn {
+                        visible: !ShellState.standalone
+                        text: Apps.kept.variant === "sparkfrost" ? I18n.t("lnKeyDone") : I18n.t("lnKeySet")
+                        selected: Apps.kept.variant === "sparkfrost"
+                        onClicked: Quickshell.execDetached(["ryoku-shell", "shells", "apply", "sparkfrost", "sparkfrost-default"])
+                    }
+                }
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "launcherPlace"
+                    desc: I18n.t("launcherPlaceDesc")
+                    Seg {
+                        label: I18n.t("launcherPlace")
+                        options: [
+                            {
+                                label: I18n.t("lnMiddle"),
+                                value: "middle"
+                            },
+                            {
+                                label: I18n.t("lnTop"),
+                                value: "top"
+                            }
+                        ]
+                        current: Settings.o.launcherPlace
+                        onPicked: v => Settings.o.launcherPlace = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "launcherDim"
+                    desc: I18n.t("launcherDimDesc")
+                    ValueSlider {
+                        from: 0
+                        to: 80
+                        step: 5
+                        value: Settings.o.launcherDim
+                        unit: "%"
+                        label: I18n.t("launcherDim")
+                        onMoved: v => Settings.o.launcherDim = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "02"
+                key: "secLnLook"
+                kana: "姿"
+
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "launcherSize"
+                    desc: I18n.t("launcherSizeDesc")
+                    Seg {
+                        label: I18n.t("launcherSize")
+                        options: [
+                            {
+                                label: I18n.t("lnCompact"),
+                                value: "compact"
+                            },
+                            {
+                                label: I18n.t("lnNormal"),
+                                value: "normal"
+                            },
+                            {
+                                label: I18n.t("lnLarge"),
+                                value: "large"
+                            }
+                        ]
+                        current: Settings.o.launcherSize
+                        onPicked: v => Settings.o.launcherSize = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "launcherIcons"
+                    desc: I18n.t("launcherIconsDesc")
+                    Seg {
+                        label: I18n.t("launcherIcons")
+                        options: [
+                            {
+                                label: I18n.t("lnMedal"),
+                                value: "medal"
+                            },
+                            {
+                                label: I18n.t("lnBox"),
+                                value: "box"
+                            },
+                            {
+                                label: I18n.t("lnPlain"),
+                                value: "plain"
+                            }
+                        ]
+                        current: Settings.o.launcherIcons
+                        onPicked: v => Settings.o.launcherIcons = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "launcherLead"
+                    desc: I18n.t("launcherLeadDesc")
+                    OnOff {
+                        current: Settings.o.launcherLead
+                        onPicked: v => Settings.o.launcherLead = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
+                key: "secLnFind"
+                kana: "探"
+
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    key: "launcherGames"
+                    desc: I18n.t("launcherGamesDesc")
+                    OnOff {
+                        current: Settings.o.launcherGames
+                        onPicked: v => Settings.o.launcherGames = v
+                    }
+                }
+                SettingRow {
+                    index: 7
+                    baseDelay: win.rowDelay
+                    key: "launcherWeb"
+                    desc: I18n.t("launcherWebDesc")
+                    Seg {
+                        label: I18n.t("launcherWeb")
+                        options: [
+                            {
+                                label: "DuckDuckGo",
+                                value: "duckduckgo"
+                            },
+                            {
+                                label: "Google",
+                                value: "google"
+                            },
+                            {
+                                label: "Brave",
+                                value: "brave"
+                            },
+                            {
+                                label: "Startpage",
+                                value: "startpage"
+                            },
+                            {
+                                label: "Ecosia",
+                                value: "ecosia"
+                            },
+                            {
+                                label: I18n.t("lnNone"),
+                                value: "none"
+                            }
+                        ]
+                        current: Settings.o.launcherWeb
+                        onPicked: v => Settings.o.launcherWeb = v
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 8
+                    baseDelay: win.rowDelay
+                    key: "launcherLearn"
+                    desc: I18n.t("launcherLearnDesc")
+                    Row {
+                        spacing: 12
+                        Btn {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Object.keys(Settings.o.launcherUses ?? {}).length > 0
+                            ends: false
+                            text: I18n.t("lnForget")
+                            onClicked: Settings.o.launcherUses = ({})
+                        }
+                        OnOff {
+                            current: Settings.o.launcherLearn
+                            onPicked: v => Settings.o.launcherLearn = v
                         }
                     }
                 }

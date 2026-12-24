@@ -24,7 +24,7 @@ ID = "sparkfrost"
 MARK = ".sparkfrost-pack"
 
 # What the shell itself is made of; everything else stays in the repository.
-PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "notifications", "panels", "services", "settings", "shaders"]
+PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "notifications", "panels", "services", "settings", "shaders"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
 SKIP = {f"services/wm/{name}.qml" for name in ("Detect", "HyprlandWm", "NiriWm", "SwayWm")} | {"assets/preview.png"}
@@ -62,6 +62,12 @@ def item_toml(entry):
         'ipc = "sparkfrost"',
         'call = "settings"',
         "args = []",
+        "",
+        "[[provides.launcher]]",
+        f'id = "{ID}"',
+        'name = "SparkFrost"',
+        'description = "Apps, games with their covers, open windows and actions on a crystal plate, with the picked thing in full beside them."',
+        'entry = "qml/launcher/Main.qml"',
         "",
         "[[provides.preset]]",
         f'id = "{ID}-default"',
@@ -114,7 +120,7 @@ def main():
     shutil.copy(ROOT / "tools/subshell/preview.webp", item / "preview.webp")
     preset = item / "data/presets" / f"{ID}-default.json"
     preset.parent.mkdir(parents=True)
-    preset.write_text(json.dumps({"components": {"bar": ID}, "settings": {}}, indent=2) + "\n")
+    preset.write_text(json.dumps({"components": {"bar": ID, "launcher": ID}, "settings": {}}, indent=2) + "\n")
     (item / "item.toml").write_text(item_toml(entry), encoding="utf-8")
     print(f"sparkfrost {entry['version']}: {count} files in {item}")
 

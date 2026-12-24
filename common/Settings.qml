@@ -372,6 +372,21 @@ Singleton {
             property string bannerFx: "none"
             // Where Wallpaper Engine's wallpapers are; "" finds them by itself.
             property string weFolder: ""
+            // The launcher (launcher/): where it opens, how big, how its
+            // icons sit, the pane at the right, games, how dark the screen
+            // behind it goes, and the web search ("none" for no web).
+            property string launcherPlace: "middle"     // "middle" | "top"
+            property string launcherSize: "normal"      // "compact" | "normal" | "large"
+            property string launcherIcons: "medal"      // "medal" | "box" | "plain"
+            property bool launcherLead: true
+            property bool launcherGames: true
+            property real launcherDim: 35
+            property string launcherWeb: "duckduckgo"
+            // Favourites, and what was opened how often (only here, only if
+            // it may learn).
+            property var launcherPins: []
+            property bool launcherLearn: true
+            property var launcherUses: ({})
             property real bannerFxAmount: 60
             property real bannerShade: 0
             // Tags shown beside the one in use, by id; and the saved tag the

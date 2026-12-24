@@ -4,12 +4,13 @@ import shell.services as Shell
 // SparkFrost's one link to the Ryoku shell it runs in. Host.qml loads it only
 // there; standing alone, SparkFrost never imports shell.services.
 //
-// It reaches three things the shell already owns, so SparkFrost does not run
+// It reaches four things the shell already owns, so SparkFrost does not run
 // a second copy of any of them:
 // - the audio analysis (one in-process cava feed every bar shares), folded
 //   down to the sixteen bands SparkFrost draws;
 // - the notification server and its history;
-// - the quick toggles: Do Not Disturb, night light and game mode.
+// - the quick toggles: Do Not Disturb, night light and game mode;
+// - starting programs and ending the session, for the launcher.
 QtObject {
     id: root
 
@@ -61,5 +62,21 @@ QtObject {
     }
     function toggleGame() {
         Shell.Toggles.toggleGame();
+    }
+
+    // ── For the launcher: Ryoku starts programs in your own terminal and
+    // clear of the shell, and ends the session its own way. Each says
+    // whether this Ryoku can.
+    function launch(entry, action) {
+        if (typeof Shell.AppLaunch?.run !== "function")
+            return false;
+        Shell.AppLaunch.run(entry, action);
+        return true;
+    }
+    function session(verb) {
+        if (typeof Shell.SessionActions?.run !== "function")
+            return false;
+        Shell.SessionActions.run(verb);
+        return true;
     }
 }

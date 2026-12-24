@@ -1,0 +1,9 @@
+# SparkFrost – launcher
+AppIcon 1.0 AppIcon.qml
+GameCover 1.0 GameCover.qml
+LauncherPlate 1.0 LauncherPlate.qml
+LauncherRow 1.0 LauncherRow.qml
+LeadPane 1.0 LeadPane.qml
+Main 1.0 Main.qml
+PickFrame 1.0 PickFrame.qml
+Tile 1.0 Tile.qml

@@ -31,6 +31,13 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.22.0: lansatorul de aplicații (SUPER + SPACE)
+
+- Caută aplicații, jocuri instalate (Steam, Heroic, Lutris), ferestre și acțiuni; face calcule și caută pe web.
+- Favorite și cele mai folosite pe prima pagină, coperțile jocurilor, panou de detalii în dreapta.
+- Settings → Launcher: loc, mărime, iconițe, detalii, jocuri, motorul de căutare, istoricul.
+- În Ryoku se alege din Settings → Launcher → „Folosește-l” sau Ryoku Settings → App launcher.
+
 ### 0.21.3: și alte aplicații de wallpaper
 
 - La alegerea pozei apar și Ryogami, Hidamari, Waypaper, Variety, Komorebi, ScreenPlay și Lively, dacă sunt pe calculator.

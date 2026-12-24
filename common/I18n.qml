@@ -754,6 +754,376 @@ Singleton {
                 en: "Weather",
                 ja: "天気"
             },
+            "tab_launcher": {
+                ro: "Lansator",
+                en: "Launcher",
+                ja: "ランチャー"
+            },
+            "launcherDesc": {
+                ro: "Fereastra din care cauți și deschizi aplicații, jocuri și ferestre",
+                en: "Where you find and open apps, games and windows",
+                ja: "アプリ・ゲーム・ウィンドウを探して開く画面"
+            },
+            "secLnOpen": {
+                ro: "Deschidere",
+                en: "Opening",
+                ja: "開き方"
+            },
+            "secLnLook": {
+                ro: "Aspect",
+                en: "Look",
+                ja: "見た目"
+            },
+            "secLnFind": {
+                ro: "Ce găsește",
+                en: "What it finds",
+                ja: "検索対象"
+            },
+            "lnKey": {
+                ro: "SUPER + SPACE",
+                en: "SUPER + SPACE",
+                ja: "SUPER + SPACE"
+            },
+            "lnKeyRyoku": {
+                ro: "Fă din SparkFrost lansatorul lui Ryoku. Înapoi: Ryoku Settings → App launcher",
+                en: "Make SparkFrost Ryoku's launcher. Back: Ryoku Settings → App launcher",
+                ja: "SparkFrostをRyokuのランチャーにします。戻すには Ryoku Settings → App launcher"
+            },
+            "lnKeyAlone": {
+                ro: "Pune această comandă pe tasta dorită: qs -p <folder> ipc call sparkfrost launcher",
+                en: "Bind a key to: qs -p <folder> ipc call sparkfrost launcher",
+                ja: "キーに割り当て: qs -p <folder> ipc call sparkfrost launcher"
+            },
+            "lnKeySet": {
+                ro: "Folosește-l",
+                en: "Use it",
+                ja: "使う"
+            },
+            "lnKeyDone": {
+                ro: "Pornit",
+                en: "In use",
+                ja: "使用中"
+            },
+            "launcherPlace": {
+                ro: "Locul pe ecran",
+                en: "Place on the screen",
+                ja: "表示位置"
+            },
+            "launcherPlaceDesc": {
+                ro: "În mijloc sau mai sus, sub bară",
+                en: "In the middle, or higher up under the bar",
+                ja: "中央、またはバーの下"
+            },
+            "lnMiddle": {
+                ro: "Mijloc",
+                en: "Middle",
+                ja: "中央"
+            },
+            "lnTop": {
+                ro: "Sus",
+                en: "Top",
+                ja: "上"
+            },
+            "launcherSize": {
+                ro: "Mărimea",
+                en: "Size",
+                ja: "大きさ"
+            },
+            "launcherSizeDesc": {
+                ro: "Câte iconițe și coperți încap pe rând",
+                en: "How many icons and covers fit in a row",
+                ja: "一列に並ぶアイコンとカバーの数"
+            },
+            "lnCompact": {
+                ro: "Mic",
+                en: "Compact",
+                ja: "小"
+            },
+            "lnNormal": {
+                ro: "Normal",
+                en: "Normal",
+                ja: "標準"
+            },
+            "lnLarge": {
+                ro: "Mare",
+                en: "Large",
+                ja: "大"
+            },
+            "launcherIcons": {
+                ro: "Iconițele",
+                en: "Icons",
+                ja: "アイコン"
+            },
+            "launcherIconsDesc": {
+                ro: "În medalion, în ramă cu colțuri marcate, sau simple și mai mari",
+                en: "In a medallion, in a box with marked corners, or bare and larger",
+                ja: "メダル、角飾りの枠、または大きくそのまま"
+            },
+            "lnMedal": {
+                ro: "Medalion",
+                en: "Medallion",
+                ja: "メダル"
+            },
+            "lnBox": {
+                ro: "Ramă",
+                en: "Box",
+                ja: "枠"
+            },
+            "lnPlain": {
+                ro: "Simple",
+                en: "Bare",
+                ja: "そのまま"
+            },
+            "launcherLead": {
+                ro: "Panoul de detalii",
+                en: "Details pane",
+                ja: "詳細パネル"
+            },
+            "launcherLeadDesc": {
+                ro: "În dreapta: arta jocului sau iconița mare, ferestrele deschise și ce poți face",
+                en: "At the right: the game's art or a large icon, open windows and what you can do",
+                ja: "右側にゲームのアートや大きなアイコン、開いているウィンドウ、操作を表示"
+            },
+            "launcherDim": {
+                ro: "Întunecarea ecranului",
+                en: "Dimming behind it",
+                ja: "背景の暗さ"
+            },
+            "launcherDimDesc": {
+                ro: "Cât se întunecă ecranul din spatele lansatorului",
+                en: "How dark the screen behind the launcher goes",
+                ja: "ランチャーの背後の暗さ"
+            },
+            "launcherGames": {
+                ro: "Jocurile",
+                en: "Games",
+                ja: "ゲーム"
+            },
+            "launcherGamesDesc": {
+                ro: "Jocurile instalate prin Steam, Heroic (Epic, GOG, Amazon) și Lutris, cu coperțile lor. Se citesc doar fișiere de pe calculator",
+                en: "Games installed through Steam, Heroic (Epic, GOG, Amazon) and Lutris, with their covers. Only files on this computer are read",
+                ja: "Steam・Heroic（Epic・GOG・Amazon）・Lutrisのゲームとカバー。PC内のファイルだけを読みます"
+            },
+            "launcherWeb": {
+                ro: "Căutarea pe web",
+                en: "Web search",
+                ja: "ウェブ検索"
+            },
+            "launcherWebDesc": {
+                ro: "Ultimul rând caută pe web ce ai scris, abia când îl alegi",
+                en: "The last row searches the web for what you typed, only when you pick it",
+                ja: "最後の行で入力内容をウェブ検索（選んだときだけ）"
+            },
+            "launcherLearn": {
+                ro: "Ține minte ce folosești",
+                en: "Learn what you use",
+                ja: "よく使うものを覚える"
+            },
+            "launcherLearnDesc": {
+                ro: "Aplicațiile deschise des apar primele. Lista rămâne doar pe calculatorul tău",
+                en: "Apps you open often come first. The list stays on this computer",
+                ja: "よく開くアプリを上位に表示。記録はこのPCだけに残ります"
+            },
+            "lnForget": {
+                ro: "Uită tot",
+                en: "Forget all",
+                ja: "消去"
+            },
+            "lnNone": {
+                ro: "Fără",
+                en: "None",
+                ja: "なし"
+            },
+            "lnAsk": {
+                ro: "Caută aplicații, jocuri, ferestre…",
+                en: "Search apps, games, windows…",
+                ja: "アプリ・ゲーム・ウィンドウを検索…"
+            },
+            "lnFound": {
+                ro: "%1 găsite",
+                en: "%1 found",
+                ja: "%1件"
+            },
+            "lnNothing": {
+                ro: "Nimic cu numele ăsta",
+                en: "Nothing by that name",
+                ja: "見つかりません"
+            },
+            "lnFavourites": {
+                ro: "Favorite și folosite des",
+                en: "Favourites and most used",
+                ja: "お気に入りとよく使う"
+            },
+            "lnGames": {
+                ro: "Jocuri",
+                en: "Games",
+                ja: "ゲーム"
+            },
+            "lnWindows": {
+                ro: "Ferestre deschise",
+                en: "Open windows",
+                ja: "開いているウィンドウ"
+            },
+            "lnTab_all": {
+                ro: "Toate",
+                en: "All",
+                ja: "すべて"
+            },
+            "lnTab_apps": {
+                ro: "Aplicații",
+                en: "Apps",
+                ja: "アプリ"
+            },
+            "lnTab_games": {
+                ro: "Jocuri",
+                en: "Games",
+                ja: "ゲーム"
+            },
+            "lnTab_windows": {
+                ro: "Ferestre",
+                en: "Windows",
+                ja: "ウィンドウ"
+            },
+            "lnTab_actions": {
+                ro: "Acțiuni",
+                en: "Actions",
+                ja: "操作"
+            },
+            "lnKind_app": {
+                ro: "Aplicație",
+                en: "App",
+                ja: "アプリ"
+            },
+            "lnKind_game": {
+                ro: "Joc",
+                en: "Game",
+                ja: "ゲーム"
+            },
+            "lnKind_window": {
+                ro: "Fereastră",
+                en: "Window",
+                ja: "ウィンドウ"
+            },
+            "lnKind_action": {
+                ro: "Acțiune",
+                en: "Action",
+                ja: "操作"
+            },
+            "lnKind_sum": {
+                ro: "Calcul",
+                en: "Sum",
+                ja: "計算"
+            },
+            "lnKind_web": {
+                ro: "Web",
+                en: "Web",
+                ja: "ウェブ"
+            },
+            "lnOpen": {
+                ro: "Deschide",
+                en: "Open",
+                ja: "開く"
+            },
+            "lnPlay": {
+                ro: "Joacă",
+                en: "Play",
+                ja: "プレイ"
+            },
+            "lnGo": {
+                ro: "Mergi la ea",
+                en: "Go to it",
+                ja: "移動"
+            },
+            "lnGoTo": {
+                ro: "Mergi la: %1",
+                en: "Go to: %1",
+                ja: "移動: %1"
+            },
+            "lnRun": {
+                ro: "Pornește",
+                en: "Run",
+                ja: "実行"
+            },
+            "lnCopy": {
+                ro: "Copiază rezultatul",
+                en: "Copy the result",
+                ja: "結果をコピー"
+            },
+            "lnSearch": {
+                ro: "Caută",
+                en: "Search",
+                ja: "検索"
+            },
+            "lnPin": {
+                ro: "Adaugă la favorite",
+                en: "Add to favourites",
+                ja: "お気に入りに追加"
+            },
+            "lnUnpin": {
+                ro: "Scoate de la favorite",
+                en: "Remove from favourites",
+                ja: "お気に入りから外す"
+            },
+            "lnClose": {
+                ro: "Închide fereastra",
+                en: "Close the window",
+                ja: "ウィンドウを閉じる"
+            },
+            "lnPlayed": {
+                ro: "Jucat ultima dată: %1",
+                en: "Last played: %1",
+                ja: "最後にプレイ: %1"
+            },
+            "lnWeb": {
+                ro: "Caută pe web cu %1",
+                en: "Search the web with %1",
+                ja: "%1で検索"
+            },
+            "lnPlayPause": {
+                ro: "Redă sau oprește muzica",
+                en: "Play or pause the music",
+                ja: "再生・一時停止"
+            },
+            "lnNext": {
+                ro: "Melodia următoare",
+                en: "Next track",
+                ja: "次の曲"
+            },
+            "lnSleep": {
+                ro: "Adormire",
+                en: "Sleep",
+                ja: "スリープ"
+            },
+            "lnKeyOpen": {
+                ro: "deschide",
+                en: "open",
+                ja: "開く"
+            },
+            "lnKeyMore": {
+                ro: "mai multe",
+                en: "more",
+                ja: "その他"
+            },
+            "lnKeyTab": {
+                ro: "altă filă",
+                en: "next tab",
+                ja: "次のタブ"
+            },
+            "lnKeyPin": {
+                ro: "favorit",
+                en: "favourite",
+                ja: "お気に入り"
+            },
+            "lnKeyQuick": {
+                ro: "direct",
+                en: "direct",
+                ja: "直接"
+            },
+            "lnKeyClose": {
+                ro: "închide",
+                en: "close",
+                ja: "閉じる"
+            },
             "tab_system": {
                 ro: "Sistem",
                 en: "System",

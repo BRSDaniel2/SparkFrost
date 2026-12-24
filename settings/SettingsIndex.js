@@ -101,6 +101,23 @@ var pages = [
             ["wsMusic", "spaces visual sound motion", ""],
         ] },
     ] },
+    { page: "launcher", sections: [
+        { key: "secLnOpen", tags: "system", words: "launcher lansator super space", extra: false, rows: [
+            ["lnKey", "system", "super space launcher lansator tasta key shortcut ryoku"],
+            ["launcherPlace", "visual", "launcher lansator pozitie position"],
+            ["launcherDim", "visual", "launcher lansator intuneric dark"],
+        ] },
+        { key: "secLnLook", tags: "visual", words: "launcher lansator", extra: false, rows: [
+            ["launcherSize", "visual", "launcher lansator mare mic"],
+            ["launcherIcons", "visual", "launcher lansator medalion rama icons"],
+            ["launcherLead", "visual info", "launcher lansator detalii preview"],
+        ] },
+        { key: "secLnFind", tags: "system", words: "launcher lansator search cautare", extra: false, rows: [
+            ["launcherGames", "game", "launcher lansator steam heroic lutris epic gog jocuri"],
+            ["launcherWeb", "system", "launcher lansator google duckduckgo brave internet"],
+            ["launcherLearn", "system", "launcher lansator istoric history favorite privacy"],
+        ] },
+    ] },
     { page: "identity", sections: [
         { key: "secProfile", tags: "profile", words: "", extra: false, rows: [
             ["profileName", "profile text", ""],

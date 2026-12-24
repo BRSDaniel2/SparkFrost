@@ -16,6 +16,7 @@ import "panels"
 import "notifications"
 import "settings"
 import "desktop"
+import "launcher"
 
 ShellRoot {
     id: root
@@ -24,6 +25,11 @@ ShellRoot {
     Bar {}
     Panels {}
     Popups {}
+
+    LazyLoader {
+        id: launcherHost
+        Main {}
+    }
     SettingsWindow {}
 
     // Touch the services the bar needs from the first frame.
@@ -50,6 +56,11 @@ ShellRoot {
                 ShellState.settingsOpen = false;
             else
                 ShellState.openSettings("");
+        }
+        // The app launcher.
+        function launcher(): void {
+            launcherHost.active = true;
+            launcherHost.item.toggle("");
         }
         function close(): void {
             ShellState.closeAll();
