@@ -205,7 +205,7 @@ Item {
                 plate.beam = 0.5 - 0.5 * Math.cos(Math.PI * u);
         }
         onOnChanged: if (!beamRun.on) {
-            beamRun.want = false;
+            Qt.callLater(beamRun.finish);
             plate.beam = -1;
         }
     }
