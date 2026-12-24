@@ -33,10 +33,14 @@ Item {
         height: bar.height
         from: left.x - 6
         to: right.x + right.width + 6
+        box: land.box
+        foot: height - 4
+        land: land
     }
 
     Landscape {
         id: land
+        joins: true
         y: 0
         width: parent.width
         height: bar.height
@@ -127,7 +131,7 @@ Item {
 
     // Corner furniture
     Row {
-        visible: Settings.o.barEnds < 10
+        visible: !Settings.o.barIce && land.join < 0.5
         anchors.right: parent.right
         anchors.rightMargin: 14
         y: bar.height - 12

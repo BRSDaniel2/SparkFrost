@@ -223,6 +223,11 @@ Singleton {
             property real barSky: 100
             property real barThreads: 100
             property real barEnds: 100
+            property bool barIce: true
+            property bool barIceSheet: true
+            property bool barIcicles: true
+            property bool barCrystals: true
+            property bool barJoin: true
             property bool waveMoved: false
             property real ambience: 60
             property bool lightSweep: true

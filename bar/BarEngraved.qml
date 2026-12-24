@@ -22,6 +22,7 @@ Item {
 
     Landscape {
         id: land
+        joins: true
         width: parent.width
         height: bar.bandH + 4
         gapL: Qt.vector2d(left.x, left.x + left.width)
@@ -37,6 +38,16 @@ Item {
         width: parent.width
         height: bar.bandH
         color: Theme.deepest
+    }
+    // Over the plate, which is not clear here.
+    BarEnds {
+        width: parent.width
+        height: bar.bandH + 4
+        from: left.x
+        to: right.x + right.width
+        box: land.box
+        foot: bar.bandH
+        land: land
     }
     MarkedBox {
         x: clock.x - 2

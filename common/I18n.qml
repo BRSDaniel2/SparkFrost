@@ -2159,15 +2159,60 @@ Singleton {
                 en: "Threads of light",
                 ja: "光の糸"
             },
+            "barJoin": {
+                ro: "Peisaj legat de bară",
+                en: "Landscape joined to the bar",
+                ja: "風景をバーとつなぐ"
+            },
+            "barJoinDesc": {
+                ro: "Marea, zăpada, vremea și gheața trec și pe sub ceas, spații de lucru și indicatori; oprit, fiecare stă la locul ei",
+                en: "Sea, snow, weather and ice run on under the clock, workspaces and status; off, each keeps to its place",
+                ja: "海、雪、天気、氷が時計やワークスペースの下まで続きます。オフにするとそれぞれの場所に留まります"
+            },
+            "barIce": {
+                ro: "Gheața de pe bară",
+                en: "Ice on the bar",
+                ja: "バーの氷"
+            },
+            "barIceDesc": {
+                ro: "Gheața de la spațiile de lucru și de la indicatori, cu tot cu țurțuri și cristale",
+                en: "The ice by the workspaces and the status, icicles and crystals included",
+                ja: "ワークスペースとステータスの氷。氷柱と結晶も含みます"
+            },
+            "barIceParts": {
+                ro: "Ce are gheața",
+                en: "What the ice has",
+                ja: "氷の内容"
+            },
+            "barIcePartsDesc": {
+                ro: "Pornește sau oprește fiecare parte",
+                en: "Turn each part on or off",
+                ja: "それぞれをオン・オフします"
+            },
+            "barIceSheet": {
+                ro: "Sub cifre",
+                en: "Under the words",
+                ja: "文字の下"
+            },
+            "barIcicles": {
+                ro: "Țurțuri",
+                en: "Icicles",
+                ja: "氷柱"
+            },
+            "barCrystals": {
+                ro: "Cristale",
+                en: "Crystals",
+                ja: "結晶"
+            },
             "barEnds": {
-                ro: "Gheața de pe margini",
-                en: "Ice on the ends",
-                ja: "両端の氷"
+                ro: "Cât de tare îngheață",
+                en: "How hard it freezes",
+                ja: "凍りぐあい"
             },
             "barEndsDesc": {
-                ro: "Țurțuri, brumă, cristale și zăpadă sub spațiile de lucru și sub indicatori",
-                en: "Icicles, frost, crystals and snow under the workspaces and the status",
-                ja: "ワークスペースとステータスの下に氷柱、霜、結晶、雪"
+                ro: "Cât de mari și de vii sunt țurțurii, cristalele și gheața",
+                en: "How large and how bright the icicles, crystals and ice are",
+                ja: "氷柱、結晶、氷の大きさと鮮やかさ"
             },
             "barThreadsDesc": {
                 ro: "Firele care pleacă de la ceas, scala de pe margine și luminile care aleargă",

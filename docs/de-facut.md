@@ -31,6 +31,11 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.25.0
+
+- Peisajul, vremea și gheața fac o singură compoziție pe toată bara (`barJoin`), în toate cele patru stiluri și în ediția Ryoku.
+- Gheața redesenată: țurțuri cu volum și picături, cristale cu fețe, plăci crăpate, streașină. Pornită sau oprită, întreagă ori pe părți (`barIce`, `barIceSheet`, `barIcicles`, `barCrystals`).
+
 ### 0.24.1
 
 - Gheața de pe margini mai stinsă în spatele textului; deschiderea nu se mai repetă de două ori la rând nici după ce Ryoku descarcă lansatorul.

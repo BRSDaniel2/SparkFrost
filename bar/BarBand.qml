@@ -36,10 +36,14 @@ Item {
         height: bar.bandH + 4
         from: left.x - 10
         to: right.x + right.width + 10
+        box: land.box
+        foot: height - 4
+        land: land
     }
 
     Landscape {
         id: land
+        joins: true
         y: 0
         width: parent.width
         height: bar.bandH + 4

@@ -1,10 +1,12 @@
 #version 440
 #extension GL_GOOGLE_include_directive : require
-// The bar's two ends in the editions of ice: a slab of ice reaching in from
-// either side of the screen, the same on both. Broken facets lit one by one,
-// icicles under the screen's edge, frost ferns growing out of the corners,
-// drifted snow along the foot that runs on into the landscape, and a stand
-// of crystals where the ice ends. Quiet where words stand. Premultiplied.
+// The bar's ice, in the editions of ice. A sheet of it lies under each end,
+// split into planes that take the light each their own way; a frozen eave
+// runs along the screen's edge with icicles hanging from it, and crystals
+// stand on the snow at the foot. With `join` it belongs to the landscape
+// (Landscape.qml): the sheets melt away into it instead of ending, the eave
+// goes on over the whole bar, and small crystals stand by the clock too.
+// Dark and quiet where words are. Premultiplied.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -14,8 +16,14 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     vec2 size;
     vec2 ends;      // how far the left and the right one reach, px
+    vec2 box;       // the clock's, x from and to
+    float foot;     // where the snow lies, px
     float t;
     float strength; // 0..1.5
+    float join;     // 0..1
+    float ground;   // how much of the snow at the foot is drawn here, 0..1
+    float melt;     // 0 hard frost .. 1 summer or rain: shorter, and dripping
+    vec4 parts;     // sheet, icicles, crystals, and frost ferns, 0..1 each
     float bass;
     float beat;     // 0..1 as it runs, below 0 none
     vec4 paper;
@@ -25,120 +33,182 @@ layout(std140, binding = 0) uniform buf {
 
 #include "engrave.glsl"
 
-float edgeOf(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0.0, 1.0)); }
-// A fern of frost from the origin up along +x: a stem with side needles.
+const vec3 WHITE = vec3(0.95, 0.985, 1.0);
+vec4 on(vec4 o, vec3 c, float a) { return vec4(c * a, a) + o * (1.0 - a); }
+
+// A fern of frost from the origin along +x: a stem with side needles.
 float fern(vec2 p, float len) {
     float u = p.x / len;
     if (u < -0.05 || u > 1.05) return 0.0;
     float y = abs(p.y - 1.6 * sin(p.x * 0.07)), v = clamp(1.0 - y * 1.1, 0.0, 1.0);
-    float reach = 15.0 * (1.0 - u) * smoothstep(0.0, 0.12, u), step_ = 5.0;
-    float q = p.x - y * 0.75, k = abs(fract(q / step_) - 0.5) * step_;
-    v = max(v, clamp(1.0 - abs(k) * 1.5, 0.0, 1.0) * step(y, reach) * (1.0 - 0.6 * y / max(reach, 0.1)));
+    float reach = 15.0 * (1.0 - u) * smoothstep(0.0, 0.12, u);
+    float k = abs(fract((p.x - y * 0.75) / 5.0) - 0.5) * 5.0;
+    v = max(v, clamp(1.0 - k * 1.5, 0.0, 1.0) * step(y, reach) * (1.0 - 0.6 * y / max(reach, 0.1)));
     return v * (1.0 - u * 0.6);
 }
-// One crystal standing on the snow: x from its middle, y up from its foot.
-// Returns coverage, and which face in `face`.
-float shard(vec2 p, float w, float h, float lean, out float face, out float rim) {
+
+// A row of icicles, `cell` apart: laid over o. Each is a round rod of clear
+// ice: dark in its core, a hard light down one side, a soft one thrown back
+// on the other, rings where it froze in turns, and a drop at its tip.
+vec4 icicles(vec4 o, vec2 p, float cell, float lo, float hi, float seed, float dim, vec3 deep, vec3 cold, float a) {
+    float i = floor(p.x / cell);
+    for (int n = -1; n <= 1; n++) {
+        float c = i + float(n), r = eHash(vec2(c, seed)), r2 = eHash(vec2(c, seed + 4.0));
+        if (r2 < 0.14) continue;
+        float len = mix(lo, hi, r * r) * (1.0 - 0.45 * melt), w0 = cell * (0.13 + 0.07 * r2) * (0.70 + 0.45 * r);
+        float u = clamp(p.y / len, 0.0, 1.0), dx = p.x - (c + 0.35 + 0.3 * eHash(vec2(c, seed + 9.0))) * cell;
+        float w = w0 * (0.10 + 0.90 * pow(1.0 - u, 0.85)) + 0.22 * sin(p.y * 1.5 + r * 30.0) * (1.0 - u) + 2.0 * exp(-p.y / 1.5);
+        float d = max(abs(dx) - w, p.y - len), in_ = clamp(0.5 - d, 0.0, 1.0);
+        // The drop swells at the tip, lets go and falls.
+        float turn_ = fract(t * (0.05 + 0.16 * melt) * (0.6 + r2) + r * 9.0), fall = max(0.0, turn_ - 0.8) / 0.2;
+        vec2 q = vec2(dx, p.y - len - 0.6 - 26.0 * fall * fall);
+        float drop = clamp(1.6 * smoothstep(0.1, 0.7, turn_) + 0.2 - length(q * vec2(1.0, 0.8)), 0.0, 1.0) * (1.0 - fall) * step(0.35, r2 * (0.6 + melt));
+        o = on(o, WHITE, drop * a * 0.9);
+        if (in_ <= 0.0) continue;
+        float s = clamp(dx / max(w, 0.4), -1.0, 1.0);
+        vec3 col = mix(cold * 0.62, deep, 0.80 * (1.0 - s * s));
+        col += cold * 0.34 * smoothstep(0.25, 0.95, s);
+        col = mix(col, WHITE, 0.92 * exp(-pow((s + 0.52) * 3.4, 2.0)) * (0.65 + 0.35 * sin(p.y * 0.9 + r * 20.0)));
+        col += cold * 0.16 * smoothstep(0.6, 1.0, sin(p.y * 2.1 + r * 11.0));
+        // Light gathers toward the tip, and a gleam slides down now and then.
+        col = mix(col, WHITE, 0.45 * u * u + 0.7 * exp(-pow((u - fract(t * 0.09 + r * 5.0) * 4.0) * 5.0, 2.0)));
+        o = on(o, deep * 0.5, clamp(1.7 - d, 0.0, 1.0) * (1.0 - in_) * 0.55 * a);
+        o = on(o, col * dim, in_ * a);
+    }
+    return o;
+}
+
+// One crystal: a six-sided column, three of its faces to us, a cut tip.
+// p from the middle of its foot, y up.
+vec4 crystal(vec4 o, vec2 p, float w, float h, float lean, float seed, vec3 deep, vec3 cold, float a) {
     p.x -= p.y * lean;
-    float half_ = w * min(1.0, (h - p.y) / (h * 0.34));
-    float d = max(abs(p.x) - half_, -p.y);
-    face = step(-w * 0.22, p.x);
-    rim = clamp(1.0 - abs(d + 0.7), 0.0, 1.0) + 0.7 * clamp(1.0 - abs(p.x + w * 0.22), 0.0, 1.0) * step(d, 0.0);
-    return clamp(0.5 - d, 0.0, 1.0);
+    float tipAt = w * 0.30, side = p.x > tipAt ? w - tipAt : w + tipAt;
+    float roof = h - abs(p.x - tipAt) / side * (p.x > tipAt ? 0.22 : 0.42) * h;
+    float d = max(abs(p.x) - w, max(p.y - roof, -p.y)), in_ = clamp(0.5 - d, 0.0, 1.0);
+    o = on(o, deep * 0.45, clamp(1.9 - d, 0.0, 1.0) * (1.0 - in_) * 0.6 * a * step(-1.0, p.y));
+    if (in_ <= 0.0) return o;
+    float up = clamp(p.y / h, 0.0, 1.0), face = p.x < -w * 0.34 ? 0.0 : (p.x < w * 0.42 ? 1.0 : 2.0);
+    float lit = face < 0.5 ? 0.44 : (face < 1.5 ? 0.86 : 0.20);
+    vec3 col = mix(deep, cold, lit * (0.50 + 0.50 * up));
+    // Depth: faults that cross it, seen through the front face.
+    float fault = smoothstep(0.80, 1.0, sin(p.y * 0.55 + p.x * 0.9 + seed * 17.0) * 0.6 + sin(p.y * 0.23 - p.x * 1.3 + seed * 5.0) * 0.4);
+    col = mix(col, WHITE, fault * 0.30 * smoothstep(1.8, 3.0, w) * step(0.5, face) * step(face, 1.5));
+    // The roof takes the light.
+    float cut_ = step(h * 0.80 - abs(p.x - tipAt) * 1.1, p.y);
+    col = mix(col, WHITE, 0.42 * cut_ * step(face, 1.5));
+    float e1 = clamp(1.0 - abs(p.x + w * 0.34) * 1.3, 0.0, 1.0), e2 = clamp(1.0 - abs(p.x - w * 0.42) * 1.3, 0.0, 1.0);
+    float rim = clamp(1.0 - abs(d + 0.6), 0.0, 1.0);
+    float shine = exp(-pow((up - fract(t * 0.10 + seed) * 2.2) * 5.0, 2.0));
+    col = mix(col, WHITE, clamp(0.65 * e1 + 0.35 * e2 + 0.55 * rim + 0.6 * shine * step(0.5, face) * step(face, 1.5), 0.0, 1.0));
+    // Snow blown against its foot.
+    col = mix(col, WHITE, 0.6 * smoothstep(3.0, 0.0, p.y));
+    return on(o, col, in_ * a);
+}
+// A stand of them about x = 0; `k` its height. The same seen from either side.
+vec4 stand(vec4 o, vec2 p, float k, vec3 deep, vec3 cold, float a) {
+    if (abs(p.x) > 34.0 || a < 0.01) return o;
+    o.rgb += accent.rgb * 0.20 * (0.8 + bass) * a * k * exp(-length(p * vec2(0.8, 0.8) - vec2(0.0, 9.0 * k)) / 12.0);
+    o = crystal(o, p - vec2(-12.5, 0.0), 2.3, 14.0 * k, -0.34, 0.11, deep, cold, a);
+    o = crystal(o, p - vec2(12.0, 0.0), 2.5, 16.0 * k, 0.30, 0.37, deep, cold, a);
+    o = crystal(o, p - vec2(-6.0, 0.0), 3.2, 25.0 * k, -0.15, 0.62, deep, cold, a);
+    o = crystal(o, p - vec2(6.6, 0.0), 3.0, 21.0 * k, 0.17, 0.83, deep, cold, a);
+    o = crystal(o, p - vec2(0.4, 0.0), 4.0, 33.0 * k, 0.02, 0.29, deep, cold, a);
+    o = crystal(o, p - vec2(-9.4, 0.0), 2.0, 9.0 * k, -0.42, 0.51, deep, cold, a);
+    return crystal(o, p - vec2(9.6, 0.0), 1.8, 8.0 * k, 0.44, 0.93, deep, cold, a);
 }
 
 void main() {
     vec2 px = qt_TexCoord0 * size;
     bool left = px.x < size.x * 0.5;
-    float x = left ? px.x : size.x - px.x, W = left ? ends.x : ends.y;
-    if (x > W + 34.0 || W < 40.0 || strength < 0.01) { fragColor = vec4(0.0); return; }
-    float y = px.y, H = size.y, foot = H - 1.5;
-    vec3 white = vec3(0.93, 0.98, 1.0), cold = mix(ink.rgb, accent.rgb, 0.35);
+    float x = left ? px.x : size.x - px.x, W = left ? ends.x : ends.y, y = px.y;
+    if (strength < 0.01 || W < 40.0 || (join < 0.01 && x > W + 60.0)) { fragColor = vec4(0.0); return; }
     float s = min(strength, 1.0), more = max(strength, 1.0);
-    // Facets: each cell of a broken sheet, its light its own.
-    vec2 g = vec2(x + y * 0.35, y) / vec2(34.0, 25.0), id = floor(g);
-    float near = 9.0, next = 9.0; vec2 mine = vec2(0.0);
-    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
-        vec2 c = id + vec2(float(i), float(j));
-        vec2 o = c + 0.15 + 0.7 * vec2(eHash(c), eHash(c + 19.0)) - g;
-        float d = dot(o, o);
-        if (d < near) { next = near; near = d; mine = c; } else next = min(next, d);
-    }
-    float crack = sqrt(next) - sqrt(near), own = eHash(mine + 5.0);
-    // Where it stops: broken along the facets.
-    float reach = W + 2.0 - x - 9.0 * (eHash(mine + 41.0) - 0.5);
-    float sheet = smoothstep(0.0, 26.0, reach) * smoothstep(foot + 1.0, foot - 1.0, y);
-    // Quiet in the middle, where the words are; livelier at the rims.
-    float rims = max(smoothstep(13.0, 0.0, y), smoothstep(H - 8.0, foot, y));
-    float lit = pow(0.5 + 0.5 * sin(t * (0.25 + 0.35 * own) + own * 40.0), 6.0);
-    float sweep = exp(-pow((x - fract(t * 0.045) * (W + 260.0) + 130.0 + y * 0.8) / 42.0, 2.0));
-    float a = sheet * s * (0.40 + 0.12 * own);
-    vec3 col = mix(paper.rgb, cold, (0.05 + 0.10 * own + 0.10 * lit + 0.13 * sweep + 0.10 * bass) * (0.55 + 0.75 * rims) * more);
-    vec4 o = vec4(col * a, a);
-    // The graver's lines, as the sea in the landscape has them.
-    float line = burin(y + 1.4 * sin(x * 0.045 + t * 0.35) + 2.0 * own, 3.4, 0.20 + 0.30 * rims) * sheet * s;
-    o.rgb += cold * line * (0.10 + 0.12 * rims);
-    float vein = clamp(1.0 - crack * 17.0, 0.0, 1.0) * sheet * s;
-    o.rgb += mix(cold, white, 0.5) * vein * (0.06 + 0.24 * rims + 0.26 * sweep + 0.07 * lit);
+    float clock_ = left ? box.x - px.x : px.x - box.y;  // px short of the clock
+    // Ice is blue in its depth, whatever the theme, and takes its light from it.
+    vec3 cold = mix(ink.rgb, vec3(0.56, 0.79, 0.97), 0.45);
+    vec3 deep = mix(paper.rgb, vec3(0.03, 0.10, 0.17), 0.55);
 
-    // Frost out of the corners, above and below, breathing in and out.
-    float grow = 0.90 + 0.10 * sin(t * 0.21) + 0.10 * bass;
-    vec2 lo = vec2(x, foot - 5.0 - y), hi = vec2(x, y - 2.0);
-    float fr = fern(vec2(lo.x * 0.985 + lo.y * 0.17, lo.y * 0.985 - lo.x * 0.10), min(150.0, W * 0.55) * grow);
-    fr = max(fr, fern(vec2(hi.x, hi.y - 2.0 - hi.x * 0.06), min(120.0, W * 0.45) * grow));
-    fr = max(fr, 0.8 * fern(vec2(W * 0.92 - x, lo.y - 1.0 - (W * 0.92 - x) * 0.05), min(90.0, W * 0.34) * grow));
-    float tw = 0.6 + 0.4 * sin(t * 0.9 + x * 0.11);
-    o.rgb += white * fr * sheet * s * (0.07 + 0.42 * rims) * tw;
+    // Alone, a sheet breaks off by the crystals; joined, it thins out far
+    // into the landscape.
+    float melts = smoothstep(W + 150.0, W - 90.0, x), breaks = smoothstep(W + 4.0, W - 24.0, x);
+    float reach = mix(breaks, melts, join) * step(y, foot);
+    float rims = max(smoothstep(16.0, 0.0, y), smoothstep(foot - 8.0, foot, y));
+    vec4 o = vec4(0.0);
 
-    // Icicles, longer toward the screen's corner and where the ice ends.
-    float cell = 9.0, k = floor(x / cell);
-    float ice = 0.0, icr = 0.0;
-    for (int i = -1; i <= 1; i++) {
-        float c = k + float(i), h1 = eHash(vec2(c, 3.0)), far = (c + 0.5) * cell / W;
-        float len = (3.0 + 8.0 * h1 * h1) * (1.0 + 0.7 * smoothstep(0.72, 1.0, far)) * step(far, 1.02);
-        float w = (1.0 - clamp(y / len, 0.0, 1.0)) * (2.0 + 2.2 * h1);
-        float d = max(abs(x - (c + 0.3 + 0.4 * eHash(vec2(c, 9.0))) * cell) - w, y - len);
-        ice = max(ice, clamp(0.5 - d, 0.0, 1.0));
-        icr = max(icr, clamp(1.0 - abs(d + 0.6), 0.0, 1.0));
-        // A drop of light runs down one now and then.
-        float run = fract(t * (0.10 + 0.08 * h1) + h1 * 7.0) * 5.0;
-        icr = max(icr, exp(-pow(y - run * len, 2.0) / 2.0) * step(run, 1.0) * clamp(0.5 - d, 0.0, 1.0));
+    float sheet = reach * s * parts.x;
+    if (sheet > 0.004) {
+        // Planes of the split sheet, each tilted its own way.
+        vec2 g = vec2(x + y * 0.55, y * 1.15) / 46.0, id = floor(g);
+        float near = 9.0, next = 9.0; vec2 mine = vec2(0.0), at = vec2(0.0);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+            vec2 c = id + vec2(float(i), float(j));
+            vec2 e = c + 0.1 + 0.8 * vec2(eHash(c), eHash(c + 19.0)) - g;
+            float d = dot(e, e);
+            if (d < near) { next = near; near = d; mine = c; at = e; } else next = min(next, d);
+        }
+        float split = (sqrt(next) - sqrt(near)) * 46.0, own = eHash(mine + 5.0), way = 6.2832 * eHash(mine + 31.0);
+        float tilt = dot(at, vec2(cos(way), sin(way)));
+        float turn_ = 0.5 + 0.5 * sin(t * (0.10 + 0.12 * own) + own * 40.0);
+        float sweep = exp(-pow((x - fract(t * 0.035) * (W + 420.0) + 180.0 + y * 0.9) / 60.0, 2.0));
+        float cloud = eNoise(vec2(x * 0.035, y * 0.09) + 7.0) * 0.6 + eNoise(vec2(x * 0.10, y * 0.22)) * 0.4;
+        float light = 0.03 + 0.17 * smoothstep(-0.5, 0.7, tilt) + 0.05 * turn_ + 0.11 * sweep + 0.07 * bass;
+        light += 0.20 * rims * cloud;
+        vec3 col = mix(deep, cold, light * more);
+        o = on(o, col, sheet * 0.66);
+        // A split is seen twice: its bright lip, and its shade within.
+        float lip = clamp(1.1 - split * 0.9, 0.0, 1.0), shade = exp(-pow((split - 3.0) / 1.8, 2.0));
+        float some = smoothstep(0.25, 0.6, eHash(mine + 77.0)) * (0.25 + 0.75 * rims);
+        o.rgb *= 1.0 - 0.30 * shade * some;
+        o.rgb += mix(cold, WHITE, 0.4) * lip * some * sheet * (0.20 + 0.35 * sweep);
+        // Air caught in it.
+        vec2 bc = vec2(11.0, 9.0), bi = floor(vec2(x, y) / bc), bp = vec2(x, y) - (bi + 0.2 + 0.6 * vec2(eHash(bi + 41.0), eHash(bi + 43.0))) * bc;
+        float br = 0.5 + 1.2 * eHash(bi + 47.0);
+        o.rgb += cold * sheet * step(eHash(bi + 53.0), 0.10) * clamp(1.0 - abs(length(bp) - br), 0.0, 1.0) * (0.06 + 0.22 * rims);
+        // Frost out of the corners.
+        float grow = 0.90 + 0.10 * sin(t * 0.21) + 0.10 * bass;
+        vec2 lo = vec2(x, foot - 4.0 - y), hi = vec2(x, y - 4.0);
+        float fr = max(fern(vec2(lo.x * 0.985 + lo.y * 0.17, lo.y * 0.985 - lo.x * 0.10), min(150.0, W * 0.55) * grow),
+                       fern(vec2(hi.x, hi.y - 2.0 - hi.x * 0.06), min(120.0, W * 0.45) * grow));
+        o.rgb += WHITE * fr * sheet * parts.w * (0.07 + 0.40 * rims) * (0.6 + 0.4 * sin(t * 0.9 + x * 0.11));
     }
-    float cap = smoothstep(2.2, 0.6, y) * step(x, W);
-    vec3 ic = mix(mix(paper.rgb, cold, 0.55), white, clamp(icr + cap, 0.0, 1.0) * 0.85);
-    float ia = max(ice, cap) * s * 0.80;
-    o = vec4(ic * ia, ia) + o * (1.0 - ia);
 
-    // The stand of crystals where the ice meets the landscape.
-    float snowTop = foot - 1.9 - 0.9 * sin(x * 0.05 + 1.0) - 0.6 * sin(x * 0.021 - t * 0.05) - 2.5 * exp(-pow((x - W - 4.0) / 24.0, 2.0));
-    vec2 at = vec2(x - W - 4.0, snowTop + 3.0 - y);
-    for (int n = 0; n < 6; n++) {
-        // Behind first: x, width, height, lean.
-        vec4 c = n == 0 ? vec4(-9.0, 2.6, 17.0, -0.24) : n == 1 ? vec4(9.0, 2.8, 19.0, 0.22) : n == 2 ? vec4(-4.5, 3.2, 26.0, -0.10)
-               : n == 3 ? vec4(5.0, 3.0, 23.0, 0.10) : n == 4 ? vec4(0.5, 3.8, 33.0, 0.0) : vec4(13.5, 2.0, 11.0, 0.34);
-        float face, rim, h = min(c.z, H * 0.62) * (1.0 + 0.05 * bass);
-        float in_ = shard(at - vec2(c.x, 0.0), c.y, h, c.w, face, rim) * s;
-        float up = clamp(at.y / h, 0.0, 1.0), shine = exp(-pow((up - fract(t * 0.14 + float(n) * 0.37) * 1.8) * 6.0, 2.0));
-        vec3 cc = mix(mix(paper.rgb, cold, 0.38), mix(cold, white, 0.55), face) * (0.62 + 0.38 * up);
-        cc = mix(cc, white, clamp(rim * 0.75 + shine * 0.6, 0.0, 1.0));
-        o = vec4(cc * in_, in_) + o * (1.0 - in_);
+    // The eave. Over the landscape it is thinner, by the clock thinnest.
+    float over_ = mix(breaks, mix(mix(0.42, 1.0, melts), 0.12, smoothstep(50.0, 0.0, clock_)), join);
+    if (parts.y > 0.01 && over_ > 0.01) {
+        float a = s * parts.y * smoothstep(0.0, 0.25, over_), big = over_ * mix(0.85, 1.0, min(more - 0.0, 1.0));
+        vec2 p = vec2(x, y);
+        o = icicles(o, p + vec2(3.0, 0.0), 8.0, 3.0, 9.5 * big + 1.5, 3.0, 0.60, deep, cold, a * 0.85);
+        o = icicles(o, p, 17.0, 5.0, 21.0 * big + 1.0, 23.0, 1.0, deep, cold, a);
+        // Its lip: thick and thin, light under it.
+        float lipY = 1.4 + 2.2 * over_ * (0.55 + 0.45 * eNoise(vec2(x * 0.06, 2.0))) + 0.7 * over_ * eNoise(vec2(x * 0.31, 5.0));
+        float in_ = clamp(lipY - y + 0.5, 0.0, 1.0);
+        vec3 c = mix(mix(cold, WHITE, 0.55), cold * 0.55, smoothstep(0.0, lipY, y));
+        c = mix(c, WHITE, 0.7 * clamp(1.0 - abs(y - lipY + 0.6), 0.0, 1.0));
+        o = on(o, c, in_ * a);
     }
-    o.rgb += accent.rgb * 0.22 * (0.8 + bass) * s * exp(-length((at - vec2(0.0, 10.0)) * vec2(1.0, 0.8)) / 11.0);
 
-    // Drifted snow at the foot, two banks.
-    float out_ = smoothstep(W + 30.0, W + 6.0, x);
-    for (int n = 0; n < 2; n++) {
-        float f = float(n), top = snowTop + 0.2 + 1.7 * f + 0.8 * sin(x * 0.083 + f * 2.0);
-        float in_ = clamp(y - top + 0.5, 0.0, 1.0) * clamp(foot - y + 0.5, 0.0, 1.0) * out_ * s;
-        float crest = clamp(1.4 - abs(y - top - 0.6), 0.0, 1.0);
-        vec3 sc = mix(mix(paper.rgb, cold, 0.45), white, clamp(0.25 + 0.70 * crest + 0.25 * sweep, 0.0, 1.0));
-        o = vec4(sc * in_, in_) + o * (1.0 - in_);
+    // Snow at the foot, where the landscape has none of its own.
+    float bank = foot - 1.6 - 0.9 * sin(x * 0.05 + 1.0) - 0.6 * sin(x * 0.021 - t * 0.05);
+    // Crystals: by the end of the sheet, and joined, small ones by the clock.
+    if (parts.z > 0.01) {
+        float a = s * parts.z * clamp(foot - y - 0.5, 0.0, 1.0);
+        o = stand(o, vec2(x - W - 4.0, foot - 1.5 - y), mix(1.0, 0.86, join) * (1.0 + 0.04 * bass), deep, cold, a);
+        if (join > 0.01) o = stand(o, vec2(-clock_ - 6.0 + 24.0, foot - 1.5 - y), 0.46, deep, cold, a * join);
     }
-    // Each beat runs along the snow, in from the screen's edge.
-    if (beat >= 0.0) o.rgb += accent.rgb * exp(-pow((x - (1.0 - beat) * W) / 16.0, 2.0)) * exp(-abs(y - snowTop) / 2.5) * (1.0 - beat) * 0.8 * s;
+    if (ground > 0.01) {
+        float far = mix(smoothstep(W + 32.0, W + 6.0, x), 1.0, join);
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), top = bank + 1.6 * f + 0.7 * sin(x * 0.083 + f * 2.0);
+            float in_ = clamp(y - top + 0.5, 0.0, 1.0) * clamp(foot - y + 0.5, 0.0, 1.0) * far * s * ground;
+            float crest = clamp(1.4 - abs(y - top - 0.6), 0.0, 1.0);
+            o = on(o, mix(mix(deep, cold, 0.5), WHITE, clamp(0.25 + 0.70 * crest, 0.0, 1.0)), in_);
+        }
+    }
+    // Each beat runs along the foot, in from the screen's edge.
+    if (beat >= 0.0) o.rgb += accent.rgb * exp(-pow((x - (1.0 - beat) * W) / 16.0, 2.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * 0.8 * s * max(sheet, ground);
     // Glints.
     vec2 q = vec2(x, y) / vec2(37.0, 17.0), gi = floor(q), e = abs(q - gi - 0.25 - 0.5 * vec2(eHash(gi + 3.0), eHash(gi + 9.0))) * vec2(37.0, 17.0);
-    float spark = pow(max(0.0, sin(t * (0.4 + eHash(gi + 13.0)) + 40.0 * eHash(gi + 17.0))), 14.0) * step(eHash(gi + 21.0), 0.6);
-    o.rgb += white * spark * sheet * s * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.5, 0.0, 1.0);
+    float spark = pow(max(0.0, sin(t * (0.4 + eHash(gi + 13.0)) + 40.0 * eHash(gi + 17.0))), 14.0) * step(eHash(gi + 21.0), 0.5);
+    o.rgb += WHITE * spark * reach * s * parts.w * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.5, 0.0, 1.0);
     fragColor = vec4(min(o.rgb, vec3(1.0)), clamp(max(o.a, max(o.r, max(o.g, o.b))), 0.0, 1.0)) * qt_Opacity;
 }

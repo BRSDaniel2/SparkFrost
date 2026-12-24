@@ -1006,6 +1006,17 @@ Crystal {
                 }
                 SettingRow {
                     visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "barJoin"
+                    desc: I18n.t("barJoinDesc")
+                    OnOff {
+                        current: Settings.o.barJoin
+                        onPicked: v => Settings.o.barJoin = v
+                    }
+                }
+                SettingRow {
+                    visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     key: "skyWeather"
@@ -1388,7 +1399,40 @@ Crystal {
                     }
                 }
                 SettingRow {
-                    visible: !Theme.ryoku && ["line", "band"].includes(Theme.barStyle)
+                    visible: !Theme.ryoku
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "barIce"
+                    desc: I18n.t("barIceDesc")
+                    OnOff {
+                        current: Settings.o.barIce
+                        onPicked: v => Settings.o.barIce = v
+                    }
+                }
+                SettingRow {
+                    visible: !Theme.ryoku && Settings.o.barIce
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "barIceParts"
+                    desc: I18n.t("barIcePartsDesc")
+                    Flow {
+                        width: 420
+                        spacing: 6
+                        Repeater {
+                            model: ["barIceSheet", "barIcicles", "barCrystals"]
+                            delegate: Btn {
+                                required property string modelData
+                                ends: false
+                                text: I18n.t(modelData)
+                                selected: Settings.o[modelData] === true
+                                icon: selected ? "check" : ""
+                                onClicked: Settings.o[modelData] = !selected
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    visible: !Theme.ryoku && Settings.o.barIce
                     index: 4
                     baseDelay: win.rowDelay
                     key: "barEnds"

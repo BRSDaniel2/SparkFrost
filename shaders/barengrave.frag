@@ -28,6 +28,7 @@ layout(std140, binding = 0) uniform buf {
     float scene;    // the mountain and the gate, 0..1
     float big;      // the size of the weather and the season, 1 = small
     vec4 season;    // spring, summer, autumn, winter, 0..1
+    float join;     // 1: goes on quietly under the groups and the clock
     float t;
     float born;     // 0..1, how far the lines have been cut
     float solid;    // the plate's opacity
@@ -124,6 +125,9 @@ void main() {
     vec4 o = vec4(paper.rgb, 1.0) * solid * step(px.y, h);
     float gap = max(inside(px.x, gapL, 26.0), inside(px.x, gapR, 26.0));
     if (free > 0.5) o *= gap;
+    // Joined, the open stretches fade far out into the rest of the bar.
+    float soft = max(smoothstep(gapL.x - 30.0, gapL.x + 110.0, px.x) * smoothstep(gapL.y + 20.0, gapL.y - 50.0, px.x),
+                     smoothstep(gapR.x - 20.0, gapR.x + 50.0, px.x) * smoothstep(gapR.y + 30.0, gapR.y - 110.0, px.x));
     float mid = (box.x + box.y) * 0.5;
     float far = abs(px.x - mid) - (box.y - box.x) * 0.5;
     // How far along its own side of the clock this place is.
@@ -158,6 +162,7 @@ void main() {
     wide += 0.30 * light * (0.4 + 0.6 * low) + 0.26 * road + 0.42 * lvl * hump + 0.4 * run + 0.26 * dusk * (0.3 + 0.7 * low) + 0.2 * crest;
     // Groups stand on a quieter plate; the clock's own is bare.
     float quiet = mix(free > 0.5 ? 0.0 : 0.30, 1.0, gap) * smoothstep(-6.0, 10.0, far);
+    quiet = mix(quiet, 0.34 + 0.66 * soft, join * step(0.5, free));
     wide *= strength * quiet;
     // Under a covered sky the upper lines thin out, so the weather reads.
     float foul = max(air.x * 0.75, max(air.y, max(air.z, haze.x)));
@@ -171,7 +176,7 @@ void main() {
     float line = burin(q, 3.0, wide * cutting) * step(px.y, h - 2.0) * step(1.0, px.y);
     vec3 red = mix(fire.rgb, ink.rgb, 0.22);
     vec3 col = mix(ink.rgb, red, clamp(litS * 0.95 + dusk * 0.95 + road * up.x * 0.6 + run * 0.6 * up.x, 0.0, 1.0));
-    float a = line * mix(0.42, 0.80, clamp(gap * 0.7 + light * 0.3 + dusk * 0.3, 0.0, 1.0));
+    float a = line * mix(0.42, 0.80, clamp(mix(gap, soft, join) * 0.7 + light * 0.3 + dusk * 0.3, 0.0, 1.0));
     o = vec4(col * a, a) + o * (1.0 - a);
     vec3 warm = fire.rgb * dusk * 0.16 * low * quiet * cutting * step(px.y, h);
     o.rgb += warm;
@@ -213,6 +218,9 @@ void main() {
 
     // The weather, over the open stretches only: the figures stay clear.
     float open_ = gap * smoothstep(-4.0, 4.0, far) * strength * cutting * step(px.y, h - 1.0);
+    // The weather goes on behind the words, faintly; the snow lies all along.
+    float all_ = strength * cutting * step(px.y, h - 1.0);
+    float air_ = mix(open_, (0.26 + 0.74 * soft) * all_, join), lies = mix(open_, all_, join);
     float bolt = 0.0, flash = 0.0;
     if (air.w > 0.01) {
         // One stroke in every six seconds, at its own moment and place.
@@ -277,8 +285,8 @@ void main() {
     }
     if (air.x > 0.01) {
         float way1 = t * 2.0 + gone * 7.0;
-        vec2 c1 = bank(px, 104.0 * big, way1 * 0.55, 19.0 + 12.0 * (big - 1.0), 0.72 * big, 11.0, h) * open_;
-        vec2 c2 = bank(px, 149.0 * big, way1, 27.0 + 18.0 * (big - 1.0), 0.95 * big, 37.0, h) * open_;
+        vec2 c1 = bank(px, 104.0 * big, way1 * 0.55, 19.0 + 12.0 * (big - 1.0), 0.72 * big, 11.0, h) * air_;
+        vec2 c2 = bank(px, 149.0 * big, way1, 27.0 + 18.0 * (big - 1.0), 0.95 * big, 37.0, h) * air_;
         // Near the sun or the moon the clouds take its light.
         vec3 lit = mix(ink.rgb, mix(fire.rgb, ink.rgb, 0.25), clamp(litS * 0.9 + dusk * 0.8, 0.0, 1.0));
         vec3 under = mix(paper.rgb, ink.rgb, 0.05 + 0.30 * flash);
@@ -303,7 +311,7 @@ void main() {
         vec2 rc = vec2(17.0, 5.0), ri = floor(px / rc), rp = px - (ri + 0.5) * rc;
         float beat3 = fract(t * 1.1 + eHash(ri + 4.0) * 7.0);
         wet += step(h - 11.0, px.y) * step(eHash(ri + 61.0), 0.5 * air.y) * clamp(1.0 - abs(length(rp * vec2(1.0, 2.6)) - 6.0 * beat3), 0.0, 1.0) * (1.0 - beat3) * 0.9;
-        wet = clamp(wet, 0.0, 1.0) * open_ * smoothstep(8.0, 18.0, px.y) * 0.95;
+        wet = clamp(wet, 0.0, 1.0) * air_ * smoothstep(8.0, 18.0, px.y) * 0.95;
         o = vec4(ink.rgb * wet, wet) + o * (1.0 - wet);
     }
     if (air.z > 0.01) {
@@ -317,7 +325,7 @@ void main() {
             vec2 c = (i + 0.3 + 0.4 * vec2(eHash(i + 13.0 + f), eHash(i + 29.0 + f))) * sc + vec2(2.2 * sin(t * (0.5 + 0.6 * fr) + fr * 40.0), 0.0);
             white += step(eHash(i + 71.0 + f), 0.22 + 0.5 * air.z) * clamp(0.9 + 0.55 * f + 0.7 * fr - length(p - c), 0.0, 1.0) * (0.55 + 0.2 * f);
         }
-        white = clamp(white, 0.0, 1.0) * open_ * 0.9;
+        white = clamp(white, 0.0, 1.0) * air_ * 0.9;
         o = vec4(ink.rgb * white, white) + o * (1.0 - white);
     }
     // The season. One branch hangs in from the outer end of each side, the
@@ -337,13 +345,15 @@ void main() {
             for (int n = 0; n < 2; n++) {
                 float f = float(n), x = P.x + f * 137.0;
                 float hill = (n == 0 ? 3.2 + 5.6 * eNoise(vec2(x / 47.0, 311.0)) : 0.6 + 6.2 * eNoise(vec2(x / 34.0, 313.0))) + 1.1 * eNoise(vec2(x / 11.0, 317.0 + f));
+                // Low under the words.
+                hill *= mix(1.0, 0.36 + 0.64 * soft, join);
                 float deep = (P.y - (H - 1.0 - hill * season.w * (0.85 + 0.3 * air.z))) * K;
-                float in_ = clamp(deep + 0.5, 0.0, 1.0) * open_ * smoothstep(0.0, 0.3, season.w);
+                float in_ = clamp(deep + 0.5, 0.0, 1.0) * lies * smoothstep(0.0, 0.3, season.w);
                 // White at the crest, then cut in lines that follow it.
                 float shade = burin(deep - 1.0, 2.6, clamp(0.96 - deep * (n == 0 ? 0.11 : 0.065), 0.25, 1.0));
                 float lip = clamp(2.6 - deep, 0.0, 1.0);
                 vec3 snow = mix(mix(paper.rgb, ink.rgb, 0.12), n == 0 ? ink.rgb * 0.86 : vec3(0.95), max(shade, lip));
-                o = over(o, paper.rgb, clamp(deep + 1.8, 0.0, 1.0) * 0.7 * open_ * smoothstep(0.0, 0.3, season.w));
+                o = over(o, paper.rgb, clamp(deep + 1.8, 0.0, 1.0) * 0.7 * lies * smoothstep(0.0, 0.3, season.w));
                 o = over(o, snow, in_);
             }
             vec2 gc = vec2(17.0, 10.0), gi = floor(P / gc), gp = abs(P - (gi + 0.25 + 0.5 * vec2(eHash(gi + 311.0), eHash(gi + 317.0))) * gc);
@@ -535,7 +545,7 @@ void main() {
     }
     if (haze.x > 0.01) {
         float m = eNoise(vec2(px.x * 0.011 - t * 0.10, px.y * 0.09 + 3.0)) * 0.6 + eNoise(vec2(px.x * 0.03 + t * 0.07, px.y * 0.16)) * 0.4;
-        float mist = haze.x * smoothstep(0.30, 0.75, m) * 0.62 * open_;
+        float mist = haze.x * smoothstep(0.30, 0.75, m) * 0.62 * air_;
         o = vec4(mix(paper.rgb, ink.rgb, 0.42) * mist, mist) + o * (1.0 - mist);
     }
 

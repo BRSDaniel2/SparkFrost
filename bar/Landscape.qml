@@ -19,6 +19,10 @@ ShaderEffect {
     property real free: 0
     // With `free`, how dark the ground behind the landscape is.
     property real veil: 0
+    // One with the rest of the bar (Settings → Bar): it goes on under the
+    // groups and the clock instead of ending at them.
+    property bool joins: false
+    readonly property real join: root.joins && Settings.o.barJoin ? root.land : 0
     readonly property alias ready: sky.ready
     // For a picture of one sky, see SkyClock.
     property alias modeOf: sky.mode
