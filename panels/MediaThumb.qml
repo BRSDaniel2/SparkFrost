@@ -11,6 +11,8 @@ Item {
     id: root
 
     property string source: ""
+    // Shown until `source` comes, or if it cannot.
+    property string spare: ""
     property var node: null
     property real size: 40
     property bool hovered: false
@@ -54,6 +56,7 @@ Item {
             id: img
             anchors.fill: parent
             source: root.source
+            fallback: root.spare
             loadHeight: root.size * 2
             play: root.visible && ShellState.panelOpen && opacity > 0.5
             opacity: 0

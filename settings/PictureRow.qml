@@ -19,9 +19,12 @@ Item {
     property var options: []
     property string current: ""
     property var sound: null
+    // What the pictures are of: "" the bar's middle (by value), or "hour",
+    // "season", "weather" (values are WMO codes), "star", "rings".
+    property string of: ""
     signal picked(string value)
 
-    readonly property int columns: root.options.length % 3 === 0 ? 3 : 2
+    property int columns: root.options.length % 3 === 0 ? 3 : 2
     readonly property real cardW: (root.width - 2 * Theme.s5 - (root.columns - 1) * 10) / root.columns
 
     width: parent ? parent.width : 400
@@ -79,7 +82,7 @@ Item {
 
                     // What it draws: "land", "tacet", a theme of SoundWave,
                     // or a mode of Ambience.
-                    readonly property string shows: ({
+                    readonly property string shows: root.of !== "" ? (["star", "rings"].includes(root.of) ? "star" : "land") : ({
                             land: "land",
                             ice: "ice",
                             waves: Scenery.choice === "waves" ? Scenery.look : "tacet",
@@ -94,12 +97,28 @@ Item {
                         sourceComponent: Landscape {
                             free: 1
                             land: 1
+                            picture: root.of !== ""
+                            modeOf: root.of === "hour" ? card.value : (root.of === "season" ? "sun" : Settings.o.skyMode)
+                            seasonOf: root.of === "season" ? card.value : (root.of === "weather" ? "off" : Settings.o.skySeason)
+                            codeOf: root.of === "season" ? 0 : (root.of === "weather" ? Number(card.value) : -1)
                             // All of it is one stretch, with the clock out
                             // of the picture.
                             born: 4
                             gapL: Qt.vector2d(0, width)
                             gapR: Qt.vector2d(width + 400, width + 400)
                             box: Qt.vector2d(width + 100, width + 300)
+                        }
+                    }
+                    Loader {
+                        asynchronous: true
+                        active: pic.shows === "star"
+                        enabled: false
+                        anchors.centerIn: parent
+                        sourceComponent: StarButton {
+                            preview: true
+                            look: root.of === "star" ? card.value : Settings.o.starLook
+                            rings: root.of === "rings" ? card.value : Settings.o.starRings
+                            scale: 40 / Math.max(40, height)
                         }
                     }
                     Loader {
@@ -125,7 +144,7 @@ Item {
                     }
                     Loader {
                         asynchronous: true
-                        active: pic.shows !== "land" && pic.shows !== "tacet" && !pic.scene
+                        active: pic.shows !== "land" && pic.shows !== "star" && pic.shows !== "tacet" && !pic.scene
                         anchors.fill: parent
                         sourceComponent: Ambience {
                             mode: pic.shows

@@ -31,6 +31,15 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.21.0: poze, jocuri, Wallpaper Engine
+
+- Anotimpurile, vremea, cerul, culoarea stelei și inelele ei se aleg din imagini vii.
+- Jocurile din Steam, Heroic (Epic, GOG, Amazon), Legendary, Lutris, Bottles, Prism și itch se recunosc singure, cu imaginea din lansator.
+- Trei butoane sub centrul de control: redare, mixaj, egalizator.
+- Coperte la mărimea cea mai bună. „Coperte clare din browser” citește istoricul browserului, local, și e oprit până îl pornești.
+- Bannerul „Gravură” refăcut, cu un tipar japonez propriu când nu ai poză.
+- Banner și avatar din videoclipuri și din Wallpaper Engine; rotire și oglindire. Folderele vin din Ryogami, din Steam sau din setare. Fără cont Steam.
+
 ### 0.20.2: numere japoneze și romane până la 99
 
 - 十一, 二十三, XXIII: nu mai trec la cifre obișnuite după 10.

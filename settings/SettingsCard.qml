@@ -853,31 +853,29 @@ Crystal {
                 FormCards {
                     width: parent.width
                 }
-                SettingRow {
+                PictureRow {
                     visible: win.hasSky
                     index: 1
                     baseDelay: win.rowDelay
                     key: "sky"
                     desc: I18n.t("skyDesc")
-                    Seg {
-                        label: I18n.t("sky")
-                        options: [
-                            {
-                                label: I18n.t("skyAuto"),
-                                value: "auto"
-                            },
-                            {
-                                label: I18n.t("skySun"),
-                                value: "sun"
-                            },
-                            {
-                                label: I18n.t("skyMoon"),
-                                value: "moon"
-                            }
-                        ]
-                        current: Settings.o.skyMode
-                        onPicked: v => Settings.o.skyMode = v
-                    }
+                    of: "hour"
+                    options: [
+                        {
+                            label: I18n.t("skyAuto"),
+                            value: "auto"
+                        },
+                        {
+                            label: I18n.t("skySun"),
+                            value: "sun"
+                        },
+                        {
+                            label: I18n.t("skyMoon"),
+                            value: "moon"
+                        }
+                    ]
+                    current: Settings.o.skyMode
+                    onPicked: v => Settings.o.skyMode = v
                 }
                 SettingRow {
                     visible: win.hasSky
@@ -891,43 +889,41 @@ Crystal {
                         onClicked: ShellState.skyShow++
                     }
                 }
-                SettingRow {
+                PictureRow {
                     visible: win.hasSky
                     index: 3
                     baseDelay: win.rowDelay
                     key: "skySeason"
                     desc: I18n.t("skySeasonDesc")
-                    Seg {
-                        label: I18n.t("skySeason")
-                        options: [
-                            {
-                                label: I18n.t("seasonAuto"),
-                                value: "auto"
-                            },
-                            {
-                                label: I18n.t("seasonSpring"),
-                                value: "spring"
-                            },
-                            {
-                                label: I18n.t("seasonSummer"),
-                                value: "summer"
-                            },
-                            {
-                                label: I18n.t("seasonAutumn"),
-                                value: "autumn"
-                            },
-                            {
-                                label: I18n.t("seasonWinter"),
-                                value: "winter"
-                            },
-                            {
-                                label: I18n.t("off"),
-                                value: "off"
-                            }
-                        ]
-                        current: Settings.o.skySeason
-                        onPicked: v => Settings.o.skySeason = v
-                    }
+                    of: "season"
+                    options: [
+                        {
+                            label: I18n.t("seasonAuto"),
+                            value: "auto"
+                        },
+                        {
+                            label: I18n.t("seasonSpring"),
+                            value: "spring"
+                        },
+                        {
+                            label: I18n.t("seasonSummer"),
+                            value: "summer"
+                        },
+                        {
+                            label: I18n.t("seasonAutumn"),
+                            value: "autumn"
+                        },
+                        {
+                            label: I18n.t("seasonWinter"),
+                            value: "winter"
+                        },
+                        {
+                            label: I18n.t("off"),
+                            value: "off"
+                        }
+                    ]
+                    current: Settings.o.skySeason
+                    onPicked: v => Settings.o.skySeason = v
                 }
                 SettingRow {
                     visible: win.hasSky
@@ -1012,26 +1008,20 @@ Crystal {
                         onPicked: v => Settings.o.skyWeather = v
                     }
                 }
-                SettingRow {
+                PictureRow {
                     visible: win.hasSky
                     index: 4
                     baseDelay: win.rowDelay
                     key: "skyTry"
                     desc: I18n.t("skyTryDesc")
-                    Row {
-                        spacing: 6
-                        Repeater {
-                            // Overcast, rain, storm, snow, fog (WMO codes).
-                            model: [[3, "cloud"], [63, "rain"], [95, "storm"], [73, "snow"], [45, "fog"]]
-                            Pill {
-                                required property var modelData
-                                icon: modelData[1]
-                                label: I18n.t(Weather.conditionKey(modelData[0]))
-                                active: ShellState.skyTry === modelData[0]
-                                onClicked: ShellState.trySky(modelData[0])
-                            }
-                        }
-                    }
+                    of: "weather"
+                    // Clear, overcast, rain, storm, snow, fog (WMO codes).
+                    options: [0, 3, 63, 95, 73, 45].map(c => ({
+                                label: I18n.t(Weather.conditionKey(c)),
+                                value: String(c)
+                            }))
+                    current: String(ShellState.skyTry)
+                    onPicked: v => ShellState.trySky(Number(v))
                 }
             }
 
@@ -1470,38 +1460,37 @@ Crystal {
                     }
                 }
 
-                SettingRow {
+                PictureRow {
                     index: 2
                     baseDelay: win.rowDelay
                     key: "starLook"
                     desc: I18n.t("starLookDesc")
-                    Seg {
-                        label: I18n.t("starLook")
-                        options: [
-                            {
-                                label: I18n.t("lookGold"),
-                                value: "gold"
-                            },
-                            {
-                                label: I18n.t("lookIce"),
-                                value: "ice"
-                            },
-                            {
-                                label: I18n.t("lookSilver"),
-                                value: "silver"
-                            },
-                            {
-                                label: I18n.t("lookAccent"),
-                                value: "accent"
-                            },
-                            {
-                                label: I18n.t("lookAurora"),
-                                value: "aurora"
-                            }
-                        ]
-                        current: Settings.o.starLook
-                        onPicked: v => Settings.o.starLook = v
-                    }
+                    of: "star"
+                    columns: 5
+                    options: [
+                        {
+                            label: I18n.t("lookGold"),
+                            value: "gold"
+                        },
+                        {
+                            label: I18n.t("lookIce"),
+                            value: "ice"
+                        },
+                        {
+                            label: I18n.t("lookSilver"),
+                            value: "silver"
+                        },
+                        {
+                            label: I18n.t("lookAccent"),
+                            value: "accent"
+                        },
+                        {
+                            label: I18n.t("lookAurora"),
+                            value: "aurora"
+                        }
+                    ]
+                    current: Settings.o.starLook
+                    onPicked: v => Settings.o.starLook = v
                 }
 
                 SettingRow {
@@ -1520,34 +1509,33 @@ Crystal {
                     }
                 }
 
-                SettingRow {
+                PictureRow {
                     index: 4
                     baseDelay: win.rowDelay
                     key: "starRings"
                     desc: I18n.t("starRingsDesc")
-                    Seg {
-                        label: I18n.t("starRings")
-                        options: [
-                            {
-                                label: I18n.t("ringsBoth"),
-                                value: "both"
-                            },
-                            {
-                                label: I18n.t("ringsDots"),
-                                value: "dots"
-                            },
-                            {
-                                label: I18n.t("ringsLine"),
-                                value: "line"
-                            },
-                            {
-                                label: I18n.t("ringsNone"),
-                                value: "none"
-                            }
-                        ]
-                        current: Settings.o.starRings
-                        onPicked: v => Settings.o.starRings = v
-                    }
+                    of: "rings"
+                    columns: 4
+                    options: [
+                        {
+                            label: I18n.t("ringsBoth"),
+                            value: "both"
+                        },
+                        {
+                            label: I18n.t("ringsDots"),
+                            value: "dots"
+                        },
+                        {
+                            label: I18n.t("ringsLine"),
+                            value: "line"
+                        },
+                        {
+                            label: I18n.t("ringsNone"),
+                            value: "none"
+                        }
+                    ]
+                    current: Settings.o.starRings
+                    onPicked: v => Settings.o.starRings = v
                 }
 
                 SettingRow {
@@ -1877,6 +1865,18 @@ Crystal {
                 SettingRow {
                     index: 3
                     baseDelay: win.rowDelay
+                    key: "weFolder"
+                    desc: I18n.t("weFolderDesc")
+                    Field {
+                        width: 250
+                        text: Settings.o.weFolder
+                        placeholderText: "~/.local/share/Steam"
+                        onEditingFinished: Settings.o.weFolder = text.trim()
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
                     key: "bannerFx"
                     desc: I18n.t("bannerFxDesc")
                     Stepper {
@@ -2134,6 +2134,16 @@ Crystal {
                 }
                 SettingRow {
                     index: 4
+                    baseDelay: win.rowDelay
+                    key: "webCovers"
+                    desc: I18n.t("webCoversDesc")
+                    OnOff {
+                        current: Settings.o.webCovers
+                        onPicked: v => Settings.o.webCovers = v
+                    }
+                }
+                SettingRow {
+                    index: 5
                     baseDelay: win.rowDelay
                     key: "mixer"
                     desc: I18n.t("mixerDesc")

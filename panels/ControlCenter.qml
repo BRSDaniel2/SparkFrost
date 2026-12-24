@@ -93,6 +93,29 @@ Column {
         }
     }
 
+    // ── Straight to a page of the sound panel
+    Reveal {
+        width: root.width
+        order: 0
+
+        Row {
+            width: root.width
+            spacing: 8
+
+            Repeater {
+                model: [["play", "playback"], ["mix", "mixer"], ["eq", "equalizer"]]
+
+                delegate: JumpCard {
+                    required property var modelData
+                    width: (root.width - 16) / 3
+                    page: modelData[0]
+                    text: I18n.t(modelData[1])
+                    onClicked: ShellState.openSound(modelData[0], ShellState.panelScreen, -1)
+                }
+            }
+        }
+    }
+
     // ── Power: two steps, like the game's confirm. First press arms, second runs.
     Row {
         visible: root.powerOpen

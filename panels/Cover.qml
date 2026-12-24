@@ -29,6 +29,7 @@ Item {
     }
 
     Component.onCompleted: {
+        a.fallback = Media.artFallback;
         a.source = Media.art;
         root.shownArt = Media.art;
     }
@@ -45,6 +46,7 @@ Item {
             const cur = root.front ? a : b;
             const next = root.front ? b : a;
             next.opacity = 0;
+            next.fallback = Media.artFallback;
             next.source = Media.art;
             root.front = !root.front;
             // Already loaded (back to the song before): no status will come.
@@ -99,7 +101,7 @@ Item {
             anchors.fill: parent
             onRatioChanged: if (root.front)
                 root.measure(a)
-            loadHeight: 240
+            loadHeight: Math.max(240, 2 * root.height)
             play: root.visible && ShellState.panelOpen && opacity > 0.5
             onStatusChanged: {
                 if (status !== Image.Ready || !root.front)
@@ -115,7 +117,7 @@ Item {
             onRatioChanged: if (!root.front)
                 root.measure(b)
             opacity: 0
-            loadHeight: 240
+            loadHeight: Math.max(240, 2 * root.height)
             play: root.visible && ShellState.panelOpen && opacity > 0.5
             onStatusChanged: {
                 if (status !== Image.Ready || root.front)

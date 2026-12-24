@@ -121,6 +121,8 @@ Item {
             anchors.fill: parent
             readonly property bool engraved: Settings.o.bannerFx === "engrave" && GraphicsInfo.api !== GraphicsInfo.Software
             layer.enabled: picture.engraved
+            layer.mipmap: true
+            layer.smooth: true
             layer.effect: ShaderEffect {
                 // The layer's picture; named here, so it is known before the
                 // shader is read when the page loads in the background.
@@ -129,14 +131,22 @@ Item {
                 readonly property vector4d lens: Qt.vector4d(glass.x, glass.y, glass.width, glass.height)
                 readonly property real amount: Settings.o.bannerFxAmount / 100
                 readonly property real t: drift.t
-                readonly property real bass: 0
+                readonly property real cut: glass.cut
+                readonly property real leg: Math.floor(glass.leg)
                 readonly property color ink: "#CDC4BA"
                 readonly property color accent: Theme.accent
                 fragmentShader: Qt.resolvedUrl("../shaders/engraving.frag.qsb")
             }
 
+            Loader {
+                anchors.fill: parent
+                active: root.bannerUrl === "" && picture.engraved
+                sourceComponent: PrintScene {
+                    running: root.play
+                }
+            }
             Scene {
-                visible: root.bannerUrl === ""
+                visible: root.bannerUrl === "" && !picture.engraved
                 anchors.fill: parent
                 cut: 0
                 seed: 0.41
@@ -144,7 +154,7 @@ Item {
             }
             // A beam of light down the middle of the sky.
             Rectangle {
-                visible: root.bannerUrl === ""
+                visible: root.bannerUrl === "" && !picture.engraved
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.horizontalCenterOffset: 10 * Math.sin(ray.t * 0.35)
                 width: 30 + 6 * Math.sin(ray.t * 0.9)
@@ -203,10 +213,71 @@ Item {
                 return glass.spot(n - 1, a) + (glass.spot(n, a) - glass.spot(n - 1, a)) * glass.k;
             }
             readonly property bool held: look.hovered
-            width: 46 + 26 * glass.between(3.17)
-            height: 40 + 30 * glass.between(7.71)
-            x: Math.max(4, Math.min(root.width - width - 4, glass.held ? look.point.position.x - width / 2 : 8 + (root.width - width - 16) * glass.between(12.9898)))
-            y: Math.max(4, Math.min(root.height - height - 4, glass.held ? look.point.position.y - height / 2 : 14 + (root.height * 0.60 - height) * glass.between(78.233)))
+            // The plate is cut anew every time it comes into view; then the
+            // box opens.
+            property real cut: 1
+            readonly property bool seen: picture.engraved && root.play && root.visible
+            readonly property real wide: Math.max(0, Math.min(1, (glass.cut - 0.8) * 5))
+            onSeenChanged: {
+                if (!glass.seen || Theme.k <= 0)
+                    return;
+                glass.cut = 0;
+                cutting.restart();
+            }
+            NumberAnimation {
+                id: cutting
+                target: glass
+                property: "cut"
+                to: 1
+                duration: Math.max(1, 1900 * Theme.k)
+                easing.type: Easing.InOutSine
+            }
+            // What the box reads out: who, and how the machine is.
+            readonly property var notes: [[root.name, "ID " + Profile.id], [I18n.t("uptime"), Sys.formatUptime(Sys.uptime)], [I18n.t("cpu"), Math.round(Sys.cpu * 100) + "%"], [I18n.t("ram"), Sys.formatBytes(Sys.memUsed, true)]]
+            readonly property var note: glass.notes[Math.abs(Math.floor(glass.leg)) % glass.notes.length]
+            width: Math.round((46 + 26 * glass.between(3.17)) * glass.wide)
+            height: Math.round((40 + 30 * glass.between(7.71)) * glass.wide)
+            x: Math.round(Math.max(4, Math.min(root.width - width - 4, glass.held ? look.point.position.x - width / 2 : 8 + (root.width - width - 16) * glass.between(12.9898))))
+            y: Math.round(Math.max(16, Math.min(root.height - height - 4, glass.held ? look.point.position.y - height / 2 : 14 + (root.height * 0.60 - height) * glass.between(78.233))))
+
+            // Its tag above and the reading under it, as on Ryoku's pages.
+            Rectangle {
+                visible: picture.engraved && glass.wide > 0.98
+                y: -height
+                width: Math.min(tag.implicitWidth + 6, root.width - glass.x - 4)
+                height: 11
+                color: "#CDC4BA"
+                Txt {
+                    id: tag
+                    x: 3
+                    width: parent.width - 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: glass.note[0]
+                    mono: true
+                    font.pixelSize: 8
+                    weight: Font.DemiBold
+                    color: "#050505"
+                    elide: Text.ElideRight
+                }
+            }
+            Rectangle {
+                visible: picture.engraved && glass.wide > 0.98
+                y: glass.height
+                width: Math.min(reading.implicitWidth + 6, root.width - glass.x - 4)
+                height: 11
+                color: "#000000"
+                Txt {
+                    id: reading
+                    x: 3
+                    width: parent.width - 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: glass.note[1]
+                    mono: true
+                    font.pixelSize: 8
+                    color: "#CDC4BA"
+                    elide: Text.ElideRight
+                }
+            }
         }
         HoverHandler {
             id: look

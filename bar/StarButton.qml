@@ -22,6 +22,8 @@ Item {
     property var screen: null
     // In the settings preview a click only plays the effect.
     property bool preview: false
+    property string look: Settings.o.starLook
+    property string rings: Settings.o.starRings
 
     readonly property bool open: ShellState.openPanel === "terminal" && ShellState.panelScreen === root.screen
     readonly property bool alive: root.visible && Theme.live && !ShellState.coveredOutputs.includes(root.Screen.name)
@@ -30,12 +32,12 @@ Item {
     readonly property real c: root.s / 2
     // The aurora's hues move slowly: a new tone twice a second is plenty, and
     // every other frame leaves the gradients alone.
-    readonly property real auroraT: Settings.o.starLook === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
-    readonly property var tone: Settings.o.starLook === "aurora" ? StarTones.aurora(root.auroraT) : StarTones.of(Settings.o.starLook)
+    readonly property real auroraT: root.look === "aurora" ? Math.floor(AmbientClock.t * 2) / 2 : 0
+    readonly property var tone: root.look === "aurora" ? StarTones.aurora(root.auroraT) : StarTones.of(root.look)
     readonly property real glowK: Math.max(0, Math.min(1, Settings.o.starGlow / 100))
     readonly property real speedK: Math.max(0.1, Settings.o.starSpeed / 100)
-    readonly property bool dots: Settings.o.starRings === "both" || Settings.o.starRings === "dots"
-    readonly property bool line: Settings.o.starRings === "both" || Settings.o.starRings === "line"
+    readonly property bool dots: root.rings === "both" || root.rings === "dots"
+    readonly property bool line: root.rings === "both" || root.rings === "line"
 
     // Motion time: seconds on the ambient clock, sped up by the speed
     // setting and by hovering. Every ring, moon and spark turns on it.

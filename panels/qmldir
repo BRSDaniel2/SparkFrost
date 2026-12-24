@@ -29,3 +29,5 @@ TerminalPanel 1.0 TerminalPanel.qml
 ThermalsPanel 1.0 ThermalsPanel.qml
 TrayMenu 1.0 TrayMenu.qml
 TrayPanel 1.0 TrayPanel.qml
+JumpCard 1.0 JumpCard.qml
+PrintScene 1.0 PrintScene.qml

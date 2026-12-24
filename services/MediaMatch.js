@@ -38,7 +38,7 @@ const aliases = {
 // Last parts of reverse-DNS ids that say nothing about the program.
 const generic = ["client", "app", "desktop", "player", "browser", "stable", "bin"];
 
-const browsers = ["firefox", "chrome", "brave", "vivaldi", "edge", "zen", "librewolf", "floorp", "waterfox", "opera", "epiphany", "falkon", "qutebrowser"];
+const browsers = ["firefox", "chrome", "chromium", "helium", "thorium", "brave", "vivaldi", "edge", "zen", "librewolf", "floorp", "waterfox", "opera", "epiphany", "falkon", "qutebrowser"];
 
 function flat(s) {
     return String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -162,10 +162,44 @@ function sharpArt(url) {
             url: sp[1] + "0000b273" + sp[3],
             fallback: u
         };
+    // SoundCloud: any size becomes 500 px; Deezer, Tidal, Twitch, Bandcamp,
+    // Apple Music and Google's own pictures carry their size in the address.
+    const sizes = [
+        [/^(https?:\/\/i\d\.sndcdn\.com\/.+)-(?:large|small|badge|tiny|mini|crop|t\d+x\d+)(\.\w+)(?:\?.*)?$/, "$1-t500x500$2"],
+        [/^(https?:\/\/[^/]*dzcdn\.net\/images\/.+\/)\d+x\d+(-.+)$/, "$11000x1000$2"],
+        [/^(https?:\/\/resources\.tidal\.com\/images\/.+\/)\d+x\d+(\.jpg)$/, "$11280x1280$2"],
+        [/^(https?:\/\/static-cdn\.jtvnw\.net\/previews-ttv\/.+-)\d+x\d+(\.jpg.*)$/, "$11280x720$2"],
+        [/^(https?:\/\/f4\.bcbits\.com\/img\/a\d+_)\d+(\.\w+)$/, "$110$2"],
+        [/^(https?:\/\/is\d-ssl\.mzstatic\.com\/.+\/)\d+x\d+(\w*\.\w+)$/, "$11000x1000$2"],
+        [/^(https?:\/\/(?:lh3\.googleusercontent|yt3\.ggpht|yt3\.googleusercontent)\.com\/.+=)w\d+-h\d+(.*)$/, "$1w1080-h1080$2"]
+    ];
+    for (const [from, to] of sizes) {
+        const m = u.match(from);
+        if (m)
+            return {
+                url: m[1] + to.slice(2, to.length - 2) + m[2],
+                fallback: u
+            };
+    }
     return {
         url: u,
         fallback: ""
     };
+}
+
+// The picture for a track: the sharpest that the page or the cover's own
+// address can give, over the one the player sent. YouTube Music's covers
+// are square and better than the video's picture.
+function pictureOf(art, page) {
+    const sent = String(art ?? ""), p = String(page ?? "");
+    if (youtubeId(p) !== "" && !/^https?:\/\/music\./.test(p)) {
+        const v = sharpArt(youtubeThumb(p));
+        return {
+            url: v.url,
+            fallback: sent || v.fallback
+        };
+    }
+    return sharpArt(sent || youtubeThumb(p));
 }
 
 // youtube.com, music.youtube.com, twitch.tv …, or "" for no web address.

@@ -17,19 +17,22 @@ Item {
     // Callers pass false while nothing shows it (a closed panel).
     property bool play: true
 
-    readonly property int status: still.status
-    readonly property bool ready: still.status === Image.Ready
-    readonly property bool animated: root.ready && still.frameCount > 1
+    readonly property int status: still.status === Image.Loading && early.status === Image.Ready ? Image.Ready : still.status
+    // Something to look at: the picture, or its stand-in on the way to it.
+    readonly property bool ready: still.status === Image.Ready || early.status === Image.Ready
+    readonly property bool animated: still.status === Image.Ready && still.frameCount > 1
     // Width over height of the picture itself, whatever box it sits in.
     // Measured once for each picture and kept while it loads again at another
     // size: callers choose that size by the ratio, and would go in a circle.
     property real ratio: 1
     property bool measured: false
     function measure() {
-        if (root.measured || !root.ready || still.implicitHeight <= 0)
+        const from = still.status === Image.Ready ? still : early;
+        if (root.measured || !root.ready || from.implicitHeight <= 0)
             return;
-        root.measured = true;
-        root.ratio = still.implicitWidth / still.implicitHeight;
+        // The stand-in's shape will do until the picture itself is here.
+        root.measured = from === still;
+        root.ratio = from.implicitWidth / from.implicitHeight;
     }
 
     onSourceChanged: {
@@ -38,6 +41,20 @@ Item {
         Qt.callLater(root.measure);
     }
     readonly property url shown: still.failed && String(root.fallback) !== "" ? root.fallback : root.source
+
+    // The stand-in, at once, under a picture still on its way from the web.
+    Image {
+        id: early
+        anchors.fill: parent
+        visible: still.status !== Image.Ready
+        source: still.status === Image.Loading && /^https?:/.test(String(still.source)) && !still.failed ? root.fallback : ""
+        onStatusChanged: Qt.callLater(root.measure)
+        fillMode: root.fillMode
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        sourceSize.height: Math.max(1, Math.round(root.loadHeight))
+    }
 
     Image {
         id: still
@@ -63,7 +80,9 @@ Item {
         sourceComponent: AnimatedImage {
             source: root.shown
             fillMode: root.fillMode
-            cache: true
+            // Kept whole in memory only while it is short: a long one is
+            // read as it plays (240 frames of a clip would take 500 MB).
+            cache: still.frameCount * still.implicitWidth * still.implicitHeight < 8000000
             smooth: true
             playing: true
             // Like every other motion, it follows the speed setting.

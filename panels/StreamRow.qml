@@ -26,12 +26,21 @@ Item {
 
     // The player behind this sound, and what it says about its track.
     readonly property var player: Media.playerFor(root.stream)
-    readonly property string playerArt: Media.artFor(root.player)
-    // The player's picture, else the one you chose for this program.
-    readonly property string art: root.playerArt || Mixer.customArt(root.stream)
-    readonly property string name: I18n.cap(root.player && !Media.isBrowser(root.player) ? root.player.identity : Mixer.appName(root.stream))
-    readonly property string title: root.player?.trackTitle || Mixer.mediaName(root.stream) || root.name
+    readonly property var picture: Media.pictureFor(root.player)
+    readonly property string playerArt: root.picture.url
+    // A game: its cover, from the launcher that started it.
+    readonly property var game: root.player ? null : Games.gameFor(root.stream)
+    readonly property var gameArt: Games.artOf(root.game)
+    // The player's picture, else the one you chose for this program, else
+    // the game's.
+    readonly property string chosenArt: root.playerArt === "" ? Mixer.customArt(root.stream) : ""
+    readonly property string art: root.playerArt || root.chosenArt || root.gameArt.url
+    readonly property string spare: root.playerArt !== "" ? root.picture.fallback : (root.chosenArt !== "" ? "" : root.gameArt.fallback)
+    readonly property string name: I18n.cap(root.player && !Media.isBrowser(root.player) ? root.player.identity : (Games.infoOf(root.game).name || root.game?.name || Mixer.appName(root.stream)))
+    readonly property string title: root.player?.trackTitle || (root.game ? "" : Mixer.mediaName(root.stream)) || root.name
     readonly property string subtitle: {
+        if (root.game)
+            return root.game.run?.store ?? (root.game.appid > 0 ? "Steam" : "");
         if (!root.player)
             return root.title === root.name ? "" : root.name;
         const where = Media.siteFor(root.player) || root.player.identity || root.name;
@@ -58,6 +67,7 @@ Item {
             id: cIcon
             anchors.verticalCenter: parent.verticalCenter
             source: root.art
+            spare: root.spare
             node: root.stream
             size: 20
             badge: false
@@ -119,6 +129,7 @@ Item {
                     id: icon
                     anchors.verticalCenter: parent.verticalCenter
                     source: root.art
+            spare: root.spare
                     node: root.stream
                     size: 40
                     live: root.live

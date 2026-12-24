@@ -5,7 +5,8 @@ import "../common"
 
 // Arrange a picture before it is used: the banner in the portrait's arch or
 // the avatar in its circle. The whole picture shows dimmed around the frame;
-// drag it to move it, scroll or use the slider to enlarge it. Apply keeps the
+// drag it to move it, scroll or use the slider to enlarge it, turn it to any
+// angle and mirror it. Apply keeps the
 // picture and its framing; Cancel leaves everything as it was.
 Item {
     id: root
@@ -23,7 +24,9 @@ Item {
         return {
             x: 0.5,
             y: 0.5,
-            zoom: 1
+            zoom: 1,
+            turn: 0,
+            flip: false
         };
     }
     function open(kind, source, frame) {
@@ -33,7 +36,9 @@ Item {
         root.frame = {
             x: Number(f.x ?? 0.5),
             y: Number(f.y ?? 0.5),
-            zoom: Number(f.zoom ?? 1)
+            zoom: Number(f.zoom ?? 1),
+            turn: Number(f.turn ?? 0),
+            flip: !!f.flip
         };
         root.shown = true;
         keys.forceActiveFocus();
@@ -53,22 +58,40 @@ Item {
 
     // The same placement as FramedArt.
     readonly property real ratio: dim.ratio
-    readonly property bool wider: root.ratio > root.boxW / root.boxH
-    readonly property real pictureWidth: (root.wider ? root.boxH * root.ratio : root.boxW) * Math.max(1, root.frame.zoom)
-    readonly property real pictureHeight: (root.wider ? root.boxH : root.boxW / Math.max(0.001, root.ratio)) * Math.max(1, root.frame.zoom)
+    readonly property real angle: root.frame.turn * Math.PI / 180
+    readonly property real needW: root.needs(root.frame.turn).w
+    readonly property real needH: root.needs(root.frame.turn).h
+    readonly property real pictureWidth: root.sized(root.frame.zoom, root.frame.turn).w
+    readonly property real pictureHeight: root.sized(root.frame.zoom, root.frame.turn).h
+    function needs(turn) {
+        const c = Math.abs(Math.cos(turn * Math.PI / 180)), s = Math.abs(Math.sin(turn * Math.PI / 180));
+        return {
+            w: root.boxW * c + root.boxH * s,
+            h: root.boxW * s + root.boxH * c
+        };
+    }
+    function sized(zoom, turn) {
+        const n = root.needs(turn), z = Math.max(1, zoom);
+        const wider = root.ratio > n.w / n.h;
+        return {
+            w: (wider ? n.h * root.ratio : n.w) * z,
+            h: (wider ? n.h : n.w / Math.max(0.001, root.ratio)) * z
+        };
+    }
     function place(focus, box, size) {
         return Math.max(box - size, Math.min(0, box / 2 - focus * size));
     }
     // Keep the frame covered: the focus point may not bring an edge in.
-    function bounded(x, y, zoom) {
-        const z = Math.max(1, Math.min(4, zoom));
-        const pw = (root.wider ? root.boxH * root.ratio : root.boxW) * z;
-        const ph = (root.wider ? root.boxH : root.boxW / Math.max(0.001, root.ratio)) * z;
-        const hx = root.boxW / 2 / pw, hy = root.boxH / 2 / ph;
+    function bounded(x, y, zoom, turn, flip) {
+        const z = Math.max(1, Math.min(4, zoom)), a = turn ?? root.frame.turn;
+        const n = root.needs(a), p = root.sized(z, a);
+        const hx = n.w / 2 / p.w, hy = n.h / 2 / p.h;
         return {
             x: Math.max(hx, Math.min(1 - hx, x)),
             y: Math.max(hy, Math.min(1 - hy, y)),
-            zoom: z
+            zoom: z,
+            turn: a,
+            flip: flip ?? root.frame.flip
         };
     }
     function archPath(x, y, w, h, foot) {
@@ -140,17 +163,28 @@ Item {
                     width: root.boxW
                     height: root.boxH
 
-                    Art {
-                        id: dim
-                        x: root.place(root.frame.x, root.boxW, root.pictureWidth)
-                        y: root.place(root.frame.y, root.boxH, root.pictureHeight)
-                        width: root.pictureWidth
-                        height: root.pictureHeight
-                        source: root.source
-                        fillMode: Image.Stretch
-                        loadHeight: Math.min(2048, 2 * root.pictureHeight)
-                        play: root.shown
-                        opacity: 0.3
+                    Item {
+                        anchors.centerIn: parent
+                        width: root.needW
+                        height: root.needH
+                        rotation: root.frame.turn
+
+                        Art {
+                            id: dim
+                            x: root.place(root.frame.x, root.needW, root.pictureWidth)
+                            y: root.place(root.frame.y, root.needH, root.pictureHeight)
+                            width: root.pictureWidth
+                            height: root.pictureHeight
+                            source: root.source
+                            fillMode: Image.Stretch
+                            loadHeight: Math.min(2048, 2 * root.pictureHeight)
+                            play: root.shown
+                            opacity: 0.3
+                            transform: Scale {
+                                origin.x: dim.width / 2
+                                xScale: root.frame.flip ? -1 : 1
+                            }
+                        }
                     }
 
                     Item {
@@ -254,7 +288,11 @@ Item {
                     onPositionChanged: m => {
                         if (!pressed)
                             return;
-                        root.frame = root.bounded(drag.from.x - (m.x - drag.start.x) / root.pictureWidth, drag.from.y - (m.y - drag.start.y) / root.pictureHeight, drag.from.zoom);
+                        // The hand's way, along the turned picture's own sides.
+                        const dx = m.x - drag.start.x, dy = m.y - drag.start.y;
+                        const c = Math.cos(root.angle), s = Math.sin(root.angle);
+                        const ax = dx * c + dy * s, ay = dy * c - dx * s;
+                        root.frame = root.bounded(drag.from.x - ax / root.pictureWidth, drag.from.y - ay / root.pictureHeight, drag.from.zoom);
                     }
                     onWheel: wheel => {
                         const f = root.frame;
@@ -292,6 +330,51 @@ Item {
                     mono: true
                     font.pixelSize: 11
                     color: Theme.text3
+                }
+            }
+
+            Row {
+                spacing: 12
+
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.t("turn")
+                    font.pixelSize: 12
+                    color: Theme.text2
+                }
+                Slider {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(260, content.width - 240)
+                    from: -180
+                    to: 180
+                    step: 1
+                    value: root.frame.turn
+                    label: I18n.t("turn")
+                    readout: false
+                    onMoved: v => {
+                        const f = root.frame;
+                        // It rests at the right angles.
+                        const near = Math.round(v / 90) * 90;
+                        root.frame = root.bounded(f.x, f.y, f.zoom, Math.abs(v - near) < 4 ? near : v);
+                    }
+                }
+                Txt {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 34
+                    text: Math.round(root.frame.turn) + "°"
+                    mono: true
+                    font.pixelSize: 11
+                    color: Theme.text3
+                }
+                Btn {
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 26
+                    text: I18n.t("mirror")
+                    selected: root.frame.flip
+                    onClicked: {
+                        const f = root.frame;
+                        root.frame = root.bounded(f.x, f.y, f.zoom, f.turn, !f.flip);
+                    }
                 }
             }
 

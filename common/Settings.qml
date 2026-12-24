@@ -234,6 +234,8 @@ Singleton {
             // 0.3.2 has crashed when many of them come and go, so they are
             // off unless turned on.
             property bool peakMeters: false
+            // Find the page of a browser's song in its history (WebArt.qml).
+            property bool webCovers: false
             property string eqGamePreset: ""     // the one a game put on
             property string eqBeforeGame: ""     // yours, to come back to
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -364,6 +366,8 @@ Singleton {
             property real avatarSize: 92
             // What drifts over the banner, how much, and its shaded edges.
             property string bannerFx: "none"
+            // Where Wallpaper Engine's wallpapers are; "" finds them by itself.
+            property string weFolder: ""
             property real bannerFxAmount: 60
             property real bannerShade: 0
             // Tags shown beside the one in use, by id; and the saved tag the

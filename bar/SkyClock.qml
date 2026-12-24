@@ -17,6 +17,12 @@ Item {
     property vector2d after: Qt.vector2d(0, 0)
     property real foot: 46
     property real born: 1
+    // A picture of one sky (Settings) asks for its own hour, season and
+    // weather code; -1 is the weather outside.
+    property string mode: Settings.o.skyMode
+    property string wanted: Settings.o.skySeason
+    property int code: -1
+    property bool picture: false
     // The size of what the sky shows (Settings → Bar).
     readonly property real big: Math.max(0.8, Math.min(1.5, Settings.o.skySize / 100))
     readonly property real sunR: Math.min(19, 15 * Math.sqrt(root.big))
@@ -29,7 +35,7 @@ Item {
     readonly property real rise: root.span.rise
     readonly property real set: root.span.set
     readonly property real real_: clock.date.getHours() + clock.date.getMinutes() / 60
-    readonly property real target: Settings.o.skyMode === "sun" ? (root.rise + root.set) / 2 : (Settings.o.skyMode === "moon" ? (root.set + (24 + root.rise - root.set) / 2) % 24 : root.real_)
+    readonly property real target: root.mode === "sun" ? (root.rise + root.set) / 2 : (root.mode === "moon" ? (root.set + (24 + root.rise - root.set) / 2) % 24 : root.real_)
 
     // The hour shown. It only ever goes forward, slower through dusk and dawn.
     property real turned: 0
@@ -98,7 +104,7 @@ Item {
     Connections {
         target: ShellState
         function onSkyShowChanged() {
-            if (!(Theme.live || AmbientClock.gentle))
+            if (root.picture || !(Theme.live || AmbientClock.gentle))
                 return;
             root.showing = true;
             root.go(24, 20000);
@@ -106,7 +112,7 @@ Item {
     }
 
     // The weather, as it is outside; it comes over slowly.
-    readonly property var air: ShellState.skyTry >= 0 ? Weather.skyFor(ShellState.skyTry) : (Settings.o.skyWeather ? Weather.sky : Weather.skyFor(0))
+    readonly property var air: root.code >= 0 ? Weather.skyFor(root.code) : ShellState.skyTry >= 0 ? Weather.skyFor(ShellState.skyTry) : (Settings.o.skyWeather ? Weather.sky : Weather.skyFor(0))
     readonly property bool drifts: root.ready && Theme.k > 0 && !ShellState.safe
     property real cloud: root.air.cloud
     property real rain: root.air.rain
@@ -139,7 +145,7 @@ Item {
     }
     // The season, by the calendar and the hemisphere of the place set in
     // Weather. Like the hour, the year shown only ever goes forward.
-    readonly property int asked: ["spring", "summer", "autumn", "winter"].indexOf(Settings.o.skySeason)
+    readonly property int asked: ["spring", "summer", "autumn", "winter"].indexOf(root.wanted)
     readonly property real yearTarget: root.asked >= 0 ? root.asked + 0.5 : Daylight.year(clock.date, Settings.o.latitude)
     property real year: 0
     onYearTargetChanged: if (root.ready && !yearTurn.running)
@@ -167,7 +173,7 @@ Item {
     Connections {
         target: ShellState
         function onYearShowChanged() {
-            if (!root.drifts)
+            if (root.picture || !root.drifts)
                 return;
             yearTurn.stop();
             yearTurn.from = root.year;
@@ -176,7 +182,7 @@ Item {
             yearTurn.start();
         }
     }
-    property real seasonal: Settings.o.skySeason === "off" && !yearTurn.running ? 0 : 1
+    property real seasonal: root.wanted === "off" && !yearTurn.running ? 0 : 1
     Behavior on seasonal {
         enabled: root.drifts
         Drift {}

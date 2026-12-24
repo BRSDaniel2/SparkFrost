@@ -10,7 +10,8 @@ import "../common"
 // thumbnails, the newest first; places to jump to (Pictures, Downloads,
 // Videos, Desktop, home and the folders used lately); a path to type; GIFs
 // move under the pointer. Click a picture to select it, double-click or
-// "Choose" to take it. The system's own file window is still one button
+// "Choose" to take it. Videos are taken too, as moving pictures, and so are
+// the wallpapers Wallpaper Engine has on this computer (Clips.qml). The system's own file window is still one button
 // away, for anything else.
 Item {
     id: root
@@ -23,6 +24,14 @@ Item {
     // "time": newest first; "name": A to Z.
     property string sort: "time"
     property var places: []
+    // On the shelf of Wallpaper Engine instead of a folder.
+    property bool engine: false
+    property string find: ""
+    readonly property var shelf: root.engine ? clips.walls.filter(w => root.find === "" || w.title.toLowerCase().includes(root.find.toLowerCase())) : []
+
+    Clips {
+        id: clips
+    }
 
     readonly property string home: Quickshell.env("HOME") || "/"
 
@@ -32,6 +41,8 @@ Item {
         if (root.folder === "")
             root.folder = root.places.length > 0 ? root.places[0].path : root.home;
         root.shown = true;
+        clips.preparing = 0;
+        clips.look();
         grid.forceActiveFocus();
         findPlaces.run(["sh", "-c", root.placesScript], out => root.readPlaces(String(out)));
     }
@@ -39,9 +50,28 @@ Item {
         root.shown = false;
         root.callback = null;
     }
+    // A video becomes a moving picture first; a wallpaper that is a scene or
+    // a page, which only its own engine can draw, gives its moving preview.
     function take(path) {
+        if (clips.preparing === 1)
+            return;
+        const wall = root.engine ? clips.walls.find(w => w.path === path) : null;
+        if (wall)
+            path = wall.file || wall.preview;
+        if (clips.isClip(path)) {
+            const from = path;
+            clips.ready(path, made => {
+                if (root.shown)
+                    root.give(made, from);
+            });
+            return;
+        }
+        root.give(path, path);
+    }
+    function give(path, from) {
         const cb = root.callback;
-        root.remember(root.parentOf(path));
+        if (!root.engine)
+            root.remember(root.parentOf(from));
         root.close();
         if (cb)
             cb(path);
@@ -54,6 +84,7 @@ Item {
             p = root.home + p.slice(1);
         if (p.length > 1 && p.endsWith("/"))
             p = p.slice(0, -1);
+        root.engine = false;
         root.folder = p;
         root.selected = "";
         grid.positionViewAtBeginning();
@@ -134,7 +165,7 @@ Item {
     FolderListModel {
         id: files
         folder: root.shown && root.folder !== "" ? root.urlOf(root.folder) : ""
-        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp", "*.avif"]
+        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.bmp", "*.avif", "*.mp4", "*.webm", "*.mkv", "*.mov", "*.m4v"]
         caseSensitive: false
         showDirs: true
         showDirsFirst: true
@@ -255,8 +286,19 @@ Item {
                     required property var modelData
                     text: modelData.label
                     icon: modelData.icon
-                    selected: root.folder === modelData.path
+                    selected: !root.engine && root.folder === modelData.path
                     onClicked: root.go(modelData.path)
+                }
+            }
+            Btn {
+                visible: clips.walls.length > 0
+                text: "Wallpaper Engine · " + clips.walls.length
+                icon: "layout"
+                selected: root.engine
+                onClicked: {
+                    root.engine = true;
+                    root.selected = "";
+                    grid.positionViewAtBeginning();
                 }
             }
             Repeater {
@@ -266,7 +308,7 @@ Item {
                     required property var modelData
                     text: root.shortPath(modelData)
                     icon: "star"
-                    selected: root.folder === modelData
+                    selected: !root.engine && root.folder === modelData
                     onClicked: root.go(modelData)
                 }
             }
@@ -280,6 +322,7 @@ Item {
             spacing: 8
 
             GlyphBtn {
+                visible: !root.engine
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "arrowUp"
                 iconSize: 16
@@ -287,14 +330,23 @@ Item {
                 onClicked: root.go(root.parentOf(root.folder))
             }
             Field {
+                visible: root.engine
+                anchors.verticalCenter: parent.verticalCenter
+                width: plate.width - 40
+                text: root.find
+                placeholderText: I18n.t("pbFind")
+                onTextChanged: root.find = text
+            }
+            Field {
                 id: pathField
+                visible: !root.engine
                 anchors.verticalCenter: parent.verticalCenter
                 width: plate.width - 40 - 44 - 8
                 text: root.shortPath(root.folder)
                 placeholderText: I18n.t("pbPath")
                 onEditingFinished: {
                     const t = pathField.text.trim();
-                    if (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(t))
+                    if (/\.(png|jpe?g|webp|gif|bmp|avif|mp4|webm|mkv|mov|m4v)$/i.test(t))
                         root.take(t.startsWith("~") ? root.home + t.slice(1) : t);
                     else if (t !== root.shortPath(root.folder))
                         root.go(t);
@@ -312,7 +364,7 @@ Item {
             clip: true
             cellWidth: Math.floor(grid.width / Math.max(1, Math.floor(grid.width / 136)))
             cellHeight: 146
-            model: files
+            model: root.engine ? root.shelf : files
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: true
             activeFocusOnTab: true
@@ -328,11 +380,20 @@ Item {
             delegate: Item {
                 id: tile
                 required property int index
-                required property string fileName
-                required property string filePath
-                required property bool fileIsDir
-                required property url fileUrl
-                readonly property bool gif: /\.gif$/i.test(tile.fileName)
+                // From the folder, or from the shelf (then `modelData`).
+                required property var model
+                readonly property var wall: root.engine ? (tile.model.modelData ?? null) : null
+                readonly property string fileName: tile.wall ? tile.wall.title : (tile.model.fileName ?? "")
+                readonly property string filePath: tile.wall ? tile.wall.path : (tile.model.filePath ?? "")
+                readonly property bool fileIsDir: !tile.wall && (tile.model.fileIsDir ?? false)
+                readonly property bool clip_: !tile.wall && clips.isClip(tile.fileName)
+                readonly property url fileUrl: tile.wall ? root.urlOf(tile.wall.preview) : (tile.clip_ ? clips.thumb(tile.filePath) : root.urlOf(tile.filePath))
+                readonly property bool gif: /\.gif$/i.test(String(tile.fileUrl))
+                readonly property string kind: tile.wall ? (tile.wall.kind === "" ? "GIF" : tile.wall.kind.toUpperCase()) : (tile.clip_ ? "VIDEO" : (tile.gif ? "GIF" : ""))
+                Component.onCompleted: {
+                    if (tile.clip_)
+                        clips.want(tile.filePath);
+                }
                 readonly property bool chosen: !tile.fileIsDir && root.selected === tile.filePath
 
                 function activate() {
@@ -398,8 +459,15 @@ Item {
                             playing: true
                         }
                     }
+                    Icon {
+                        visible: tile.clip_ && still.status !== Image.Ready
+                        anchors.centerIn: parent
+                        name: "play"
+                        size: 26
+                        color: Theme.gold
+                    }
                     Rectangle {
-                        visible: tile.gif
+                        visible: tile.kind !== ""
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         anchors.margins: 4
@@ -412,7 +480,7 @@ Item {
                         Txt {
                             id: gifLabel
                             anchors.centerIn: parent
-                            text: "GIF"
+                            text: tile.kind
                             mono: true
                             font.pixelSize: 9
                             color: Theme.khaki
@@ -454,7 +522,7 @@ Item {
             }
 
             Txt {
-                visible: files.status === FolderListModel.Ready && files.count === 0
+                visible: root.engine ? root.shelf.length === 0 : files.status === FolderListModel.Ready && files.count === 0
                 anchors.centerIn: parent
                 text: I18n.t("pbEmpty")
                 color: Theme.text3
@@ -473,7 +541,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - buttons.width - 20
                 elide: Text.ElideMiddle
-                text: root.selected !== "" ? root.shortPath(root.selected) : I18n.t("pbHint")
+                text: clips.preparing === 1 ? I18n.t("pbPreparing") : (clips.preparing === 2 ? I18n.t("pbNoVideo") : (root.selected !== "" ? (root.engine ? (clips.walls.find(w => w.path === root.selected)?.title ?? "") : root.shortPath(root.selected)) : I18n.t(root.engine ? "pbEngineHint" : "pbHint")))
                 font.pixelSize: 12
                 color: root.selected !== "" ? Theme.text1 : Theme.text3
             }
@@ -490,7 +558,7 @@ Item {
                 Btn {
                     text: I18n.t("choose")
                     primary: true
-                    enabledState: root.selected !== ""
+                    enabledState: root.selected !== "" && clips.preparing !== 1
                     onClicked: root.take(root.selected)
                 }
             }

@@ -3549,6 +3549,46 @@ Singleton {
                 en: "Choose a picture or a GIF from the computer",
                 ja: "パソコンから画像または GIF を選択"
             },
+            "turn": {
+                ro: "Rotire",
+                en: "Angle",
+                ja: "角度"
+            },
+            "mirror": {
+                ro: "Oglindit",
+                en: "Mirrored",
+                ja: "左右反転"
+            },
+            "pbFind": {
+                ro: "Caută un wallpaper după nume",
+                en: "Find a wallpaper by name",
+                ja: "壁紙を名前で探す"
+            },
+            "pbPreparing": {
+                ro: "Pregătesc videoclipul… durează câteva secunde, o singură dată",
+                en: "Preparing the video… a few seconds, only once",
+                ja: "動画を準備中… 初回のみ数秒かかります"
+            },
+            "pbNoVideo": {
+                ro: "Videoclipul nu a putut fi pregătit. E nevoie de ffmpeg.",
+                en: "The video could not be prepared. It needs ffmpeg.",
+                ja: "動画を準備できませんでした。ffmpegが必要です。"
+            },
+            "pbEngineHint": {
+                ro: "Wallpaperele tale descărcate. Cele VIDEO se mișcă întregi; SCENE și WEB, prin previzualizarea lor.",
+                en: "Your downloaded wallpapers. VIDEO ones move whole; SCENE and WEB ones through their preview.",
+                ja: "ダウンロード済みの壁紙。VIDEOはそのまま、SCENEとWEBはプレビューで動きます。"
+            },
+            "weFolder": {
+                ro: "Folderul Wallpaper Engine",
+                en: "Wallpaper Engine folder",
+                ja: "Wallpaper Engineのフォルダー"
+            },
+            "weFolderDesc": {
+                ro: "Gol, se găsește singur: din Ryogami sau din bibliotecile Steam. Altfel scrie unde descarcă Steam wallpaperele. Se citesc doar fișierele de pe calculator; nu e nevoie de cont Steam.",
+                en: "Empty, it is found by itself: from Ryogami or Steam's libraries. Otherwise write where Steam downloads the wallpapers. Only files on this computer are read; no Steam account is needed.",
+                ja: "空欄ならRyogamiやSteamライブラリから自動で見つけます。別の場所なら、Steamのダウンロード先を入力してください。PC内のファイルを読むだけで、Steamアカウントは不要です。"
+            },
             "pbPictures": {
                 ro: "Imagini",
                 en: "Pictures",
@@ -3648,6 +3688,16 @@ Singleton {
                 ro: "Nume",
                 en: "Name",
                 ja: "名前"
+            },
+            "webCovers": {
+                ro: "Coperte clare din browser",
+                en: "Sharp covers from the browser",
+                ja: "ブラウザの鮮明なカバー"
+            },
+            "webCoversDesc": {
+                ro: "Browserele ca Chrome trimit o copertă cât un timbru. Cu asta, pagina piesei se caută după titlu în istoricul browserului, doar pe calculatorul tău, iar imaginea mare se cere de la YouTube sau SoundCloud. Nimic din istoric nu se păstrează.",
+                en: "Browsers like Chrome send a cover the size of a stamp. With this, the song's page is looked up by its title in the browser's history, only on your computer, and the large picture is asked from YouTube or SoundCloud. Nothing of the history is kept.",
+                ja: "Chrome系ブラウザは小さなカバーしか送りません。オンにすると、曲のページをこのPC内のブラウザ履歴からタイトルで探し、大きな画像をYouTubeやSoundCloudから取得します。履歴は保存しません。"
             },
             "peakMeters": {
                 ro: "Contoare de nivel",

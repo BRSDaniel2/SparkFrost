@@ -162,7 +162,8 @@ Column {
 
                             MediaThumb {
                                 anchors.verticalCenter: parent.verticalCenter
-                                source: Media.artFor(chip.modelData)
+                                source: Media.pictureFor(chip.modelData).url
+                                spare: Media.pictureFor(chip.modelData).fallback
                                 size: 18
                                 badge: false
                                 fallbackIcon: chip.modelData.isPlaying ? "audioLines" : "music"

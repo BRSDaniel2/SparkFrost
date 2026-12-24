@@ -29,11 +29,13 @@ Singleton {
     // cover at the sharpest size, with one to fall back to.
     readonly property MprisPlayer audible: root.players.find(p => p.isPlaying) ?? root.player
     readonly property bool anyPlaying: root.audible?.isPlaying ?? false
-    readonly property var audibleArt: Match.sharpArt(root.artFor(root.audible))
+    readonly property var audibleArt: root.pictureFor(root.audible)
     readonly property string title: root.player?.trackTitle ?? ""
     readonly property string artist: root.player?.trackArtist ?? ""
     readonly property string album: root.player?.trackAlbum ?? ""
-    readonly property string art: root.artFor(root.player)
+    readonly property var picture: root.pictureFor(root.player)
+    readonly property string art: root.picture.url
+    readonly property string artFallback: root.picture.fallback
     readonly property string site: root.siteFor(root.player)
     readonly property bool live: root.isLive(root.player)
     readonly property string source: root.player?.identity ?? ""
@@ -76,14 +78,38 @@ Singleton {
                     })));
         return i >= 0 ? list[i] : null;
     }
-    // A player's picture: its own, else a YouTube video's thumbnail from the
-    // page address the browser sends.
-    function artFor(p) {
+    // A player's picture at its sharpest, with the one it sent to show until
+    // that comes: { url, fallback }. A Chromium browser sends a tiny one and
+    // no address; WebArt can find the page, if you let it.
+    function pictureFor(p) {
         if (!p)
-            return "";
-        if (p.trackArtUrl)
-            return p.trackArtUrl;
-        return Match.youtubeThumb(p.metadata?.["xesam:url"]);
+            return {
+                url: "",
+                fallback: ""
+            };
+        const page = p.metadata?.["xesam:url"] ?? "";
+        const sent = String(p.trackArtUrl ?? "");
+        if (page === "" && root.isBrowser(p)) {
+            const found = WebArt.pictureFor(p.trackTitle);
+            if (found)
+                return {
+                    url: found.url,
+                    fallback: sent || found.fallback
+                };
+        }
+        return Match.pictureOf(sent, page);
+    }
+    readonly property string unknownPages: root.players.filter(p => root.isBrowser(p) && !p.metadata?.["xesam:url"] && p.trackTitle).map(p => p.trackTitle).join("\n")
+    onUnknownPagesChanged: root.askPages()
+    Connections {
+        target: Settings.o
+        function onWebCoversChanged() {
+            Qt.callLater(root.askPages);
+        }
+    }
+    function askPages() {
+        for (const t of root.unknownPages.split("\n"))
+            WebArt.ask(t);
     }
     // youtube.com, twitch.tv …: where a browser's track plays.
     function siteFor(p) {

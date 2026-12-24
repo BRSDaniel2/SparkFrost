@@ -20,6 +20,11 @@ ShaderEffect {
     // With `free`, how dark the ground behind the landscape is.
     property real veil: 0
     readonly property alias ready: sky.ready
+    // For a picture of one sky, see SkyClock.
+    property alias modeOf: sky.mode
+    property alias seasonOf: sky.wanted
+    property alias codeOf: sky.code
+    property alias picture: sky.picture
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
     readonly property real sunk: (1 - root.land) * (sky.sunR + 26)
@@ -87,6 +92,7 @@ ShaderEffect {
         before: root.gapL
         after: root.gapR
         foot: root.height - 4
-        born: root.born
+        // Beyond 1 only opens the drawing farther from the clock.
+        born: Math.min(1, root.born)
     }
 }
