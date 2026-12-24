@@ -37,15 +37,15 @@ Item {
     // The glyphs' brightness, one number each (at most 32).
     function send(b) {
         const v = i => b[i] ?? 0;
-        glow.b0 = Qt.vector4d(v(0), v(1), v(2), v(3));
-        glow.b1 = Qt.vector4d(v(4), v(5), v(6), v(7));
-        glow.b2 = Qt.vector4d(v(8), v(9), v(10), v(11));
-        glow.b3 = Qt.vector4d(v(12), v(13), v(14), v(15));
+        glow.b0 = under.b0 = Qt.vector4d(v(0), v(1), v(2), v(3));
+        glow.b1 = under.b1 = Qt.vector4d(v(4), v(5), v(6), v(7));
+        glow.b2 = under.b2 = Qt.vector4d(v(8), v(9), v(10), v(11));
+        glow.b3 = under.b3 = Qt.vector4d(v(12), v(13), v(14), v(15));
         if (root.count > 16) {
-            glow.b4 = Qt.vector4d(v(16), v(17), v(18), v(19));
-            glow.b5 = Qt.vector4d(v(20), v(21), v(22), v(23));
-            glow.b6 = Qt.vector4d(v(24), v(25), v(26), v(27));
-            glow.b7 = Qt.vector4d(v(28), v(29), v(30), v(31));
+            glow.b4 = under.b4 = Qt.vector4d(v(16), v(17), v(18), v(19));
+            glow.b5 = under.b5 = Qt.vector4d(v(20), v(21), v(22), v(23));
+            glow.b6 = under.b6 = Qt.vector4d(v(24), v(25), v(26), v(27));
+            glow.b7 = under.b7 = Qt.vector4d(v(28), v(29), v(30), v(31));
         }
     }
     function repaint() {
@@ -81,8 +81,11 @@ Item {
         format: ShaderEffectSource.RGBA16F
     }
 
-    // The glow and the played line, under the glyphs.
+    // The glow and the played line, under the glyphs. Its brightness is set
+    // by send() too: bound to the first pass, each of the eight would cost
+    // ten times as much (Sound.qml).
     ShaderEffect {
+        id: under
         width: root.width
         height: root.height
         property var glow: glowPass
@@ -95,14 +98,14 @@ Item {
         readonly property real cy: root.cy
         readonly property real line: root.line
         readonly property real count: root.count
-        readonly property vector4d b0: glow.b0
-        readonly property vector4d b1: glow.b1
-        readonly property vector4d b2: glow.b2
-        readonly property vector4d b3: glow.b3
-        readonly property vector4d b4: glow.b4
-        readonly property vector4d b5: glow.b5
-        readonly property vector4d b6: glow.b6
-        readonly property vector4d b7: glow.b7
+        property vector4d b0
+        property vector4d b1
+        property vector4d b2
+        property vector4d b3
+        property vector4d b4
+        property vector4d b5
+        property vector4d b6
+        property vector4d b7
         fragmentShader: Qt.resolvedUrl("../shaders/tacet_under.frag.qsb")
     }
 

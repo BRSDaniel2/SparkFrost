@@ -12,14 +12,17 @@ import "../common"
 Singleton {
     id: root
 
-    property vector4d l0
-    property vector4d l1
-    property vector4d l2
-    property vector4d l3
-    property vector4d p0
-    property vector4d p1
-    property vector4d p2
-    property vector4d p3
+    // Four bands in each, as `var` and not `vector4d`: a binding from one
+    // vector4d property to another costs 17 µs in Qt 6.12, through a var
+    // under 2, and these are read by every ornament at every frame.
+    property var l0: Qt.vector4d(0, 0, 0, 0)
+    property var l1: Qt.vector4d(0, 0, 0, 0)
+    property var l2: Qt.vector4d(0, 0, 0, 0)
+    property var l3: Qt.vector4d(0, 0, 0, 0)
+    property var p0: Qt.vector4d(0, 0, 0, 0)
+    property var p1: Qt.vector4d(0, 0, 0, 0)
+    property var p2: Qt.vector4d(0, 0, 0, 0)
+    property var p3: Qt.vector4d(0, 0, 0, 0)
     // The same bands as a list, for items that want just one.
     property var bands: root.zeros()
     property real bass: 0
@@ -52,6 +55,8 @@ Singleton {
     function zeros() {
         return new Array(16).fill(0);
     }
+    // Waves on screen (SoundWave.qml), which draw the peaks too.
+    property int waves: 0
     property var peaks: root.zeros()
     property var falls: root.zeros()
     property real mean: 0
@@ -68,27 +73,54 @@ Singleton {
         }
     }
 
+    // What each band aims for, worked out once per reading: the clock ticks
+    // up to twice as often as the feed comes.
+    property var aims: root.zeros()
+    property bool stale: true
+    readonly property real gain: Settings.o.sensitivity / 100
+    onGainChanged: root.stale = true
+    Connections {
+        target: Cava
+        function onLevelsChanged() {
+            root.stale = true;
+        }
+        function onHeardChanged() {
+            root.stale = true;
+        }
+    }
+    function aim(l, n) {
+        const a = root.aims, gain = root.gain;
+        // Lifted a little, so quiet passages still show.
+        for (let i = 0; i < 16; i++)
+            a[i] = n > 0 ? Math.min(1, 1.2 * Math.pow(Math.max(0, (l[Math.min(n - 1, Math.floor(i * n / 16))] || 0) * gain), 0.75)) : 0;
+        root.playing = n > 0;
+        root.stale = false;
+    }
+    property bool playing: false
+
     function step(dt) {
-        const l = Cava.levels, n = l?.length ?? 0;
-        const playing = n > 0 && Cava.heard;
+        if (root.stale) {
+            const l = Cava.levels;
+            root.aim(l, Cava.heard ? (l?.length ?? 0) : 0);
+        }
+        const playing = root.playing;
         // Nothing heard and all settled: leave every value alone.
         if (!playing && root.act === 0 && root.beat < 0)
             return;
-        const gain = Settings.o.sensitivity / 100;
         // Settings → Sound → smoothing: how much of a fall is kept.
         const keep = Math.pow(0.55 + 0.4 * Settings.o.smoothing / 100, dt * 30);
-        // Lifted a little, so quiet passages still show.
-        const b = new Array(16), p = root.peaks, f = root.falls;
+        // Each property is read once: in the loop it would be looked up anew.
+        const a = root.aims, was = root.bands, b = new Array(16), p = root.peaks, f = root.falls;
         for (let i = 0; i < 16; i++) {
-            const v = playing ? Math.min(1, 1.2 * Math.pow(Math.max(0, (l[Math.min(n - 1, Math.floor(i * n / 16))] || 0) * gain), 0.75)) : 0;
-            const old = root.bands[i];
-            b[i] = v > old ? old + (v - old) * 0.75 : Math.max(v, old * keep);
-            if (b[i] >= p[i]) {
-                p[i] = b[i];
+            const v = a[i], old = was[i];
+            const now = v > old ? old + (v - old) * 0.75 : Math.max(v, old * keep);
+            b[i] = now;
+            if (now >= p[i]) {
+                p[i] = now;
                 f[i] = 0;
             } else {
                 f[i] += dt * 1.6;
-                p[i] = Math.max(b[i], p[i] - f[i] * dt);
+                p[i] = Math.max(now, p[i] - f[i] * dt);
             }
         }
         root.bands = b;
@@ -96,10 +128,13 @@ Singleton {
         root.l1 = Qt.vector4d(b[4], b[5], b[6], b[7]);
         root.l2 = Qt.vector4d(b[8], b[9], b[10], b[11]);
         root.l3 = Qt.vector4d(b[12], b[13], b[14], b[15]);
-        root.p0 = Qt.vector4d(p[0], p[1], p[2], p[3]);
-        root.p1 = Qt.vector4d(p[4], p[5], p[6], p[7]);
-        root.p2 = Qt.vector4d(p[8], p[9], p[10], p[11]);
-        root.p3 = Qt.vector4d(p[12], p[13], p[14], p[15]);
+        // Only a wave draws the peaks.
+        if (root.waves > 0) {
+            root.p0 = Qt.vector4d(p[0], p[1], p[2], p[3]);
+            root.p1 = Qt.vector4d(p[4], p[5], p[6], p[7]);
+            root.p2 = Qt.vector4d(p[8], p[9], p[10], p[11]);
+            root.p3 = Qt.vector4d(p[12], p[13], p[14], p[15]);
+        }
 
         const low = (b[0] + b[1] + b[2]) / 3;
         root.bass = low;

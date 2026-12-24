@@ -63,7 +63,7 @@ Item {
             visible: gap.roomy && gap.mode === "wave"
             // On the bar's hairline.
             cy: gap.lineY + 0.5 - anchors.topMargin
-            levels: Cava.levels
+            levels: tacet.visible ? Cava.levels : []
             playing: Media.playing
             sensitivity: Settings.o.sensitivity / 100
             debug: SunetCava.debug
@@ -84,7 +84,7 @@ Item {
             anchors.rightMargin: Theme.s2
             visible: gap.roomy && gap.mode !== "wave" && gap.mode !== "scene" && gap.mode !== "off"
             mode: gap.mode
-            levels: Cava.levels
+            levels: visible ? Cava.levels : []
         }
     }
 }

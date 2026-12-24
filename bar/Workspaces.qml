@@ -152,6 +152,9 @@ Item {
     readonly property real speedK: Math.max(0.1, Settings.o.starSpeed / 100)
     property real phase: 0
     property real lastT: -1
+    // The stars twinkle over seconds: thirty steps in each look the same as
+    // sixty, for half the work.
+    readonly property real slowPhase: Math.floor(root.phase * 30) / 30
     readonly property real breath: 0.8 + 0.2 * Math.sin(root.phase * 2 * Math.PI / 3.6)
     readonly property bool listening: root.alive && Settings.o.wsMusic && Media.playing
     property real beat: 0
@@ -388,7 +391,7 @@ Item {
             readonly property bool used: ws.space !== null && ws.windows !== 0
             readonly property bool urgent: ws.space?.urgent ?? false
             readonly property string icon: root.apps && ws.space && ws.space.apps.length > 0 ? root.iconOf(ws.space.apps[0]) : ""
-            readonly property real twinkle: Settings.o.wsTwinkle ? 0.7 + 0.3 * Math.sin(root.phase * (0.8 + ws.index * 0.37 % 1) + ws.index * 1.7) : 1
+            readonly property real twinkle: Settings.o.wsTwinkle ? 0.7 + 0.3 * Math.sin(root.slowPhase * (0.8 + ws.index * 0.37 % 1) + ws.index * 1.7) : 1
 
             // Coming in or going out at an end it fades, and the last one
             // before more is dimmer.
