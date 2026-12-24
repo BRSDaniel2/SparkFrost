@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.24.1
+
+- Gheața de pe margini mai stinsă în spatele textului; deschiderea nu se mai repetă de două ori la rând nici după ce Ryoku descarcă lansatorul.
+
 ### 0.24.0: alegere imediată, cinci deschideri, calculator, gheață pe margini
 
 - Lansator: alegerea cu un mouse rapid mergea doar la salturi de 2 px pe raport; acum se socotește de unde a stat. Panoul din dreapta nu se mai golește la fiecare alegere, iar rama ajunge în 120 ms.

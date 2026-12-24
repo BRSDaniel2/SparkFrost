@@ -69,7 +69,7 @@ void main() {
     float reach = W + 2.0 - x - 9.0 * (eHash(mine + 41.0) - 0.5);
     float sheet = smoothstep(0.0, 26.0, reach) * smoothstep(foot + 1.0, foot - 1.0, y);
     // Quiet in the middle, where the words are; livelier at the rims.
-    float rims = max(smoothstep(13.0, 0.0, y), smoothstep(H - 17.0, foot, y));
+    float rims = max(smoothstep(13.0, 0.0, y), smoothstep(H - 8.0, foot, y));
     float lit = pow(0.5 + 0.5 * sin(t * (0.25 + 0.35 * own) + own * 40.0), 6.0);
     float sweep = exp(-pow((x - fract(t * 0.045) * (W + 260.0) + 130.0 + y * 0.8) / 42.0, 2.0));
     float a = sheet * s * (0.40 + 0.12 * own);
@@ -79,7 +79,7 @@ void main() {
     float line = burin(y + 1.4 * sin(x * 0.045 + t * 0.35) + 2.0 * own, 3.4, 0.20 + 0.30 * rims) * sheet * s;
     o.rgb += cold * line * (0.10 + 0.12 * rims);
     float vein = clamp(1.0 - crack * 17.0, 0.0, 1.0) * sheet * s;
-    o.rgb += mix(cold, white, 0.5) * vein * (0.09 + 0.20 * rims + 0.45 * sweep + 0.12 * lit);
+    o.rgb += mix(cold, white, 0.5) * vein * (0.06 + 0.24 * rims + 0.26 * sweep + 0.07 * lit);
 
     // Frost out of the corners, above and below, breathing in and out.
     float grow = 0.90 + 0.10 * sin(t * 0.21) + 0.10 * bass;
@@ -88,7 +88,7 @@ void main() {
     fr = max(fr, fern(vec2(hi.x, hi.y - 2.0 - hi.x * 0.06), min(120.0, W * 0.45) * grow));
     fr = max(fr, 0.8 * fern(vec2(W * 0.92 - x, lo.y - 1.0 - (W * 0.92 - x) * 0.05), min(90.0, W * 0.34) * grow));
     float tw = 0.6 + 0.4 * sin(t * 0.9 + x * 0.11);
-    o.rgb += white * fr * sheet * s * (0.20 + 0.28 * rims) * tw;
+    o.rgb += white * fr * sheet * s * (0.07 + 0.42 * rims) * tw;
 
     // Icicles, longer toward the screen's corner and where the ice ends.
     float cell = 9.0, k = floor(x / cell);
@@ -110,7 +110,7 @@ void main() {
     o = vec4(ic * ia, ia) + o * (1.0 - ia);
 
     // The stand of crystals where the ice meets the landscape.
-    float snowTop = foot - 2.6 - 1.3 * sin(x * 0.05 + 1.0) - 0.9 * sin(x * 0.021 - t * 0.05) - 2.5 * exp(-pow((x - W - 4.0) / 24.0, 2.0));
+    float snowTop = foot - 1.9 - 0.9 * sin(x * 0.05 + 1.0) - 0.6 * sin(x * 0.021 - t * 0.05) - 2.5 * exp(-pow((x - W - 4.0) / 24.0, 2.0));
     vec2 at = vec2(x - W - 4.0, snowTop + 3.0 - y);
     for (int n = 0; n < 6; n++) {
         // Behind first: x, width, height, lean.

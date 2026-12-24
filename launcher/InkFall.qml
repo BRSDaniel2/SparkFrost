@@ -1,5 +1,6 @@
 import QtQuick
 import "../common"
+import "../services"
 
 // How the launcher comes and goes (inkfall.frag): ink from the bar, or ice in
 // the editions of ice, spreads into the plate and draws back up. Without
@@ -19,7 +20,9 @@ Item {
     property int way: 0
     function choose() {
         const at = root.ways.indexOf(root.want), n = root.ways.length;
-        root.way = at >= 0 ? at : (root.way + 1 + Math.floor(Math.random() * (n - 1))) % n;
+        // Kept outside: Ryoku unloads the launcher soon after it closes.
+        root.way = at >= 0 ? at : (Apps.wayIn < 0 ? Math.floor(Math.random() * n) : (Apps.wayIn + 1 + Math.floor(Math.random() * (n - 1))) % n);
+        Apps.wayIn = root.way;
     }
     signal landed
 

@@ -322,6 +322,8 @@ Singleton {
     // The calculator (a line that begins with "="): what it comes to so far,
     // then the last ones you kept. Those live only as long as the shell runs.
     property var sums: []
+    // How the launcher came in last (InkFall.qml).
+    property int wayIn: -1
     function calc(text) {
         const t = String(text).trim().replace(/^=\s*/, "");
         const now = root.sumOf(text) ?? (/^-?\d+([.,]\d+)?$/.test(t) ? root.answer(t, t.replace(",", ".")) : null);
