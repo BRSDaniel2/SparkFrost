@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.23.2: steaua de gheață din lansator
+
+- În stilul de gheață, perechea soarelui: o stea mare care răsare din trei rânduri de nori în mișcare, cu inel de brumă și două stele mici pe el.
+
 ### 0.23.1: soarele din lansator
 
 - La mijlocul panoului, răsare peste o mare gravată la fiecare alegere; raze, dungi și unde în mișcare, după sunet.

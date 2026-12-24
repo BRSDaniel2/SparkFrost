@@ -3,7 +3,8 @@
 // The sun behind the picked program in the launcher: it comes up in the
 // middle over a sea cut in lines, its bars drifting down it, rays turning
 // round it and rings of light going out along the lines. Without `disc` (the
-// ice editions) only the light, the rays and the sea. Premultiplied.
+// ice editions) a great star of ice comes up out of moving clouds instead.
+// Premultiplied.
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -25,8 +26,91 @@ layout(std140, binding = 0) uniform buf {
 
 #include "engrave.glsl"
 
+// A four-pointed star, its arms `arm` long: below 0 inside, about in px.
+float spark(vec2 p, vec2 arm, float thin) {
+    vec2 q = abs(p) / arm;
+    float f = pow(q.x, thin) + pow(q.y, thin);
+    return (f - 1.0) * min(arm.x, arm.y) * 0.55;
+}
+// One bank of clouds, its tops at `top`: round heads that swell and shrink,
+// going out from the middle to both sides.
+float bank(vec2 q, float top, float cell, float way, float seed) {
+    float x = q.x - way, i = floor(x / cell), d = q.y < top + cell * 0.45 ? 1e3 : -(q.y - top - cell * 0.45);
+    for (int n = -1; n <= 1; n++) {
+        float k = i + float(n), a = eHash(vec2(k, seed)), b = eHash(vec2(k, seed + 7.0));
+        vec2 c = vec2((k + 0.5 + 0.4 * (a - 0.5)) * cell, top + cell * (0.36 + 0.24 * b));
+        float e = length(q - vec2(way, 0.0) - c) - cell * (0.36 + 0.24 * a + 0.025 * sin(t * 0.9 + b * 20.0));
+        float m = clamp(0.5 + 0.5 * (d - e) / 5.0, 0.0, 1.0);
+        d = mix(d, e, m) - 5.0 * m * (1.0 - m);
+    }
+    return d;
+}
+vec4 iceStar(vec2 px) {
+    vec2 c = vec2(size.x * 0.5, size.y * 0.5 + (1.0 - rise) * size.y * 0.6), p = px - c;
+    float H = size.y * 0.5, r = length(p), beat = 1.0 + 0.03 * sin(t * 1.1) + 0.07 * bass;
+    vec3 white = vec3(0.94, 0.985, 1.0);
+    vec4 o = vec4(0.0);
+    float ends = smoothstep(size.x * 0.5, size.x * 0.40, abs(p.x));
+    // Its light in the air: a halo, and a long gleam either way.
+    o.rgb += fire.rgb * (0.30 + 0.05 * sin(t * 0.9) + 0.2 * bass) * exp(-r / (H * 0.62)) * rise;
+    o.rgb += mix(fire.rgb, white, 0.5) * 0.45 * exp(-abs(p.y) / 1.6) * exp(-abs(p.x) / (H * 1.5)) * ends * rise;
+    // A ring of frost round it, two small stars riding it.
+    float ringR = H * 0.86, a = atan(p.y, p.x);
+    float ring = clamp(1.0 - abs(r - ringR), 0.0, 1.0) * (0.22 + 0.20 * step(0.5, fract((a + t * 0.04) / 6.28319 * 48.0)));
+    o += vec4(ink.rgb, 1.0) * ring * rise * (1.0 - o.a);
+    for (int n = 0; n < 2; n++) {
+        float w = t * 0.35 + 3.14159 * float(n);
+        float m = clamp(0.5 - spark(p - ringR * vec2(cos(w), sin(w)), vec2(6.5), 0.62), 0.0, 1.0);
+        o = vec4(white * m, m) + o * (1.0 - m);
+    }
+    // The lesser star turned halfway, behind; then the great one. Each arm
+    // has a lit and a shaded side, and a glint runs out along it.
+    for (int n = 0; n < 2; n++) {
+        float f = float(n), s = n == 0 ? 0.785398 : 0.0;
+        vec2 q = vec2(cos(s) * p.x + sin(s) * p.y, cos(s) * p.y - sin(s) * p.x);
+        vec2 arm = (n == 0 ? vec2(H * 0.98) : vec2(min(H * 1.9, size.x * 0.25), H * 0.98)) * beat;
+        float d = spark(q, arm, n == 0 ? 0.60 : 0.58), in_ = clamp(0.5 - d, 0.0, 1.0) * rise;
+        float side = step(0.0, q.x * q.y), along = max(abs(q.x) / arm.x, abs(q.y) / arm.y);
+        float vein = exp(-min(abs(q.x), abs(q.y)) / 0.9);
+        float cut_ = step(0.5, fract(along * 9.0 + min(abs(q.x), abs(q.y)) * 0.12));
+        vec3 col = mix(mix(paper.rgb, fire.rgb, 0.62), mix(fire.rgb, white, 0.66), side);
+        col = mix(col, white, 0.16 * cut_ + 0.55 * vein);
+        col += white * 0.55 * exp(-pow((along - fract(t * 0.18 + 0.5 * f) * 1.5) * 7.0, 2.0));
+        col += white * 0.5 * clamp(1.4 - abs(d + 1.0), 0.0, 1.0);
+        col = min(col, vec3(1.0)) * (n == 0 ? 0.72 : 1.0);
+        o.rgb += fire.rgb * 0.18 * exp(-max(d, 0.0) / 5.0) * step(0.0, d) * rise;
+        o = vec4(col * in_, in_) + o * (1.0 - in_);
+    }
+    // Frost glinting in the air.
+    vec2 g = vec2(31.0, 23.0), q = vec2(abs(p.x), px.y), id = floor(q / g), e = abs(q - (id + 0.25 + 0.5 * vec2(eHash(id + 3.0), eHash(id + 9.0))) * g);
+    float tw = pow(max(0.0, sin(t * (0.5 + eHash(id + 13.0)) + 40.0 * eHash(id + 17.0))), 10.0) * step(eHash(id + 21.0), 0.6);
+    float glint = tw * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.5, 0.0, 1.0) * ends;
+    o = vec4(white * glint, glint) + o * (1.0 - glint);
+    // What is under the clouds does not show.
+    o *= mix(1.0, smoothstep(size.y * 0.96, size.y * 0.84, px.y), sea);
+    // The clouds, three banks one before the other, lit from the star.
+    if (sea > 0.01) for (int n = 0; n < 3; n++) {
+        float f = float(n), cell = 27.0 + 7.0 * f, ax = abs(p.x);
+        float low = size.y * (0.70 + 0.085 * f) + 6.0 * smoothstep(0.0, size.x * 0.5, ax);
+        float d = bank(vec2(ax, px.y), low, cell, t * (2.2 + 1.6 * f), 3.0 + 11.0 * f);
+        float in_ = clamp(0.5 - d, 0.0, 1.0) * ends * sea;
+        float near = exp(-ax / (H * 1.15)) * rise * (1.0 + 0.5 * bass), deep = max(-d, 0.0);
+        float hatch = burin(deep + 0.6, 3.4, 0.62 * exp(-deep / 9.0));
+        vec3 col = mix(paper.rgb, ink.rgb, 0.10 + 0.05 * f + 0.20 * exp(-deep / 7.0) + 0.16 * hatch);
+        col = mix(col, fire.rgb, near * (0.16 + 0.42 * exp(-deep / 6.0)));
+        col = mix(col, white, clamp(1.5 - abs(d + 1.0), 0.0, 1.0) * (0.34 + 0.55 * near));
+        in_ *= mix(1.0, 0.0, smoothstep(size.y * 0.90, size.y, px.y));
+        o = vec4(col * in_, in_) + o * (1.0 - in_);
+    }
+    return o;
+}
+
 void main() {
     vec2 px = qt_TexCoord0 * size;
+    if (disc < 0.5) {
+        fragColor = iceStar(px) * qt_Opacity;
+        return;
+    }
     float R = radius * (1.0 + 0.012 * sin(t * 1.1) + 0.03 * bass);
     vec2 c = vec2(size.x * 0.5, size.y * 0.5 + (1.0 - rise) * size.y * 0.55);
     vec2 p = px - c;
@@ -67,7 +151,7 @@ void main() {
     }
 
     // The disc, its bars drifting down it, wider toward the foot.
-    if (disc > 0.5) {
+    {
         float h = p.y / R, n = 4.5, g = (h + 1.0) * n - t * 0.22;
         float open = 0.04 + 0.42 * smoothstep(-0.25, 1.0, h);
         float slat = clamp((abs(fract(g) - 0.5) * 2.0 - open) * R / n * 0.5 + 0.5, 0.0, 1.0);

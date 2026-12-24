@@ -95,22 +95,14 @@ Item {
                     color: Theme.alpha(Theme.text1, index === 0 ? 0.30 : 0.13)
                 }
             }
-            // A program's: Ryoku's sun coming up over the sea, or a star.
-            Star {
-                visible: !root.wide && !Theme.ryoku
-                anchors.centerIn: parent
-                size: stage.height * 0.72
-                stretchY: 0.75
-                rotation: 4 * Math.sin(pulse.t * 0.25)
-                color: Theme.alpha(Theme.accent, 0.16)
-                glow: 0.30 + 0.08 * Math.sin(pulse.t * 0.9)
-            }
+            // A program's: Ryoku's sun coming up over the sea, or a star of ice
+            // out of the clouds.
             ShaderEffect {
                 id: sun
                 anchors.fill: parent
                 visible: !root.wide && GraphicsInfo.api !== GraphicsInfo.Software
                 readonly property vector2d size: Qt.vector2d(width, height)
-                readonly property real radius: stage.height * (Theme.ryoku ? 0.40 : 0.33)
+                readonly property real radius: stage.height * 0.40
                 property real rise: 1
                 readonly property real disc: Theme.ryoku ? 1 : 0
                 readonly property real sea: root.plate?.full ? 1 : 0
@@ -123,7 +115,7 @@ Item {
             }
             Loader {
                 anchors.centerIn: parent
-                scale: stage.k * (Theme.ryoku ? 0.82 : 0.86)
+                scale: stage.k * (Theme.ryoku ? 0.82 : 0.70)
                 active: !root.wide
                 sourceComponent: Item {
                     implicitWidth: 116
