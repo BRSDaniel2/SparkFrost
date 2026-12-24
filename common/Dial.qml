@@ -22,14 +22,14 @@ Item {
     property real turned: 0
     property real lastT: -1
     // A new reading glides there, in whole steps, so noise redraws nothing.
-    property real level: Math.max(0, Math.min(1, root.ratio))
-    Behavior on level {
-        enabled: Theme.live && root.visible
-        NumberAnimation {
-            duration: Theme.t500
-            easing.type: Easing.OutCubic
-        }
-    }
+    // It moves on the ambient clock: a NumberAnimation here kept the whole
+    // bar drawing at the screen's own rate (240 times a second on a 240 Hz
+    // screen) for half of every two seconds, for these few pixels.
+    readonly property real goal: Math.max(0, Math.min(1, root.ratio))
+    property real level: 0
+    onGoalChanged: if (!pulse.on)
+        root.level = root.goal
+    Component.onCompleted: root.level = root.goal
     readonly property real sweep: 280 * Math.round(root.level * 50) / 50
 
     // The face changes only with the reading: it is drawn once and kept as
@@ -118,9 +118,15 @@ Item {
     Pulse {
         id: pulse
         anchors.fill: parent
+        onOnChanged: if (!pulse.on)
+            root.level = root.goal
         onTChanged: {
             const dt = pulse.t - root.lastT;
             root.lastT = pulse.t;
+            if (root.level !== root.goal) {
+                const left = root.goal - root.level;
+                root.level = Math.abs(left) < 0.004 || dt <= 0 ? root.goal : root.level + left * (1 - Math.exp(-Math.min(dt, 0.5) * 7));
+            }
             if (dt > 0 && dt < 0.5)
                 root.turned = (root.turned + dt * (14 + 150 * Math.max(0, Math.min(1, root.ratio)))) % 360;
         }

@@ -176,20 +176,33 @@ Item {
             beamWait.next();
         }
     }
-    SequentialAnimation {
+    // On the shared clock, like every slow ornament: the beam costs its
+    // frames only, not the screen's own rate.
+    Pulse {
         id: beamRun
-        NumberAnimation {
-            target: plate
-            property: "beam"
-            from: 0
-            to: 1
-            duration: Math.max(600, 1500 * Theme.k)
-            easing.type: Easing.InOutSine
+        property real began: -1
+        want: false
+        function restart() {
+            beamRun.began = -1;
+            beamRun.want = true;
+            // Nobody sees this plate now.
+            if (!beamRun.on)
+                beamRun.want = false;
         }
-        PropertyAction {
-            target: plate
-            property: "beam"
-            value: -1
+        onTChanged: {
+            if (!beamRun.want || !beamRun.on)
+                return;
+            if (beamRun.began < 0 || beamRun.t < beamRun.began)
+                beamRun.began = beamRun.t;
+            const u = (beamRun.t - beamRun.began) / Math.max(0.6, 1.5 * Theme.k);
+            if (u >= 1)
+                beamRun.want = false;
+            else
+                plate.beam = 0.5 - 0.5 * Math.cos(Math.PI * u);
+        }
+        onOnChanged: if (!beamRun.on) {
+            beamRun.want = false;
+            plate.beam = -1;
         }
     }
 
