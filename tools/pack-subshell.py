@@ -57,6 +57,9 @@ def item_toml(entry):
         'frameHost = "each"',
         "owns = []",
         "modules = []",
+        # common/Settings.qml names your own settings.json, which RyoStore's
+        # check cannot tell from the launcher's file of the same name.
+        'shared = ["qml/launcher/settings.json"]',
         "",
         "[shell.settings]",
         'ipc = "sparkfrost"',
