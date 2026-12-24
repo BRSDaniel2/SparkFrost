@@ -31,6 +31,10 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.23.1: soarele din lansator
+
+- La mijlocul panoului, răsare peste o mare gravată la fiecare alegere; raze, dungi și unde în mișcare, după sunet.
+
 ### 0.23.0: lansatorul viu și simetric
 
 - Căutarea la mijloc, cu peisajul din bară de o parte și de alta; două panouri egale; raftul cu jocuri dedesubt.

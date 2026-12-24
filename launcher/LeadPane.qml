@@ -35,6 +35,15 @@ Item {
     }
     ParallelAnimation {
         id: enter
+        // The sun comes up anew for each.
+        NumberAnimation {
+            target: sun
+            property: "rise"
+            from: 0.35
+            to: 1
+            duration: Theme.t500
+            easing.type: Easing.OutCubic
+        }
         NumberAnimation {
             target: body
             property: "opacity"
@@ -62,7 +71,6 @@ Item {
         // ── Picture
         Item {
             id: stage
-            readonly property real mid: stage.height / 2 + 14
             readonly property real k: Math.min(1, stage.height / 150)
             x: root.pad
             y: root.pad - 6
@@ -71,55 +79,51 @@ Item {
             clip: true
             opacity: Math.min(1, stage.height / 90)
 
-            // Its number, large and faint.
-            Txt {
-                visible: !root.wide
-                anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
-                text: String(root.number).padStart(2, "0")
-                font.pixelSize: Math.round(stage.height * 0.72)
-                weight: Font.Light
-                color: Theme.alpha(Theme.text1, 0.16)
-            }
-
-            // A program's: Ryoku's sun, or a star, behind its medallion.
-            Rectangle {
-                visible: !root.wide && Theme.ryoku
-                x: stage.mid - 75
-                y: stage.height / 2 - 75
-                scale: stage.k * 0.96
-                width: 150
-                height: 150
-                radius: 75
-                color: Theme.accent
-                Repeater {
-                    model: 9
-                    delegate: Rectangle {
-                        required property int index
-                        y: 78 + index * 8
-                        // No wider than the sun is at that height.
-                        width: 2 * Math.sqrt(Math.max(0, 75 * 75 - (y - 75) * (y - 75)))
-                        x: 75 - width / 2
-                        height: 1 + index * 0.55
-                        color: Theme.deepest
-                    }
+            // Its number and how many there are, large and faint, one on
+            // either side.
+            Repeater {
+                model: 2
+                Txt {
+                    required property int index
+                    visible: !root.wide
+                    x: (index === 0 ? 0.13 : 0.87) * stage.width - width / 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -6
+                    text: String(index === 0 ? root.number : (root.plate?.found ?? 0)).padStart(2, "0")
+                    font.pixelSize: Math.round(Math.min(stage.height * 0.5, 64))
+                    weight: Font.Light
+                    color: Theme.alpha(Theme.text1, index === 0 ? 0.30 : 0.13)
                 }
             }
+            // A program's: Ryoku's sun coming up over the sea, or a star.
             Star {
                 visible: !root.wide && !Theme.ryoku
-                x: stage.mid - width / 2
-                y: stage.height / 2 - height / 2
-                size: stage.height * 0.8
+                anchors.centerIn: parent
+                size: stage.height * 0.72
                 stretchY: 0.75
                 rotation: 4 * Math.sin(pulse.t * 0.25)
                 color: Theme.alpha(Theme.accent, 0.16)
                 glow: 0.30 + 0.08 * Math.sin(pulse.t * 0.9)
             }
+            ShaderEffect {
+                id: sun
+                anchors.fill: parent
+                visible: !root.wide && GraphicsInfo.api !== GraphicsInfo.Software
+                readonly property vector2d size: Qt.vector2d(width, height)
+                readonly property real radius: stage.height * (Theme.ryoku ? 0.40 : 0.33)
+                property real rise: 1
+                readonly property real disc: Theme.ryoku ? 1 : 0
+                readonly property real sea: root.plate?.full ? 1 : 0
+                readonly property real t: pulse.t
+                readonly property real bass: root.plate?.full && Settings.o.reaction !== "off" ? Math.min(1, Sound.bass * Sound.act) : 0
+                readonly property color paper: Theme.deepest
+                readonly property color ink: Theme.ryoku ? Theme.khaki : Theme.text2
+                readonly property color fire: Theme.accent
+                fragmentShader: Qt.resolvedUrl("../shaders/cardsun.frag.qsb")
+            }
             Loader {
-                x: stage.mid - width / 2
-                y: stage.height / 2 - height / 2
-                scale: stage.k * 0.9
+                anchors.centerIn: parent
+                scale: stage.k * (Theme.ryoku ? 0.82 : 0.86)
                 active: !root.wide
                 sourceComponent: Item {
                     implicitWidth: 116
@@ -218,6 +222,7 @@ Item {
 
             Txt {
                 width: parent.width
+                horizontalAlignment: Text.AlignHCenter
                 text: root.item?.title ?? ""
                 font.pixelSize: root.item?.kind === "sum" ? 28 : 19
                 weight: Font.DemiBold
@@ -227,6 +232,7 @@ Item {
             }
             Txt {
                 width: parent.width
+                horizontalAlignment: Text.AlignHCenter
                 text: root.note !== "" ? root.note : (root.item?.about || root.item?.sub || "")
                 visible: text !== ""
                 font.pixelSize: 12
