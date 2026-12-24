@@ -309,30 +309,20 @@ void main() {
     o = vec4(vec3(1.0) * bolt * open_, bolt * open_) + o * (1.0 - clamp(bolt * open_, 0.0, 1.0));
     o.rgb += ink.rgb * flash * 0.16 * open_;
     if (air.y > 0.01) {
-        // Rain as a woodblock print cuts it: fine parallel strokes, all at
-        // one slant, set evenly. Three depths; the near ones are longer,
-        // brighter and faster. Neighbouring columns fall a golden step apart,
-        // so there is never a clump or a hole.
+        // Two sheets of strokes, slanted by the wind.
         float wet = 0.0;
-        float lean = 0.16 + 0.42 * max(haze.y, 0.55 * gust);
-        for (int n = 0; n < 3; n++) {
-            float f = float(n), w = 13.0 - 3.0 * f, tall = 38.0 - 6.0 * f;
-            float x = px.x + px.y * lean + f * 31.0, i = floor(x / w);
-            float r = eHash(vec2(i, 51.0 + f));
-            float run2 = fract((px.y - t * (190.0 - 45.0 * f)) / tall + i * 0.618034 + 0.12 * r);
-            float at = abs(x - (i + 0.35 + 0.3 * eHash(vec2(i, 77.0 + f))) * w) / sqrt(1.0 + lean * lean);
-            float len = (0.42 - 0.06 * f) * (0.8 + 0.2 * r);
-            // Thin at its tail, whole at its head.
-            float body = smoothstep(1.0 - len, 0.94, run2) * (1.0 - smoothstep(0.95, 0.99, run2));
-            float here = smoothstep(0.0, 0.25, air.y * 1.25 - 0.55 * r - 0.12 * f + 0.1);
-            wet += here * clamp(1.02 - 0.12 * f - at, 0.0, 1.0) * body * (0.80 - 0.22 * f);
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), w = 6.0 + 3.0 * f;
+            float x = px.x + px.y * (0.18 + 0.55 * max(haze.y, 0.6 * gust)) + f * 31.0, i = floor(x / w);
+            float r = eHash(vec2(i, 51.0 + f)), run2 = fract((px.y - t * (62.0 + 40.0 * r + 22.0 * f)) / 58.0 + r * 9.0);
+            float at = abs(x - (i + 0.2 + 0.6 * eHash(vec2(i, 77.0))) * w);
+            wet += step(r, 0.25 + 0.7 * air.y) * clamp(1.05 - at, 0.0, 1.0) * smoothstep(0.42, 0.80, run2) * step(run2, 0.985) * (0.80 - 0.32 * f);
         }
-        wet *= 1.0 - smoothstep(h - 13.0, h - 8.0, px.y);
         // Rings where it meets the sea.
         vec2 rc = vec2(17.0, 5.0), ri = floor(px / rc), rp = px - (ri + 0.5) * rc;
         float beat3 = fract(t * 1.1 + eHash(ri + 4.0) * 7.0);
-        wet += step(h - 11.0, px.y) * step(eHash(ri + 61.0), 0.3 * air.y) * clamp(1.0 - abs(length(rp * vec2(1.0, 2.6)) - 6.0 * beat3), 0.0, 1.0) * (1.0 - beat3) * 0.9;
-        wet = clamp(wet, 0.0, 1.0) * open_ * smoothstep(1.0, 9.0, px.y) * 0.9;
+        wet += step(h - 11.0, px.y) * step(eHash(ri + 61.0), 0.5 * air.y) * clamp(1.0 - abs(length(rp * vec2(1.0, 2.6)) - 6.0 * beat3), 0.0, 1.0) * (1.0 - beat3) * 0.9;
+        wet = clamp(wet, 0.0, 1.0) * open_ * smoothstep(8.0, 18.0, px.y) * 0.95;
         o = vec4(ink.rgb * wet, wet) + o * (1.0 - wet);
     }
     if (air.z > 0.01) {

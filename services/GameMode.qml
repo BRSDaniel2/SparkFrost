@@ -10,7 +10,7 @@ import "../common"
 // `qs ipc call sparkfrost game on`), or by itself while a game's window is
 // open (Settings → Game mode). While it is on the shell leaves the machine
 // to the game:
-// - no endless motion: Theme.live is false, so the stardust, the turning
+// - no endless motion while the game is in front: Theme.live is false, so the stardust, the turning
 //   rings, glints and GIFs stand still (a panel you open still opens as
 //   usual: game mode never changes how long an animation lasts);
 // - no sound analysis for the bar (cava stops);
@@ -63,7 +63,7 @@ Singleton {
             if (!(Settings.o.gameAuto && root.gameOpen))
                 root.setManual(true);
         } else {
-            root.ryokuByUs = false;
+            Settings.o.gameByUs = false;
             if (root.manual)
                 root.setManual(false);
             if (root.gameOpen)
@@ -74,10 +74,23 @@ Singleton {
         root.set(!root.active);
     }
 
+    // The shell itself keeps still only while the game is in front, or with
+    // game mode on by hand and no game: step out to the desktop and all of it
+    // moves again, weather included. A moment's delay, so passing over a
+    // window does not flip it.
+    readonly property bool still: root.active && (Games.focused !== null || !root.gameOpen)
+    property bool quiet: false
+    onStillChanged: settle.restart()
+    Timer {
+        id: settle
+        interval: 350
+        running: true
+        onTriggered: root.quiet = root.still
+    }
     Binding {
         target: ShellState
         property: "quiet"
-        value: root.active
+        value: root.quiet
     }
 
     // The compositor's own effects. On its own SparkFrost turns them off
@@ -88,7 +101,20 @@ Singleton {
     readonly property bool calm: root.active && Settings.o.gameHyprFx && !Host.inRyoku
     onCalmChanged: Compositor.calm(root.calm)
 
-    property bool ryokuByUs: false
+    // Kept in the settings, so a restart of the shell in the middle of a game
+    // still turns Ryoku's game mode off when the game closes.
+    readonly property bool ryokuByUs: Settings.o.gameByUs
+    Timer {
+        interval: 6000
+        running: Host.inRyoku
+        onTriggered: {
+            if (!root.ryokuByUs || root.ryokuWanted)
+                return;
+            Settings.o.gameByUs = false;
+            if (root.manual)
+                root.setManual(false);
+        }
+    }
     // Ryoku's own toggle (its deck, a key) turned game mode off while we had
     // it on for a game: that is the user saying no for this game, as the
     // control center's toggle does. Without this the automatic mode kept the
@@ -98,7 +124,7 @@ Singleton {
         if (Host.inRyoku) {
             if (root.manual || !root.ryokuByUs)
                 return;
-            root.ryokuByUs = false;
+            Settings.o.gameByUs = false;
             if (root.gameOpen)
                 root.declined = true;
         }
@@ -106,10 +132,10 @@ Singleton {
     readonly property bool ryokuWanted: Host.inRyoku && Settings.o.gameHyprFx && root.wanted
     onRyokuWantedChanged: {
         if (root.ryokuWanted && !root.manual) {
-            root.ryokuByUs = true;
+            Settings.o.gameByUs = true;
             root.setManual(true);
         } else if (!root.ryokuWanted && root.ryokuByUs) {
-            root.ryokuByUs = false;
+            Settings.o.gameByUs = false;
             if (root.manual)
                 root.setManual(false);
         }

@@ -1930,9 +1930,9 @@ Singleton {
                 ja: "ゲーム中も空を動かす"
             },
             "gameSkyDesc": {
-                ro: "Soarele, luna, norii și zăpada merg mai departe, rar; ploaia dispare",
-                en: "Sun, moon, clouds and snow go on, at few frames; rain disappears",
-                ja: "太陽・月・雲・雪を低いフレーム数で動かします。雨は消えます"
+                ro: "Soarele, luna, norii și zăpada merg mai departe; ploaia dispare",
+                en: "Sun, moon, clouds and snow go on; rain disappears",
+                ja: "太陽・月・雲・雪は動き続けます。雨は消えます"
             },
             "langAuto": {
                 ro: "Automat",

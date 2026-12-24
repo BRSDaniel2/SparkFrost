@@ -70,10 +70,9 @@ Singleton {
     }
     readonly property bool resting: Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
 
-    // Game mode stops every ornament but the ones that ask to go on slowly
-    // (Pulse.gentle: the engraved bar's sky), at a dozen frames a second.
-    // An open panel, which you are looking at, gets thirty.
-    readonly property int gentleFps: ShellState.panelOpen ? 30 : 12
+    // Game mode stops every ornament but the ones that ask to go on
+    // (Pulse.gentle: the landscape), at the ambient rate.
+    readonly property int gentleFps: root.fps
     readonly property bool gentle: Theme.k > 0 && ShellState.quiet && !ShellState.safe && !root.resting && Settings.o.gameSky
 
     // Whole milliseconds never make 60 a second, so a plain timer slips

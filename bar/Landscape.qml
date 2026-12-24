@@ -38,8 +38,7 @@ ShaderEffect {
     visible: root.opacity > 0
     readonly property vector2d glow: Qt.vector2d(sky.glow.x, sky.glow.y * root.land)
     readonly property real sunR: sky.sunR
-    // Rain needs many frames to fall well: game mode, which gives the sky a
-    // few, has none, no lightning either, and the branch only breathes.
+    // No rain and no lightning in game mode, and the branch only breathes.
     property real dry: ShellState.quiet && !root.picture ? 1 : 0
     Behavior on dry {
         enabled: Theme.k > 0

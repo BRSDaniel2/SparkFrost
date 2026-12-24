@@ -31,6 +31,12 @@ Făcut:
 
 De verificat pe PC: cum arată liniile fine pe monitorul tău și consumul.
 
+### 0.21.2: ploaia dinainte, totul la rata aleasă
+
+- Ploaia e din nou cea veche. Dispare doar cât jocul e în față (sau cu modul de joc pornit de mână).
+- Ieși din joc pe desktop: bara se mișcă iar toată, cu vremea de afară. Peisajul merge la rata din setări și în joc.
+- Modul de joc Ryoku pornit de noi se oprește la închiderea jocului și dacă shell-ul a repornit între timp.
+
 ### 0.21.1: ploaia și rama pozei din egalizator
 
 - Ploaia: linii subțiri, toate la același unghi, așezate egal, pe trei adâncimi. În modul de joc nu mai plouă și nu mai fulgeră.
