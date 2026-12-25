@@ -24,8 +24,16 @@ FocusScope {
     property real q: 0
     readonly property int coming: Math.max(1, root.drawn ? Math.round(980 * Theme.k) : Theme.t200)
     readonly property int going: Math.max(1, root.drawn ? Math.round(460 * Theme.k) : Theme.t200)
-    onShownChanged: root.turn()
-    Component.onCompleted: root.turn()
+    // Made already shown, it waits until it is whole: an animation started
+    // from inside its own making never ran.
+    property bool whole: false
+    onShownChanged: if (root.whole)
+        root.turn()
+    Component.onCompleted: Qt.callLater(() => {
+        root.whole = true;
+        if (root.shown)
+            root.turn();
+    })
     function turn() {
         if (root.shown) {
             leave.stop();
@@ -44,6 +52,7 @@ FocusScope {
         id: arrive
         target: root
         property: "p"
+        from: 0
         to: 1
         duration: root.coming
     }
@@ -51,6 +60,7 @@ FocusScope {
         id: leave
         target: root
         property: "q"
+        from: 0
         to: 1
         duration: root.going
     }
@@ -58,7 +68,8 @@ FocusScope {
     // ── What is open. The rows keep their windows, so a new title or a
     // closed window never makes the others over.
     readonly property var wins: root.shown ? Compositor.openWindows() : []
-    onWinsChanged: Qt.callLater(root.sync)
+    onWinsChanged: if (root.whole)
+        Qt.callLater(root.sync)
     property var held: ({})
     property var ratios: ({})
     property var groups: []
@@ -128,6 +139,9 @@ FocusScope {
         root.arrange();
     }
     function arrange() {
+        // No room yet: laid out when there is.
+        if (room.width < 200 || room.height < 100)
+            return;
         const shape = k => root.ratios[k] || (root.held[k]?.width > 0 && root.held[k]?.height > 0 ? root.held[k].width / root.held[k].height : 1.6);
         const boxes = Lay.lay(root.groups.map(g => ({
                     ratios: g.wins.map(shape)
