@@ -16,10 +16,14 @@ Item {
     id: root
 
     readonly property bool allowed: Settings.o.lockBreak && Settings.o.motion && !ShellState.quiet && !ShellState.safe
-    // "" | "near" (laid under the lock) | "ok" (about to open) |
+    // "" | "warm" (drawn once, unseen) | "near" (laid under the lock) | "ok" (about to open) |
     // "show" (asked for) | "play"
     property string phase: ""
     property int pid: 0
+    // The first time a graphics driver reads these shaders it thinks for
+    // seconds. That is done once, soon after the first lock comes up, where
+    // nobody waits for it.
+    property bool warmed: false
 
     function end() {
         root.phase = "";
@@ -38,7 +42,9 @@ Item {
         // Only news: the file outlives the lock.
         if (!root.allowed || !(pid > 1) || !(Math.abs(Date.now() - Number(m.at)) < 4000) || root.phase === "play" || root.phase === "show")
             return;
-        if (m.state === "near" && root.phase === "")
+        if (m.state === "here" && root.phase === "" && !root.warmed)
+            early.restart();
+        else if (m.state === "near" && (root.phase === "" || root.phase === "warm"))
             root.phase = "near";
         else if (m.state === "ok")
             root.phase = "ok";
@@ -68,9 +74,16 @@ Item {
         onExited: {
             if (root.phase === "ok")
                 root.phase = "play";
-            else if (root.phase === "near")
+            else if (root.phase === "near" || root.phase === "warm")
                 root.end();
         }
+    }
+    // Once the lock has had its own first moments.
+    Timer {
+        id: early
+        interval: 1200
+        onTriggered: if (root.phase === "" && waiter.running)
+            root.phase = "warm"
     }
     // The lock did not go after all (Ryoku took the unlocking back), or
     // something held the pieces up: the picture never stays.
@@ -135,6 +148,11 @@ Item {
                     anchors.fill: parent
                     soon: root.phase === "ok" || root.phase === "show"
                     play: root.phase === "play"
+                    onDrawn: {
+                        root.warmed = true;
+                        if (root.phase === "warm")
+                            root.end();
+                    }
                     onDone: root.end()
                 }
                 TapHandler {

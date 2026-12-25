@@ -5,6 +5,11 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.33.1: deblocarea nu mai așteaptă
+
+- Efectele se pregătesc la începutul blocării, nevăzute (`Welcome.qml`, starea „warm”), nu la prima tastă.
+- Desktopul se vede mai repede: 1,55 s la Ryoku (era 2,3), 0,7 s la gheață (era 0,9).
+
 ## 0.33.0: ecranul de blocare, a doua mână
 
 - Gheața: cristale adevărate (raze urmărite prin ele, `shaders/lockice.frag`), pictate o singură dată; aurora (`lockaurora.frag`) la rezoluție mică; nimic oglindit.

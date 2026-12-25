@@ -15,6 +15,8 @@ Item {
     property bool soon: false
     property bool play: false
     signal done
+    // Every effect has been on the screen, unseen, and is ready.
+    signal drawn
 
     // Seconds since it began.
     property real at: 0
@@ -31,14 +33,31 @@ Item {
     readonly property vector2d hit: Qt.vector2d(root.width / 2, face.cy + (Theme.ryoku ? 0 : 0.25 * root.unit))
     readonly property real unit: 1080 * face.k
 
-    NumberAnimation {
-        target: root
-        property: "at"
-        from: 0
-        to: root.length
-        duration: root.length * 1000
+    // Up to where the desktop is free it goes faster: nobody should wait for
+    // it. The rest takes its time.
+    readonly property real opening: Theme.ryoku ? 2.32 : 0.9
+    SequentialAnimation {
         running: root.play
         onFinished: root.done()
+        NumberAnimation {
+            target: root
+            property: "at"
+            from: 0
+            to: root.opening
+            duration: Theme.ryoku ? 1550 : 700
+        }
+        NumberAnimation {
+            target: root
+            property: "at"
+            to: root.length
+            duration: (root.length - root.opening) * 1000
+        }
+    }
+    FrameAnimation {
+        property int seen: 0
+        running: seen < 14
+        onTriggered: if (++seen === 14)
+            root.drawn()
     }
 
     LockFace {

@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Io
 
 // Tells the shell how the lock stands, so that it has the same picture ready
-// under it (desktop/Welcome.qml): "near" at the first key, "ok" once the
-// password was right. Nothing about the password is in it, and nothing
+// under it (desktop/Welcome.qml): "here" when it comes up, "near" at the
+// first key, "ok" once the password was right. Nothing about the password is in it, and nothing
 // unlocks because of it.
 Item {
     id: root
@@ -16,6 +16,8 @@ Item {
             at: Date.now()
         }));
     }
+
+    Component.onCompleted: root.say("here")
 
     FileView {
         id: file

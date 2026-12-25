@@ -35,10 +35,22 @@ void main() {
     vec2 mine = seedOf(id);
     float d0 = length(place - mine), rim = 1e5, pair = 0.0;
     vec2 side = vec2(0.0);
-    for (int y = -2; y <= 2; y++) {
-        for (int x = -2; x <= 2; x++) {
-            if (x == 0 && y == 0)
-                continue;
+    // The nearest ones first: most of the quad is outside the piece, and that
+    // is known after them.
+    for (int n = 0; n < 24; n++) {
+        {
+            if (n == 8 && rim < -2.0) {
+                fragColor = vec4(0.0);
+                return;
+            }
+            int m = n < 4 ? n : n + 1;
+            int x = m % 3 - 1, y = m / 3 - 1;
+            if (n > 7) {
+                // The ring round those, a side at a time.
+                int s = (n - 8) / 4, k = (n - 8) % 4 - 2;
+                x = s == 0 ? k : s == 1 ? 2 : s == 2 ? -k : -2;
+                y = s == 0 ? -2 : s == 1 ? k : s == 2 ? 2 : -k;
+            }
             vec2 o = seedOf(id + vec2(float(x), float(y)));
             vec2 n = normalize(o - mine);
             float d = dot(0.5 * (mine + o) - place, n);
