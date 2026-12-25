@@ -17,7 +17,7 @@ Singleton {
 
     // Seconds, wrapping every hour.
     property real t: 0
-    readonly property int fps: Math.max(10, Math.min(60, Settings.o.ambientFps))
+    readonly property int fps: Math.max(10, Math.min(ShellState.easing ? 30 : 60, Settings.o.ambientFps))
     // Without music the motion is slow (stars breathing, dust drifting, a
     // ring turning once in 9 s): two thirds of the frames look the same and
     // save a third of the work. With music the bar dances at the full rate.

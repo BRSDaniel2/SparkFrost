@@ -3409,6 +3409,16 @@ Crystal {
                 SettingRow {
                     index: 4
                     baseDelay: win.rowDelay
+                    key: "easeOff"
+                    desc: I18n.t("easeOffDesc")
+                    OnOff {
+                        current: Settings.o.easeOff
+                        onPicked: v => Settings.o.easeOff = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
                     last: true
                     key: "idleRest"
                     desc: I18n.t("idleRestDesc")

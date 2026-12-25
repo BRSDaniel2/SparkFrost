@@ -74,6 +74,8 @@ Singleton {
     property var coveredOutputs: []
     // Something plays (Media keeps it up to date).
     property bool playing: false
+    // The computer is busy, or on its battery (services/Load.qml).
+    property bool easing: false
 
     // The screen is being shared (services/ShareWatch.qml).
     property bool sharing: false

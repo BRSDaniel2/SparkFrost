@@ -33,3 +33,4 @@ singleton ShareWatch 1.0 ShareWatch.qml
 singleton Battery 1.0 Battery.qml
 singleton Copied 1.0 Copied.qml
 singleton Played 1.0 Played.qml
+singleton Load 1.0 Load.qml

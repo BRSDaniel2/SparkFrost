@@ -237,6 +237,7 @@ var pages = [
         ] },
         { key: "secSmooth", tags: "motion perf", words: "", extra: false, rows: [
             ["ambientFps", "motion perf", "cadre fps fluid smooth 60"],
+            ["easeOff", "motion perf", "fps consum busy battery"],
             ["idleRest", "motion perf", "fps consum"],
         ] },
         { key: "secPlates", tags: "visual motion", words: "", extra: false, rows: [

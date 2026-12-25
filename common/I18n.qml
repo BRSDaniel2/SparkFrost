@@ -4874,6 +4874,16 @@ Singleton {
                 en: "A live meter for each program in the mixer and the control center. Each one opens a capture stream; with Quickshell 0.3.2 they can crash the shell when they come and go often, so they start off.",
                 ja: "ミキサーとコントロールセンターのプログラムごとのライブメーター。それぞれがキャプチャーストリームを開くため、Quickshell 0.3.2 では頻繁に出入りするとシェルが落ちることがあり、初期設定ではオフです。"
             },
+            "easeOff": {
+                ro: "Mai ușor când PC-ul e ocupat",
+                en: "Ease off when the PC is busy",
+                ja: "PCが忙しい時は軽く"
+            },
+            "easeOffDesc": {
+                ro: "Când procesorul sau placa video e aproape la maxim câteva secunde, ori laptopul merge pe baterie, efectele trec la 30 de cadre. Revin singure la cât ai ales tu.",
+                en: "When the processor or the graphics card is nearly full for a few seconds, or a laptop runs on its battery, the effects move at 30 frames. They return to your rate by themselves.",
+                ja: "CPUやGPUが数秒間ほぼ最大の時、またはバッテリー駆動中は、演出が30fpsになります。落ち着くと自動で元に戻ります。"
+            },
             "idleRest": {
                 ro: "Pauză când nu ești la PC",
                 en: "Rest when you are away",

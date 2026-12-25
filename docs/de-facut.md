@@ -5,6 +5,11 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.36.1: mai ușor când PC-ul e ocupat
+
+- Procesor sau placă video peste 90% (9 s) ori laptop pe baterie: efectele la 30 de cadre; revin singure sub 70% (`services/Load.qml`, `easeOff`).
+- Măsurat pe PC (un ecran, 60 fps, muzică, toate efectele): 12% dintr-un nucleu; la 30 fps 5,7%; fără animații 1,3%. Niciun efect nu iese în evidență.
+
 ## 0.36.0: nimic nu mai lucrează pe ascuns
 
 - După o instalare nouă sau altă bară, versiunea scoasă de pe ecran rămânea cu serviciile pornite (nvidia-smi, nmcli, pw-cli, măsurarea sunetului) și putea scrie setările peste cele noi. Acum se oprește singură după 3 s (`ShellState.retired`); filtrul egalizatorului nu se atinge.

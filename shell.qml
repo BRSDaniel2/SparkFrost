@@ -45,6 +45,7 @@ ShellRoot {
         GameMode.active;
         Hearing.on;
         Health.ok;
+        Load.heavy;
         ShareWatch.sharing;
         NightLight.available;
     }

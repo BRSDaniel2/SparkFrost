@@ -48,6 +48,7 @@ PanelWindow {
         GameMode.active;
         Hearing.on;
         Health.ok;
+        Load.heavy;
         ShareWatch.sharing;
     }
     Component.onDestruction: ShellState.unregisterBar(win)
