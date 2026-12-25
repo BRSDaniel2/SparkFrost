@@ -79,7 +79,9 @@ Item {
         anchors.centerIn: art
         name: root.glyph
         size: Math.round(root.rad * (0.62 + 0.06 * root.lit))
-        stroke: 1.6
+        // As thick as it is large, so the path itself never changes: Qt loses
+        // an outline whose width changes in the frame it is made.
+        stroke: size / 19
         color: root.blend(Theme.text2, "#ffffff", root.lit)
         opacity: Math.max(0, root.come * 2 - 1)
     }
