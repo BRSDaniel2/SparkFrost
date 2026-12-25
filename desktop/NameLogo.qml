@@ -4,9 +4,9 @@ import QtQuick
 import Quickshell
 import "../common"
 
-// Your name as the edition's own logo, for a moment after you come in: under
-// a star on a line of sound, its letters gathering from both sides; or across
-// a cut sun, on a stroke of ink.
+// Your name as the edition's own logo, for a moment after you come in: frozen
+// letters under a star, on a line of sound (nameice.frag); or cut and joined
+// with gold on a stroke of ink over the sun, with a seal (nameink.frag).
 Item {
     id: root
 
@@ -15,245 +15,82 @@ Item {
     property real at: 0
     property real until: 2.8
     readonly property string name: (Settings.o.profileName !== "" ? Settings.o.profileName : Quickshell.env("USER") ?? "").slice(0, 24)
-    readonly property real gone: root.over(root.until - 0.55, 0.55)
-
-    // 0..1 from `from` on for `lasts` seconds, slowing down.
-    function over(from, lasts) {
-        const x = Math.max(0, Math.min(1, (root.at - from) / lasts));
-        return 1 - Math.pow(1 - x, 3);
+    readonly property real gone: {
+        const x = Math.max(0, Math.min(1, (root.at - root.until + 0.8) / 0.8));
+        return x * x * (3 - 2 * x);
     }
+    // A long name is made smaller, not cut.
+    readonly property real fit: Math.min(1, 1150 / Math.max(1, words.width), (root.width / root.k - 420) / Math.max(1, words.width))
 
-    readonly property real sun: 118
-    height: 300 * root.k
+    height: 400 * root.k
 
+    // The words as they are; the shaders make the rest of them.
     Item {
-        id: body
-        anchors.centerIn: parent
-        width: root.width / root.k
-        height: 300
-        scale: root.k
-        opacity: root.over(0, 0.35) * (1 - root.gone)
-
-        // What the words stand on, over any desktop.
-        Rectangle {
-            id: band
-            readonly property real wide: Math.min(body.width, letters.width + 760)
-            readonly property color ground: Theme.ryoku ? "#0b0807" : Theme.deepest
-            anchors.centerIn: parent
-            width: band.wide * root.over(0, 0.6)
-            height: 210
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop {
-                    position: 0
-                    color: Theme.alpha(band.ground, 0)
-                }
-                GradientStop {
-                    position: 0.1
-                    color: Theme.alpha(band.ground, 0.1)
-                }
-                GradientStop {
-                    position: 0.2
-                    color: Theme.alpha(band.ground, 0.38)
-                }
-                GradientStop {
-                    position: 0.32
-                    color: Theme.alpha(band.ground, 0.74)
-                }
-                GradientStop {
-                    position: 0.42
-                    color: Theme.alpha(band.ground, 0.88)
-                }
-                GradientStop {
-                    position: 0.58
-                    color: Theme.alpha(band.ground, 0.88)
-                }
-                GradientStop {
-                    position: 0.68
-                    color: Theme.alpha(band.ground, 0.74)
-                }
-                GradientStop {
-                    position: 0.8
-                    color: Theme.alpha(band.ground, 0.38)
-                }
-                GradientStop {
-                    position: 0.9
-                    color: Theme.alpha(band.ground, 0.1)
-                }
-                GradientStop {
-                    position: 1
-                    color: Theme.alpha(band.ground, 0)
-                }
-            }
-        }
-        // Its two edges, running out from the middle.
-        Repeater {
-            model: 2
-            delegate: Rectangle {
-                id: edge
-                required property int index
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: edge.index === 0 ? band.y : band.y + band.height - 1
-                width: band.wide * root.over(0.1, 0.8)
-                height: 1
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop {
-                        position: 0
-                        color: Theme.alpha(Theme.gold, 0)
-                    }
-                    GradientStop {
-                        position: 0.5
-                        color: Theme.ryoku ? Theme.accent : Theme.gold
-                    }
-                    GradientStop {
-                        position: 1
-                        color: Theme.alpha(Theme.gold, 0)
-                    }
-                }
-            }
-        }
-
-        // ── The mark: a star with its orbits, or the cut sun
-        Item {
-            id: mark
-            visible: !Theme.ryoku
-            x: body.width / 2
-            y: band.y
-            scale: 0.4 + 0.6 * root.over(0.05, 0.7)
-            Repeater {
-                model: 2
-                delegate: Rectangle {
-                    id: orbit
-                    required property int index
-                    readonly property real r: 38 + orbit.index * 11
-                    x: -orbit.r
-                    y: -orbit.r
-                    width: 2 * orbit.r
-                    height: 2 * orbit.r
-                    radius: orbit.r
-                    color: orbit.index === 0 ? Theme.alpha(Theme.deepest, 0.9) : "transparent"
-                    border.width: 1
-                    border.color: Theme.alpha(orbit.index === 0 ? Theme.gold : Theme.accent, orbit.index === 0 ? 0.9 : 0.45)
-                    z: -orbit.index
-                    rotation: (orbit.index === 0 ? 40 : -65) * root.at
-                    Star {
-                        x: orbit.width / 2 - width / 2
-                        y: -height / 2
-                        size: 14 - 4 * orbit.index
-                        color: orbit.index === 0 ? Theme.gold : Theme.accent
-                    }
-                    Star {
-                        x: orbit.width / 2 - width / 2
-                        y: orbit.height - height / 2
-                        size: 14 - 4 * orbit.index
-                        color: orbit.index === 0 ? Theme.gold : Theme.accent
-                    }
-                }
-            }
-            Star {
-                x: -width / 2
-                y: -height / 2
-                size: 62
-                stretchY: 1.35
-                glow: 0.9
-                color: Theme.select
-                rotation: 180 * (1 - root.over(0.05, 0.9))
-            }
-        }
-        // The sun in two halves that slide home along the cut.
-        Repeater {
-            model: Theme.ryoku ? 2 : 0
-            delegate: Item {
-                id: half
-                required property int index
-                readonly property real slip: (half.index === 0 ? -1 : 1) * (5 + 60 * (1 - root.over(0.05, 0.6)) + 40 * root.gone)
-                x: body.width / 2 + half.slip * Math.cos(-0.30)
-                y: body.height / 2 + half.slip * Math.sin(-0.30)
-                rotation: -0.30 * 180 / Math.PI
-                opacity: root.over(0, 0.35)
-                Item {
-                    x: -root.sun
-                    y: half.index === 0 ? -root.sun : 1.5
-                    width: 2 * root.sun
-                    height: root.sun - 1.5
-                    clip: true
-                    Rectangle {
-                        y: half.index === 0 ? 0 : -root.sun - 1.5
-                        width: 2 * root.sun
-                        height: 2 * root.sun
-                        radius: root.sun
-                        color: Theme.accent
-                    }
-                }
-            }
-        }
-
-        // ── The name
-        Row {
-            id: letters
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: Theme.ryoku ? -8 : 8
-            Repeater {
-                model: Array.from(Theme.ryoku ? root.name : root.name.toUpperCase())
-                delegate: Item {
-                    id: letter
-                    required property string modelData
-                    required property int index
-                    // From the middle out: -1 at the first letter, 1 at the last.
-                    readonly property real place: letters.children.length > 2 ? (letter.index + 0.5) / root.name.length * 2 - 1 : 0
-                    readonly property real come: root.over(0.18 + 0.28 * Math.abs(letter.place), 0.6)
-                    width: glyph.implicitWidth + (Theme.ryoku ? 4 : 14)
-                    height: glyph.implicitHeight
-                    Txt {
-                        id: glyph
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: letter.modelData
-                        font.pixelSize: Theme.ryoku ? 84 : 64
-                        weight: Theme.ryoku ? Font.Black : Font.Light
-                        color: Theme.select
-                        opacity: letter.come
-                        transform: Translate {
-                            x: letter.place * (90 * (1 - letter.come) + 70 * root.gone)
-                            y: Theme.ryoku ? -26 * (1 - letter.come) : 0
-                        }
-                    }
-                }
-            }
+        id: words
+        visible: false
+        width: said.implicitWidth + (Theme.ryoku ? 96 : 24)
+        height: 150
+        Txt {
+            id: said
+            x: Theme.ryoku ? 0 : 12 + said.font.letterSpacing / 2
+            anchors.verticalCenter: parent.verticalCenter
+            text: Theme.ryoku ? root.name : root.name.toUpperCase()
+            font.pixelSize: Theme.ryoku ? 108 : 104
+            font.letterSpacing: Theme.ryoku ? 3 : 13
+            weight: Theme.ryoku ? Font.Black : Font.Bold
+            color: "#ff0000"
         }
         Txt {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: band.y + band.height - 46
-            text: Theme.ryoku ? "おかえりなさい" : I18n.t("welcomeBack")
-            font.pixelSize: 17
-            font.letterSpacing: 5
-            color: Theme.ryoku ? Theme.select : Theme.gold
-            opacity: root.over(0.6, 0.6)
+            visible: Theme.ryoku
+            x: parent.width - 48 - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            text: "印"
+            font.pixelSize: 74
+            weight: Font.Bold
+            color: "#00ff00"
         }
-        // Stars on both sides of the name; in ink, two short strokes.
-        Repeater {
-            model: 2
-            delegate: Item {
-                id: wing
-                required property int index
-                readonly property int way: wing.index === 0 ? -1 : 1
-                x: body.width / 2 + wing.way * (letters.width / 2 + 34 + 26 * root.over(0.3, 0.8))
-                y: letters.y + letters.height / 2
-                opacity: root.over(0.4, 0.5)
-                Rectangle {
-                    x: wing.way > 0 ? 14 : -14 - width
-                    width: 120 * root.over(0.4, 0.8)
-                    height: Theme.ryoku ? 3 : 1
-                    color: Theme.alpha(Theme.ryoku ? Theme.accent : Theme.gold, 0.8)
-                }
-                Star {
-                    x: -width / 2
-                    y: -height / 2
-                    size: 20
-                    glow: 0.5
-                    color: Theme.accent
-                }
-            }
-        }
+    }
+    ShaderEffectSource {
+        id: kept
+        width: words.width
+        height: words.height
+        visible: false
+        smooth: true
+        mipmap: true
+        // Drawn while it comes, then left as it is.
+        live: root.at < 0.2
+        textureSize: Qt.size(Math.ceil(words.width * 2), Math.ceil(words.height * 2))
+        sourceItem: words
+    }
+    ShaderEffect {
+        anchors.fill: parent
+        blending: true
+        readonly property vector2d size: Qt.vector2d(root.width / root.k, root.height / root.k)
+        readonly property vector2d word: Qt.vector2d(words.width * root.fit, words.height * root.fit)
+        readonly property real px: 1 / (root.k * Screen.devicePixelRatio)
+        readonly property real at: root.at
+        readonly property real gone: root.gone
+        readonly property real fit: root.fit
+        readonly property real gap: line.implicitWidth / 2 + 14
+        readonly property color accent: Theme.accent
+        readonly property color gold: Theme.gold
+        readonly property color deep: Theme.deepest
+        readonly property var words: kept
+        fragmentShader: Qt.resolvedUrl(Theme.ryoku ? "../shaders/nameink.frag.qsb" : "../shaders/nameice.frag.qsb")
+    }
+    Txt {
+        id: line
+        readonly property real come: Math.max(0, Math.min(1, (root.at - 0.75) / 0.7))
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: (Theme.ryoku ? 92 : 96) * root.k
+        text: Theme.ryoku ? "おかえりなさい" : I18n.t("welcomeBack")
+        font.pixelSize: 18
+        font.letterSpacing: 5 + 7 * Math.pow(1 - line.come, 3)
+        scale: root.k
+        weight: Font.Medium
+        color: Theme.ryoku ? Theme.select : Qt.lighter(Theme.gold, 1.15)
+        style: Text.Outline
+        styleColor: Theme.alpha("#000000", 0.45)
+        opacity: line.come * (1 - root.gone)
     }
 }

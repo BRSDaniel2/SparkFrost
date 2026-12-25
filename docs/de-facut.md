@@ -5,6 +5,14 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.33.0: ecranul de blocare, a doua mână
+
+- Gheața: cristale adevărate (raze urmărite prin ele, `shaders/lockice.frag`), pictate o singură dată; aurora (`lockaurora.frag`) la rezoluție mică; nimic oglindit.
+- Ryoku: maluri diferite, pagodă, barcă cu felinar, cocori (`lockryoku.frag`).
+- Katana și teaca pictate o dată (`katana.frag`); scoasă din teacă, patru tăieturi cu urmă de mișcare (`lockslash.frag`).
+- Numele: `nameice.frag` și `nameink.frag`, cu textul ca imagine.
+- Fundalul merge la 60 de cadre, nu la 20–30.
+
 ## 0.32.0: ecranul de blocare plin și intrarea
 
 - Fundaluri noi (`lock/LockSky.qml`, `shaders/lockspark.frag`, `shaders/lockryoku.frag`), rame și date în kanji (`lock/LockDress.qml`).

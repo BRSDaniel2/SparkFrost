@@ -19,13 +19,13 @@ Item {
     // Seconds since it began.
     property real at: 0
     // The pieces fly: what is under can be clicked.
-    readonly property bool open: root.at > (Theme.ryoku ? 1.5 : 0.9)
+    readonly property bool open: root.at > (Theme.ryoku ? 2.5 : 1.0)
     readonly property bool broken: root.at >= root.whole
-    readonly property real whole: Theme.ryoku ? 2.45 : 2.1
+    readonly property real whole: Theme.ryoku ? 3.5 : 2.1
     // When the name comes.
-    readonly property real nameAt: Theme.ryoku ? 2.05 : 1.3
+    readonly property real nameAt: Theme.ryoku ? 2.95 : 1.35
     readonly property bool named: Settings.o.lockName && !Privacy.on
-    readonly property real length: root.named ? (Theme.ryoku ? 4.6 : 4.2) : root.whole
+    readonly property real length: root.named ? (Theme.ryoku ? 6.0 : 4.7) : root.whole
     readonly property vector2d full: Qt.vector2d(root.width, root.height)
     // Struck at the portrait; the sword's cuts cross round the clock.
     readonly property vector2d hit: Qt.vector2d(root.width / 2, face.cy + (Theme.ryoku ? 0 : 0.25 * root.unit))
@@ -109,6 +109,25 @@ Item {
 
     // ── Steel
     ShaderEffect {
+        id: katana
+        width: 2400
+        height: 576
+        visible: false
+        readonly property vector2d size: Qt.vector2d(width, height)
+        readonly property color accent: Theme.accent
+        readonly property color gold: Theme.gold
+        fragmentShader: Theme.ryoku ? Qt.resolvedUrl("../shaders/katana.frag.qsb") : ""
+    }
+    ShaderEffectSource {
+        id: katanaKept
+        width: 2400
+        height: 576
+        visible: false
+        live: false
+        smooth: true
+        sourceItem: Theme.ryoku ? katana : null
+    }
+    ShaderEffect {
         anchors.fill: parent
         visible: Theme.ryoku && !root.broken
         readonly property vector2d size: root.full
@@ -118,6 +137,7 @@ Item {
         readonly property color accent: Theme.accent
         readonly property color gold: Theme.gold
         readonly property var source: picture
+        readonly property var blade: katanaKept
         fragmentShader: Qt.resolvedUrl("../shaders/lockslash.frag.qsb")
     }
 
