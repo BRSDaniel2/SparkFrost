@@ -23,6 +23,8 @@ look "An unset variable is null, not empty:" 'Quickshell\.env\([^)]*\)[[:space:]
 look "Optional module imported outside its own file:" '^import Quickshell\.(Bluetooth|Hyprland|I3)' bar common panels settings notifications desktop
 # A variable called gl becomes gl_1 on OpenGL, a reserved name: no shader.
 grep -nE '(float|vec[234]|int) gl\b' shaders/*.frag shaders/*.glsl && { bad=1; echo "Rename the variable gl"; }
+# NVIDIA's GLSL 1.20 has no integer %: the effect would never appear.
+grep -nE '^[^/]*[a-z0-9)] % [a-z0-9(]' shaders/*.frag shaders/*.vert shaders/*.glsl && { bad=1; echo "No % in shaders"; }
 # Every shader needs its compiled twin.
 for f in shaders/*.frag; do
     [ -e "$f.qsb" ] || { bad=1; echo "Not compiled: $f (tools/build-shaders.sh)"; }
