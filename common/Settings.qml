@@ -95,6 +95,15 @@ Singleton {
         } catch (e) {}
     }
 
+    // An editor empties the file before it writes; read it once it is whole.
+    Timer {
+        id: settle
+        interval: 150
+        onTriggered: {
+            file.reload();
+            root.watchAnew();
+        }
+    }
     // Our own write put another file in the place of the watched one.
     function watchAnew() {
         file.watchChanges = false;
@@ -107,7 +116,7 @@ Singleton {
         printErrors: false
         onFileChanged: {
             if (Date.now() - root.lastWrite > 400)
-                reload();
+                settle.restart();
             else
                 Qt.callLater(root.watchAnew);
         }
