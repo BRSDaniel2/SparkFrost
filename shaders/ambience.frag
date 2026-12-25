@@ -7,6 +7,12 @@
 // the beat picks. Everything is a pure function of time, the sound, a beat
 // counter and a per-gap seed, so nothing is kept between frames and no
 // script runs per frame.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -296,7 +302,7 @@ vec4 shock(vec2 p) {
     float age = 1.0 - pulse;
     vec2 d = (p - beatPoint(0.0)) * vec2(1.0, 2.4);
     float rad = 4.0 + age * size.y * 2.2;
-    float ring = exp(-pow(length(d) - rad, 2.0) / (1.0 + 3.0 * age));
+    float ring = exp(-sq(length(d) - rad) / (1.0 + 3.0 * age));
     return mix(accent, ICE, 0.3) * ring * pulse * pulse * (0.45 + 0.5 * energy);
 }
 

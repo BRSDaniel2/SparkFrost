@@ -7,6 +7,12 @@
 // plates), 6 resonance (a comb that follows the sound), 7 engraved (lines cut
 // with the graver and marked corners, a sun for its stone).
 // Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -75,7 +81,7 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
     float w = 0.8 + 2.4 * wide;
     float rim = line(d, 0.0, w);
     float soft = d > 0.0 ? exp(-d / (2.0 + 5.0 * glow)) : exp(d * 1.2);
-    float wave = beat < 0.0 ? 0.0 : (1.0 - beat) * act * exp(-pow((d - beat * far) / 2.5, 2.0));
+    float wave = beat < 0.0 ? 0.0 : (1.0 - beat) * act * exp(-sq((d - beat * far) / 2.5));
     add(o, light.rgb, soft * glow * (style > 6.5 ? 0.35 : 1.0) * (0.22 + 0.25 * bass * act + 0.06 * sin(t * 1.6 + s * 0.03)));
     // A light that runs down both sides.
     float run = mod(t * 34.0 + sd * 90.0, 520.0) - s;
@@ -107,7 +113,7 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
             float hw = pitch * (0.34 + 0.26 * h2) * (k < 0.25 ? mix(0.7, 1.0, k * 4.0) : max(0.0, (1.0 - k) / 0.75));
             float cov = clamp(hw - abs(x) + 0.5, 0.0, 1.0) * clamp(d + 0.5, 0.0, 1.0) * step(k, 1.0);
             float gleam = fract(t * 0.16 + h1 * 5.0) * 3.0 - 0.6;
-            float f = (x < 0.0 ? 0.70 : 0.32) + 0.25 * k + 0.7 * exp(-pow((k - gleam) * 4.0, 2.0)) + comet * 0.6;
+            float f = (x < 0.0 ? 0.70 : 0.32) + 0.25 * k + 0.7 * exp(-sq((k - gleam) * 4.0)) + comet * 0.6;
             over(o, mix(mix(deep.rgb, light.rgb, min(1.0, f * 1.6)), white, clamp(f - 0.55, 0.0, 1.0)), cov * 0.90);
             add(o, white, exp(-length(vec2(x, d - hgt))) * 0.35 * h1);
         }
@@ -164,7 +170,7 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
             float cov = clamp(hgt - d + 0.5, 0.0, 1.0) * clamp(d + 0.5, 0.0, 1.0) * step(0.0, k) * step(k, 1.0);
             float m = 0.20 + 0.55 * k + 0.25 * step(d, hgt * 0.45);
             float gleam = fract(t * 0.13 + h) * 4.0 - 1.0;
-            m += 0.7 * exp(-pow((k - gleam) * 5.0, 2.0)) + 0.5 * comet;
+            m += 0.7 * exp(-sq((k - gleam) * 5.0)) + 0.5 * comet;
             over(o, mix(deep.rgb * 0.6, mix(light.rgb, white, 0.4), clamp(m, 0.0, 1.0)), cov * 0.96);
             over(o, white, line(d, hgt, 1.0) * step(0.02, k) * step(k, 0.98) * step(0.5, d) * 0.75);
         }
@@ -192,7 +198,7 @@ void frame(inout vec4 o, float d, float s, float side, float far, float sd) {
         float top = far * 0.18 + far * 0.80 * l;
         float bar = clamp(0.9 + wide - x, 0.0, 1.0) * clamp(d - far * 0.14, 0.0, 1.0) * clamp(top - d + 0.5, 0.0, 1.0);
         over(o, mix(light.rgb, white, d / far), bar);
-        add(o, light.rgb, bar * 0.3 + exp(-pow(d - top, 2.0) / 2.0 - x * x / 3.0) * 0.45 * l);
+        add(o, light.rgb, bar * 0.3 + exp(-sq(d - top) / 2.0 - x * x / 3.0) * 0.45 * l);
     }
     add(o, white, wave * 0.8);
     add(o, white, comet * line(d, 0.0, 1.0) * 0.6);
@@ -204,7 +210,7 @@ void gem(inout vec4 o, vec2 q, float r) {
     float d = (a.x + a.y - 1.0) * r * 0.58;
     vec3 white = mix(light.rgb, vec3(1.0), 0.7);
     float f = (q.x < 0.0 ? 0.65 : 0.35) + (q.y < 0.0 ? 0.25 : 0.0);
-    f += 0.6 * exp(-pow((q.x + q.y) / r - (fract(t * 0.2) * 6.0 - 2.0), 2.0) * 6.0);
+    f += 0.6 * exp(-sq((q.x + q.y) / r - (fract(t * 0.2) * 6.0 - 2.0)) * 6.0);
     add(o, light.rgb, exp(-max(d, 0.0) / 3.0) * 0.55 * gems);
     over(o, deep.rgb * 0.5, clamp(2.4 - d, 0.0, 1.0) * gems);
     over(o, light.rgb, clamp(1.2 - abs(d - 1.4), 0.0, 1.0) * gems);

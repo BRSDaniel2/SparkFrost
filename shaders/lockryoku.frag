@@ -5,6 +5,12 @@
 // (a pagoda on one, a gate in the water, a boat with its lantern on the
 // other), cranes, boughs of maple from the corners and their leaves on the
 // wind. Weighed alike left and right, nowhere a copy. Output is opaque.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -161,7 +167,7 @@ void main() {
         float k = (q.y - sea) / max(0.001, foot - sea);
         float wave = (eNoise(vec2(q.x * 7.0 + t * 0.15 + 9.0, k * 6.0 - t * 0.12)) - 0.5) * 10.0 * k + sin(mx * (0.050 - 0.030 * k) + t * 0.7 + k * 9.0) * (1.0 + 3.4 * k) + sin(mx * 0.017 - t * 0.4) * 2.6 * k;
         float y = px.y + wave;
-        float road = exp(-pow(ps.x / (R * (0.50 + 0.75 * k)), 2.0)) * (0.58 + 0.42 * sin(y * 0.9 + mx * 0.06 - t * 1.4));
+        float road = exp(-sq(ps.x / (R * (0.50 + 0.75 * k)))) * (0.58 + 0.42 * sin(y * 0.9 + mx * 0.06 - t * 1.4));
         float wide = 0.20 + 0.26 * eNoise(vec2(q.x * unit * 0.012 + t * 0.05 + 30.0, y * 0.06)) + 0.30 * smoothstep(0.80, 0.95, eNoise(vec2(q.x * unit * 0.020 - t * 0.09 + 60.0, y * 0.17))) + road * 0.62 * grown;
         c = mix(c, mix(ink, red, clamp(road * 1.4 * grown, 0.0, 1.0)), burin(y, 4.0, wide) * (0.34 + 0.36 * road));
     }
@@ -196,7 +202,7 @@ void main() {
         vec2 g = turn(vec2(q.x - side * 0.63 - 0.02 * sin(t * 0.05), q.y - sea - 0.052 - bob) / 0.060, roll);
         float gu = 0.060 * unit;
         float hull = max(abs(g.x) - 1.25 + 0.55 * max(0.0, g.y), max(g.y - 0.20, -(g.y + 0.10 + 0.24 * g.x * g.x * 0.62)));
-        float hut = max(abs(g.x + 0.15) - 0.42, max(-0.52 - g.y + 0.30 * pow(abs(g.x + 0.15), 2.0), g.y + 0.10));
+        float hut = max(abs(g.x + 0.15) - 0.42, max(-0.52 - g.y + 0.30 * sq(abs(g.x + 0.15)), g.y + 0.10));
         float man = min(length(g - vec2(0.78, -0.62)) - 0.085, max(abs(g.x - 0.78) - 0.09 - 0.10 * (g.y + 0.5), abs(g.y + 0.33) - 0.22));
         man = min(man, max(abs(g.y + 0.665 - 0.25 * abs(g.x - 0.78)) - 0.035, abs(g.x - 0.78) - 0.19));
         float pole = seg(g, vec2(0.98, -0.95), vec2(1.12, 0.30)) - 0.018;
@@ -211,7 +217,7 @@ void main() {
         // Its light on the water.
         float dr = (g.y - 0.22);
         if (dr > 0.0)
-            c += vec3(1.0, 0.50, 0.17) * exp(-pow((lp.x + 0.12 * sin(dr * 14.0 - t * 2.0)) * 3.4, 2.0)) * exp(-dr * 1.1) * burin(px.y, 5.0, 0.6) * 0.62 * fl * grown;
+            c += vec3(1.0, 0.50, 0.17) * exp(-sq((lp.x + 0.12 * sin(dr * 14.0 - t * 2.0)) * 3.4)) * exp(-dr * 1.1) * burin(px.y, 5.0, 0.6) * 0.62 * fl * grown;
     }
 
     // Boughs from both upper corners, each grown its own way.

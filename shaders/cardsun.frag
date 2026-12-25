@@ -5,6 +5,12 @@
 // round it and rings of light going out along the lines. Without `disc` (the
 // ice editions) a great star of ice comes up out of moving clouds instead.
 // Premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -75,7 +81,7 @@ vec4 iceStar(vec2 px) {
         float cut_ = step(0.5, fract(along * 9.0 + min(abs(q.x), abs(q.y)) * 0.12));
         vec3 col = mix(mix(paper.rgb, fire.rgb, 0.62), mix(fire.rgb, white, 0.66), side);
         col = mix(col, white, 0.16 * cut_ + 0.55 * vein);
-        col += white * 0.55 * exp(-pow((along - fract(t * 0.18 + 0.5 * f) * 1.5) * 7.0, 2.0));
+        col += white * 0.55 * exp(-sq((along - fract(t * 0.18 + 0.5 * f) * 1.5) * 7.0));
         col += white * 0.5 * clamp(1.4 - abs(d + 1.0), 0.0, 1.0);
         col = min(col, vec3(1.0)) * (n == 0 ? 0.72 : 1.0);
         o.rgb += fire.rgb * 0.18 * exp(-max(d, 0.0) / 5.0) * step(0.0, d) * rise;
@@ -138,7 +144,7 @@ void main() {
         float k = clamp((px.y - shore) / (size.y - shore), 0.0, 1.0);
         float wave = 1.6 * sin(ax * 0.052 - t * 1.0 + k * 5.0) + 1.0 * sin(ax * 0.12 + t * 0.7) + 3.0 * bass * sin(ax * 0.08 - t * 4.0);
         float at = px.y - shore - wave * (0.35 + 0.65 * k);
-        float road = exp(-pow(ax / (R * (0.75 + 0.9 * k)), 2.0)) * (0.6 + 0.4 * sin(at * 1.3 + ax * 0.09 - t * 2.0));
+        float road = exp(-sq(ax / (R * (0.75 + 0.9 * k)))) * (0.6 + 0.4 * sin(at * 1.3 + ax * 0.09 - t * 2.0));
         float under = step(0.0, at) * ends * sea;
         o *= 1.0 - under * 0.9;
         float lines = burin(at + 1.5, 3.2, 0.20 + 0.16 * eNoise(vec2(ax * 0.03 - t * 0.2, at * 0.2)) + 0.5 * road * rise) * under;
@@ -146,7 +152,7 @@ void main() {
         lines *= 0.45 + 0.5 * road;
         o = vec4(col * lines, lines) + o * (1.0 - lines);
         // Rings of light running along the water, out both ways.
-        float ring = exp(-pow((ax - fract(t * 0.16) * size.x * 0.52) / 16.0, 2.0)) * (1.0 - fract(t * 0.16));
+        float ring = exp(-sq((ax - fract(t * 0.16) * size.x * 0.52) / 16.0)) * (1.0 - fract(t * 0.16));
         o.rgb += fire.rgb * ring * under * clamp(1.4 - abs(at - 1.5), 0.0, 1.0) * 0.8;
     }
 
@@ -158,7 +164,7 @@ void main() {
         slat = mix(1.0, slat, smoothstep(-0.35, 0.0, h));
         float in_ = clamp(0.5 - d, 0.0, 1.0) * slat * (px.y > shore ? mix(1.0, 0.0, sea) : 1.0);
         // Light slides over it, and its rim is hotter.
-        float sheen = exp(-pow((p.x * 0.8 + p.y * 0.6) / R - 2.6 * sin(t * 0.33), 2.0) * 7.0);
+        float sheen = exp(-sq((p.x * 0.8 + p.y * 0.6) / R - 2.6 * sin(t * 0.33)) * 7.0);
         vec3 col = fire.rgb * (0.94 + 0.18 * (0.5 - 0.5 * h) + 0.22 * sheen + 0.16 * smoothstep(-0.18, 0.0, d / R) + 0.2 * bass);
         o = vec4(min(col, vec3(1.0)) * in_, in_) + o * (1.0 - in_);
     }

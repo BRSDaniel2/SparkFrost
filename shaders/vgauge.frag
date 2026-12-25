@@ -3,6 +3,12 @@
 // lying (every horizontal slider): a pointed channel with a scale of teeth on
 // both sides, light that flows from zero to the value and ends in a flare,
 // and behind it the band's own sound, rising and falling.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -43,7 +49,7 @@ void main() {
     // The sound behind.
     float su = s / max(0.02, sound);
     over(o, tone.rgb, in_ * live * step(s, sound) * exp(-x * x / 60.0) * (0.10 + 0.22 * su * su));
-    over(o, mix(tone.rgb, vec3(1.0), 0.4), live * exp(-pow((s - sound) * H, 2.0) / 1.2) * exp(-x * x / 40.0) * 0.7 * step(0.01, sound));
+    over(o, mix(tone.rgb, vec3(1.0), 0.4), live * exp(-sq((s - sound) * H) / 1.2) * exp(-x * x / 40.0) * 0.7 * step(0.01, sound));
 
     // The channel: two lines that meet in a point at each end.
     float ends = min(y, H - y);

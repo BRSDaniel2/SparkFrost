@@ -2,6 +2,12 @@
 // The life inside an ice shard: stars and a slow cloud deep in it, planes
 // that catch the light in turn, a gleam that crosses, and a light that runs
 // along its rim. kind: 0 start, 1 prism, 2 mid, 3 end (see Shard.qml).
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -63,7 +69,7 @@ void main() {
     // The gleam, every ten seconds or so.
     float gx = fract(t * 0.095 + seed) * 5.0 * (w + 80.0) / 1.6 - 40.0;
     float gd = p.x + p.y * 0.6 - gx;
-    c += vec3(0.85, 0.97, 1.0) * (exp(-gd * gd / 160.0) * 0.17 + exp(-pow(gd + 22.0, 2.0) / 10.0) * 0.10);
+    c += vec3(0.85, 0.97, 1.0) * (exp(-gd * gd / 160.0) * 0.17 + exp(-sq(gd + 22.0) / 10.0) * 0.10);
     // A light round the rim: along the top, back along the foot.
     float s = p.y < h * 0.5 ? p.x : 2.0 * w - p.x;
     float at = fract(t * 0.075 + seed * 0.7) * 2.0 * w, b = mod(at - s, 2.0 * w);

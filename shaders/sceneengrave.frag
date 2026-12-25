@@ -4,6 +4,12 @@
 // the sea and its road of light, all cut in lines and dark enough to read
 // over. Same uniforms as scene.frag, so the two trade places. Output is
 // premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -59,7 +65,7 @@ void main() {
         float wave = sin(px.x * (0.050 - 0.026 * k) + t * 0.7 + k * 9.0) * (1.0 + 3.0 * k) + sin(px.x * 0.019 - t * 0.4) * 2.4 * k;
         q = px.y + wave * (1.0 + bass);
         // The road of light under the sun.
-        float road = exp(-pow((px.x - sx) / (R * (0.55 + 1.1 * k)), 2.0)) * (0.55 + 0.45 * sin(q * 0.9 + px.x * 0.06 - t * 1.4));
+        float road = exp(-sq((px.x - sx) / (R * (0.55 + 1.1 * k)))) * (0.55 + 0.45 * sin(q * 0.9 + px.x * 0.06 - t * 1.4));
         wide = (0.16 + 0.20 * eNoise(vec2(px.x * 0.012 + t * 0.04, q * 0.06))) * air + road * 0.55 * orbits;
         light = max(light * 0.6, road);
     }

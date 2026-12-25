@@ -5,6 +5,12 @@
 // ray through them: it bends going in, crosses the veils and cracks inside,
 // and comes out by another face. Premultiplied; the sky is left open, and the
 // lake a little, for the aurora that moves behind.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -179,7 +185,7 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
             for (int k = 0; k < int(many.z); k++) {
                 vec3 n; float d;
                 planeOf(id, k, u, v, w, r, tip, n, d, base);
-                float s = sqrt(max(1e-4, 1.0 - pow(dot(n, n0), 2.0)));
+                float s = sqrt(max(1e-4, 1.0 - sq(dot(n, n0))));
                 if (s > 0.05)
                     edge = min(edge, (d - dot(n, p)) / s);
             }
@@ -197,7 +203,7 @@ vec3 iceOf(Hit h, vec3 rd, out vec3 pass) {
     vec3 g = h.p * 9.0 + h.id * 3.0;
     n = normalize(n + 0.085 * (vec3(noise3(g), noise3(g + 9.0), noise3(g + 17.0)) - 0.5));
     float ndv = max(0.0, -dot(n, rd));
-    float fres = 0.035 + 0.965 * pow(1.0 - ndv, 5.0);
+    float fres = 0.035 + 0.965 * pow(clamp(1.0 - ndv, 0.0, 1.0), 5.0);
     vec3 in_ = refract(rd, n, 1.0 / 1.31);
     // Across to the face behind, and out by it.
     float c0 = floor((h.id - 1.0) / 13.0);
@@ -348,7 +354,7 @@ vec4 look(vec2 px) {
         c += vec3(0.42, 0.68, 0.84) * cracks * 0.42 * (1.0 - drift) * exp(-down * 0.10);
         // The crystals upside down in it.
         vec3 bump = normalize(vec3((noise(g * 7.0) - 0.5) * 0.035, 1.0, (noise(g * 7.0 + 5.0) - 0.5) * 0.035));
-        float fres = 0.10 + 0.90 * pow(1.0 - max(0.0, -rd.y), 4.0);
+        float fres = 0.10 + 0.90 * qu(1.0 - max(0.0, -rd.y));
         lake = true;
         ro2 = p + vec3(0.0, 0.002, 0.0);
         rd2 = reflect(rd, bump);

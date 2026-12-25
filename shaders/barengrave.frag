@@ -4,6 +4,12 @@
 // lines. The sun stands before the clock by day, the moon after it by
 // night, and between them a light passes under the clock; what plays swells the sea out from the clock, and each beat runs along it.
 // Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -134,11 +140,11 @@ void main() {
     float reach = px.x < mid ? mid - gapL.x : gapR.y - mid;
     float u = clamp(far / max(60.0, reach), 0.0, 1.0);
     float lvl = level(pow(u, 0.8)) * act * gap;
-    float run = beat < 0.0 ? 0.0 : (1.0 - beat) * act * exp(-pow((far - beat * reach) / 34.0, 2.0)) * gap;
+    float run = beat < 0.0 ? 0.0 : (1.0 - beat) * act * exp(-sq((far - beat * reach) / 34.0)) * gap;
 
     // The sea: slow swells, and the sound heaving the lines up.
     float low = smoothstep(2.0, h, px.y);
-    float hump = exp(-pow((px.y - h * 0.72) / (h * 0.38), 2.0));
+    float hump = exp(-sq((px.y - h * 0.72) / (h * 0.38)));
     float swell = 2.4 * sin(px.x * 0.019 + t * 0.40) + 1.5 * sin(px.x * 0.047 - t * 0.55 + px.y * 0.05) + 2.6 * (eNoise(vec2(px.x * 0.028 - t * 0.12, px.y * 0.05)) - 0.5);
     // Wind and storm raise the sea.
     swell *= 1.0 + 0.5 * haze.y + 0.7 * air.w;
@@ -149,7 +155,7 @@ void main() {
     float crest = glow.y * exp(-dx * dx / 2600.0);
     float q = px.y + swell * (0.4 + 0.6 * low) + (lvl * 19.0 * chop + run * 6.0 + crest * 7.0) * hump;
     // Summer: the air over the sea trembles under the sun.
-    q += season.y * up.x * 1.5 * exp(-pow((px.x - sun.x) / 46.0, 2.0)) * sin(px.x * 0.55 + t * 3.1) * sin(px.y * 0.8 - t * 4.3);
+    q += season.y * up.x * 1.5 * exp(-sq((px.x - sun.x) / 46.0)) * sin(px.x * 0.55 + t * 3.1) * sin(px.y * 0.8 - t * 4.3);
     vec2 ps = px - sun, pm = px - moon;
     float ds = length(ps) - sunR, dm = length(pm) - sunR;
     float litS = up.x * exp(-max(ds, 0.0) / 34.0);
@@ -467,7 +473,7 @@ void main() {
                     float in_ = clamp(0.5 - l * B, 0.0, 1.0);
                     o = over(o, paper.rgb, clamp(1.7 - l * B, 0.0, 1.0) * 0.75 * show * season.w);
                     float flank = smoothstep(0.75, 0.15, abs(g.x + w * 0.55) * B);
-                    float run3 = exp(-pow((g.y - z * 4.0 * fract(t * 0.11 + r)) / 1.3, 2.0));
+                    float run3 = exp(-sq((g.y - z * 4.0 * fract(t * 0.11 + r)) / 1.3));
                     o = over(o, mix(paper.rgb, ink.rgb, 0.34 + 0.18 * v) + vec3(0.62 * flank + 0.45 * run3), in_ * 0.95 * show * season.w);
                     if (z > 7.0) {
                         float u = fract(t / (5.0 + 5.0 * r2) + r) * (5.0 + 5.0 * r2), fall = max(0.0, u - 3.6);

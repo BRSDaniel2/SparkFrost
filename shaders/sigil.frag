@@ -4,6 +4,12 @@
 // circles riding the ring and a breath of light inside. kind 1 is a faceted
 // metal star behind the lens, for the nodes of a constellation; kind 2 is
 // the ring alone, round a portrait.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -43,7 +49,7 @@ void main() {
         facet += 0.40 * exp(-min(abs(p.x), abs(p.y)) * 1.2);
         // A gleam that sweeps the metal now and then.
         float sw = fract(t * 0.11 + seed) * 6.0 - 1.0;
-        facet += 0.7 * exp(-pow((p.x + p.y) / R - sw * 1.6 + 1.6, 2.0) * 5.0);
+        facet += 0.7 * exp(-sq((p.x + p.y) / R - sw * 1.6 + 1.6) * 5.0);
         vec3 m = mix(mix(vec3(0.62, 0.70, 0.80), vec3(0.62, 0.59, 0.55), bone), gold.rgb, hover * 0.75) * facet;
         o = vec4(m, 1.0) * cov * (0.62 + 0.30 * hover);
     }
@@ -71,7 +77,7 @@ void main() {
         // The band of light, uneven round the ring as if it flowed.
         float flow = 0.72 + 0.28 * sin(a * 2.0 - t * 1.3) * sin(a * 3.0 + t * 0.7);
         float band = ringAt(r, R, 1.1);
-        float glow = exp(-pow((r - R) / 3.6, 2.0)) * 0.60 + exp(-pow((r - R) / 9.0, 2.0)) * 0.22;
+        float glow = exp(-sq((r - R) / 3.6)) * 0.60 + exp(-sq((r - R) / 9.0)) * 0.22;
         // The scale: 36 ticks inside, every ninth long.
         float ta = (a + t * 0.16) / 6.2831853 * 36.0;
         float k = floor(ta + 0.5);

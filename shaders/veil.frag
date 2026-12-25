@@ -1,6 +1,12 @@
 #version 440
 // What falls or drifts over a banner: 1 snow, 2 embers, 3 stars, 4 rain,
 // 5 petals, 6 mist; and a shade round its edges. Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -55,7 +61,7 @@ void main() {
             else if (kind < 3.5)
                 c += mix(vec3(1.0), tint.rgb, 0.3) * tw * (exp(-dot(e, e) / 0.8) + 0.5 * exp(-abs(e.x) / 2.6 - e.y * e.y / 0.4) + 0.5 * exp(-abs(e.y) / 3.4 - e.x * e.x / 0.4));
             else if (kind < 4.5)
-                c += vec3(0.75, 0.88, 1.0) * exp(-pow(e.x - e.y * 0.115, 2.0) / 0.35) * smoothstep(9.0, 0.0, abs(e.y)) * 0.45 * near_;
+                c += vec3(0.75, 0.88, 1.0) * exp(-sq(e.x - e.y * 0.115) / 0.35) * smoothstep(9.0, 0.0, abs(e.y)) * 0.45 * near_;
             else {
                 float a = t * (0.7 + h) + h * 40.0;
                 vec2 r = vec2(cos(a) * e.x - sin(a) * e.y, sin(a) * e.x + cos(a) * e.y);

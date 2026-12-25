@@ -4,6 +4,12 @@
 // the inner lines into the picture, low sounds by the sun at the top and
 // high ones at the foot; each beat runs down both sides.
 // Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -47,7 +53,7 @@ void main() {
     float lv = mix(level(int(at)), level(int(at) + 1), fr * fr * (3.0 - 2.0 * fr)) * act;
     // Fine teeth on the swell, as a burin leaves them.
     float push = reach * lv * (0.78 + 0.22 * cos(way * 0.55));
-    float run = beat < 0.0 ? 0.0 : exp(-pow((u - beat) * 9.0, 2.0)) * (1.0 - beat);
+    float run = beat < 0.0 ? 0.0 : exp(-sq((u - beat) * 9.0)) * (1.0 - beat);
     const float N = 5.0;
     float inner = 1.5 + (N - 1.0) * gap + push;
     vec4 o = vec4(0.0);

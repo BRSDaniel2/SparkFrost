@@ -3,6 +3,12 @@
 // lockslash.frag to swing. Upper half: the sword, pommel at the left, point
 // at the right, edge down. Lower half: the scabbard, lying the same way.
 // Lengths are shares of the sword's. Premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -36,7 +42,7 @@ float cov(float d) { return clamp(0.5 - d / e, 0.0, 1.0); }
 vec4 over(vec4 o, vec3 c, float a) { return vec4(c * a, a) + o * (1.0 - a); }
 float box(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - r; }
 // Light on a rod: h -1 (top) .. 1 (foot).
-float rod(float h) { return 0.16 + 0.95 * pow(max(0.0, 1.0 - abs(h + 0.42) * 1.25), 1.6) + 0.18 * pow(max(0.0, 1.0 - abs(h - 0.78) * 4.0), 2.0); }
+float rod(float h) { return 0.16 + 0.95 * pow(max(0.0, 1.0 - abs(h + 0.42) * 1.25), 1.6) + 0.18 * sq(max(0.0, 1.0 - abs(h - 0.78) * 4.0)); }
 
 // The curve of the sword: how far its middle lies under the straight. The
 // edge is on the outer side of it, so the point rises.
@@ -72,7 +78,7 @@ vec4 sword(vec2 q) {
             float hollow = gh * 0.5 + 0.5;
             up = mix(up, mix(vec3(0.030, 0.034, 0.044), vec3(0.62, 0.67, 0.74), pow(hollow, 2.2)) * (0.65 + 0.5 * bands), gx);
         }
-        up += vec3(0.55, 0.60, 0.68) * exp(-pow((abs(gh) - 1.0) * 9.0, 2.0)) * 0.30 * gx;
+        up += vec3(0.55, 0.60, 0.68) * exp(-sq((abs(gh) - 1.0) * 9.0)) * 0.30 * gx;
         // Lower flat: the steel's own grain, like wood.
         vec2 gr = vec2(x * 26.0, h * 9.0);
         gr += 1.3 * vec2(noise(gr * 0.7 + 3.0), noise(gr * 0.7 + 8.0));
@@ -88,18 +94,18 @@ vec4 sword(vec2 q) {
         vec3 hard = vec3(0.80, 0.84, 0.88) + 0.10 * (noise(vec2(x * 420.0, h * 60.0)) - 0.5);
         hard -= 0.16 * smoothstep(0.45, 0.95, noise(vec2(x * 170.0, 3.0))) * smoothstep(0.20, 0.0, below);
         vec3 steel = mix(low, hard, smoothstep(-0.018, 0.030, below));
-        steel += vec3(0.90, 0.95, 1.0) * exp(-pow(below * 22.0, 2.0)) * (0.30 + 0.35 * noise(vec2(x * 330.0, h * 90.0)));
-        steel += vec3(0.7, 0.8, 0.95) * exp(-pow((below + 0.075) * 19.0, 2.0)) * 0.10 * fbm(vec2(x * 90.0, h * 14.0));
+        steel += vec3(0.90, 0.95, 1.0) * exp(-sq(below * 22.0)) * (0.30 + 0.35 * noise(vec2(x * 330.0, h * 90.0)));
+        steel += vec3(0.7, 0.8, 0.95) * exp(-sq((below + 0.075) * 19.0)) * 0.10 * fbm(vec2(x * 90.0, h * 14.0));
         vec3 c = mix(up, steel, smoothstep(-0.010, 0.010, h - ridge));
-        c += vec3(0.95, 0.98, 1.0) * exp(-pow((h - ridge) * 62.0, 2.0)) * (0.45 + 0.5 * bands);
+        c += vec3(0.95, 0.98, 1.0) * exp(-sq((h - ridge) * 62.0)) * (0.45 + 0.5 * bands);
         // Back, and the cutting edge itself.
         c = mix(c, vec3(0.80, 0.84, 0.90) * (0.45 + 0.6 * bands), smoothstep(0.050, 0.030, h));
-        c = mix(c, vec3(0.05), exp(-pow((h - 0.055) * 95.0, 2.0)) * 0.55);
+        c = mix(c, vec3(0.05), exp(-sq((h - 0.055) * 95.0)) * 0.55);
         c += vec3(1.0) * smoothstep(0.955, 1.0, he) * 0.55;
         // The point is polished apart from the rest.
         float yo = x - 0.950 - 0.004 * (h - 0.5);
         c = mix(c, c * 0.86 + 0.10, smoothstep(0.0, 0.002, yo) * step(ridge, h));
-        c += vec3(0.95) * exp(-pow(yo * 1500.0, 2.0)) * 0.55 * step(ridge, h);
+        c += vec3(0.95) * exp(-sq(yo * 1500.0)) * 0.55 * step(ridge, h);
         o = over(o, c, cov(d));
     }
     // ── Collar: gold foil, filed aslant
@@ -112,7 +118,7 @@ vec4 sword(vec2 q) {
         vec3 g = goldOf(c, l);
         g = mix(g, goldOf(rod(h) * 1.15, l), step(0.0105, abs(l.x)));
         o = over(o, g, cov(d));
-        o.rgb *= 1.0 - 0.5 * exp(-pow((abs(l.x) - 0.0105) * 2200.0, 2.0)) * cov(d);
+        o.rgb *= 1.0 - 0.5 * exp(-sq((abs(l.x) - 0.0105) * 2200.0)) * cov(d);
     }
     // ── Guard, seen a little from the front: iron, pierced, gold on the rim
     {
@@ -135,7 +141,7 @@ vec4 sword(vec2 q) {
         float a = atan(l.x / el.x, l.y / el.y), pet = abs(sin(a * 4.0));
         float hole = max(0.52 - face, max(face - 0.80, 0.46 - pet));
         iron = mix(iron, vec3(0.008), smoothstep(0.02, -0.02, hole));
-        iron += gold.rgb * exp(-pow(hole * 26.0, 2.0)) * 0.55;
+        iron += gold.rgb * exp(-sq(hole * 26.0)) * 0.55;
         iron = mix(iron, goldOf(1.05 - l.y * 14.0 + 0.3 * sin(a * 3.0), l), smoothstep(0.90, 0.925, face));
         o = over(o, iron, cov(df));
     }
@@ -167,7 +173,7 @@ vec4 sword(vec2 q) {
         float round_ = 0.35 + 0.75 * sin(clamp(shade * 1.05, 0.0, 1.0) * 2.6 + 0.25);
         vec3 silk = mix(vec3(0.020, 0.018, 0.022), vec3(0.300, 0.265, 0.290), round_ * (0.62 + 0.24 * thr + 0.14 * twill)) * (0.55 + 0.95 * rod(h));
         // The knot in the middle, over and under in turn.
-        float knot = exp(-pow((abs(fu) - 0.5) * 9.0, 2.0) - pow(h * 3.2, 2.0));
+        float knot = exp(-sq((abs(fu) - 0.5) * 9.0) - sq(h * 3.2));
         silk *= 1.0 + 0.55 * knot * (mod(cell, 2.0) < 0.5 ? 1.0 : -0.4);
         c = mix(silk, c * (0.40 + 0.60 * smoothstep(0.47, 0.22, dia)), in_);
         // A gold ornament under the braid.
@@ -202,8 +208,8 @@ vec4 scabbard(vec2 q) {
     float h = l.y / half_;
     // Black lacquer, many coats: deep, with one long hard light.
     vec3 c = vec3(0.016, 0.011, 0.012) + vec3(0.085, 0.030, 0.026) * pow(max(0.0, 1.0 - abs(h)), 0.7);
-    c += vec3(0.95, 0.93, 0.92) * exp(-pow((h + 0.52) * 9.5, 2.0)) * (0.55 + 0.35 * noise(vec2(l.x * 14.0, 1.0)));
-    c += vec3(0.42, 0.24, 0.20) * exp(-pow((h - 0.74) * 9.0, 2.0)) * 0.42;
+    c += vec3(0.95, 0.93, 0.92) * exp(-sq((h + 0.52) * 9.5)) * (0.55 + 0.35 * noise(vec2(l.x * 14.0, 1.0)));
+    c += vec3(0.42, 0.24, 0.20) * exp(-sq((h - 0.74) * 9.0)) * 0.42;
     // Gold dust sown on it, thick toward the mouth, and maple leaves in it.
     float sown = smoothstep(0.30, -0.36, l.x) * 0.55 + 0.10;
     vec2 gi = floor(l * 1500.0);
@@ -218,11 +224,11 @@ vec4 scabbard(vec2 q) {
         vec3 leaf_ = mix(goldOf(0.70 - m.y * 40.0, m), mix(accent.rgb, vec3(0.95, 0.30, 0.18), 0.3) * (0.75 - m.y * 26.0), step(0.52, hash21(vec2(f, 9.0))));
         leaf_ *= 1.0 - 0.45 * smoothstep(0.965, 1.0, k) * smoothstep(0.0, r * 0.4, length(m));
         c = mix(c, leaf_, cov(dl) * 0.95);
-        c = mix(c, goldOf(1.0, m), exp(-pow(dl / 0.0007, 2.0)) * 0.7);
+        c = mix(c, goldOf(1.0, m), exp(-sq(dl / 0.0007)) * 0.7);
     }
     // Horn at the mouth, gold at the foot.
-    c = mix(c, vec3(0.05, 0.045, 0.045) + 0.42 * vec3(1.0, 0.95, 0.9) * pow(rod(h), 2.0) * 0.55, smoothstep(-0.3625, -0.3635, l.x));
-    c = mix(c, goldOf(rod(h), l), exp(-pow((l.x + 0.3620) * 900.0, 2.0)));
+    c = mix(c, vec3(0.05, 0.045, 0.045) + 0.42 * vec3(1.0, 0.95, 0.9) * sq(rod(h)) * 0.55, smoothstep(-0.3625, -0.3635, l.x));
+    c = mix(c, goldOf(rod(h), l), exp(-sq((l.x + 0.3620) * 900.0)));
     float kj = smoothstep(0.3385, 0.3395, l.x);
     float wave = abs(fract(length(vec2(fract(l.x * 60.0) - 0.5, fract(l.y * 52.0 + 0.5 * mod(floor(l.x * 60.0), 2.0)))) * 2.6) - 0.5);
     c = mix(c, goldOf(rod(h) * (0.72 + 0.5 * smoothstep(0.2, 0.06, wave)), l), kj);

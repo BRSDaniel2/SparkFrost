@@ -3,6 +3,12 @@
 // columns that take the curve's shape, over it echo strands that swing with
 // the music, light that flows along the line and beats that run through it.
 // The curve comes as 48 heights (0 top .. 1 foot) across the box.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -50,7 +56,7 @@ void main() {
     float nrm = inversesqrt(1.0 + dy * dy);
     float d = abs(p.y - y) * nrm;
     float u = p.x / W, l = level(u) * act;
-    float wave = beat < 0.0 ? 0.0 : glow * (1.0 - beat) * exp(-pow((u - beat * 1.2) * 9.0, 2.0));
+    float wave = beat < 0.0 ? 0.0 : glow * (1.0 - beat) * exp(-sq((u - beat * 1.2) * 9.0));
     vec4 o = vec4(0.0);
 
     // A grid of small crosses, octave by octave.

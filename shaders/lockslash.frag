@@ -5,6 +5,12 @@
 // and fall, leaves with them. The picture is `source`, the sword and its
 // scabbard are `blade` (katana.frag); under it all is the desktop. Output is
 // premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -136,7 +142,7 @@ void main() {
         float passed = since - SWING * (x < 0.5 ? 0.18 + 0.64 * x : 0.18 + 0.64 * x);
         float body = smoothstep(reach + 0.01, reach - 0.09, along);
         float cool = exp(-max(passed, 0.0) * 7.5);
-        float bow = 1.0 - 0.75 * pow(abs(along) / span, 2.0);
+        float bow = 1.0 - 0.75 * sq(abs(along) / span);
         float wide = 0.0105 * bow * cool;
         float hot = smoothstep(wide + 1.5 * px, wide * 0.35, abs(l)) * body * smoothstep(0.02, 0.25, cool);
         // The wake: hairs of a dry brush on the side the sword came from.
@@ -159,7 +165,7 @@ void main() {
             vec2 dir = normalize(vel * exp(-a * 5.0) + vec2(0.0, 1.7 * a) + 1e-4), m = q - at_;
             float al = dot(m, dir), ac = dot(m, vec2(-dir.y, dir.x));
             float len = 0.004 + 0.030 * exp(-a * 5.0);
-            float s = exp(-pow(ac * unit / 1.25, 2.0)) * smoothstep(-len, 0.0, al) * smoothstep(0.003, 0.0, al);
+            float s = exp(-sq(ac * unit / 1.25)) * smoothstep(-len, 0.0, al) * smoothstep(0.003, 0.0, al);
             s += exp(-dot(m, m) * unit * unit * 0.025) * 0.30;
             o += vec4(mix(vec3(1.0, 0.42, 0.14), vec3(1.0, 0.95, 0.80), exp(-a * 7.0)), 0.6) * s * (1.0 - a / 0.55);
         }
@@ -182,7 +188,7 @@ void main() {
         vec4 k = steel(p, 0.0);
         // Light runs down the steel behind the scabbard's mouth.
         float mouth = 0.262 + off;
-        k.rgb += k.a * vec3(1.0) * (exp(-pow((p.x - mouth + 0.05) * 13.0, 2.0)) * 0.55 * step(0.02, off) + exp(-pow((p.x - mix(0.2, 1.3, (at - 0.62) / 0.34)) * 17.0, 2.0)) * 0.7) * step(0.285, p.x);
+        k.rgb += k.a * vec3(1.0) * (exp(-sq((p.x - mouth + 0.05) * 13.0)) * 0.55 * step(0.02, off) + exp(-sq((p.x - mix(0.2, 1.3, (at - 0.62) / 0.34)) * 17.0)) * 0.7) * step(0.285, p.x);
         o = min(k, vec4(1.0)) * shown + o * (1.0 - k.a * shown);
         k = steel(p - vec2(off, 0.0), 1.0) * (1.0 - smoothstep(0.55, 0.98, off)) * shown;
         o = k + o * (1.0 - k.a);

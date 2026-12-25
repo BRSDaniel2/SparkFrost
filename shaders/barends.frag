@@ -7,6 +7,12 @@
 // (Landscape.qml): the sheets melt away into it instead of ending, the eave
 // goes on over the whole bar, and small crystals stand by the clock too.
 // Dark and quiet where words are. Premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -68,10 +74,10 @@ vec4 icicles(vec4 o, vec2 p, float cell, float lo, float hi, float seed, float d
         float s = clamp(dx / max(w, 0.4), -1.0, 1.0);
         vec3 col = mix(cold * 0.62, deep, 0.80 * (1.0 - s * s));
         col += cold * 0.34 * smoothstep(0.25, 0.95, s);
-        col = mix(col, WHITE, 0.92 * exp(-pow((s + 0.52) * 3.4, 2.0)) * (0.65 + 0.35 * sin(p.y * 0.9 + r * 20.0)));
+        col = mix(col, WHITE, 0.92 * exp(-sq((s + 0.52) * 3.4)) * (0.65 + 0.35 * sin(p.y * 0.9 + r * 20.0)));
         col += cold * 0.16 * smoothstep(0.6, 1.0, sin(p.y * 2.1 + r * 11.0));
         // Light gathers toward the tip, and a gleam slides down now and then.
-        col = mix(col, WHITE, 0.45 * u * u + 0.7 * exp(-pow((u - fract(t * 0.09 + r * 5.0) * 4.0) * 5.0, 2.0)));
+        col = mix(col, WHITE, 0.45 * u * u + 0.7 * exp(-sq((u - fract(t * 0.09 + r * 5.0) * 4.0) * 5.0)));
         o = on(o, deep * 0.5, clamp(1.7 - d, 0.0, 1.0) * (1.0 - in_) * 0.55 * a);
         o = on(o, col * dim, in_ * a);
     }
@@ -98,7 +104,7 @@ vec4 crystal(vec4 o, vec2 p, float w, float h, float lean, float seed, vec3 deep
     col = mix(col, WHITE, 0.42 * cut_ * step(face, 1.5));
     float e1 = clamp(1.0 - abs(p.x + w * 0.34) * 1.3, 0.0, 1.0), e2 = clamp(1.0 - abs(p.x - w * 0.42) * 1.3, 0.0, 1.0);
     float rim = clamp(1.0 - abs(d + 0.6), 0.0, 1.0);
-    float shine = exp(-pow((up - fract(t * 0.10 + seed) * 2.2) * 5.0, 2.0));
+    float shine = exp(-sq((up - fract(t * 0.10 + seed) * 2.2) * 5.0));
     col = mix(col, WHITE, clamp(0.65 * e1 + 0.35 * e2 + 0.55 * rim + 0.6 * shine * step(0.5, face) * step(face, 1.5), 0.0, 1.0));
     // Snow blown against its foot.
     col = mix(col, WHITE, 0.6 * smoothstep(3.0, 0.0, p.y));
@@ -151,14 +157,14 @@ void main() {
         float split = (sqrt(next) - sqrt(near)) * 46.0, own = eHash(mine + 5.0), way = 6.2832 * eHash(mine + 31.0);
         float tilt = dot(at, vec2(cos(way), sin(way)));
         float turn_ = 0.5 + 0.5 * sin(t * (0.10 + 0.12 * own) + own * 40.0);
-        float sweep = exp(-pow((x - fract(t * 0.035) * (W + 420.0) + 180.0 + y * 0.9) / 60.0, 2.0));
+        float sweep = exp(-sq((x - fract(t * 0.035) * (W + 420.0) + 180.0 + y * 0.9) / 60.0));
         float cloud = eNoise(vec2(x * 0.035, y * 0.09) + 7.0) * 0.6 + eNoise(vec2(x * 0.10, y * 0.22)) * 0.4;
         float light = 0.03 + 0.17 * smoothstep(-0.5, 0.7, tilt) + 0.05 * turn_ + 0.11 * sweep + 0.07 * bass;
         light += 0.20 * rims * cloud;
         vec3 col = mix(dark, pale, light * more);
         o = on(o, col, sheet * 0.66);
         // A split is seen twice: its bright lip, and its shade within.
-        float lip = clamp(1.1 - split * 0.9, 0.0, 1.0), shade = exp(-pow((split - 3.0) / 1.8, 2.0));
+        float lip = clamp(1.1 - split * 0.9, 0.0, 1.0), shade = exp(-sq((split - 3.0) / 1.8));
         float some = smoothstep(0.25, 0.6, eHash(mine + 77.0)) * (0.25 + 0.75 * rims);
         o.rgb *= 1.0 - 0.30 * shade * some;
         o.rgb += mix(pale, WHITE, 0.4) * lip * some * sheet * (0.20 + 0.35 * sweep);
@@ -207,7 +213,7 @@ void main() {
         }
     }
     // Each beat runs along the foot, in from the screen's edge.
-    if (beat >= 0.0) o.rgb += accent.rgb * exp(-pow((x - (1.0 - beat) * W) / 16.0, 2.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * 0.8 * s * max(sheet, ground);
+    if (beat >= 0.0) o.rgb += accent.rgb * exp(-sq((x - (1.0 - beat) * W) / 16.0)) * exp(-abs(y - bank) / 2.5) * (1.0 - beat) * 0.8 * s * max(sheet, ground);
     // Glints, on the eave only: never by the words.
     float gx = floor(x / 31.0);
     vec2 gi = vec2(gx, 2.0), e = abs(vec2(x - (gx + 0.25 + 0.5 * eHash(gi + 3.0)) * 31.0, y - 2.5 - 2.5 * eHash(gi + 9.0)));

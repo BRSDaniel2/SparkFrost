@@ -5,6 +5,12 @@
 // slide home and are joined with gold; then the seal comes down. In `words`
 // red is the name, green the seal's sign. Everything in px of a 1080 screen,
 // from the middle. Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -30,7 +36,7 @@ const float SEAL = 96.0;    // side of the seal's square in the words
 const float CUT = -0.115;   // how the cut lies
 
 float fbm(vec2 p) { return 0.55 * eNoise(p) + 0.28 * eNoise(p * 2.1 + 7.0) + 0.17 * eNoise(p * 4.3 + 3.0); }
-float ease(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return 1.0 - pow(1.0 - x, 4.0); }
+float ease(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return 1.0 - qu(1.0 - x); }
 float cov(float d) { return clamp(0.5 - d / px, 0.0, 1.0); }
 vec4 raw(vec2 p) {
     vec2 uv = p / word + 0.5;
@@ -103,7 +109,7 @@ void main() {
         float h = eHash(gi + 2.0), h2 = eHash(gi + 11.0);
         vec2 l = turn((fract(g) - 0.3 - 0.4 * vec2(h2, eHash(gi + 5.0))) * 15.0, h * 6.28);
         float fl = max(abs(l.x) * (0.6 + h2), abs(l.y)) - 2.6 * h2 * h2 - 0.3;
-        float strewn = step(0.80 - 0.24 * exp(-pow((abs(p.x) - half_ - 70.0) / 75.0, 2.0)), h);
+        float strewn = step(0.80 - 0.24 * exp(-sq((abs(p.x) - half_ - 70.0) / 75.0)), h);
         float glint = 0.55 + 0.45 * sin(at * (1.4 + 3.0 * h2) + h * 50.0);
         o = over(o, leafGold(p, glint), cov(fl) * strewn * min(1.0, ink * 1.2) * smoothstep(0.35 + 0.5 * h2, 0.55 + 0.5 * h2, at) * (1.0 - gone));
     }
@@ -139,7 +145,7 @@ void main() {
         c = mix(c, leafGold(q, 0.95 * l), smoothstep(0.80, 0.55, deepIn) * 0.75);
         // A gleam over it.
         float w = mix(-half_ - 80.0, half_ + 80.0, (at - 1.55) / 0.75);
-        c += vec3(1.0, 0.93, 0.80) * exp(-pow((q.x + q.y * 0.5 - w) / 15.0, 2.0)) * 0.55;
+        c += vec3(1.0, 0.93, 0.80) * exp(-sq((q.x + q.y * 0.5 - w) / 15.0)) * 0.55;
         // Worn through where the brush ran dry.
         float worn = smoothstep(0.865, 0.90, hair + 0.05 * (1.0 - foot));
         o = over(o, min(c, vec3(1.0)), body * mine * in_ * (1.0 - 0.75 * worn));
@@ -150,7 +156,7 @@ void main() {
         float drawn = smoothstep(run + 1.0, run - 30.0, along) * step(0.0, meet) * (1.0 - smoothstep(0.0, 0.25, gone));
         float join = max(text(p + nn * 2.0), text(p - nn * 2.0));
         o = over(o, leafGold(p, 0.75 + 0.35 * sin(along * 0.05 - at * 2.5)) * 1.08, cov(abs(wob) - 1.55) * drawn * join);
-        float hot = exp(-max(0.0, meet - 0.10) * 3.6) * drawn * exp(-pow(along / (half_ + 90.0), 4.0));
+        float hot = exp(-max(0.0, meet - 0.10) * 3.6) * drawn * exp(-qu(along / (half_ + 90.0)));
         o += vec4(1.0, 0.90, 0.72, 0.8) * exp(-abs(side) * 1.3) * hot + vec4(accent.rgb, 0.3) * exp(-abs(side) * 0.16) * hot * 0.8;
         o += vec4(1.0, 0.93, 0.80, 0.9) * exp(-length((p - dir * run) * vec2(0.35, 1.0)) * 0.22) * step(0.0, meet) * (1.0 - smoothstep(0.38, 0.52, meet));
     }
@@ -158,7 +164,7 @@ void main() {
     // ── The seal, brought down on the paper
     {
         float t = at - 1.12, down = clamp(t / 0.16, 0.0, 1.0);
-        float big = 1.0 + 0.9 * pow(1.0 - down, 2.0) + 0.05 * exp(-max(0.0, t - 0.16) * 14.0) * sin(max(0.0, t - 0.16) * 40.0);
+        float big = 1.0 + 0.9 * sq(1.0 - down) + 0.05 * exp(-max(0.0, t - 0.16) * 14.0) * sin(max(0.0, t - 0.16) * 40.0);
         vec2 c = vec2(half_ + 44.0 * fit + 6.0, 24.0);
         vec2 q = turn((p - c) / big, 0.055);
         float R = 27.0 * max(0.75, fit);

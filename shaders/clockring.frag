@@ -2,6 +2,12 @@
 // The clock's crescents, alive: light flows in the inner pair, a scale of
 // sixty ticks stands between them and the outer pair, thirty a side, lit
 // clockwise up to the minute with a bright bead at it, and an echo beyond.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -38,7 +44,7 @@ void main() {
     float up = (h - p.y) / (2.0 * h);                 // 0 foot .. 1 head
     float turn = p.x < 0.0 ? up * 0.5 : 1.0 - up * 0.5;   // clockwise from the foot
     float d = crescent(p, a, bulge, h);
-    float taper = sqrt(max(0.0, 1.0 - pow(p.y / h, 2.0)));
+    float taper = sqrt(max(0.0, 1.0 - sq(p.y / h)));
     float flow = 0.65 + 0.35 * sin(turn * 18.85 - t * 1.7) * sin(turn * 31.4 + t * 0.8);
     vec3 ac = mix(accent.rgb, gold.rgb, hot * 0.6);
     c += ac * inH * clamp(0.7 + 0.9 * taper - abs(d), 0.0, 1.0) * (0.75 + 0.35 * flow);
@@ -59,7 +65,7 @@ void main() {
     vec2 m = vec2((minute < 30.0 ? -1.0 : 1.0) * (a + bulge * (1.0 - mv * mv) + 5.0), my);
     float md = length(p - m), pul = 0.8 + 0.2 * sin(t * 2.4);
     c += vec3(1.0, 0.96, 0.8) * (exp(-md * md / 1.8) + 0.55 * pul * exp(-md * md / 14.0));
-    c += vec3(1.0, 0.95, 0.8) * 0.6 * pul * exp(-abs(p.x - m.x) / 3.0 - pow(p.y - m.y, 2.0) / 0.5);
+    c += vec3(1.0, 0.95, 0.8) * 0.6 * pul * exp(-abs(p.x - m.x) / 3.0 - sq(p.y - m.y) / 0.5);
 
     // The echo, broken, turning slowly.
     float d2 = crescent(p, a + 9.0, bulge + 4.0, h + 2.0);

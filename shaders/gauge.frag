@@ -3,6 +3,12 @@
 // small teeth in groups along the top, a fill that flows and ends in a
 // flare, crystal splinters at the ends of the lit part and sparks that
 // lift off it. Drawn in the middle of the item, which is taller for them.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -65,7 +71,7 @@ void main() {
     fill += vec3(1.0) * 0.30 * smoothstep(0.0, -H, q.y) * (0.5 + 0.5 * along);
     // A pulse of light runs to the head.
     float pu = x0 + (head - x0) * fract(t * 0.28 * sp + seed);
-    fill += (vec3(1.0) * 0.5 + tone.rgb * 0.5) * exp(-pow((p.x - pu) / 15.0, 2.0)) * 0.55;
+    fill += (vec3(1.0) * 0.5 + tone.rgb * 0.5) * exp(-sq((p.x - pu) / 15.0)) * 0.55;
     o = vec4(fill, 1.0) * lit + o * (1.0 - lit);
     // What is left: a faint thread.
     float rest = clamp(1.0 - abs(q.y), 0.0, 1.0) * step(head, p.x) * step(p.x, x1);

@@ -4,6 +4,12 @@
 // light round the clock whose foot is the portrait's place, sound running in
 // from both edges to it, mist and snow. A key typed sends a ring out. Output
 // is opaque.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -72,7 +78,7 @@ void main() {
     // The milky way, aslant.
     vec2 mw = vec2(g0.x * 0.86 + g0.y * 0.50, -g0.x * 0.50 + g0.y * 0.86);
     float cloud = fbm(mw * vec2(2.6, 5.5) + 11.0);
-    float lane = exp(-pow((mw.y + 0.13 + (cloud - 0.5) * 0.16) * 5.2, 2.0));
+    float lane = exp(-sq((mw.y + 0.13 + (cloud - 0.5) * 0.16) * 5.2));
     float dust = smoothstep(0.42, 0.72, fbm(mw * vec2(4.0, 9.0) + 4.0));
     c += (vec3(0.10, 0.12, 0.21) + vec3(0.09, 0.05, 0.10) * cloud) * lane * (1.0 - 0.75 * dust) * 0.9;
 
@@ -128,7 +134,7 @@ void main() {
         float bright = dot(l.rgb, vec3(0.3, 0.5, 0.2));
         // The aurora's own colour comes and goes in it.
         vec3 au = texture(veil, vec2(qt_TexCoord0.x, 0.55)).rgb;
-        float sweep = exp(-pow((q.x * 0.9 + q.y * 0.45 - (fract(t / 13.0) * 4.6 - 2.3)) * 5.5, 2.0));
+        float sweep = exp(-sq((q.x * 0.9 + q.y * 0.45 - (fract(t / 13.0) * 4.6 - 2.3)) * 5.5));
         float breath = 0.90 + 0.10 * sin(t * 0.33 + q.x * 2.1);
         l.rgb *= breath + au * 0.95 + sweep * 0.75;
         // Glints on the brightest grains.
@@ -140,7 +146,7 @@ void main() {
     }
     // Mist lies on the lake and drifts.
     {
-        float bank = exp(-pow((up + 0.012) * 15.0, 2.0)) * (0.35 + 0.65 * fbm(vec2(q.x * 2.2 - t * 0.020, q.y * 9.0 + t * 0.008)));
+        float bank = exp(-sq((up + 0.012) * 15.0)) * (0.35 + 0.65 * fbm(vec2(q.x * 2.2 - t * 0.020, q.y * 9.0 + t * 0.008)));
         float near = smoothstep(0.02, -0.28, up) * smoothstep(0.40, 0.80, fbm(vec2(q.x * 1.6 + t * 0.028, q.y * 4.2 - t * 0.010) + 6.0));
         c = mix(c, vec3(0.24, 0.38, 0.49), clamp(bank * 0.50 + near * 0.26, 0.0, 0.7) * smoothstep(0.1, 0.8, grown));
     }
@@ -176,7 +182,7 @@ void main() {
     float out_ = s.x - R - 0.075;
     if (out_ > -0.03) {
         float env = smoothstep(0.0, 0.10, out_) * smoothstep(side - R - 0.05, side - R - 0.40, out_);
-        float swell = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(s.x * 7.0 + t * 0.55), 2.0) + 0.9 * busy;
+        float swell = 0.35 + 0.65 * sq(0.5 + 0.5 * sin(s.x * 7.0 + t * 0.55)) + 0.9 * busy;
         for (int n = 0; n < 4; n++) {
             float f = float(n);
             float y = sin(s.x * (15.0 + 4.0 * f) + t * (0.9 + 0.22 * f) + f * 1.7) * (0.010 + 0.008 * f) * env * swell;

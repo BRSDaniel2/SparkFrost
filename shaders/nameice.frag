@@ -3,6 +3,12 @@
 // cut in facets, under a star with its orbits, on a line of sound. `words` is
 // the plain text. Everything in px of a 1080 screen, from the middle.
 // Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -36,7 +42,7 @@ float noise(vec2 p) {
                mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 float fbm(vec2 p) { return 0.55 * noise(p) + 0.28 * noise(p * 2.1 + 7.0) + 0.17 * noise(p * 4.3 + 3.0); }
-float ease(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return 1.0 - pow(1.0 - x, 4.0); }
+float ease(float a, float b, float x) { x = clamp((x - a) / (b - a), 0.0, 1.0); return 1.0 - qu(1.0 - x); }
 float cov(float d) { return clamp(0.5 - d / px, 0.0, 1.0); }
 float text(vec2 p) {
     vec2 uv = (p - MID) / word + 0.5;
@@ -65,12 +71,12 @@ void main() {
     float in_ = ease(0.0, 0.7, at);
 
     // ── A breath of night to stand on, over any desktop
-    float band = exp(-pow(p.x / (half_ + 210.0), 2.0) * 1.7) * exp(-pow((p.y - 10.0) / 92.0, 2.0) * 1.1);
+    float band = exp(-sq(p.x / (half_ + 210.0)) * 1.7) * exp(-sq((p.y - 10.0) / 92.0) * 1.1);
     band *= in_ * (0.80 + 0.28 * (fbm(vec2(p.x * 0.006 - at * 0.12, p.y * 0.016)) - 0.5));
     vec3 night = deep.rgb * 0.75 + accent.rgb * 0.06 * fbm(vec2(p.x * 0.004 + at * 0.10, p.y * 0.010 + 9.0));
     o = vec4(night, 1.0) * clamp(band * 1.25, 0.0, 0.92);
     // Aurora low behind the letters.
-    float veil = exp(-pow((p.y - MID.y - 22.0 * sin(p.x * 0.006 + at * 0.7)) / 46.0, 2.0)) * exp(-pow(p.x / (half_ + 130.0), 2.0));
+    float veil = exp(-sq((p.y - MID.y - 22.0 * sin(p.x * 0.006 + at * 0.7)) / 46.0)) * exp(-sq(p.x / (half_ + 130.0)));
     o.rgb += mix(accent.rgb, vec3(0.36, 0.30, 0.95), noise(vec2(p.x * 0.006 + at * 0.2, 4.0))) * veil * (0.10 + 0.16 * noise(vec2(p.x * 0.045 + p.y * 0.012, at * 0.5))) * in_;
 
     // ── The line of sound under the name, parted for the words on it
@@ -79,13 +85,13 @@ void main() {
         float run = ease(0.30, 1.35, at) * (half_ + 210.0 - gap);
         if (ax > 0.0 && ax < run + 20.0) {
             float fade = smoothstep(run, run * 0.35, ax) * smoothstep(0.0, 26.0, ax);
-            float line = exp(-pow(y / (0.65 * px + 0.25), 2.0));
+            float line = exp(-sq(y / (0.65 * px + 0.25)));
             float id = floor(ax / 9.0), fx = (fract(ax / 9.0) - 0.5) * 9.0;
             float way = p.x < 0.0 ? 3.0 : 11.0;
-            float amp = (3.0 + 19.0 * pow(noise(vec2(id * 0.45 + way, at * 2.6)), 2.0)) * exp(-pow((ax - 95.0) / 85.0, 2.0)) * ease(0.5, 1.2, at);
-            float needle = smoothstep(1.0, 0.0, abs(y) / max(amp, 0.5)) * exp(-pow(fx / (0.55 + 0.8 * (1.0 - min(1.0, abs(y) / max(amp, 0.5)))), 2.0));
-            float w = 7.0 * sin(ax * 0.045 - at * 3.0) * exp(-pow((ax - 95.0) / 70.0, 2.0));
-            float thread = exp(-pow((y - w) / 0.9, 2.0)) * 0.40 + exp(-pow((y + w * 0.7) / 0.9, 2.0)) * 0.28;
+            float amp = (3.0 + 19.0 * sq(noise(vec2(id * 0.45 + way, at * 2.6)))) * exp(-sq((ax - 95.0) / 85.0)) * ease(0.5, 1.2, at);
+            float needle = smoothstep(1.0, 0.0, abs(y) / max(amp, 0.5)) * exp(-sq(fx / (0.55 + 0.8 * (1.0 - min(1.0, abs(y) / max(amp, 0.5))))));
+            float w = 7.0 * sin(ax * 0.045 - at * 3.0) * exp(-sq((ax - 95.0) / 70.0));
+            float thread = exp(-sq((y - w) / 0.9)) * 0.40 + exp(-sq((y + w * 0.7) / 0.9)) * 0.28;
             vec3 c = mix(accent.rgb, vec3(1.0), 0.35);
             float g = (line * 0.75 + needle + thread) * fade * (1.0 - gone);
             o = vec4(c, 0.8) * g + o * (1.0 - 0.8 * min(1.0, g));
@@ -120,7 +126,7 @@ void main() {
         vec2 st = gem(stretch, 4.0, 47.0 * grow, 9.0 * grow, -2.4 * (1.0 - come));
         vec3 sc = mix(mix(accent.rgb, gold.rgb, 0.35) * 0.55, vec3(1.0, 0.985, 0.94), smoothstep(0.1, 0.85, st.y));
         o = mix(o, vec4(sc, 1.0), cov(st.x) * live);
-        float beat = 1.0 + 0.12 * sin(at * 3.0) + 2.4 * exp(-pow((at - 0.45) * 5.0, 2.0));
+        float beat = 1.0 + 0.12 * sin(at * 3.0) + 2.4 * exp(-sq((at - 0.45) * 5.0));
         o += vec4(mix(accent.rgb, vec3(1.0), 0.5), 0.35) * (exp(-L * 0.085) * 0.55 + exp(-abs(s.y) * 0.8) * exp(-abs(s.x) * 0.020) * 0.38 + exp(-abs(s.x) * 0.8) * exp(-abs(s.y) * 0.028) * 0.30) * beat * live;
     }
 
@@ -185,7 +191,7 @@ void main() {
         float s = q.x + (q.y - MID.y) * 0.55;
         for (int n = 0; n < 2; n++) {
             float w = mix(-half_ - 90.0, half_ + 90.0, (at - 0.95 - 1.15 * float(n)) / 0.80);
-            c += vec3(1.0) * (exp(-pow((s - w) / 13.0, 2.0)) * 0.75 + exp(-pow((s - w + 30.0) / 4.0, 2.0)) * 0.45);
+            c += vec3(1.0) * (exp(-sq((s - w) / 13.0)) * 0.75 + exp(-sq((s - w + 30.0) / 4.0)) * 0.45);
         }
         c = mix(c, vec3(1.0), clamp(flash * 0.9, 0.0, 1.0));
         float k = body * here;
@@ -211,7 +217,7 @@ void main() {
         vec2 l = (fract(g) - 0.25 - 0.5 * vec2(h2, hash21(id + 9.0))) * z;
         float r = 0.55 + 1.15 * h2;
         float m = exp(-dot(l, l) / (r * r)) + 0.18 * exp(-length(l) * 0.55);
-        float where_ = exp(-pow(p.x / (half_ + 170.0), 4.0)) * exp(-pow((p.y - MID.y) / 88.0, 2.0));
+        float where_ = exp(-qu(p.x / (half_ + 170.0))) * exp(-sq((p.y - MID.y) / 88.0));
         o += vec4(mix(accent.rgb, h2 > 0.72 ? gold.rgb : vec3(1.0), 0.6), 0.5) * m * step(0.70 - 0.45 * gone, h) * (0.5 + 0.5 * sin(at * (2.0 + 4.0 * h2) + h * 40.0)) * where_ * in_ * (0.75 + gone);
     }
     fragColor = clamp(o, 0.0, 1.0) * (1.0 - smoothstep(0.45, 1.0, gone)) * qt_Opacity;

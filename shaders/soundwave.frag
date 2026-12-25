@@ -6,6 +6,12 @@
 //   3 astral  metal stars strung on a thread the sound bends
 // The bass sits at one end (or the middle); every beat runs out from it as
 // a wave of light. Without sound it breathes low. Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -107,7 +113,7 @@ void ice(inout vec4 o, vec2 p) {
         facet += 0.35 * exp(-abs(dx - half_ * 0.1) * 1.6) + 0.25 * s;
         // A gleam climbs each crystal at its own moment.
         float gleam = fract(t * 0.19 + h1 * 7.0) * 3.4 - 0.7;
-        facet += 0.7 * exp(-pow((s - gleam) * 5.0, 2.0)) + 0.9 * pass;
+        facet += 0.7 * exp(-sq((s - gleam) * 5.0)) + 0.9 * pass;
         vec3 col = mix(deep, lite, clamp(facet, 0.0, 1.25));
         over(o, col, cov * (under ? 0.26 * (1.0 - s) : 0.88));
         if (!under)
@@ -274,7 +280,7 @@ void main() {
     else
         astral(o, p);
     float lum = min(1.0, max(o.r, max(o.g, o.b)));
-    o.rgb = mix(o.rgb, lum * mix(tint.rgb, vec3(1.0), 0.3 * pow(lum, 4.0)), tint.a);
+    o.rgb = mix(o.rgb, lum * mix(tint.rgb, vec3(1.0), 0.3 * qu(lum)), tint.a);
     float e = smoothstep(0.0, fade, p.x) * smoothstep(0.0, fade, size.x - p.x);
     e *= smoothstep(0.0, 2.0, p.y) * smoothstep(0.0, 2.0, size.y - p.y);
     fragColor = o * e * qt_Opacity;

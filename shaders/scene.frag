@@ -5,6 +5,12 @@
 // strung on a bundle of hairline orbits, with a light travelling along it -
 // and a block of fine hatching in the corner. One pass, drawn dark enough
 // to read text over. Output is premultiplied.
+#ifndef SQ_
+#define SQ_
+// pow() of a negative number is undefined, and some cards take that at its word.
+float sq(float x) { return x * x; }
+float qu(float x) { x *= x; return x * x; }
+#endif
 
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
@@ -186,7 +192,7 @@ void main() {
             float near = 0.0;
             for (int k = 0; k < 2; k++) {
                 float at = fract(t * 0.045 + float(k) * 0.5 + seed) * 1.3 - 0.15;
-                near = max(near, exp(-pow((at - a) * 16.0, 2.0)));
+                near = max(near, exp(-sq((at - a) * 16.0)));
             }
             float pop = smoothstep(a, a + 0.10, grown * 1.15);
             vec4 m = metalStar(op - s, arm * (0.6 + 0.4 * pop), turn, near);
