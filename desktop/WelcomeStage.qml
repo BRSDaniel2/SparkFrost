@@ -103,7 +103,8 @@ Item {
             readonly property vector2d hit: root.hit
             readonly property real unit: root.unit
             readonly property real at: root.at
-            readonly property color accent: Theme.accent
+            readonly property color accent: Theme.rawAccent
+            readonly property vector4d shift: Theme.shift
             readonly property var source: picture
             x: (shard.id.x - 0.75) * shards.cell.x
             y: (shard.id.y - 0.75) * shards.cell.y
@@ -121,7 +122,8 @@ Item {
         readonly property vector2d hit: root.hit
         readonly property real unit: root.unit
         readonly property real at: root.at
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: Theme.gold
         fragmentShader: Qt.resolvedUrl("../shaders/lockpart.frag.qsb")
     }
@@ -133,7 +135,8 @@ Item {
         height: 576
         visible: false
         readonly property vector2d size: Qt.vector2d(width, height)
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: Theme.gold
         fragmentShader: Theme.ryoku ? Qt.resolvedUrl("../shaders/katana.frag.qsb") : ""
     }
@@ -154,6 +157,7 @@ Item {
         readonly property real unit: root.unit
         readonly property real at: root.at
         readonly property color accent: Theme.accent
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: Theme.gold
         readonly property var source: picture
         readonly property var blade: katanaKept

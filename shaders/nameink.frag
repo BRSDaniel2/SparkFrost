@@ -26,7 +26,9 @@ layout(std140, binding = 0) uniform buf {
     float fit;      // how much the words were made smaller
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 layout(binding = 1) uniform sampler2D words;
 
 #include "engrave.glsl"
@@ -197,4 +199,5 @@ void main() {
         o = over(o, k, cov(acer(l, R)) * smoothstep(0.0, 0.4, at) * smoothstep(size.y * 0.5, size.y * 0.5 - 50.0, abs(p.y)));
     }
     fragColor = clamp(o, 0.0, 1.0) * (1.0 - smoothstep(0.55, 1.0, gone)) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

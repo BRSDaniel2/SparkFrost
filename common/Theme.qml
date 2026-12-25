@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import "Palette.js" as Palette
 
 // Design tokens. Every size, color and duration in the shell comes from here,
 // so the whole look can be tuned in one place (and from the settings window).
@@ -14,16 +15,91 @@ Singleton {
     // Material roles Ryoku or matugen give), by paletteFollow: 0 keeps the
     // game's ink, 100 takes the wallpaper's. Surfaces, text, icons, labels,
     // rims and lines follow, not only the accent.
-    readonly property real follow: Settings.o.accent === "wallpaper" && WallAccent.ready ? Math.max(0, Math.min(1, (Settings.o.paletteFollow ?? 70) / 100)) : 0
+    readonly property real follow: root.colours === "wallpaper" ? Math.max(0, Math.min(1, (Settings.o.paletteFollow ?? 70) / 100)) : 0
     // The Ryoku edition's ink (Editions.qml): bone on black, as on ryoku.dev.
     readonly property bool ryoku: Settings.o.edition === "ryoku"
+    // ── Where the colours come from (Settings → Appearance → Colour):
+    // "theme" the edition's own with one accent, "mine" the three picked for
+    // this edition, "wallpaper" the wallpaper's. Older settings said it with
+    // the accent.
+    readonly property string colourMode: Settings.o.colorMode !== "theme" ? Settings.o.colorMode : Settings.o.accent === "wallpaper" ? "wallpaper" : "theme"
+    readonly property string colours: root.colourMode === "wallpaper" && !WallAccent.ready ? "theme" : root.colourMode
+    // What an edition is painted in when nothing is changed.
+    readonly property var usual: ({
+            sparkfrost: {
+                main: Qt.darker("#9be7eb", 1),
+                metal: Qt.darker("#d7c396", 1),
+                plate: Qt.darker("#182028", 1)
+            },
+            ryoku: {
+                main: Qt.darker("#e2342a", 1),
+                metal: Qt.darker("#bdb09d", 1),
+                plate: Qt.darker("#12110f", 1)
+            }
+        })
+    function hex(text, other) {
+        return /^#[0-9a-fA-F]{6}$/.test(String(text ?? "")) ? Qt.darker(text, 1) : other;
+    }
+    // The main colours of an edition in a mode. `raw` and `shift` are for the
+    // effects with hues of their own (shaders/shift.glsl): they are given the
+    // accent they were painted for, and turned as a whole.
+    function dress(edition, mode) {
+        const rk = edition === "ryoku", u = root.usual[rk ? "ryoku" : "sparkfrost"], o = Settings.o;
+        let main = u.main, metal = u.metal, plate = u.plate;
+        if (mode === "mine") {
+            main = root.hex(rk ? o.myRyoku : o.myIce, main);
+            metal = root.hex(rk ? o.myRyokuMetal : o.myIceMetal, metal);
+            plate = root.hex(rk ? o.myRyokuPlate : o.myIcePlate, plate);
+        } else if (mode === "wallpaper") {
+            const r = WallAccent.roles;
+            main = Palette.vivid(Qt.darker(WallAccent.color, 1), u.main);
+            metal = root.hex(r?.tertiary, metal);
+            plate = root.hex(r?.surfaceContainer, plate);
+        }
+        const same = Qt.colorEqual(main, u.main);
+        if (!same)
+            main = Palette.legible(main, "#12151a", 4);
+        return {
+            main: main,
+            metal: metal,
+            plate: plate,
+            raw: u.main,
+            shift: same ? Qt.vector4d(1, 0, 0, 0) : Palette.turn(u.main, main, rk ? 1 : 0)
+        };
+    }
+    readonly property var worn: root.dress(Settings.o.edition, root.colours)
+    readonly property color rawAccent: root.colours === "theme" ? root.accent : root.worn.raw
+    readonly property vector4d shift: root.worn.shift
+
     function tone(ice, role, bone) {
         const base = root.ryoku && bone !== undefined ? bone : ice;
+        if (root.colours === "mine")
+            return root.mine(Qt.darker(base, 1), role);
         const hex = String(WallAccent.roles?.[role] ?? "");
         if (root.follow <= 0 || !/^#[0-9a-fA-F]{6}$/.test(hex))
             return base;
         const b = Qt.darker(base, 1.0), w = Qt.darker(hex, 1.0), t = root.follow;
         return Qt.rgba(b.r + (w.r - b.r) * t, b.g + (w.g - b.g) * t, b.b + (w.b - b.b) * t, b.a);
+    }
+
+    // A fixed colour of the shell's, as cool or as golden, in the colours worn.
+    function asMain(c) {
+        return Palette.lean(Qt.darker(c, 1), root.worn.main, root.worn.raw);
+    }
+    function asMetal(c) {
+        return Palette.lean(Qt.darker(c, 1), root.worn.metal, root.usual[root.ryoku ? "ryoku" : "sparkfrost"].metal);
+    }
+    // The same roles from three picked colours.
+    function mine(base, role) {
+        const u = root.usual[root.ryoku ? "ryoku" : "sparkfrost"], w = root.worn;
+        if (/^surface|Container$/.test(role) && !/^on/.test(role))
+            return Palette.plate(base, w.plate, u.plate);
+        if (role === "onSurface")
+            return base;
+        // Quiet text and lines: the ice's are cool, Ryoku's are bone.
+        if (/^(onSurfaceVariant|outline|outlineVariant)$/.test(role) && !root.ryoku)
+            return Palette.lean(base, w.main, u.main);
+        return Palette.lean(base, w.metal, u.metal);
     }
 
     // ── Ink ramp, measured from Wuthering Waves 3.x menus: cold teal-black
@@ -51,7 +127,7 @@ Singleton {
     readonly property color highlight: Qt.rgba(1, 1, 1, 0.06)
     readonly property color hover: Qt.rgba(0.97, 0.96, 0.91, 0.06)
     readonly property color pressed: Qt.rgba(0.97, 0.96, 0.91, 0.10)
-    readonly property color well: Qt.rgba(0.024, 0.067, 0.078, 0.55)
+    readonly property color well: root.tone(Qt.rgba(0.024, 0.067, 0.078, 0.55), "surfaceContainerLowest")
 
     // The interface's size (Scaled.qml).
     readonly property real zoom: Math.max(0.7, Math.min(2, (Settings.o.uiScale || 100) / 100))
@@ -71,11 +147,11 @@ Singleton {
         })
     readonly property color accent: {
         const key = Settings.o.accent;
-        if (key === "wallpaper" && WallAccent.ready)
-            return WallAccent.color;
+        if (root.colours !== "theme")
+            return root.worn.main;
         if (key === "custom" && /^#[0-9a-fA-F]{6}$/.test(String(Settings.o.accentCustom ?? "")))
             return Settings.o.accentCustom;
-        return root.accents[key] ?? root.accents["ice"];
+        return root.accents[key] ?? root.accents[root.ryoku ? "sun" : "ice"];
     }
     readonly property color accentTrack: Qt.rgba(accent.r, accent.g, accent.b, 0.18)
     readonly property color textOnAccent: "#0b0d14"
@@ -89,8 +165,8 @@ Singleton {
     // Ice plates: a lighter, cooler top fading into the glass, and a bright rim.
     readonly property color glassTopInk: root.tone(Qt.rgba(0.34, 0.41, 0.50, 1), "secondaryContainer", Qt.rgba(0.20, 0.188, 0.172, 1))
     readonly property color glassTop: Qt.rgba(glassTopInk.r, glassTopInk.g, glassTopInk.b, Math.min(0.92, glassAlpha * 0.95))
-    readonly property color rim: root.ryoku ? Qt.rgba(0.80, 0.77, 0.73, 0.42) : Qt.rgba(0.90, 0.96, 1.0, 0.42)
-    readonly property color frostLine: root.ryoku ? Qt.rgba(0.80, 0.77, 0.73, 0.18) : Qt.rgba(0.90, 0.96, 1.0, 0.16)
+    readonly property color rim: root.tone(Qt.rgba(0.90, 0.96, 1.0, 0.42), "onSurfaceVariant", Qt.rgba(0.80, 0.77, 0.73, 0.42))
+    readonly property color frostLine: root.tone(Qt.rgba(0.90, 0.96, 1.0, 0.16), "onSurfaceVariant", Qt.rgba(0.80, 0.77, 0.73, 0.18))
     // Panels carry text, so they stay dark enough to read over a white
     // window whatever the transparency setting (WuWa's plates are 82-85%).
     readonly property real panelAlpha: Settings.o.solidPanels ? 0.995 : 0.96 - Settings.o.transparency / 100 * 0.14

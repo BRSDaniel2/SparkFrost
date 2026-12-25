@@ -191,7 +191,7 @@ Crystal {
                     width: 2
                     height: 2
                     radius: 1
-                    color: Qt.rgba(0.647, 0.714, 0.757, 0.4)
+                    color: Theme.asMain(Qt.rgba(0.647, 0.714, 0.757, 0.4))
                 }
             }
         }
@@ -218,7 +218,7 @@ Crystal {
                     width: 3
                     height: 3
                     radius: 1.5
-                    color: Qt.rgba(0.647, 0.714, 0.757, 0.8)
+                    color: Theme.asMain(Qt.rgba(0.647, 0.714, 0.757, 0.8))
                 }
             }
         }

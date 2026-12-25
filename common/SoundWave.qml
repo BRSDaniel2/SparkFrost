@@ -47,8 +47,10 @@ ShaderEffect {
     readonly property vector4d p2: root.heard?.p2 ?? root.none
     readonly property vector4d p3: root.heard?.p3 ?? root.none
     // Ice stays ice under a warm accent.
-    readonly property bool warm: Theme.accent.hslHue <= 0.2 || Theme.accent.hslHue >= 0.88
-    readonly property color accent: root.look === "ice" && root.warm ? "#7cd4f0" : Theme.accent
+    readonly property bool warm: Theme.rawAccent.hslHue <= 0.2 || Theme.rawAccent.hslHue >= 0.88
+    readonly property color accent: root.look === "ice" && root.warm ? "#7cd4f0" : Theme.rawAccent
+    // A fire is more than its red.
+    readonly property vector4d shift: Theme.ryoku && root.look === "ember" ? Qt.vector4d(Theme.shift.x, Theme.shift.y, 2, Theme.shift.w) : Theme.shift
     readonly property color gold: Theme.gold
     // A colour over the theme's own ("" for none), and the frost outside.
     property string dye: Settings.o.waveColor

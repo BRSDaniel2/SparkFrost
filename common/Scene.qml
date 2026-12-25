@@ -36,7 +36,8 @@ ShaderEffect {
     readonly property real orbits: root.constellation ? Settings.o.sceneOrbits / 100 : 0
     readonly property real haze: Settings.o.sceneHaze / 100
     property real bass: 0
-    readonly property color accent: Theme.accent
+    readonly property color accent: Theme.ryoku ? Theme.accent : Theme.rawAccent
+    readonly property vector4d shift: Theme.shift
     readonly property color gold: Theme.gold
 
     fragmentShader: Qt.resolvedUrl(Theme.ryoku ? "../shaders/sceneengrave.frag.qsb" : "../shaders/scene.frag.qsb")

@@ -603,6 +603,165 @@ Crystal {
 
             SettingsSection {
                 number: "03"
+                key: "secColor"
+                kana: "色"
+
+                ColourCards {
+                    width: parent.width
+                }
+                SettingRow {
+                    visible: Theme.colourMode === "theme"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "accent"
+                    desc: I18n.t("accentDesc")
+                    Row {
+                        spacing: Theme.s3
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 12
+                            height: 12
+                            radius: 6
+                            color: Theme.accent
+                        }
+                        Stepper {
+                            label: I18n.t("accent")
+                            options: [
+                                {
+                                    label: I18n.t("acc_ice"),
+                                    value: "ice"
+                                },
+                                {
+                                    label: I18n.t("acc_aurora"),
+                                    value: "aurora"
+                                },
+                                {
+                                    label: I18n.t("acc_amethyst"),
+                                    value: "amethyst"
+                                },
+                                {
+                                    label: I18n.t("acc_ember"),
+                                    value: "ember"
+                                },
+                                {
+                                    label: I18n.t("acc_sun"),
+                                    value: "sun"
+                                },
+                                {
+                                    label: I18n.t("acc_custom"),
+                                    value: "custom"
+                                }
+                            ]
+                            current: Settings.o.accent
+                            onPicked: v => Settings.o.accent = v
+                        }
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "mine"
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "myMain"
+                    desc: I18n.t(Theme.ryoku ? "myMainRyokuDesc" : "myMainIceDesc")
+                    ColourPick {
+                        label: I18n.t("myMain")
+                        value: Theme.ryoku ? Settings.o.myRyoku : Settings.o.myIce
+                        onPicked: hex => Settings.o[Theme.ryoku ? "myRyoku" : "myIce"] = hex
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "mine"
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "myMetal"
+                    desc: I18n.t(Theme.ryoku ? "myMetalRyokuDesc" : "myMetalIceDesc")
+                    ColourPick {
+                        label: I18n.t("myMetal")
+                        value: Theme.ryoku ? Settings.o.myRyokuMetal : Settings.o.myIceMetal
+                        onPicked: hex => Settings.o[Theme.ryoku ? "myRyokuMetal" : "myIceMetal"] = hex
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "mine"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "myPlate"
+                    desc: I18n.t(Theme.ryoku ? "myPlateRyokuDesc" : "myPlateIceDesc")
+                    ColourPick {
+                        label: I18n.t("myPlate")
+                        flat: true
+                        value: Theme.ryoku ? Settings.o.myRyokuPlate : Settings.o.myIcePlate
+                        onPicked: hex => Settings.o[Theme.ryoku ? "myRyokuPlate" : "myIcePlate"] = hex
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "mine"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "myReset"
+                    desc: I18n.t("myResetDesc")
+                    Btn {
+                        text: I18n.t("myResetDo")
+                        onClicked: {
+                            const u = Theme.usual[Theme.ryoku ? "ryoku" : "sparkfrost"], at = Theme.ryoku ? "myRyoku" : "myIce";
+                            Settings.o[at] = String(u.main);
+                            Settings.o[at + "Metal"] = String(u.metal);
+                            Settings.o[at + "Plate"] = String(u.plate);
+                        }
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "wallpaper"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "paletteFollow"
+                    desc: WallAccent.ready ? I18n.t("paletteFollowDesc") : I18n.t("paletteWaiting")
+                    ValueSlider {
+                        from: 0
+                        to: 100
+                        step: 5
+                        value: Settings.o.paletteFollow
+                        unit: "%"
+                        label: I18n.t("paletteFollow")
+                        onMoved: v => Settings.o.paletteFollow = v
+                    }
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "theme" && Settings.o.accent === "custom"
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "accentCustom"
+                    desc: I18n.t("accentCustomDesc")
+                    HuePick {
+                        value: Settings.o.accentCustom
+                        onPicked: hex => Settings.o.accentCustom = hex
+                    }
+                }
+
+                SettingRow {
+                    last: true
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "wallpaper"
+                    desc: I18n.t("wallpaperDesc")
+                    Field {
+                        width: 320
+                        secret: true
+                        text: Settings.o.wallpaper
+                        placeholderText: "~/Imagini/wallpaper.png"
+                        onEditingFinished: Settings.o.wallpaper = text.replace(/^~/, Quickshell.env("HOME"))
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "04"
                 key: "secSurface"
                 kana: "表面"
 
@@ -701,108 +860,6 @@ Crystal {
                     OnOff {
                         current: Settings.o.lightSweep
                         onPicked: v => Settings.o.lightSweep = v
-                    }
-                }
-            }
-
-            SettingsSection {
-                number: "04"
-                key: "secColor"
-                kana: "色"
-
-                SettingRow {
-                    index: 3
-                    baseDelay: win.rowDelay
-                    key: "accent"
-                    desc: I18n.t("accentDesc")
-                    Row {
-                        spacing: Theme.s3
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 12
-                            height: 12
-                            radius: 6
-                            color: Theme.accent
-                        }
-                        Stepper {
-                            label: I18n.t("accent")
-                            options: [
-                                {
-                                    label: I18n.t("acc_ice"),
-                                    value: "ice"
-                                },
-                                {
-                                    label: I18n.t("acc_wallpaper"),
-                                    value: "wallpaper"
-                                },
-                                {
-                                    label: I18n.t("acc_aurora"),
-                                    value: "aurora"
-                                },
-                                {
-                                    label: I18n.t("acc_amethyst"),
-                                    value: "amethyst"
-                                },
-                                {
-                                    label: I18n.t("acc_ember"),
-                                    value: "ember"
-                                },
-                                {
-                                    label: I18n.t("acc_sun"),
-                                    value: "sun"
-                                },
-                                {
-                                    label: I18n.t("acc_custom"),
-                                    value: "custom"
-                                }
-                            ]
-                            current: Settings.o.accent
-                            onPicked: v => Settings.o.accent = v
-                        }
-                    }
-                }
-
-                SettingRow {
-                    visible: Settings.o.accent === "wallpaper"
-                    index: 4
-                    baseDelay: win.rowDelay
-                    key: "paletteFollow"
-                    desc: WallAccent.ready ? I18n.t("paletteFollowDesc") : I18n.t("paletteWaiting")
-                    ValueSlider {
-                        from: 0
-                        to: 100
-                        step: 5
-                        value: Settings.o.paletteFollow
-                        unit: "%"
-                        label: I18n.t("paletteFollow")
-                        onMoved: v => Settings.o.paletteFollow = v
-                    }
-                }
-
-                SettingRow {
-                    visible: Settings.o.accent === "custom"
-                    index: 4
-                    baseDelay: win.rowDelay
-                    key: "accentCustom"
-                    desc: I18n.t("accentCustomDesc")
-                    HuePick {
-                        value: Settings.o.accentCustom
-                        onPicked: hex => Settings.o.accentCustom = hex
-                    }
-                }
-
-                SettingRow {
-                    last: true
-                    index: 5
-                    baseDelay: win.rowDelay
-                    key: "wallpaper"
-                    desc: I18n.t("wallpaperDesc")
-                    Field {
-                        width: 320
-                        secret: true
-                        text: Settings.o.wallpaper
-                        placeholderText: "~/Imagini/wallpaper.png"
-                        onEditingFinished: Settings.o.wallpaper = text.replace(/^~/, Quickshell.env("HOME"))
                     }
                 }
             }

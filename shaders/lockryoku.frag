@@ -31,7 +31,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 accent;
     vec4 gold;
     vec4 deep;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 #include "engrave.glsl"
 #include "flora.glsl"
@@ -280,4 +282,5 @@ void main() {
     c *= 1.0 - 0.35 * vig;
     c += red * vig * bad * 0.55;
     fragColor = vec4(c, 1.0) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

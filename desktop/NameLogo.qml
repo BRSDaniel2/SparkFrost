@@ -72,7 +72,8 @@ Item {
         readonly property real gone: root.gone
         readonly property real fit: root.fit
         readonly property real gap: line.implicitWidth / 2 + 14
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: Theme.gold
         readonly property color deep: Theme.deepest
         readonly property var words: kept

@@ -35,7 +35,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 paper;
     vec4 ink;
     vec4 accent;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 #include "engrave.glsl"
 
@@ -220,4 +222,5 @@ void main() {
     float spark = pow(max(0.0, sin(t * (0.4 + eHash(gi + 13.0)) + 40.0 * eHash(gi + 17.0))), 14.0) * step(eHash(gi + 21.0), 0.5);
     o.rgb += WHITE * spark * reach * s * parts.w * clamp(1.2 - min(e.x, e.y) * 1.5, 0.0, 1.0) * clamp(1.0 - max(e.x, e.y) / 4.0, 0.0, 1.0);
     fragColor = vec4(min(o.rgb, vec3(1.0)), clamp(max(o.a, max(o.r, max(o.g, o.b))), 0.0, 1.0)) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

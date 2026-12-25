@@ -38,8 +38,12 @@ Item {
                 readonly property var look: card.modelData.look
                 readonly property bool rk: card.look.edition === "ryoku"
                 readonly property bool on: Themes.now !== "" && Themes.wears(card.look)
-                readonly property color accent: card.look.accent === "wallpaper" ? WallAccent.color : card.look.accent === "custom" && card.look.accentCustom ? card.look.accentCustom : Theme.accents[card.look.accent] ?? Theme.accents.ice
-                readonly property color ink: card.rk ? "#CDC4BA" : "#D7C396"
+                // Linked to the wallpaper or painted by hand, a theme brings
+                // its shapes and leaves the colours.
+                readonly property string from: card.look.colorMode ?? Theme.colours
+                readonly property var worn: Theme.dress(card.look.edition, card.look.accent === "wallpaper" && card.from === "theme" ? "wallpaper" : card.from)
+                readonly property color accent: card.from !== "theme" || card.look.accent === "wallpaper" ? card.worn.main : card.look.accent === "custom" && card.look.accentCustom ? card.look.accentCustom : Theme.accents[card.look.accent] ?? Theme.accents.ice
+                readonly property color ink: card.from !== "theme" ? card.worn.metal : card.rk ? "#CDC4BA" : "#D7C396"
                 width: (root.width - 32 - (root.per - 1) * grid.spacing) / root.per
                 height: 112
                 scale: mouse.pressed ? 0.98 : 1
@@ -76,7 +80,8 @@ Item {
                     readonly property real orbits: (card.look.sceneOrbits ?? 100) / 100
                     readonly property real haze: (card.look.sceneHaze ?? 100) / 100
                     readonly property real bass: 0
-                    readonly property color accent: card.accent
+                    readonly property color accent: card.worn.shift.w > 0 && !card.rk ? card.worn.raw : card.accent
+                    readonly property vector4d shift: card.worn.shift
                     readonly property color gold: card.ink
                     fragmentShader: Qt.resolvedUrl(card.rk ? "../shaders/sceneengrave.frag.qsb" : "../shaders/scene.frag.qsb")
                 }
@@ -106,7 +111,7 @@ Item {
                         x: 5
                         anchors.verticalCenter: parent.verticalCenter
                         size: 14
-                        color: card.look.starLook === "gold" ? "#F7E3A3" : card.look.starLook === "silver" ? "#dfe6ee" : card.look.starLook === "ice" ? "#bfeefc" : card.accent
+                        color: card.look.starLook === "gold" ? (card.from !== "theme" ? card.ink : "#F7E3A3") : card.look.starLook === "silver" ? "#dfe6ee" : card.look.starLook === "ice" ? "#bfeefc" : card.accent
                         glow: 0.6
                     }
                     Row {

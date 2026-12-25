@@ -25,7 +25,8 @@ ShaderEffect {
     readonly property real t: pulse.t
     readonly property real bass: Sound.bass * Sound.act
     readonly property real beat: Sound.beat
-    readonly property color accent: Theme.accent
+    readonly property color accent: Theme.rawAccent
+    readonly property vector4d shift: Theme.shift
     readonly property color gold: Theme.gold
 
     fragmentShader: Qt.resolvedUrl("../shaders/clockring.frag.qsb")

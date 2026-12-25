@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The equalizer's response, alive: under it the sound itself as fine
 // columns that take the curve's shape, over it echo strands that swing with
 // the music, light that flows along the line and beats that run through it.
@@ -28,7 +29,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 c6; vec4 c7; vec4 c8; vec4 c9; vec4 c10; vec4 c11;
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float pick(vec4 v, float i) { return dot(v, step(abs(vec4(0.0, 1.0, 2.0, 3.0) - i), vec4(0.5))); }
 float at(float i) {
@@ -104,4 +107,5 @@ void main() {
     }
     float e = smoothstep(0.0, 10.0, p.x) * smoothstep(0.0, 10.0, W - p.x);
     fragColor = o * e * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

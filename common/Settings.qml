@@ -139,6 +139,15 @@ Singleton {
             property bool hyprBlur: true
             property real frost: 20
             property string accent: "ice"
+            // Where the colours come from: "theme", "mine" or "wallpaper"
+            // (Theme.qml), and the ones picked for each edition.
+            property string colorMode: "theme"
+            property string myIce: "#9be7eb"
+            property string myIceMetal: "#d7c396"
+            property string myIcePlate: "#182028"
+            property string myRyoku: "#e2342a"
+            property string myRyokuMetal: "#bdb09d"
+            property string myRyokuPlate: "#12110f"
             // The colour for accent "custom", as #rrggbb.
             property string accentCustom: "#9be7eb"
             property string wallpaper: ""

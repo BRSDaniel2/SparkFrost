@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The clock's crescents, alive: light flows in the inner pair, a scale of
 // sixty ticks stands between them and the outer pair, thirty a side, lit
 // clockwise up to the minute with a bright bead at it, and an echo beyond.
@@ -27,7 +28,9 @@ layout(std140, binding = 0) uniform buf {
     float beat;     // 0..1 as it runs, below 0 none
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 // Px from a crescent with tips at at_, h_ high; y is measured down.
 float crescent(vec2 p, float at_, float b, float h_) {
@@ -77,4 +80,5 @@ void main() {
     }
     float al = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0);
     fragColor = vec4(c, al) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // A medallion behind an icon. Off: a dark lens in a hairline ring with a
 // broken arc. On: a ring of gold light, a turning scale of ticks, two small
 // circles riding the ring and a breath of light inside. kind 1 is a faceted
@@ -27,7 +28,9 @@ layout(std140, binding = 0) uniform buf {
     float bone;     // 1: the Ryoku edition's ink, no blue
     vec4 gold;
     vec4 line;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float ringAt(float r, float at, float half_) {
     return clamp(half_ + 0.5 - abs(r - at), 0.0, 1.0);
@@ -104,4 +107,5 @@ void main() {
     // Fade before the item's edge so nothing is cut square.
     o *= smoothstep(px * 0.5, px * 0.5 - 3.0, r);
     fragColor = o * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

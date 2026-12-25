@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The living scene behind a panel: a night sky that pales toward the foot,
 // a slow nebula, stars at three depths that twinkle and follow the pointer
 // a little, soft motes rising, and a constellation - faceted metal stars
@@ -31,7 +32,9 @@ layout(std140, binding = 0) uniform buf {
     float bass;     // 0..1
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -215,4 +218,5 @@ void main() {
     float edge = max(max(d1, d2), max(max(-p.x, p.x - w), max(-p.y, p.y - h)));
     float a = clamp(-edge, 0.0, 1.0);
     fragColor = vec4(col, 1.0) * a * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

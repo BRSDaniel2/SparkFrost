@@ -26,7 +26,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 ink;
     vec4 accent;
     vec4 fire;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 #include "engrave.glsl"
 #include "flora.glsl"
@@ -205,4 +207,5 @@ void main() {
         o = over(o, vec3(0.97), clamp(0.5 - (length(r) - 2.0 - 3.0 * b), 0.0, 1.0) * season.w * show);
     }
     fragColor = o * leave * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

@@ -50,7 +50,8 @@ ShaderEffect {
     readonly property real beat: root.hears ? Sound.beat : -1
     readonly property color paper: Theme.deepest
     readonly property color ink: Theme.text2
-    readonly property color accent: Theme.accent
+    readonly property color accent: Theme.rawAccent
+    readonly property vector4d shift: Theme.shift
     fragmentShader: Qt.resolvedUrl("../shaders/barends.frag.qsb")
 
     Pulse {

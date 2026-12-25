@@ -5,6 +5,12 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.34.0: culorile tale și culorile wallpaperului
+
+- Aspect → 03 Culoare: ale temei, ale mele (principală, metal, panouri; separat pentru gheață și Ryoku) sau din wallpaper, automat.
+- Efectele cu nuanțe fixe (gheața, aurora, valurile, soarele, katana) se întorc ca un întreg spre culoarea aleasă: `shaders/shift.glsl`, `common/Palette.js`, `Theme.dress`.
+- Temele schimbă formele și lasă legătura cu wallpaperul.
+
 ## 0.33.1: deblocarea nu mai așteaptă
 
 - Efectele se pregătesc la începutul blocării, nevăzute (`Welcome.qml`, starea „warm”), nu la prima tastă.

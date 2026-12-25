@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // A katana and its scabbard, painted once, large, and kept as a picture for
 // lockslash.frag to swing. Upper half: the sword, pommel at the left, point
 // at the right, edge down. Lower half: the scabbard, lying the same way.
@@ -19,7 +20,9 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;      // px of the whole picture; its width is one sword
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -265,4 +268,5 @@ void main() {
     float h = size.y / size.x * 0.25 * 1.02;
     vec4 c = q.y < 0.0 ? sword(vec2(q.x, q.y + h)) : scabbard(vec2(q.x, q.y - h));
     fragColor = clamp(c, 0.0, 1.0) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

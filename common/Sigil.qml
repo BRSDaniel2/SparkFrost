@@ -55,6 +55,7 @@ Item {
                 h = (h * 31 + root.icon.charCodeAt(i)) % 991;
             return h / 991;
         }
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: root.lit ? Qt.tint(Theme.select, Theme.alpha(Theme.gold, 0.55)) : Theme.select
         readonly property color line: Theme.text2
         fragmentShader: Qt.resolvedUrl("../shaders/sigil.frag.qsb")

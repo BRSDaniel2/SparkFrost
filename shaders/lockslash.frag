@@ -24,7 +24,9 @@ layout(std140, binding = 0) uniform buf {
     float at;       // seconds
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 layout(binding = 1) uniform sampler2D source;
 layout(binding = 2) uniform sampler2D blade;
 
@@ -101,7 +103,7 @@ void main() {
         if (in_ <= 0.0)
             continue;
         vec3 c = texture(source, (p * unit + hit) / size).rgb;
-        c = c * (1.0 - 0.25 * min(ease, 1.0)) + mix(accent.rgb, vec3(1.0, 0.9, 0.8), 0.45) * heat * 0.85;
+        c = c * (1.0 - 0.25 * min(ease, 1.0)) + mix(accent.rgb, shifted(vec3(1.0, 0.9, 0.8), shift), 0.45) * heat * 0.85;
         c = mix(c, gold.rgb, exp(-rim * 0.8) * 0.55);
         float gone = smoothstep(0.72, 1.12, fall);
         vec4 piece = vec4(c, 1.0) * in_ * (1.0 - gone);
@@ -121,7 +123,7 @@ void main() {
                 continue;
             l = turn(l, a * (3.0 + 5.0 * h) * (h2 > 0.5 ? 1.0 : -1.0) + f);
             l.x /= 0.30 + 0.70 * abs(cos(a * (4.0 + 3.0 * h3) + f));
-            vec3 c = mix(mix(accent.rgb, vec3(0.95, 0.35, 0.12), h), vec3(0.98, 0.70, 0.28), step(0.72, h3));
+            vec3 c = mix(mix(accent.rgb, shifted(vec3(0.95, 0.35, 0.12), shift), h), vec3(0.98, 0.70, 0.28), step(0.72, h3));
             c *= (0.78 + 0.34 * eNoise(l * 0.35 + f)) * (1.0 - 0.35 * veins(l));
             float k = clamp(0.5 - acer(l, R), 0.0, 1.0) * smoothstep(0.0, 0.10, a) * (1.0 - smoothstep(0.85, 1.12, fall));
             o = over(o, c, k);
@@ -150,8 +152,8 @@ void main() {
         float hair = eNoise(vec2(along * 2.6 - since * 0.8, back * 210.0)) * 0.65 + eNoise(vec2(along * 7.0, back * 520.0)) * 0.35;
         float depth = 0.105 * bow * (0.35 + 0.65 * smoothstep(0.0, 0.25, since));
         float wake = smoothstep(0.40, 0.74, hair + 0.22 * (1.0 - back / depth)) * smoothstep(0.0, 0.004, back) * smoothstep(depth, 0.0, back) * body * exp(-max(passed, 0.0) * 4.6);
-        o = over(o, mix(accent.rgb, vec3(1.0, 0.86, 0.72), exp(-back * 60.0)), wake * 0.62);
-        o += vec4(mix(accent.rgb, vec3(1.0, 0.72, 0.50), cool * 0.6), 0.35) * exp(-abs(l) * 46.0) * body * cool * 0.62;
+        o = over(o, mix(accent.rgb, shifted(vec3(1.0, 0.86, 0.72), shift), exp(-back * 60.0)), wake * 0.62);
+        o += vec4(mix(accent.rgb, shifted(vec3(1.0, 0.72, 0.50), shift), cool * 0.6), 0.35) * exp(-abs(l) * 46.0) * body * cool * 0.62;
         o = mix(o, vec4(1.0, 0.98, 0.94, 1.0), hot);
         for (int j = 0; j < 16; j++) {
             float f = float(j) + float(n) * 31.0, h = eHash(vec2(f, 2.0)), h2 = eHash(vec2(f, 6.0)), h3 = eHash(vec2(f, 8.0));

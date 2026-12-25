@@ -14,6 +14,7 @@ var words = {
     launcherOpening: ["flow", "run", "curtain", "sides", "strokes", "drops", "fade"],
     launcherHome: ["tiles", "rows"],
     launcherIcons: ["medal", "box", "plain"],
+    colorMode: ["theme", "mine", "wallpaper"],
     accent: ["ice", "wallpaper", "aurora", "amethyst", "ember", "sun", "custom"]
 };
 var numbers = {
@@ -24,7 +25,7 @@ var numbers = {
 };
 var switches = ["solidPanels", "highContrast", "starDisc", "starTails", "starGlint", "starMusic", "wsTrail", "wsFlow", "wsTwinkle", "wsMusic", "wsNumbers", "barIce", "barIceSheet", "barIcicles", "barCrystals", "barJoin", "lightSweep", "scenes", "statDials", "skyFill", "skyScene", "iceCold", "plateFlare", "plateGrow", "plateRunners", "clockFlourish", "launcherSky"];
 // "" or #rrggbb
-var colours = ["accentCustom", "waveColor", "sweepColor"];
+var colours = ["accentCustom", "myIce", "myIceMetal", "myIcePlate", "myRyoku", "myRyokuMetal", "myRyokuPlate", "waveColor", "sweepColor"];
 var keys = Object.keys(words).concat(Object.keys(numbers), switches, colours);
 
 function clean(look) {
@@ -62,7 +63,8 @@ function read(text) {
 }
 
 // The ones that come with it. Each says all of these, so none leaves traces
-// of the one before.
+// of the one before. Only where the colours come from is left alone: who
+// linked them to the wallpaper keeps them linked under any theme.
 var plain = {
     edition: "sparkfrost", barStyle: "line", accent: "ice", transparency: 45, frost: 20, solidPanels: false, starLook: "gold", starTails: true, wsLook: "auto", skySeason: "auto",
     waveTheme: "ice", waveColor: "", sweepColor: "", ambience: 60, scenes: true, sceneStars: 100, sceneOrbits: 100, sceneHaze: 100, barSky: 100, barThreads: 100,

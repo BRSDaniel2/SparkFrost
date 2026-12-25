@@ -27,7 +27,8 @@ ShaderEffect {
     property real energy: 0
     property real pulse: 0
     property real seed: Math.round(Math.random() * 1000)
-    property color accent: Theme.accent
+    property color accent: Theme.rawAccent
+    readonly property vector4d shift: Theme.shift
     property color warm: "#ffc78c"
     property vector4d bandsA: Qt.vector4d(0, 0, 0, 0)
     property vector4d bandsB: Qt.vector4d(0, 0, 0, 0)

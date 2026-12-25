@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // SparkFrost: the life between the bar's groups, drawn on the GPU.
 // kind: 0 stardust, 1 constellation, 2 rings, 3 rays, 4 crystals, 5 spectrum.
 // Over every mode but the plain spectrum: drifting dust and far bokeh, a
@@ -35,7 +36,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 bandsD;
     float beats;    // counts the beats, so each burst lands somewhere new
     float bass;     // 0..1: the low bands, smoothed
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 const vec4 ICE = vec4(0.92, 0.96, 1.0, 1.0);
 
@@ -367,4 +370,5 @@ void main() {
     // Melt into the bar at both ends.
     col *= smoothstep(0.0, 18.0, p.x) * smoothstep(0.0, 18.0, size.x - p.x);
     fragColor = clamp(col, 0.0, 1.0) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

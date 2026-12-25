@@ -101,15 +101,15 @@ Item {
             gradient: Gradient {
                 GradientStop {
                     position: 0
-                    color: Theme.ryoku ? "#1a1815" : "#0E2C3A"
+                    color: Theme.tone("#0E2C3A", "surfaceContainerHigh", "#1a1815")
                 }
                 GradientStop {
                     position: 0.65
-                    color: Theme.ryoku ? "#0c0b0a" : "#0A1A24"
+                    color: Theme.tone("#0A1A24", "surfaceContainerLow", "#0c0b0a")
                 }
                 GradientStop {
                     position: 1
-                    color: Theme.ryoku ? "#000000" : "#061114"
+                    color: Theme.deepest
                 }
             }
         }
@@ -173,7 +173,7 @@ Item {
                     }
                     GradientStop {
                         position: 0.5
-                        color: Qt.rgba(0.78, 0.95, 1, 0.22)
+                        color: Theme.asMain(Qt.rgba(0.78, 0.95, 1, 0.22))
                     }
                     GradientStop {
                         position: 1
@@ -292,7 +292,8 @@ Item {
             readonly property real amount: Settings.o.bannerFxAmount / 100
             readonly property real shade: Settings.o.bannerShade / 100
             readonly property real t: drift.t
-            readonly property color tint: Theme.accent
+            readonly property color tint: Theme.rawAccent
+            readonly property vector4d shift: Theme.shift
             fragmentShader: Qt.resolvedUrl("../shaders/veil.frag.qsb")
         }
     }
@@ -370,11 +371,11 @@ Item {
                 gradient: Gradient {
                     GradientStop {
                         position: 0
-                        color: Theme.ryoku ? "#2b2723" : "#2B5566"
+                        color: Theme.tone("#2B5566", "surfaceContainerHighest", "#2b2723")
                     }
                     GradientStop {
                         position: 1
-                        color: Theme.ryoku ? "#0a0a09" : "#101820"
+                        color: Theme.card
                     }
                 }
             }

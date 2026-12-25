@@ -60,15 +60,15 @@ Item {
                 y2: root.h
                 GradientStop {
                     position: 0
-                    color: Qt.rgba(0.11, 0.24, 0.29, Math.max(0.8, Theme.glassAlpha + 0.25))
+                    color: Theme.asMain(Qt.rgba(0.11, 0.24, 0.29, Math.max(0.8, Theme.glassAlpha + 0.25)))
                 }
                 GradientStop {
                     position: 0.5
-                    color: Qt.rgba(0.05, 0.11, 0.14, Math.max(0.82, Theme.glassAlpha + 0.27))
+                    color: Theme.asMain(Qt.rgba(0.05, 0.11, 0.14, Math.max(0.82, Theme.glassAlpha + 0.27)))
                 }
                 GradientStop {
                     position: 1
-                    color: Qt.rgba(0.03, 0.07, 0.09, Math.max(0.84, Theme.glassAlpha + 0.29))
+                    color: Theme.asMain(Qt.rgba(0.03, 0.07, 0.09, Math.max(0.84, Theme.glassAlpha + 0.29)))
                 }
             }
             PathSvg {
@@ -90,7 +90,7 @@ Item {
             }
         }
         ShapePath {
-            strokeColor: Qt.rgba(0.86, 0.97, 1.0, 0.8)
+            strokeColor: Theme.asMain(Qt.rgba(0.86, 0.97, 1.0, 0.8))
             strokeWidth: 1
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
@@ -118,7 +118,8 @@ Item {
         readonly property real seed: root.seed
         readonly property real t: root.sparkling ? AmbientClock.t : 7
         readonly property real bass: root.bass
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         fragmentShader: Qt.resolvedUrl("../shaders/shard.frag.qsb")
     }
 

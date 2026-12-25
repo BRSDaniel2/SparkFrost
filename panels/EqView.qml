@@ -301,7 +301,8 @@ Item {
                     readonly property vector4d c9: curveBox.four(9)
                     readonly property vector4d c10: curveBox.four(10)
                     readonly property vector4d c11: curveBox.four(11)
-                    readonly property color accent: Theme.accent
+                    readonly property color accent: Theme.rawAccent
+                    readonly property vector4d shift: Theme.shift
                     readonly property color gold: Theme.gold
                     fragmentShader: Qt.resolvedUrl("../shaders/eqcurve.frag.qsb")
                 }

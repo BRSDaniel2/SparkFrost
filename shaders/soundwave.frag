@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The sound as a scene, in four themes, over a line:
 //   0 ice     crystals grow from the line and shine on the beat
 //   1 aurora  ribbons of light that swell with their part of the sound
@@ -37,7 +38,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 gold;
     vec4 tint;      // a colour of your own, a its share
     float cold;     // the frost outside, 0..1: the ice grows without sound
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float hash1(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
 float hash2(vec2 p) {
@@ -284,4 +287,5 @@ void main() {
     float e = smoothstep(0.0, fade, p.x) * smoothstep(0.0, fade, size.x - p.x);
     e *= smoothstep(0.0, 2.0, p.y) * smoothstep(0.0, 2.0, size.y - p.y);
     fragColor = o * e * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

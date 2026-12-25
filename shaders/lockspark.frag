@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The lock screen's night in the SparkFrost edition: stars and the milky way,
 // the aurora (lockaurora.frag) over a land of ice (lockice.frag), a dial of
 // light round the clock whose foot is the portrait's place, sound running in
@@ -31,7 +32,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 gold;
     vec4 deep;
     float line;     // the horizon, 0..1 from the top
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 layout(binding = 1) uniform sampler2D land;
 layout(binding = 2) uniform sampler2D veil;
 
@@ -230,4 +233,5 @@ void main() {
     c += vec3(0.55, 0.06, 0.10) * vig * bad * 0.8;
     c += (hash21(px + fract(t)) - 0.5) / 255.0;
     fragColor = vec4(c, 1.0) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

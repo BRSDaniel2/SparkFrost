@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // One splinter of the lock screen: its piece of the picture, with light in
 // its edges and a gleam as it turns. Output is premultiplied.
 
@@ -18,7 +19,9 @@ layout(std140, binding = 0) uniform buf {
     float unit;
     float at;       // seconds since the strike
     vec4 accent;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 // A cell's own point; the pane breaks along the lines halfway between them.
 float hash21(vec2 p) {
@@ -78,6 +81,7 @@ void main() {
     vec3 ice = mix(accent.rgb, vec3(0.88, 0.97, 1.0), 0.6);
     // Ice stays ice under a warm accent.
     ice = mix(ice, vec3(0.72, 0.91, 1.0), 0.85 * step(accent.b, accent.r));
+    ice = shifted(ice, shift);
     if (cracked > 0.0) {
         float lit = 0.5 + 0.5 * dot(side, normalize(vec2(-0.55, -0.83)));
         c = mix(c, c * 0.72 + ice * (0.04 + 0.62 * lit * lit), bevel);

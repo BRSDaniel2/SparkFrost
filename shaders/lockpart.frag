@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The light that opens a broken lock screen: a star flares where it was
 // struck, then two walls of sound part from the middle and carry the stars
 // away to both sides. Output is premultiplied, mostly light.
@@ -15,7 +16,9 @@ layout(std140, binding = 0) uniform buf {
     float at;       // seconds since the strike
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float hash21(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -85,4 +88,5 @@ void main() {
     }
     float a = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0);
     fragColor = vec4(min(c, vec3(1.0)), a * 0.55) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

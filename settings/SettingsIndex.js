@@ -14,6 +14,16 @@ var pages = [
             ["themeSave", "visual color", "salveaza save tema theme nume"],
             ["themeFetch", "visual color", "importa import tema theme fisier file share"],
         ] },
+        { key: "secColor", tags: "color", words: "", extra: false, rows: [
+            ["accent", "color", "culoare color tema theme"],
+            ["myMain", "color", "culoarea ta custom gheata ice soare ryoku own"],
+            ["myMetal", "color", "auriu gold os bone custom"],
+            ["myPlate", "color visual", "panouri panels fundal custom"],
+            ["myReset", "color", "reset inapoi"],
+            ["paletteFollow", "color visual", "automat automatic link wallpaper"],
+            ["accentCustom", "color", "hex"],
+            ["wallpaper", "color visual", "fundal background"],
+        ] },
         { key: "secSurface", tags: "visual", words: "", extra: false, rows: [
             ["transparency", "visual", "sticla glass opac"],
             ["solidPanels", "visual text", "opac plin solid citire"],
@@ -22,12 +32,6 @@ var pages = [
             ["frost", "visual", "gheata ice sticla"],
             ["hyprBlur", "visual perf", ""],
             ["lightSweep", "visual motion", "raza luciu"],
-        ] },
-        { key: "secColor", tags: "color", words: "", extra: false, rows: [
-            ["accent", "color", "culoare color tema theme"],
-            ["paletteFollow", "color visual", ""],
-            ["accentCustom", "color", "hex"],
-            ["wallpaper", "color visual", "fundal background"],
         ] },
         { key: "secType", tags: "text", words: "", extra: false, rows: [
             ["uiScale", "text visual", "marime zoom 4k mare mic scale size hidpi"],

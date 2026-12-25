@@ -17,7 +17,7 @@ Singleton {
     property color color: "#7cc8d4"
     property bool ready: false
     property string source: ""
-    readonly property bool wanted: Settings.o.accent === "wallpaper" || Settings.o.skyBranch === "wallpaper"
+    readonly property bool wanted: Settings.o.colorMode === "wallpaper" || Settings.o.accent === "wallpaper" || Settings.o.skyBranch === "wallpaper"
     // role (camelCase, as Ryoku writes them) → "#rrggbb"
     property var roles: ({})
     readonly property bool fromRyoku: ryokuColors.loaded && (root.ryokuRoles.primary ?? "") !== ""
@@ -27,6 +27,8 @@ Singleton {
         id: ryokuColors
         path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/ryoku/colors.json"
         watchChanges: true
+        // The lock screen is painted once: the colours have to be there first.
+        blockLoading: true
         printErrors: false
         onFileChanged: reload()
         onLoaded: root.readRyoku()

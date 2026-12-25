@@ -70,7 +70,7 @@ Item {
         readonly property real line: root.line
         // A big screen has its rays in its many px.
         readonly property real fine: root.width * root.height * Screen.devicePixelRatio ** 2 > 2500000 ? 1 : Settings.o.lockFine
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
         readonly property color deep: Theme.deepest
         readonly property vector4d many: Qt.vector4d(12, 7, 12, 40)
         fragmentShader: root.laid ? Qt.resolvedUrl("../shaders/lockice.frag.qsb") : ""
@@ -95,7 +95,7 @@ Item {
         readonly property real t: root.t
         readonly property real grown: root.grown
         readonly property real bad: root.bad
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
         fragmentShader: root.ice ? Qt.resolvedUrl("../shaders/lockaurora.frag.qsb") : ""
     }
     ShaderEffectSource {
@@ -119,7 +119,8 @@ Item {
         readonly property real bad: root.bad
         readonly property real busy: root.busy
         readonly property real minute: root.now.getMinutes()
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         readonly property color gold: Theme.gold
         readonly property color deep: Theme.deepest
         readonly property real line: root.line

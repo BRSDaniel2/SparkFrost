@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // The bar's ground: the dark that deepens toward the screen's edge with a
 // thin night sky in it, a scale of ticks along the very edge with a glint
 // that wanders over it, and in the open stretches either side of the clock
@@ -26,7 +27,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 ink;
     vec4 accent;
     vec4 gold;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 
 float hash2(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -127,4 +130,5 @@ void main() {
     }
     float la = clamp(max(light.r, max(light.g, light.b)), 0.0, 1.0);
     fragColor = vec4(col + light, clamp(a + la * (1.0 - a), 0.0, 1.0)) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

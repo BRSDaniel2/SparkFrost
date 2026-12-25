@@ -125,7 +125,8 @@ Item {
         readonly property vector4d season: root.season
         readonly property color paper: Theme.deepest
         readonly property color ink: Theme.ryoku ? Theme.khaki : Theme.text1
-        readonly property color accent: Theme.accent
+        readonly property color accent: Theme.rawAccent
+        readonly property vector4d shift: Theme.shift
         readonly property color fire: Theme.accent.hslHue > 0.2 && Theme.accent.hslHue < 0.88 ? Theme.warmGold : Theme.accent
         fragmentShader: Qt.resolvedUrl("../shaders/inkfall.frag.qsb")
     }

@@ -1790,9 +1790,9 @@ Singleton {
                 ja: "壁紙"
             },
             "wallpaperDesc": {
-                ro: "Opțional: imaginea din care se ia accentul. Gol înseamnă detectare automată",
-                en: "Optional: the image the accent comes from. Empty means detect it",
-                ja: "任意: アクセントの元になる画像。空欄なら自動検出"
+                ro: "Opțional: imaginea din care se iau culorile. Gol înseamnă detectare automată",
+                en: "Optional: the image the colours come from. Empty means detect it",
+                ja: "任意: 色の元になる画像。空欄なら自動検出"
             },
             "barDesc": {
                 ro: "Forma barei de sus și ce cifre arată",
@@ -4213,6 +4213,111 @@ Singleton {
                 ro: "VPN",
                 en: "VPN",
                 ja: "VPN"
+            },
+            "colors_theme": {
+                ro: "Ale temei",
+                en: "The theme's",
+                ja: "テーマの色"
+            },
+            "colors_themeDesc": {
+                ro: "Gheață sau soare roșu, cu un accent",
+                en: "Ice or red sun, with one accent",
+                ja: "氷か赤い太陽、アクセント付き"
+            },
+            "colors_mine": {
+                ro: "Culorile mele",
+                en: "My colours",
+                ja: "自分の色"
+            },
+            "colors_mineDesc": {
+                ro: "Tu alegi, separat pentru gheață și Ryoku",
+                en: "You pick, apart for ice and Ryoku",
+                ja: "氷と Ryoku を別々に選ぶ"
+            },
+            "colors_wallpaper": {
+                ro: "Din wallpaper",
+                en: "From the wallpaper",
+                ja: "壁紙から"
+            },
+            "colors_wallpaperDesc": {
+                ro: "Automat, la fiecare wallpaper nou",
+                en: "By itself, with every new wallpaper",
+                ja: "壁紙が変わるたび自動で"
+            },
+            "myMain": {
+                ro: "Culoarea principală",
+                en: "Main colour",
+                ja: "メインカラー"
+            },
+            "myMainIceDesc": {
+                ro: "Gheața, aurora, valurile și selecția",
+                en: "The ice, the aurora, the waves and the selection",
+                ja: "氷、オーロラ、波、選択"
+            },
+            "myMainRyokuDesc": {
+                ro: "Soarele, katana, focul și selecția",
+                en: "The sun, the katana, the fire and the selection",
+                ja: "太陽、刀、炎、選択"
+            },
+            "myMetal": {
+                ro: "Metalul",
+                en: "Metal",
+                ja: "金属の色"
+            },
+            "myMetalIceDesc": {
+                ro: "Auriul stelei, al titlurilor și al ramelor",
+                en: "The gold of the star, the titles and the rims",
+                ja: "星、見出し、縁の金色"
+            },
+            "myMetalRyokuDesc": {
+                ro: "Osul liniilor gravate, al titlurilor și al ramelor",
+                en: "The bone of the engraved lines, titles and rims",
+                ja: "彫り線、見出し、縁の骨色"
+            },
+            "myPlate": {
+                ro: "Panourile",
+                en: "Panels",
+                ja: "パネル"
+            },
+            "myPlateIceDesc": {
+                ro: "Nuanța din spate; rămâne închisă, ca textul să se citească",
+                en: "The tint behind; it stays dark so text can be read",
+                ja: "背景の色味。文字が読めるよう暗いまま"
+            },
+            "myPlateRyokuDesc": {
+                ro: "Nuanța din spate; rămâne închisă, ca textul să se citească",
+                en: "The tint behind; it stays dark so text can be read",
+                ja: "背景の色味。文字が読めるよう暗いまま"
+            },
+            "myReset": {
+                ro: "Culorile de la început",
+                en: "Original colours",
+                ja: "元の色"
+            },
+            "myResetDesc": {
+                ro: "Doar pentru ediția de acum",
+                en: "Only for the edition on now",
+                ja: "今のエディションだけ"
+            },
+            "myResetDo": {
+                ro: "Pune-le înapoi",
+                en: "Put them back",
+                ja: "元に戻す"
+            },
+            "pickHue": {
+                ro: "nuanță",
+                en: "hue",
+                ja: "色相"
+            },
+            "pickStrength": {
+                ro: "intensitate",
+                en: "strength",
+                ja: "彩度"
+            },
+            "pickLight": {
+                ro: "luminozitate",
+                en: "lightness",
+                ja: "明度"
             },
             "paletteFollow": {
                 ro: "Cât preia din wallpaper",

@@ -19,18 +19,19 @@ Singleton {
         return Qt.darker(hex, 1.0);
     }
 
+    // Gold and ice follow the metal and the main colour picked in Settings.
     readonly property var looks: ["gold", "ice", "silver", "accent", "aurora"]
 
     function of(look) {
         switch (look) {
         case "ice":
             return {
-                core: root.c("#FFFFFF"),
-                mid: root.c("#D4F4FF"),
-                deep: root.c("#8CCBF0"),
-                edge: root.c("#4E95CC"),
-                ring: root.c("#A8D9F2"),
-                glow: root.c("#8CD2FF")
+                core: Theme.asMain("#FFFFFF"),
+                mid: Theme.asMain("#D4F4FF"),
+                deep: Theme.asMain("#8CCBF0"),
+                edge: Theme.asMain("#4E95CC"),
+                ring: Theme.asMain("#A8D9F2"),
+                glow: Theme.asMain("#8CD2FF")
             };
         case "silver":
             return {
@@ -57,12 +58,12 @@ Singleton {
             return root.aurora(0);
         default:
             return {
-                core: root.c("#FFFBEA"),
-                mid: root.c("#FFE08F"),
-                deep: root.c("#F2B845"),
-                edge: root.c("#C98A22"),
-                ring: root.c("#E9D08F"),
-                glow: root.c("#FFCF5C")
+                core: Theme.asMetal("#FFFBEA"),
+                mid: Theme.asMetal("#FFE08F"),
+                deep: Theme.asMetal("#F2B845"),
+                edge: Theme.asMetal("#C98A22"),
+                ring: Theme.asMetal("#E9D08F"),
+                glow: Theme.asMetal("#FFCF5C")
             };
         }
     }

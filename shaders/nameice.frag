@@ -1,4 +1,5 @@
 #version 440
+#extension GL_GOOGLE_include_directive : require
 // Your name in ice, after unlocking: its letters freeze from the middle out,
 // cut in facets, under a star with its orbits, on a line of sound. `words` is
 // the plain text. Everything in px of a 1080 screen, from the middle.
@@ -25,7 +26,9 @@ layout(std140, binding = 0) uniform buf {
     vec4 accent;
     vec4 gold;
     vec4 deep;
+    vec4 shift;     // shift.glsl
 };
+#include "shift.glsl"
 layout(binding = 1) uniform sampler2D words;
 
 const vec2 MID = vec2(0.0, 14.0);
@@ -221,4 +224,5 @@ void main() {
         o += vec4(mix(accent.rgb, h2 > 0.72 ? gold.rgb : vec3(1.0), 0.6), 0.5) * m * step(0.70 - 0.45 * gone, h) * (0.5 + 0.5 * sin(at * (2.0 + 4.0 * h2) + h * 40.0)) * where_ * in_ * (0.75 + gone);
     }
     fragColor = clamp(o, 0.0, 1.0) * (1.0 - smoothstep(0.45, 1.0, gone)) * qt_Opacity;
+    fragColor.rgb = shifted(fragColor.rgb, shift);
 }

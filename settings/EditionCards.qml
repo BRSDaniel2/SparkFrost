@@ -21,6 +21,7 @@ Item {
                 id: card
                 required property string modelData
                 readonly property bool rk: card.modelData === "ryoku"
+                readonly property var worn: Theme.dress(card.modelData, Theme.colours)
                 readonly property bool chosen: Editions.current === card.modelData
                 width: (root.width - 32 - 10) / 2
                 height: 150
@@ -45,8 +46,9 @@ Item {
                     readonly property real orbits: 1
                     readonly property real haze: 1
                     readonly property real bass: 0
-                    readonly property color accent: card.rk ? "#e2342a" : "#9BE7EB"
-                    readonly property color gold: card.rk ? "#CDC4BA" : "#D7C396"
+                    readonly property color accent: card.rk ? card.worn.main : card.worn.raw
+                    readonly property color gold: card.worn.metal
+                    readonly property vector4d shift: card.worn.shift
                     fragmentShader: Qt.resolvedUrl(card.rk ? "../shaders/sceneengrave.frag.qsb" : "../shaders/scene.frag.qsb")
                     Pulse {
                         id: pulse
@@ -59,14 +61,14 @@ Item {
                     y: 18
                     size: 34
                     color: "#CDC4BA"
-                    tip: "#e2342a"
+                    tip: card.worn.main
                 }
                 Star {
                     visible: !card.rk
                     x: 18
                     y: 18
                     size: 34
-                    color: "#F7E3A3"
+                    color: Theme.colours === "theme" ? "#F7E3A3" : card.worn.metal
                     glow: 0.5
                 }
                 Txt {
