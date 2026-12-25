@@ -15,6 +15,9 @@ look() { # what it means, pattern, folder...
 # Qt frees an animator's controller when its window hides or closes, then
 # uses it (QQuickAnimatorProxyJob::updateState).
 look "Animator types crash when their window goes away; use NumberAnimation:" '(Opacity|Scale|X|Y|Rotation|Uniform)Animator[[:space:]]*\{' .
+# On its own it outlives its window, and Qt reads that window as it goes
+# (QQuickItemPrivate::dirty). Make it a child and name it by its id.
+look "ShaderEffectSource as the value of a property:" 'property [A-Za-z]+ [a-z][A-Za-z0-9]*:[[:space:]]*ShaderEffectSource' .
 # One endless animation keeps its window drawing at the screen's full rate.
 look "Endless animation; ride AmbientClock (Pulse) instead:" 'loops:[[:space:]]*Animation\.Infinite' .
 # Quickshell.env() gives null, not "", for a variable that is not set.

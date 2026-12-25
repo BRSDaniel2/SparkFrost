@@ -18,7 +18,14 @@ ShaderEffect {
     width: root.face.width + 2 * root.pad
     height: root.face.height + 2 * root.pad
 
-    readonly property variant source: ShaderEffectSource {
+    // A child, never the value of a property: on its own it outlives the window
+    // it draws in, and Qt falls when it goes.
+    readonly property Item source: feed
+    ShaderEffectSource {
+        id: feed
+        visible: false
+        width: root.width
+        height: root.height
         sourceItem: root.face
         sourceRect: Qt.rect(-root.pad, -root.pad, root.width, root.height)
         hideSource: true

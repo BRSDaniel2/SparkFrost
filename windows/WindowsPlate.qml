@@ -261,14 +261,14 @@ FocusScope {
     Item {
         id: ground
         anchors.fill: parent
-        opacity: root.drawn ? 1 : root.p * (1 - root.q)
+        opacity: root.drawn ? (root.q < 1 ? 1 : 0) : root.p * (1 - root.q)
         Rectangle {
             anchors.fill: parent
             color: Theme.alpha(Theme.deepest, Settings.o.winDim / 100)
         }
     }
     Loader {
-        active: root.drawn && (root.p < 1 || root.q > 0) && root.width > 0
+        active: root.drawn && (root.p < 1 || root.q > 0) && root.q < 1 && root.width > 0
         sourceComponent: Fall {
             face: ground
             cell: 74

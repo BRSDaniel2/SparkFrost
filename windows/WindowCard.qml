@@ -34,7 +34,7 @@ Item {
         width: root.width
         height: root.height
         scale: drag.active ? 0.8 : 1
-        opacity: root.drawn ? 1 : root.come * (1 - root.go)
+        opacity: root.drawn ? (root.go < 1 ? 1 : 0) : root.come * (1 - root.go)
 
         Behavior on scale {
             NumberAnimation {
@@ -136,7 +136,7 @@ Item {
         }
     }
     Loader {
-        active: root.drawn && root.moving && root.width > 0
+        active: root.drawn && root.moving && root.go < 1 && root.width > 0
         sourceComponent: Fall {
             face: body
             pad: 4

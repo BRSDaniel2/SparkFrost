@@ -5,6 +5,10 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.38.1: căderea după SUPER+Tab
+
+- Un `ShaderEffectSource` pus ca valoare a unei proprietăți trăiește mai mult decât fereastra lui, iar la ștergere Qt citește fereastra dispărută (`QQuickItemPrivate::dirty`). Acum e copil al efectului; `tools/lint.sh` refuză forma veche. Același tipar era la notificări.
+
 ## 0.38.0: toate ferestrele deodată
 
 - `windows/`: ferestrele pe spații de lucru, cu imaginea lor (o poză fiecare; doar cea aleasă se mișcă), așezate de `lay.js` la cea mai mare înălțime care încape. Pagina și plăcile curg ca gheața sau cerneala (`shaders/fall.frag`).

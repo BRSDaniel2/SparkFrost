@@ -133,13 +133,19 @@ Item {
 
     Loader {
         id: effect
-        active: root.drawn && root.moving && face.height > 0
+        active: root.drawn && root.moving && root.go < 1 && face.height > 0
         x: face.x - root.pad
         y: -root.pad
         width: face.width + 2 * root.pad
         height: face.height + 2 * root.pad
         sourceComponent: ShaderEffect {
-            readonly property variant source: ShaderEffectSource {
+            // A child, never the value of a property (see windows/Fall.qml).
+            readonly property Item source: feed
+            ShaderEffectSource {
+                id: feed
+                visible: false
+                width: parent.width
+                height: parent.height
                 sourceItem: face
                 sourceRect: Qt.rect(-root.pad, -root.pad, face.width + 2 * root.pad, face.height + 2 * root.pad)
                 hideSource: true
@@ -160,7 +166,7 @@ Item {
         id: face
         width: root.width
         height: Math.max(78, texts.implicitHeight + 30)
-        opacity: root.drawn ? 1 : root.come * (1 - root.go)
+        opacity: root.drawn ? (root.go < 1 ? 1 : 0) : root.come * (1 - root.go)
 
         Crystal {
             anchors.fill: parent
