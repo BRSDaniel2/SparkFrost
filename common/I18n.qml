@@ -1711,7 +1711,7 @@ Singleton {
             },
             "accentDesc": {
                 ro: "Culoarea selecției și a undei",
-                en: "Color of the selection and the wave",
+                en: "Colour of the selection and the wave",
                 ja: "選択と波形の色"
             },
             "acc_ice": {
@@ -6471,7 +6471,7 @@ Singleton {
             },
             "themeSaveDesc": {
                 ro: "Culori, forme, efecte și mișcare, sub un nume al tău",
-                en: "Colors, shapes, effects and motion, under a name of yours",
+                en: "Colours, shapes, effects and motion, under a name of yours",
                 ja: "色・形・効果・動きを名前を付けて保存"
             },
             "themeUndo": {

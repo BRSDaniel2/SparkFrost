@@ -4,6 +4,13 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## Prezentarea pentru GitHub (nepublicată)
+
+- README-ul englez are poze noi din banc, cu date inventate: blocarea, peisajul, cele patru bare, lansatorul, ferestrele, oprirea, sunetul, versurile, culorile, ediția Ryoku. Deschiderea se mișcă (`docs/images/hero.webp`).
+- În tabelul „Your data stays with you” lipseau versurile (LRCLIB, oprite din start): adăugate.
+- Filmul (1440p, 60 fps, voce în engleză) nu stă în repo. Varianta sub 10 MB se trage cu mausul în README pe github.com, abia la publicare.
+- „Color” scris „Colour” peste tot în engleză.
+
 ## 0.43.1: instalarea pe alte sisteme
 
 - Încercat de la zero, cu un utilizator nou, în Sway fără placă video: Arch (Quickshell 0.3.2, cu systemd), Fedora 45 (0.2.1), Debian sid (0.3.2), openSUSE Tumbleweed (`noctalia-qs`). Instalare, pornire la sesiune nouă, `--replace` cu waybar și mako, revenire după o cădere, folder cu spațiu și „%”, scoatere fără urme.

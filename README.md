@@ -7,27 +7,56 @@ A desktop shell of ice, gold and starlight for Wayland, written in
 with its own art. It runs on its own, or as a shell inside
 [Ryoku](https://ryoku.dev).
 
-![The control center over a polar night](tools/subshell/preview.webp)
+![The lock screen breaks into ice and the name appears; then the Ryoku edition, cut open by a katana](docs/images/hero.webp)
 
 ## What it does
 
-![The four bar styles, in winter, autumn, spring and in the Ryoku edition](docs/images/bars.webp)
-
-**The bar** comes in four styles: a line of stars, a band, crystal shards and an
-engraved sea. Between its groups lives a landscape that follows the real hour,
-the season and the weather, or waves that follow your music.
+**A lock screen that makes an entrance.** The right password shatters the ice, and
+your name appears in it. In the Ryoku edition a katana cuts the screen open.
 
 | | |
 | --- | --- |
-| ![Launcher](tools/subshell/screenshots/launcher.webp) **Launcher.** Programs, games from your launchers with their covers, open windows, actions, sums and web search. | ![Terminal](tools/subshell/screenshots/terminal.webp) **Terminal.** Your profile, with frames, tags and a banner you design, plus shortcuts and power. |
-| ![Mixer](docs/images/mixer.webp) **Mixer.** Each program has its own volume, a live meter, what it plays and the output it plays on. | ![Equalizer](tools/subshell/screenshots/equalizer.webp) **Equalizer.** Ten bands through PipeWire, with presets for music and for kinds of games, all equally loud. |
-| ![Ryoku edition](tools/subshell/screenshots/ryoku-edition.webp) **Ryoku edition.** One click: bone lines on black and a red sun. Another click brings your own look back. | ![Settings](tools/subshell/screenshots/settings.webp) **Settings.** They apply at once, have a search, and show in pictures what a choice looks like. English, Romanian, Japanese. |
+| ![The ice lock screen](docs/images/lock.webp) | ![It breaks when the password is right](docs/images/shatter.webp) |
+| ![The Ryoku lock screen](docs/images/ryoku-lock.webp) | ![Cut open](docs/images/ryoku-cut.webp) |
 
-There are also a control center, network, storage, graphics, temperatures, a
-calendar with the weather, and a [game mode](docs/mod-joc.md) (in Romanian) that
-stops the effects while you play.
+**A bar with a world in it.** Between its groups lives a landscape that follows the
+real hour, the season, the weather and tonight's moon, with fireworks on New Year's
+Eve. Or let waves follow your music. Four styles: a line of stars, a band, crystal
+shards and an engraved sea.
 
-*The pictures were made in a test bench, with invented names and songs.*
+| | |
+| --- | --- |
+| ![Spring, summer, autumn and winter, drawn in the bar](docs/images/seasons.webp) | ![The four bar styles, moving to music](docs/images/bars.webp) |
+
+**A launcher that drips down like ink.** Programs, games from your launchers with
+their covers, open windows, actions, sums and web search.
+
+![The launcher](docs/images/launcher.webp)
+
+| | |
+| --- | --- |
+| ![Windows](docs/images/windows.webp) **Windows.** Every open window on one page, by workspace. | ![Power menu](docs/images/power.webp) **Power.** The desktop freezes over while you choose. |
+| ![Equalizer](docs/images/equalizer.webp) **Equalizer.** Ten bands through PipeWire, with presets for music and for kinds of games, all equally loud. | ![Mixer](docs/images/mixer.webp) **Mixer.** Each program has its own volume, a live meter, what it plays and the output it plays on. |
+| ![Lyrics](docs/images/lyrics.webp) **Lyrics.** One line on the desktop, in time with the song. Off until you turn it on. | ![Control center](docs/images/control-center.webp) **Control center.** Music, switches, volumes and notifications in one place. |
+| ![Terminal](docs/images/terminal.webp) **Terminal.** Your profile, with frames, tags and a banner you design, plus shortcuts and power. | ![Calendar](docs/images/calendar.webp) **Calendar.** The days, the weather, sunrise, sunset and the moon. |
+
+**Every colour is yours.** Pick them, or take them from your wallpaper. Settings
+apply at once, have a search, and show in pictures what a choice looks like. In
+English, Romanian and Japanese.
+
+![The settings page in three colours](docs/images/colours.webp)
+
+**The Ryoku edition.** One click: bone lines on black and a red sun. Another click
+brings your own look back.
+
+| | |
+| --- | --- |
+| ![The Ryoku edition](docs/images/ryoku.webp) | ![Its launcher](docs/images/ryoku-launcher.webp) |
+
+There are also network, storage, graphics and temperature panels, alarms, and a
+[game mode](docs/mod-joc.md) (in Romanian) that stops the effects while you play.
+
+*The pictures were made in a test bench, with invented names, songs and games.*
 
 ## Where it runs
 
@@ -146,6 +175,7 @@ in `~/.config/sparkfrost`. This is all it asks the network for:
 | a player gives a web address for its cover, as Spotify does | that picture | the address it gave |
 | you play YouTube or SoundCloud | the cover of what plays | YouTube, SoundCloud |
 | a Steam game has no cover on disk | its cover | Steam |
+| you turn on the lyrics (they are off) | the words, by the song's title and artist | LRCLIB |
 | you start the speed test | test data | Cloudflare |
 | you search the web in the launcher | the page, in your browser | the engine you chose |
 
