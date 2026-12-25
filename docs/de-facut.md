@@ -9,7 +9,7 @@ calculator real, nu doar în simulator.
 - `power/`: blocare, adormire, deconectare, repornire, oprire ca peceți (`shaders/powerseal.frag`) peste un desktop care îngheață sau se umple de cerneală (`powerveil.frag`). Ce închide sesiunea întreabă încă o dată, apoi se închide noaptea și abia după se execută.
 - În Ryoku e un „power menu” (`[[provides.powerMenu]]`, `ryoku-shell power`); singur: `ipc call sparkfrost power`. Butonul din centrul de control și lansatorul îl deschid.
 - În gaming mode sau fără efecte: butoane simple.
-- 0.40.1: `exp()` de un număr mare dă infinit, iar pe placa reală asta se vede negru. 0.40.2: un contur a cărui grosime se schimbă în cadrul în care e făcut nu se mai desenează; mărimea unei iconițe care se schimbă cere `stroke` proporțional.
+- 0.40.1: `exp()` de un număr mare dă infinit, iar pe placa reală asta se vede negru. 0.40.3: un contur a cărui grosime se schimbă în cadrul în care e făcut nu se mai desenează; o iconiță care își schimbă mărimea o face prin `scale`, nu prin `size`.
 
 ## 0.39.0: instalare și scoatere curate, copia setărilor
 
