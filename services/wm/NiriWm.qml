@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 
 // niri, when SparkFrost runs on its own. Quickshell has no niri module, so
 // this speaks niri's IPC itself, over the socket in $NIRI_SOCKET: one
@@ -79,6 +80,51 @@ Scope {
                 FocusWorkspaceDown: {}
             } : {
                 FocusWorkspaceUp: {}
+            }
+        });
+    }
+
+    // niri knows where each window is, foreign-toplevel has its handle: they
+    // are matched by program and title.
+    function openWindows() {
+        const free = Array.from(ToplevelManager.toplevels?.values ?? []);
+        return Object.values(root.wins).map(w => {
+            const same = t => (t?.appId || "") === (w.app_id || "");
+            let at = free.findIndex(t => same(t) && t.title === w.title);
+            if (at < 0)
+                at = free.findIndex(same);
+            return {
+                key: "n" + w.id,
+                id: w.id,
+                toplevel: at < 0 ? null : free.splice(at, 1)[0],
+                appId: w.app_id || "",
+                title: w.title || "",
+                workspace: String(w.workspace_id ?? ""),
+                width: w.layout?.window_size?.[0] ?? 0,
+                height: w.layout?.window_size?.[1] ?? 0
+            };
+        });
+    }
+    function focusWindow(w) {
+        root.send({
+            Action: {
+                FocusWindow: {
+                    id: w.id
+                }
+            }
+        });
+    }
+    readonly property bool moves: true
+    function moveWindow(w, ws) {
+        root.send({
+            Action: {
+                MoveWindowToWorkspace: {
+                    window_id: w.id,
+                    reference: {
+                        Id: ws.id
+                    },
+                    focus: false
+                }
             }
         });
     }

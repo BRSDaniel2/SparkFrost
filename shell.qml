@@ -18,6 +18,7 @@ import "notifications"
 import "settings"
 import "desktop"
 import "launcher"
+import "windows" as Windows
 
 ShellRoot {
     id: root
@@ -32,6 +33,18 @@ ShellRoot {
     LazyLoader {
         id: launcherHost
         Main {}
+    }
+    // Every open window at once.
+    LazyLoader {
+        id: windowsHost
+        Windows.Main {}
+    }
+    Connections {
+        target: ShellState
+        function onWindowsAsked(output) {
+            windowsHost.active = true;
+            windowsHost.item.toggle(output);
+        }
     }
     SettingsWindow {}
 
@@ -69,8 +82,13 @@ ShellRoot {
             launcherHost.active = true;
             launcherHost.item.toggle("");
         }
+        // Every open window at once; again closes it.
+        function windows(): void {
+            ShellState.windowsAsked("");
+        }
         function close(): void {
             ShellState.closeAll();
+            windowsHost.item?.hide();
             launcherHost.item?.hide();
         }
         function playPause(): void {

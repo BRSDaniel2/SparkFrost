@@ -5,13 +5,19 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.38.0: toate ferestrele deodată
+
+- `windows/`: ferestrele pe spații de lucru, cu imaginea lor (o poză fiecare; doar cea aleasă se mișcă), așezate de `lay.js` la cea mai mare înălțime care încape. Pagina și plăcile curg ca gheața sau cerneala (`shaders/fall.frag`).
+- În Ryoku e un design de „overview” (`[[provides.overview]]`), deci SUPER+Tab o deschide după ce e aleasă. Singur: `ipc call sparkfrost windows`.
+- Fiecare compositor dă ferestrele prin `openWindows()`; Sway, KDE și restul nu spun spațiul de lucru, deci acolo stau într-un singur grup.
+
 ## 0.37.0: notificările și alarmele
 
 - Notificări proprii (`notifications/PopupCard.qml`, `shaders/notify.frag`): gheața crește și se sparge; la Ryoku, pensulă și tăietură. În Ryoku țin locul celor ale lui (`owns = ["notifications"]`), cât timp SparkFrost e bara; istoricul, sunetul și Nu deranja rămân ale Ryoku.
 - Alarme și cronometre din lansator sau Setări → Sistem (`services/Alarms.qml`, `AlarmWords.js`), sonerii făcute de noi (`tools/make-sounds.py`) sau orice fișier; numărătoarea în jurul ceasului.
 - În gaming mode: fără efecte; numărătoarea nu se desenează; alarma tot sună.
 
-Alese de om, urmează: privire peste ferestre (5), meniu de oprire (6), versuri (9, oprite din start), ghid (10), copie de siguranță (11).
+Alese de om, urmează: meniu de oprire (6), versuri (9, oprite din start), ghid (10), copie de siguranță (11).
 
 ## 0.36.1: mai ușor când PC-ul e ocupat
 

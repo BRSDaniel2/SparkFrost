@@ -550,6 +550,11 @@ Singleton {
             property string popSide: "right"            // "right" | "left" | "center"
             property int popStay: 5                     // seconds
             property bool popEffect: true
+            // Every open window (SUPER + Tab)
+            property bool winEffect: true               // comes and goes as ink or ice
+            property bool winShots: true                // the windows' own pictures
+            property bool winLive: true                 // the picked one moves
+            property real winDim: 78                    // 40..95, how dark behind them
             property string alarmSound: "auto"          // "auto" | "ice" | "bell" | "soft" | "custom" | "none"
             property string alarmFile: ""
             property int alarmVolume: 70

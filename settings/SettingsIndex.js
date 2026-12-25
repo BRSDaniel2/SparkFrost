@@ -143,6 +143,12 @@ var pages = [
             ["launcherHideTitles", "system", "launcher lansator titluri titles ferestre windows ascunde hide privacy streaming screenshot poza"],
             ["launcherLearn", "system", "launcher lansator istoric history favorite privacy"],
         ] },
+        { key: "secWindows", tags: "system visual", words: "ferestre windows overview expose super tab alt", extra: true, rows: [
+            ["winEffect", "motion", "gheata cerneala animatie"],
+            ["winShots", "visual", "poze imagini preview"],
+            ["winLive", "motion perf", "live"],
+            ["winDim", "visual", "intuneric fundal"],
+        ] },
     ] },
     { page: "identity", sections: [
         { key: "secProfile", tags: "profile", words: "", extra: false, rows: [

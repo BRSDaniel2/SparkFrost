@@ -57,6 +57,32 @@ Scope {
         });
     }
 
+    function openWindows() {
+        return Hyprland.toplevels.values.filter(t => t?.wayland).map(t => ({
+                    key: "h" + t.address,
+                    id: String(t.address),
+                    toplevel: t.wayland,
+                    appId: t.wayland.appId || "",
+                    title: t.wayland.title || t.title || "",
+                    workspace: String(t.workspace?.id ?? ""),
+                    width: t.lastIpcObject?.size?.[0] ?? 0,
+                    height: t.lastIpcObject?.size?.[1] ?? 0
+                }));
+    }
+    function focusWindow(w) {
+        w.toplevel.activate();
+    }
+    readonly property bool moves: true
+    function moveWindow(w, ws) {
+        const n = ws?.index ?? ws?.id, at = "address:0x" + w.id.replace(/^0x/, "");
+        if (!(n > 0))
+            return;
+        if (root.lua)
+            Hyprland.dispatch(`hl.dsp.window.move({ workspace = '${n}', window = '${at}', follow = false })`);
+        else
+            Hyprland.dispatch(`movetoworkspacesilent ${n},${at}`);
+    }
+
     property bool lua: false
     property bool probed: false
     // When SparkFrost last changed the compositor itself, so a reload event

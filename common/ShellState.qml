@@ -49,6 +49,8 @@ Singleton {
     // sets it): no endless motion (Theme.live is false), no sound analysis
     // for the bar, pictures stand still and the readings slow down. What a
     // panel you open needs still runs while it is open.
+    // The page of all open windows, asked for from inside the shell.
+    signal windowsAsked(string output)
     property bool quiet: false
     // How many notifications there were when the control center last closed:
     // the ones above that count are new.

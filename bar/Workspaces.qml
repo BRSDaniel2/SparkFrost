@@ -159,16 +159,6 @@ Item {
     readonly property bool listening: root.alive && Settings.o.wsMusic && Media.playing
     property real beat: 0
 
-    function numeral(n) {
-        const style = Settings.o.wsNumerals;
-        const tens = Math.floor(n / 10), ones = n % 10;
-        if (style === "roman" && n > 0 && n < 100)
-            return ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"][tens] + ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][ones];
-        // 十一 is 11, 二十 is 20, 二十三 is 23.
-        if (style === "kanji" && n > 0 && n < 100)
-            return (tens > 1 ? "一二三四五六七八九"[tens - 1] : "") + (tens > 0 ? "十" : "") + (ones > 0 ? "一二三四五六七八九"[ones - 1] : "");
-        return String(n);
-    }
     function iconOf(appId) {
         if (!appId)
             return "";
@@ -485,7 +475,7 @@ Item {
                 visible: !root.tabs && root.numerals
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: root.labelY
-                text: root.numeral(ws.wsId)
+                text: Figures.workspace(ws.wsId)
                 font.pixelSize: Settings.o.wsNumerals === "kanji" ? 11 : 10
                 weight: ws.active || ws.used ? Font.DemiBold : Font.Medium
                 color: ws.active ? root.tone.mid : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.68))
@@ -549,7 +539,7 @@ Item {
                 }
                 Txt {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.numerals ? root.numeral(ws.wsId) : (ws.icon === "" ? "◆" : "")
+                    text: root.numerals ? Figures.workspace(ws.wsId) : (ws.icon === "" ? "◆" : "")
                     font.pixelSize: root.numerals ? (root.wide ? 12 : (Settings.o.wsNumerals === "kanji" && ws.wsId > 10 ? 13 : 14)) : 8
                     weight: ws.active ? Font.DemiBold : Font.Medium
                     color: ws.urgent && !ws.active ? Theme.critical : (ws.active ? Theme.select : (ws.used ? Theme.text1 : Theme.alpha(Theme.text1, 0.62)))

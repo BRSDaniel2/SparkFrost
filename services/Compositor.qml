@@ -133,6 +133,52 @@ Singleton {
             root.backend.cycleWorkspace(delta, output);
     }
 
+    // ── Open windows, for the page that shows them all: { key, toplevel,
+    // appId, title, workspace, width, height }. `workspace` is the id or the
+    // name of one from the list, "" where the compositor does not say. A
+    // function, so nothing follows every window's title while no one looks.
+    function openWindows() {
+        const b = root.backend;
+        const own = typeof b?.openWindows === "function" ? b.openWindows() : null;
+        if (own && own.length > 0)
+            return own;
+        return Array.from(ToplevelManager.toplevels?.values ?? []).filter(t => t && (t.title || t.appId)).map(t => ({
+                    key: root.keyOf(t),
+                    toplevel: t,
+                    appId: t.appId || "",
+                    title: t.title || "",
+                    workspace: "",
+                    width: 0,
+                    height: 0
+                }));
+    }
+    property var seen: []
+    function keyOf(t) {
+        let n = root.seen.findIndex(s => s?.t === t);
+        if (n < 0) {
+            const open = Array.from(ToplevelManager.toplevels?.values ?? []);
+            const next = 1 + root.seen.reduce((a, s) => Math.max(a, s.n), 0);
+            root.seen = root.seen.filter(s => open.includes(s.t)).concat([{
+                        t: t,
+                        n: next
+                    }]);
+            return "t" + next;
+        }
+        return "t" + root.seen[n].n;
+    }
+    function focusWindow(w) {
+        if (typeof root.backend?.focusWindow === "function" && w.id !== undefined)
+            root.backend.focusWindow(w);
+        else
+            w.toplevel?.activate();
+    }
+    readonly property bool moves: root.backend?.moves === true
+    function moveWindow(w, ws) {
+        if (root.moves && w?.id !== undefined)
+            root.backend.moveWindow(w, ws);
+    }
+    readonly property bool manyScreens: Quickshell.screens.length > 1
+
     // Whether a program's next window can be placed, and doing it.
     readonly property bool places: root.backend?.places === true
     function place(names, workspace, floating) {

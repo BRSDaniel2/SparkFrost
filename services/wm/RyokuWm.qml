@@ -49,6 +49,27 @@ Scope {
         Wm.cycleWorkspace(delta);
     }
 
+    // Every open window, with the handle its picture is taken from.
+    function openWindows() {
+        return (Wm.windows || []).map(w => ({
+                    key: "w" + w.id,
+                    id: w.id,
+                    toplevel: w.toplevel ?? null,
+                    appId: w.appId || "",
+                    title: w.title || "",
+                    workspace: String(w.workspace ?? ""),
+                    width: w.width || 0,
+                    height: w.height || 0
+                }));
+    }
+    function focusWindow(w) {
+        Wm.focusWindow(w.id);
+    }
+    readonly property bool moves: Wm.caps?.workspaces === true
+    function moveWindow(w, ws) {
+        Wm.moveWindowToWorkspace(w.id, ws?.id !== undefined ? ws.id : String(ws?.index ?? 1));
+    }
+
     // The next new window of a program goes where the launcher was told: to
     // a workspace, or floating. names: what its class may be.
     readonly property bool places: true

@@ -80,6 +80,9 @@ QtObject {
         Shell.AppLaunch.run(entry, action);
         return true;
     }
+    function overview(output) {
+        Shell.ShellState.requestSurface?.("overview", output, undefined);
+    }
     function session(verb) {
         if (typeof Shell.SessionActions?.run !== "function")
             return false;

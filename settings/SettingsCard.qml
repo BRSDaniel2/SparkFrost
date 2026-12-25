@@ -3074,6 +3074,59 @@ Crystal {
                     }
                 }
             }
+
+            SettingsSection {
+                number: "04"
+                key: "secWindows"
+                kana: "窓"
+
+                SettingRow {
+                    index: 12
+                    baseDelay: win.rowDelay
+                    key: "winEffect"
+                    desc: I18n.t("winEffectDesc")
+                    OnOff {
+                        current: Settings.o.winEffect
+                        onPicked: v => Settings.o.winEffect = v
+                    }
+                }
+                SettingRow {
+                    index: 13
+                    baseDelay: win.rowDelay
+                    key: "winShots"
+                    desc: I18n.t("winShotsDesc")
+                    OnOff {
+                        current: Settings.o.winShots
+                        onPicked: v => Settings.o.winShots = v
+                    }
+                }
+                SettingRow {
+                    index: 14
+                    baseDelay: win.rowDelay
+                    key: "winLive"
+                    desc: I18n.t("winLiveDesc")
+                    OnOff {
+                        current: Settings.o.winLive
+                        onPicked: v => Settings.o.winLive = v
+                    }
+                }
+                SettingRow {
+                    index: 15
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "winDim"
+                    desc: I18n.t("winDimDesc")
+                    ValueSlider {
+                        from: 40
+                        to: 95
+                        step: 1
+                        value: Settings.o.winDim
+                        unit: "%"
+                        label: I18n.t("winDim")
+                        onMoved: v => Settings.o.winDim = v
+                    }
+                }
+            }
         }
     }
 

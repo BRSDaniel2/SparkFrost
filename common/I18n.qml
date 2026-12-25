@@ -5059,6 +5059,96 @@ Singleton {
                 en: "Time stands still while the pointer is on one. Urgent ones stay until you close them.",
                 ja: "マウスを重ねている間は時間が止まります。緊急の通知は閉じるまで残ります。"
             },
+            "secWindows": {
+                ro: "Ferestre deschise",
+                en: "Open windows",
+                ja: "開いているウィンドウ"
+            },
+            "winAll": {
+                ro: "Ferestre",
+                en: "Windows",
+                ja: "ウィンドウ"
+            },
+            "winOverview": {
+                ro: "Toate ferestrele",
+                en: "All windows",
+                ja: "すべてのウィンドウ"
+            },
+            "winHere": {
+                ro: "aici ești",
+                en: "you are here",
+                ja: "現在地"
+            },
+            "winNone": {
+                ro: "Nicio fereastră deschisă",
+                en: "No open windows",
+                ja: "開いているウィンドウはありません"
+            },
+            "winClose": {
+                ro: "Închide fereastra",
+                en: "Close window",
+                ja: "ウィンドウを閉じる"
+            },
+            "winKeyGo": {
+                ro: "mergi la ea",
+                en: "go to it",
+                ja: "移動"
+            },
+            "winKeyNext": {
+                ro: "următoarea",
+                en: "next",
+                ja: "次へ"
+            },
+            "winKeyClose": {
+                ro: "închide fereastra",
+                en: "close window",
+                ja: "ウィンドウを閉じる"
+            },
+            "winKeySpace": {
+                ro: "spațiul de lucru",
+                en: "workspace",
+                ja: "ワークスペース"
+            },
+            "winEffect": {
+                ro: "Curg ca gheața sau cerneala",
+                en: "Run down as ice or ink",
+                ja: "氷や墨のように流れる"
+            },
+            "winEffectDesc": {
+                ro: "Toate ferestrele deodată, cu SUPER + Tab în Ryoku. În gaming mode apar simplu, fără efect.",
+                en: "Every window at once, with SUPER + Tab in Ryoku. In game mode they appear plainly, with no effect.",
+                ja: "力ではSUPER + Tabで全ウィンドウを表示。ゲームモードでは演出なしです。"
+            },
+            "winShots": {
+                ro: "Imaginea fiecărei ferestre",
+                en: "A picture of each window",
+                ja: "各ウィンドウの画像"
+            },
+            "winShotsDesc": {
+                ro: "Oprit: doar iconița și titlul. Când titlurile sunt ascunse, nici imaginile nu apar.",
+                en: "Off: only the icon and the title. While titles are hidden, no pictures appear either.",
+                ja: "オフの時はアイコンと題名だけ。題名を隠している間は画像も出ません。"
+            },
+            "winLive": {
+                ro: "Fereastra aleasă se mișcă",
+                en: "The picked window moves",
+                ja: "選んだウィンドウを動かす"
+            },
+            "winLiveDesc": {
+                ro: "Celelalte sunt câte o poză, ca să nu încarce placa video.",
+                en: "The others are a single picture each, to spare the graphics card.",
+                ja: "他はGPUの負担を避けるため静止画です。"
+            },
+            "winDim": {
+                ro: "Cât de întunecat e fundalul",
+                en: "How dark the background is",
+                ja: "背景の暗さ"
+            },
+            "winDimDesc": {
+                ro: "În spatele ferestrelor.",
+                en: "Behind the windows.",
+                ja: "ウィンドウの後ろ。"
+            },
             "popEffect": {
                 ro: "Îngheață și se sparg",
                 en: "Freeze in and shatter",
