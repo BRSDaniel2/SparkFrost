@@ -22,14 +22,60 @@ Singleton {
     // The presets themselves are in services/EqPresets.js.
     readonly property list<real> eqFrequencies: [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
 
+    // What each setting is before you touch it, noted before the file is
+    // read: reading a file leaves alone whatever the file does not name.
+    property var defaults: ({})
+    // What is going on now rather than a choice: never taken from a copy.
+    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved"]
+    // Yours alone: left out of a file made to be given away.
+    readonly property var personal: ["profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore"]
+
+    function snapshot() {
+        const out = {};
+        for (const k in adapter)
+            if (typeof adapter[k] !== "function" && k !== "objectName")
+                out[k] = adapter[k];
+        return JSON.parse(JSON.stringify(out));
+    }
+    // One value, only if it is of the kind the setting holds.
+    function fits(key, value) {
+        const was = root.defaults[key];
+        if (value === null || value === undefined || typeof value !== typeof was || Array.isArray(value) !== Array.isArray(was))
+            return false;
+        if (typeof value === "number")
+            return isFinite(value);
+        if (Array.isArray(value) && was.length > 0 && typeof was[0] === "number")
+            return value.length === was.length && value.every(v => typeof v === "number" && isFinite(v));
+        return true;
+    }
+    // Put on the choices in `from`. What it does not name goes back to the
+    // default with `whole`, and stays yours without it.
+    function put(from, whole) {
+        let changed = 0;
+        for (const k of Object.keys(root.defaults)) {
+            if (root.live.includes(k))
+                continue;
+            const has = Object.prototype.hasOwnProperty.call(from, k) && root.fits(k, from[k]);
+            if (!has && !whole)
+                continue;
+            const next = has ? from[k] : root.defaults[k];
+            if (JSON.stringify(adapter[k]) === JSON.stringify(next))
+                continue;
+            adapter[k] = JSON.parse(JSON.stringify(next));
+            changed++;
+        }
+        root.migrate();
+        root.writeNow();
+        return changed;
+    }
     function reset() {
-        // A change still waiting to be written would undo the reset.
-        saveLater.stop();
-        file.setText("{}");
-        file.reload();
+        root.put({}, true);
     }
 
-    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.dir])
+    Component.onCompleted: {
+        root.defaults = root.snapshot();
+        Quickshell.execDetached(["mkdir", "-p", root.dir]);
+    }
 
     // Choices saved by older versions, in today's terms: the competitive,
     // battle royale, tactical and hero shooter presets became "shooter",

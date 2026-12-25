@@ -30,3 +30,4 @@ ColourCards 1.0 ColourCards.qml
 ColourPick 1.0 ColourPick.qml
 WallDropper 1.0 WallDropper.qml
 AlarmList 1.0 AlarmList.qml
+BackupList 1.0 BackupList.qml

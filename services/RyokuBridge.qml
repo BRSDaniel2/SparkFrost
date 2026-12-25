@@ -39,6 +39,9 @@ QtObject {
     Component.onCompleted: Shell.AudioBars.setActive(root, root.audioWanted)
     Component.onDestruction: Shell.AudioBars.setActive(root, false)
 
+    // Whether Ryoku still wears a SparkFrost bar, this copy's or a newer one's.
+    readonly property bool ours: (Shell.Shells?.active ?? "sparkfrost") === "sparkfrost"
+
     // ── Notifications, oldest first like SparkFrost's own list
     readonly property var notifications: (Shell.Notifs.history ?? []).slice().reverse()
 

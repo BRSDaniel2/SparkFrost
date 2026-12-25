@@ -51,6 +51,7 @@ PanelWindow {
         Load.heavy;
         Alarms.loaded;
         ShareWatch.sharing;
+        Backups.ready;
     }
     Component.onDestruction: ShellState.unregisterBar(win)
 

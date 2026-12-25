@@ -59,10 +59,17 @@ with workspaces only on Hyprland, niri, Sway and KDE.
 ```sh
 git clone https://github.com/BRSDaniel2/SparkFrost ~/sparkfrost
 cd ~/sparkfrost
-./run.sh --check   # what is missing, and the name of its package
-./run.sh           # start it beside your current bar
-./run.sh --solo    # or stop your current bar first
+./run.sh               # only try it, beside your current bar; Ctrl+C ends it
+./install.sh --check   # what is missing, and what an install would do
+./install.sh           # install it for your account; it starts at every login
+./install.sh --remove  # take it out again
 ```
+
+It never asks for root. Where the session has services (KDE Plasma, COSMIC, niri,
+Hyprland with uwsm) it starts as one; elsewhere `--autostart` adds one marked line
+to the compositor's file. `--replace` puts aside a bar or a notification program
+that runs as a service. `--remove` undoes each of these and starts again what was
+put aside. Your SparkFrost settings stay, unless you add `--purge`.
 
 On Arch:
 
@@ -79,11 +86,16 @@ after three falls in a row it comes back in a safe mode without effects.
 ### Inside Ryoku
 
 ```sh
-tools/ryoku-install.sh --check   # only checks
-tools/ryoku-install.sh --use     # installs or updates it, and picks its bar
+./install.sh           # installs or updates it, and wears all of it
+./install.sh --remove  # takes it out; the desktop you had before comes back
 ```
 
-To go back, pick another bar in Ryoku Settings → Appearance → Bar.
+All of it is the bar, the launcher, the notifications, the lock screen, the page of
+windows (SUPER + Tab) and the settings (SUPER + .). From the store, *Use* in Ryoku
+Settings → Desktop → Subshells does the same, and picking another desktop there
+gives each part back to Ryoku. Nothing of Ryoku's is edited: only your choice of
+what to wear. When SparkFrost leaves, its equalizer and the game mode it turned on
+leave too.
 
 ### Keys
 
@@ -138,6 +150,9 @@ Two things stay on your computer, and are worth knowing:
 
 ## Good to know
 
+- **Your settings have a way back.** A copy is made each day something changed, and
+  before every import, restore and reset (Settings → System). *To give away* writes
+  a file without your name, city, pictures and commands.
 - **It rests.** After a minute without keyboard and mouse (and without music), or
   behind a full-screen window, the animations stop. Settings → Motion holds the
   frame rate and every effect.

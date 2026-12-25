@@ -16,6 +16,8 @@ Singleton {
     // Set when the bridge did not load inside Ryoku (an older or newer shell
     // without the same services). Audio then falls back to its own cava.
     property bool failed: false
+    // The user went to another desktop (and did not just update this one).
+    readonly property bool dropped: root.inRyoku && root.ryoku.ours === false
     readonly property bool trying: !ShellState.standalone && !root.failed
 
     LazyLoader {

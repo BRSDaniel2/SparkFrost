@@ -54,6 +54,7 @@ def item_toml(entry):
         "[shell]",
         'entry = "qml/Scene.qml"',
         "standaloneBar = true",
+        'settingsWindow = "qml/settings/Main.qml"',
         'frameHost = "each"',
         'owns = ["notifications"]',
         "modules = []",

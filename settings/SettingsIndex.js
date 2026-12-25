@@ -292,7 +292,8 @@ var pages = [
             ["crashRow", "system", ""],
         ] },
         { key: "secPresets", tags: "system", words: "", extra: false, rows: [
-            ["exportPreset", "system", "salveaza backup save"],
+            ["bkSave", "system", "salveaza backup save restore copie rezerva restaurare inapoi undo"],
+            ["exportPreset", "system", "salveaza export share calculator nou"],
             ["importPreset", "system", "incarca load"],
             ["resetAll", "system", "implicit default sterge"],
         ] },

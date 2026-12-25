@@ -61,6 +61,7 @@ ShellRoot {
         Load.heavy;
         Alarms.loaded;
         ShareWatch.sharing;
+        Backups.ready;
         NightLight.available;
     }
 

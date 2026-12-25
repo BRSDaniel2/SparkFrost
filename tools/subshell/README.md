@@ -21,7 +21,11 @@ the left of the bar opens the Terminal; the last button at the right opens the
 control center. The settings open from there or from Ryoku Settings, with a
 search and pictures of each choice.
 
-Your choices are kept in `~/.config/sparkfrost/settings.json`.
+*Use* puts on the bar, the launcher, the lock screen, the windows page (SUPER + Tab)
+and the settings (SUPER + .). Picking another desktop gives each back to Ryoku.
+
+Your choices are kept in `~/.config/sparkfrost/settings.json`, with copies to go
+back to in Settings, System.
 
 ## Why install it
 

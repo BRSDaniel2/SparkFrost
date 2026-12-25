@@ -162,6 +162,9 @@ Singleton {
     property var hosts: []
     property bool taken: false
     property bool retired: false
+    // Just before `retired`. A newer SparkFrost may be the one taking over,
+    // and then all goes on under it: Host.dropped tells the two apart.
+    signal leaving
     readonly property bool left: root.taken && !root.standalone && root.barWindows.length === 0 && root.hosts.length === 0 && Quickshell.screens.length > 0
     onLeftChanged: {
         if (root.left) {
@@ -176,6 +179,8 @@ Singleton {
         interval: 3000
         onTriggered: {
             root.closeAll();
+            // The last moment in which what we changed can be put back.
+            root.leaving();
             root.retired = true;
         }
     }

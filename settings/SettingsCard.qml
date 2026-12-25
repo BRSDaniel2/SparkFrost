@@ -4006,16 +4006,41 @@ Crystal {
                 SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
-                    key: "exportPreset"
-                    desc: "~/sparkfrost-preset.json"
+                    key: "bkSave"
+                    desc: I18n.t("bkSaveDesc")
                     Btn {
-                        text: I18n.t("export")
-                        onClicked: Quickshell.execDetached(["cp", Settings.path, Quickshell.env("HOME") + "/sparkfrost-preset.json"])
+                        text: I18n.t("bkNow")
+                        primary: true
+                        onClicked: Backups.save("mine", null)
                     }
+                }
+                BackupList {
+                    x: 20
+                    width: parent.width - 40
                 }
 
                 SettingRow {
                     index: 3
+                    baseDelay: win.rowDelay
+                    key: "exportPreset"
+                    desc: I18n.t("exportPresetDesc")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            ends: false
+                            text: I18n.t("exportAll")
+                            onClicked: Backups.write("~/sparkfrost-settings.json", true)
+                        }
+                        Btn {
+                            ends: false
+                            text: I18n.t("exportShare")
+                            onClicked: Backups.write("~/sparkfrost-preset.json", false)
+                        }
+                    }
+                }
+
+                SettingRow {
+                    index: 4
                     baseDelay: win.rowDelay
                     key: "importPreset"
                     desc: I18n.t("importPresetDesc")
@@ -4024,21 +4049,19 @@ Crystal {
                         Field {
                             id: importField
                             width: 220
-                            placeholderText: "~/sparkfrost-preset.json"
+                            placeholderText: "~/sparkfrost-settings.json"
+                            onAccepted: Backups.open(importField.text || importField.placeholderText)
                         }
                         Btn {
                             text: I18n.t("import")
-                            onClicked: {
-                                const p = (importField.text || "~/sparkfrost-preset.json").replace(/^~/, Quickshell.env("HOME"));
-                                Quickshell.execDetached(["sh", "-c", "jq empty \"$1\" 2>/dev/null && cp \"$1\" \"$2\"", "sh", p, Settings.path]);
-                            }
+                            onClicked: Backups.open(importField.text || importField.placeholderText)
                         }
                     }
                 }
 
                 SettingRow {
                     last: true
-                    index: 4
+                    index: 5
                     baseDelay: win.rowDelay
                     key: "resetAll"
                     desc: I18n.t("resetAllDesc")
@@ -4047,7 +4070,7 @@ Crystal {
                         primary: sys.armReset
                         onClicked: {
                             if (sys.armReset) {
-                                Settings.reset();
+                                Backups.reset();
                                 sys.armReset = false;
                             } else {
                                 sys.armReset = true;

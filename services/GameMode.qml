@@ -120,6 +120,17 @@ Singleton {
     // control center's toggle does. Without this the automatic mode kept the
     // shell still until the game closed. Our own turning off clears ryokuByUs
     // first, so it does not count.
+    Connections {
+        target: ShellState
+        function onLeaving() {
+            if (!Host.dropped || !root.ryokuByUs)
+                return;
+            Settings.o.gameByUs = false;
+            Settings.writeNow();
+            if (root.manual)
+                root.setManual(false);
+        }
+    }
     onManualChanged: {
         if (Host.inRyoku && !ShellState.retired) {
             if (root.manual || !root.ryokuByUs)

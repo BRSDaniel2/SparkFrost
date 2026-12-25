@@ -77,13 +77,15 @@ Ryoku ține shell-urile ca „subshells”. Instalarea trece prin verificatorul
 magazinului lui și nu atinge fișierele Ryoku:
 
 ```sh
-tools/ryoku-install.sh --check   # doar verifică
-tools/ryoku-install.sh --use     # instalează (sau actualizează) și pune bara
+./install.sh --check   # doar verifică
+./install.sh           # instalează sau actualizează și pune tot
+./install.sh --remove  # scoate tot; revine desktopul de dinainte
 ```
 
-Înapoi la altă bară: Ryoku Settings → Appearance → Bar, sau
-`ryoku-shell barstyle orpheus`. Dezinstalare:
-`ryostore test --remove ~/.cache/sparkfrost/subshell/sparkfrost`.
+Tot înseamnă bara, lansatorul, notificările, ecranul de blocare, pagina cu
+ferestre (SUPER + Tab) și setările (SUPER + .). La fel face și „Use” din Ryoku
+Settings → Desktop → Subshells; dacă alegi alt desktop acolo, fiecare parte revine
+la Ryoku, iar egalizatorul și modul de joc pornite de SparkFrost se opresc.
 
 ## Singur, fără Ryoku
 
@@ -93,6 +95,15 @@ cd ~/sparkfrost
 ./run.sh              # pornește lângă shell-ul actual
 ./run.sh --solo       # sau: oprește întâi bara actuală
 ./run.sh --safe       # fără efecte continue, dacă ceva nu merge
+```
+
+Ca să rămână, pornind la fiecare login:
+
+```sh
+./install.sh              # instalează pentru contul tău, fără root
+./install.sh --autostart  # Sway, labwc, Hyprland fără uwsm: adaugă și linia de pornire
+./install.sh --replace    # pune deoparte bara și notificările pornite ca servicii
+./install.sh --remove     # desface tot ce a făcut; --purge șterge și setările
 ```
 
 `run.sh` ține shell-ul pornit: dacă Quickshell cade, îl pornește din nou; după

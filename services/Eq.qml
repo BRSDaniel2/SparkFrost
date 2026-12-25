@@ -39,7 +39,10 @@ import "../common"
 Singleton {
     id: root
 
-    readonly property bool active: Settings.o.eqEnabled
+    readonly property bool active: Settings.o.eqEnabled && !root.handed
+    // Another desktop took SparkFrost's place: the sound went back to your
+    // own output. The setting stays, so with SparkFrost the EQ comes back.
+    property bool handed: false
     readonly property list<real> gains: Settings.o.eqGains
     property bool running: false
     property bool failed: false
@@ -292,8 +295,15 @@ context.modules = [
     property string conf: ""
     // Left behind (ShellState.retired), nothing here is touched: the filter
     // goes on under whoever took over, so the sound never breaks.
+    // Unless another desktop altogether took over: then nothing of ours stays.
     Connections {
         target: ShellState
+        function onLeaving() {
+            if (!Host.dropped || !root.active)
+                return;
+            root.handed = true;
+            root.restore();
+        }
         function onRetiredChanged() {
             if (ShellState.retired) {
                 watchdog.stop();
@@ -311,7 +321,9 @@ context.modules = [
         id: resume
         interval: 800
         onTriggered: {
-            if (root.active && !chain.running)
+            if (root.handed)
+                root.handed = false;
+            else if (root.active && !chain.running)
                 root.start();
             else
                 root.hear();

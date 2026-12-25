@@ -1955,9 +1955,9 @@ Singleton {
                 ja: "通知"
             },
             "secPresets": {
-                ro: "Preseturi",
-                en: "Presets",
-                ja: "プリセット"
+                ro: "Copii și preseturi",
+                en: "Copies and presets",
+                ja: "バックアップとプリセット"
             },
             "secProfile": {
                 ro: "Profil",
@@ -2305,24 +2305,139 @@ Singleton {
                 ja: "緊急のもの以外はポップアップしません"
             },
             "exportPreset": {
-                ro: "Exportă presetul",
-                en: "Export preset",
-                ja: "プリセットを書き出す"
+                ro: "Un fișier cu setările",
+                en: "A file with your settings",
+                ja: "設定をファイルに保存"
             },
             "export": {
                 ro: "Exportă",
                 en: "Export",
                 ja: "書き出す"
             },
+            "exportPresetDesc": {
+                ro: "Un fișier în dosarul tău. „De dat altora” lasă deoparte numele, orașul, pozele și comenzile tale",
+                en: "A file in your home folder. “To give away” leaves out your name, city, pictures and commands",
+                ja: "ホームフォルダーに保存。「配布用」は名前・都市・画像・コマンドを含みません"
+            },
+            "exportAll": {
+                ro: "Pentru mine",
+                en: "For me",
+                ja: "自分用"
+            },
+            "exportShare": {
+                ro: "De dat altora",
+                en: "To give away",
+                ja: "配布用"
+            },
+            "bkSave": {
+                ro: "Copia setărilor",
+                en: "Copy of your settings",
+                ja: "設定のバックアップ"
+            },
+            "bkSaveDesc": {
+                ro: "Se face și singură: una pe zi, dacă ai schimbat ceva, și una înainte de orice schimbare mare",
+                en: "Made by itself too: one a day if something changed, and one before any big change",
+                ja: "変更があれば一日一回、大きな変更の前にも自動で作成されます"
+            },
+            "bkNow": {
+                ro: "Fă o copie acum",
+                en: "Make a copy now",
+                ja: "今すぐ作成"
+            },
+            "bkNone": {
+                ro: "Nicio copie încă",
+                en: "No copies yet",
+                ja: "まだありません"
+            },
+            "bkBack": {
+                ro: "Pune-o înapoi",
+                en: "Put it back",
+                ja: "元に戻す"
+            },
+            "bkDrop": {
+                ro: "Șterge copia",
+                en: "Delete this copy",
+                ja: "削除"
+            },
+            "bkMore": {
+                ro: "Încă %1",
+                en: "%1 more",
+                ja: "他 %1 件"
+            },
+            "bkFewer": {
+                ro: "Mai puține",
+                en: "Fewer",
+                ja: "折りたたむ"
+            },
+            "bk_mine": {
+                ro: "Făcută de tine",
+                en: "Made by you",
+                ja: "手動"
+            },
+            "bk_day": {
+                ro: "Copia zilei",
+                en: "The day's copy",
+                ja: "毎日の自動保存"
+            },
+            "bk_before": {
+                ro: "Dinainte de o schimbare mare",
+                en: "From before a big change",
+                ja: "大きな変更の前"
+            },
+            "bkSaved": {
+                ro: "Copia e gata.",
+                en: "The copy is made.",
+                ja: "作成しました。"
+            },
+            "bkRestored": {
+                ro: "Setările sunt înapoi. Ce aveai înainte e prima copie din listă.",
+                en: "Your settings are back. What you had before is the first copy in the list.",
+                ja: "設定を戻しました。直前の状態は一覧の先頭にあります。"
+            },
+            "bkReset": {
+                ro: "Totul e ca la început. Ce aveai înainte e prima copie din listă.",
+                en: "Everything is as it was at first. What you had before is the first copy in the list.",
+                ja: "初期状態に戻しました。直前の状態は一覧の先頭にあります。"
+            },
+            "bkTaken": {
+                ro: "Fișierul e pus. Ce aveai înainte e prima copie din listă.",
+                en: "The file is in use. What you had before is the first copy in the list.",
+                ja: "読み込みました。直前の状態は一覧の先頭にあります。"
+            },
+            "bkBad": {
+                ro: "Fișierul lipsește sau nu e unul de la SparkFrost. Nu am schimbat nimic.",
+                en: "The file is missing or not one of SparkFrost's. Nothing was changed.",
+                ja: "ファイルがないか、SparkFrost のものではありません。変更はありません。"
+            },
+            "bkWritten": {
+                ro: "Fișierul e în dosarul tău.",
+                en: "The file is in your home folder.",
+                ja: "ホームフォルダーに保存しました。"
+            },
+            "bkNotWritten": {
+                ro: "Fișierul nu a putut fi scris.",
+                en: "The file could not be written.",
+                ja: "書き込めませんでした。"
+            },
+            "bkHeld": {
+                ro: "Fișierul are și scurtături care pornesc comenzi. Le-am lăsat deoparte; citește-le și ia-le doar dacă ai încredere în ele:",
+                en: "The file also has shortcuts that run commands. They were left out; read them and take them only if you trust them:",
+                ja: "このファイルにはコマンドを実行するショートカットが含まれます。除外しました。信頼できる場合のみ追加してください："
+            },
+            "bkTakeHeld": {
+                ro: "Ia-le și pe ele",
+                en: "Take them too",
+                ja: "これも追加"
+            },
             "importPreset": {
-                ro: "Importă un preset",
-                en: "Import a preset",
-                ja: "プリセットを読み込む"
+                ro: "Ia setările dintr-un fișier",
+                en: "Take settings from a file",
+                ja: "ファイルから読み込む"
             },
             "importPresetDesc": {
-                ro: "Un fișier .json exportat înainte",
-                en: "A .json file exported earlier",
-                ja: "以前に書き出した .json ファイル"
+                ro: "Ce nu e în fișier rămâne cum ai acum",
+                en: "What the file does not name stays as you have it",
+                ja: "ファイルにない項目はそのままです"
             },
             "import": {
                 ro: "Importă",
@@ -2335,9 +2450,9 @@ Singleton {
                 ja: "すべてリセット"
             },
             "resetAllDesc": {
-                ro: "Revine la valorile implicite",
-                en: "Back to the defaults",
-                ja: "初期値に戻す"
+                ro: "Revine la valorile implicite; întâi face o copie",
+                en: "Back to the defaults, after making a copy",
+                ja: "バックアップしてから初期値に戻します"
             },
             "mode_scene": {
                 ro: "Undă tematică",
