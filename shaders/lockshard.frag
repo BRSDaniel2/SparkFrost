@@ -54,6 +54,8 @@ void main() {
     float reach = length((place - hit) / unit);
     float cracked = smoothstep(0.0, 0.06, at * 3.4 - reach);
     vec3 ice = mix(accent.rgb, vec3(0.88, 0.97, 1.0), 0.6);
+    // Ice stays ice under a warm accent.
+    ice = mix(ice, vec3(0.72, 0.91, 1.0), 0.85 * step(accent.b, accent.r));
     c += ice * cracked * (exp(-rim * 0.9) * 0.95 + exp(-rim * 0.10) * 0.16 * (1.0 + loose));
     // A bevel, and the gleam of a turning pane.
     float gleam = pow(max(0.0, 1.0 - abs(state.x - 0.35 + (place.x - mine.x + place.y - mine.y) / unit) * 2.2), 3.0);

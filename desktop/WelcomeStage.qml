@@ -21,11 +21,11 @@ Item {
     // The pieces fly: what is under can be clicked.
     readonly property bool open: root.at > (Theme.ryoku ? 1.5 : 0.9)
     readonly property bool broken: root.at >= root.whole
-    readonly property real whole: Theme.ryoku ? 2.45 : 1.95
+    readonly property real whole: Theme.ryoku ? 2.45 : 2.1
     // When the name comes.
-    readonly property real nameAt: Theme.ryoku ? 2.05 : 1.15
+    readonly property real nameAt: Theme.ryoku ? 2.05 : 1.3
     readonly property bool named: Settings.o.lockName && !Privacy.on
-    readonly property real length: root.named ? (Theme.ryoku ? 4.6 : 4.0) : root.whole
+    readonly property real length: root.named ? (Theme.ryoku ? 4.6 : 4.2) : root.whole
     readonly property vector2d full: Qt.vector2d(root.width, root.height)
     // Struck at the portrait; the sword's cuts cross round the clock.
     readonly property vector2d hit: Qt.vector2d(root.width / 2, face.cy + (Theme.ryoku ? 0 : 0.25 * root.unit))

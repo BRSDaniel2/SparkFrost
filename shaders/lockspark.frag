@@ -56,6 +56,8 @@ void main() {
     float side = 0.5 * size.x / unit;
     float v = qt_TexCoord0.y;
     vec3 ice = mix(accent.rgb, vec3(0.80, 0.93, 1.0), 0.35);
+    // Ice stays ice under a warm accent.
+    ice = mix(ice, vec3(0.72, 0.91, 1.0), 0.85 * step(accent.b, accent.r));
     vec3 warm = gold.rgb;
     vec3 ac = mix(accent.rgb, vec3(0.93, 0.25, 0.30), bad);
 

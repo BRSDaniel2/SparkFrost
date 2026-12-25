@@ -28,6 +28,8 @@ void main() {
     vec2 s = vec2(abs(q.x), q.y);
     float side = 0.5 * size.x / unit;
     vec3 ice = mix(accent.rgb, vec3(0.86, 0.96, 1.0), 0.5), ac = accent.rgb;
+    // Ice stays ice under a warm accent.
+    ice = mix(ice, vec3(0.72, 0.91, 1.0), 0.85 * step(accent.b, accent.r));
     vec3 c = vec3(0.0);
 
     // ── The strike: a four pointed star, a ring, fine rays

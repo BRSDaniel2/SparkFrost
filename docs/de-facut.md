@@ -4,6 +4,14 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+
+## 0.32.0: ecranul de blocare plin și intrarea
+
+- Fundaluri noi (`lock/LockSky.qml`, `shaders/lockspark.frag`, `shaders/lockryoku.frag`), rame și date în kanji (`lock/LockDress.qml`).
+- După parolă, blocarea pleacă imediat; copia ei din shell (`desktop/Welcome.qml`, `WelcomeStage.qml`) se sparge sau e tăiată de katană. Semnalul: `~/.local/state/sparkfrost/lock.json` (stare, pid, oră; nimic despre parolă).
+- Numele la intrare: `desktop/NameLogo.qml`. Setări → Sistem → Intimitate: `lockBreak`, `lockName`.
+- De încercat de om: deblocarea adevărată prin Ryoku.
+
 ## 0.27.0: pe orice compozitor și distribuție
 
 - Rulat adevărat, nu simulat: Sway, niri, labwc, Wayfire, KWin și COSMIC pe

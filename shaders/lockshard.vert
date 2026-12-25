@@ -39,8 +39,8 @@ void main() {
     float far = length(away);
     vec2 dir = away / max(far, 0.02);
     // Slow off the pane, then out to the sides.
-    float go = a * a * (1.7 + 0.9 * r1) + a * 0.10;
-    vec2 d = vec2(dir.x * 1.35 + (r2 - 0.5) * 0.5, dir.y * 0.62 + (r3 - 0.5) * 0.4) * go + vec2(0.0, 0.42 * a * a);
+    float go = a * a * (1.20 + 0.70 * r1) + a * 0.12;
+    vec2 d = vec2(dir.x * 1.35 + (r2 - 0.5) * 0.5, dir.y * 0.62 + (r3 - 0.5) * 0.4) * go + vec2(0.0, 0.36 * a * a);
     float ax = (r1 - 0.5) * 5.2 * a, ay = (r2 - 0.5) * 6.0 * a, az = (r3 - 0.5) * 2.4 * a;
     vec3 l = vec3((px - s) * (1.0 - 0.10 * min(a, 1.0)), 0.0);
     l = vec3(l.x, l.y * cos(ax), l.y * sin(ax));
@@ -49,6 +49,6 @@ void main() {
     float near = 1.0 / (1.0 - clamp(l.z / unit + 0.45 * a * r1, -0.6, 0.6));
     vec2 w = s + d * unit + l.xy * near;
     place = px;
-    state = vec2(sin(ax) * 0.5 + sin(ay) * 0.7, smoothstep(0.30, 0.95, a));
+    state = vec2(sin(ax) * 0.5 + sin(ay) * 0.7, smoothstep(0.42, 1.20, a));
     gl_Position = qt_Matrix * vec4(w - origin, 0.0, 1.0);
 }
