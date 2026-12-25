@@ -98,6 +98,13 @@ PanelWindow {
         Welcome {}
     }
 
+    // A line of the song on the screen, once.
+    LazyLoader {
+        active: win.primary
+
+        LyricsLine {}
+    }
+
     // The first-run guide, once.
     LazyLoader {
         active: win.primary

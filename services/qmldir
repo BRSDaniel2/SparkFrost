@@ -8,6 +8,7 @@ singleton Games 1.0 Games.qml
 singleton Gpu 1.0 Gpu.qml
 singleton Host 1.0 Host.qml
 singleton Compositor 1.0 Compositor.qml
+singleton Lyrics 1.0 Lyrics.qml
 singleton Media 1.0 Media.qml
 singleton Mixer 1.0 Mixer.qml
 singleton Net 1.0 Net.qml

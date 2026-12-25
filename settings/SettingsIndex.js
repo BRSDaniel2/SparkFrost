@@ -216,6 +216,13 @@ var pages = [
             ["volCap", "sound", ""],
             ["volUnlock", "sound", ""],
         ] },
+        { key: "secLyrics", tags: "sound", words: "versuri lyrics karaoke cantec", extra: false, rows: [
+            ["lyrics", "sound", "versuri karaoke text lrc"],
+            ["lyricsWeb", "sound", "versuri youtube browser"],
+            ["lyricsLine", "sound visual", "versuri karaoke desktop ecran"],
+            ["lyricsSize", "visual", "versuri litere font"],
+            ["lyricsShift", "sound", "versuri intarziere bluetooth offset sync"],
+        ] },
     ] },
     { page: "game", sections: [
         { key: "secGameWhen", tags: "game", words: "", extra: false, rows: [

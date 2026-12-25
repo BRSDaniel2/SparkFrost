@@ -2720,9 +2720,9 @@ Singleton {
                 ja: "一週間の音量が多すぎると知らせます"
             },
             "gdNet": {
-                ro: "Pe internet: vremea (open-meteo.com primește coordonatele orașului, fără numele tău) și coperțile muzicii și ale jocurilor, luate de la YouTube, Steam și celelalte. Testul de viteză pornește doar când îl apeși.",
-                en: "Online: the weather (open-meteo.com is given the city's coordinates, without your name) and the covers of music and games, from YouTube, Steam and the like. The speed test runs only when you press it.",
-                ja: "通信するもの：天気（open-meteo.com に都市の座標のみ送信）と、YouTube や Steam などから取得する音楽・ゲームの画像。速度テストは押したときだけです。"
+                ro: "Pe internet: vremea (open-meteo.com primește coordonatele orașului, fără numele tău) și coperțile muzicii și ale jocurilor, luate de la YouTube, Steam și celelalte. Testul de viteză și versurile, doar dacă le pornești tu.",
+                en: "Online: the weather (open-meteo.com is given the city's coordinates, without your name) and the covers of music and games, from YouTube, Steam and the like. The speed test and the lyrics, only if you turn them on.",
+                ja: "通信するもの：天気（open-meteo.com に都市の座標のみ送信）と、YouTube や Steam などから取得する音楽・ゲームの画像。速度テストと歌詞は自分でオンにしたときだけです。"
             },
             "gd_ready": {
                 ro: "Unde găsești totul",
@@ -2788,6 +2788,116 @@ Singleton {
                 ro: "în centrul de control",
                 en: "in the control center",
                 ja: "コントロールセンター内"
+            },
+            "lyrics": {
+                ro: "Versuri în ritmul melodiei",
+                en: "Lyrics in time with the song",
+                ja: "歌詞を同期表示"
+            },
+            "lyricsDesc": {
+                ro: "În panoul de sunet. Oprit din start: ca să le găsească, titlul și artistul ajung la lrclib.net. Cât titlurile sunt ascunse sau în gaming mode nu se caută nimic. Când îl oprești, se șterg și versurile păstrate.",
+                en: "In the sound panel. Off at first: to find them, the title and the artist go to lrclib.net. Nothing is looked up while titles are hidden or in game mode. Turning it off also deletes the ones kept.",
+                ja: "サウンドパネルに表示。初期状態はオフ：検索のため曲名とアーティストが lrclib.net に送られます。タイトル非表示中とゲームモード中は検索しません。オフにすると保存分も削除します。"
+            },
+            "lyricsWeb": {
+                ro: "Și pentru browser",
+                en: "For the browser too",
+                ja: "ブラウザも対象にする"
+            },
+            "lyricsWebDesc": {
+                ro: "YouTube și alte pagini. Atunci pleacă titlul oricărui clip pe care îl asculți, nu doar al muzicii.",
+                en: "YouTube and other pages. The title of any video you play is then sent, not only of music.",
+                ja: "YouTube など。音楽に限らず、再生した動画のタイトルも送られます。"
+            },
+            "lyricsLine": {
+                ro: "Un rând pe ecran",
+                en: "A line on the screen",
+                ja: "画面に一行表示"
+            },
+            "lyricsLineDesc": {
+                ro: "Versul de acum, jos pe ecran. Click-urile trec prin el; dispare peste ecran complet și în gaming mode.",
+                en: "The line sung now, at the foot of the screen. Clicks pass through it; it goes away under full screen and in game mode.",
+                ja: "歌っている行を画面下に表示。クリックは透過し、全画面とゲームモードでは消えます。"
+            },
+            "lyLineOff": {
+                ro: "Oprit",
+                en: "Off",
+                ja: "オフ"
+            },
+            "lyLineDesk": {
+                ro: "Pe desktop",
+                en: "On the desktop",
+                ja: "デスクトップ"
+            },
+            "lyLineTop": {
+                ro: "Peste ferestre",
+                en: "Over windows",
+                ja: "ウィンドウの上"
+            },
+            "lyricsSize": {
+                ro: "Mărimea rândului",
+                en: "The line's size",
+                ja: "行の大きさ"
+            },
+            "lyricsSizeDesc": {
+                ro: "Mărimea literelor pe ecran",
+                en: "How large its letters are",
+                ja: "文字の大きさ"
+            },
+            "lyricsShift": {
+                ro: "Potrivire în timp",
+                en: "Timing",
+                ja: "タイミング"
+            },
+            "lyricsShiftDesc": {
+                ro: "Dacă versurile vin prea devreme sau prea târziu, de exemplu pe căști Bluetooth",
+                en: "If the words come too early or too late, on Bluetooth headphones for one",
+                ja: "Bluetooth ヘッドホンなどで歌詞がずれるとき"
+            },
+            "lySearch": {
+                ro: "Caut versurile…",
+                en: "Looking for the lyrics…",
+                ja: "歌詞を検索中…"
+            },
+            "lyNone": {
+                ro: "Nu am găsit versuri pentru melodia asta",
+                en: "No lyrics found for this song",
+                ja: "この曲の歌詞は見つかりません"
+            },
+            "lyInstrumental": {
+                ro: "Instrumental",
+                en: "Instrumental",
+                ja: "インストゥルメンタル"
+            },
+            "lyOffline": {
+                ro: "Serviciul de versuri nu răspunde",
+                en: "The lyrics service does not answer",
+                ja: "歌詞サービスに接続できません"
+            },
+            "lyRetry": {
+                ro: "Încearcă din nou",
+                en: "Try again",
+                ja: "再試行"
+            },
+            "lyBrowser": {
+                ro: "Titlurile din browser nu se caută",
+                en: "Browser titles are not looked up",
+                ja: "ブラウザのタイトルは検索しません"
+            },
+            "lyBrowserOn": {
+                ro: "Permite și pentru browser",
+                en: "Allow for the browser too",
+                ja: "ブラウザも許可"
+            },
+            "lyPlain": {
+                ro: "Fără sincronizare pentru înregistrarea asta",
+                en: "Not timed for this recording",
+                ja: "この音源には同期情報がありません"
+            },
+            "secLyrics": {
+                ro: "Versuri",
+                en: "Lyrics",
+                ja: "歌詞"
             },
             "importPreset": {
                 ro: "Ia setările dintr-un fișier",

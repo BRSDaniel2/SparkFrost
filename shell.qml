@@ -27,6 +27,7 @@ ShellRoot {
 
     Wallpaper {}
     Welcome {}
+    LyricsLine {}
     Bar {}
     Panels {}
     Popups {}

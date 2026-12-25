@@ -1,7 +1,7 @@
 {
   "id": "sparkfrost",
   "name": "SparkFrost",
-  "version": "0.41.0",
+  "version": "0.42.0",
   "author": "BRSDaniel2",
   "upstream": "https://github.com/BRSDaniel2/sparkfrost",
   "summary": "A frosted bar, launcher and sound mixer that move",
@@ -32,10 +32,10 @@
   "ryoku": "2.0",
   "access": {
     "commands": "Reads the state of the computer (nmcli, sensors, nvidia-smi, lsblk) and does what you press: opens programs, moves a program's sound to another output (pw-metadata), locks or powers off.",
-    "network": "The weather of the city you set, at first the one your time zone is named after (Open-Meteo). The cover of what you play and of your Steam games when none is on disk. The speed test (Cloudflare) and a web search only when you start them. No account, no telemetry.",
+    "network": "The weather of the city you set, at first the one your time zone is named after (Open-Meteo). The cover of what you play and of your Steam games when none is on disk. The speed test (Cloudflare) and a web search only when you start them. Lyrics only if you turn them on: the title and the artist then go to lrclib.net. No account, no telemetry.",
     "settings": "Reads the launcher choices you made in Ryoku (~/.config/ryoku/launcher.json), so its own launcher follows them. It never writes there.",
     "clipboard": "Copies the result of a sum when you pick it in the launcher. It never reads the clipboard.",
-    "cache": "Keeps covers and still pictures of animated banners in ~/.cache/sparkfrost, so they are made once.",
+    "cache": "Keeps covers, still pictures of animated banners and, if turned on, the lyrics found in ~/.cache/sparkfrost, so they are fetched once.",
     "microphone": "Shows and changes the volume of your microphones and which one is the default. The mixer's meter reads the level while it is open. Nothing is recorded.",
     "notifications": "Shows Ryoku's notifications in the control center and clears them when you ask.",
     "files": "Lists your picture folders while you choose a portrait, a banner or a program's picture, and reads the game launchers' libraries to show your games. Only if you turn on sharp covers, it looks up the title that plays in the browser's history. Keeps copies of its own settings, and writes or reads a settings file in your home folder when you press Export or Import.",

@@ -2698,6 +2698,79 @@ Crystal {
                     }
                 }
             }
+
+            SettingsSection {
+                number: "06"
+                key: "secLyrics"
+                kana: "歌詞"
+
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
+                    key: "lyrics"
+                    desc: I18n.t("lyricsDesc")
+                    OnOff {
+                        current: Settings.o.lyrics
+                        onPicked: v => Settings.o.lyrics = v
+                    }
+                }
+                SettingRow {
+                    index: 9
+                    baseDelay: win.rowDelay
+                    key: "lyricsWeb"
+                    desc: I18n.t("lyricsWebDesc")
+                    OnOff {
+                        current: Settings.o.lyricsWeb
+                        onPicked: v => Settings.o.lyricsWeb = v
+                    }
+                }
+                SettingRow {
+                    index: 10
+                    baseDelay: win.rowDelay
+                    key: "lyricsLine"
+                    desc: I18n.t("lyricsLineDesc")
+                    Seg {
+                        label: I18n.t("lyricsLine")
+                        options: [["off", "lyLineOff"], ["desktop", "lyLineDesk"], ["top", "lyLineTop"]].map(o => ({
+                                    label: I18n.t(o[1]),
+                                    value: o[0]
+                                }))
+                        current: Settings.o.lyricsLine
+                        onPicked: v => Settings.o.lyricsLine = v
+                    }
+                }
+                SettingRow {
+                    index: 11
+                    baseDelay: win.rowDelay
+                    key: "lyricsSize"
+                    desc: I18n.t("lyricsSizeDesc")
+                    ValueSlider {
+                        from: 18
+                        to: 56
+                        step: 2
+                        value: Settings.o.lyricsSize
+                        unit: " px"
+                        label: I18n.t("lyricsSize")
+                        onMoved: v => Settings.o.lyricsSize = v
+                    }
+                }
+                SettingRow {
+                    index: 12
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "lyricsShift"
+                    desc: I18n.t("lyricsShiftDesc")
+                    ValueSlider {
+                        from: -3000
+                        to: 3000
+                        step: 100
+                        value: Settings.o.lyricsShift
+                        unit: " ms"
+                        label: I18n.t("lyricsShift")
+                        onMoved: v => Settings.o.lyricsShift = v
+                    }
+                }
+            }
         }
     }
 

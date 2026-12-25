@@ -4,6 +4,13 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## 0.42.0: versuri
+
+- `services/Lyrics.qml` + `lyrics.py` (lrclib.net: doar titlul și artistul) + `Lyrics.js` (curăță titlurile, găsește rândul). Oprit din start; browserul are comutator separat. Nimic cu titlurile ascunse, în gaming mode sau dacă nu le arată nimic pe ecran.
+- Un `.lrc` lângă fișierul melodiei sau în `~/.config/sparkfrost/lyrics/` („Artist - Titlu.lrc”) are întâietate. Cele găsite stau în `~/.cache/sparkfrost/lyrics` (300, nume fără titlu) și se șterg la oprire.
+- Sincronizate doar dacă durata diferă cu cel mult 4 s; altfel text simplu. Între două rânduri nu rulează nimic: un singur cronometru până la următorul.
+- `panels/LyricsView.qml` în panoul de sunet; `desktop/LyricsLine.qml`: un rând pe desktop sau peste ferestre.
+
 ## 0.41.0: ghidul de la prima pornire
 
 - `guide/`: șapte pagini (limbă, ediție, culori, bară, mișcare și mărime, zilnic, unde e totul) pe o placă, cu bara vizibilă deasupra. Cardurile sunt cele din setări.
@@ -42,7 +49,7 @@ calculator real, nu doar în simulator.
 - Alarme și cronometre din lansator sau Setări → Sistem (`services/Alarms.qml`, `AlarmWords.js`), sonerii făcute de noi (`tools/make-sounds.py`) sau orice fișier; numărătoarea în jurul ceasului.
 - În gaming mode: fără efecte; numărătoarea nu se desenează; alarma tot sună.
 
-Alese de om, urmează: versuri (9, oprite din start).
+Lista aleasă de om e terminată.
 
 ## 0.36.1: mai ușor când PC-ul e ocupat
 

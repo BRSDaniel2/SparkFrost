@@ -98,6 +98,16 @@ Column {
                 }
             }
 
+            Reveal {
+                visible: Lyrics.on && Media.present
+                width: parent.width
+                order: 1
+
+                LyricsView {
+                    width: stage.width
+                }
+            }
+
             // Nothing playing: a quiet star and a word.
             Reveal {
                 visible: !Media.present

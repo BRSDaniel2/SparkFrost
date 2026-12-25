@@ -361,6 +361,14 @@ Singleton {
             property bool peakMeters: false
             // Find the page of a browser's song in its history (WebArt.qml).
             property bool webCovers: false
+            // The words of the song (services/Lyrics.qml), for browser titles
+            // too, moved in time (ms), and a line of them on the screen:
+            // "off", "desktop" (behind the windows) or "top".
+            property bool lyrics: false
+            property bool lyricsWeb: false
+            property int lyricsShift: 0
+            property string lyricsLine: "off"
+            property int lyricsSize: 30
             property string eqGamePreset: ""     // the one a game put on
             property string eqBeforeGame: ""     // yours, to come back to
             property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
