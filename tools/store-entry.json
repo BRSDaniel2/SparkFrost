@@ -38,6 +38,7 @@
     "cache": "Keeps covers and still pictures of animated banners in ~/.cache/sparkfrost, so they are made once.",
     "microphone": "Shows and changes the volume of your microphones and which one is the default. The mixer's meter reads the level while it is open. Nothing is recorded.",
     "notifications": "Shows Ryoku's notifications in the control center and clears them when you ask.",
-    "files": "Lists your picture folders while you choose a portrait, a banner or a program's picture, and reads the game launchers' libraries to show your games. Only if you turn on sharp covers, it looks up the title that plays in the browser's history."
+    "files": "Lists your picture folders while you choose a portrait, a banner or a program's picture, and reads the game launchers' libraries to show your games. Only if you turn on sharp covers, it looks up the title that plays in the browser's history.",
+    "screen": "Shows a small picture of each open window on the page of all windows (SUPER + Tab). The pictures stay in memory while the page is open and are never saved or sent."
   }
 }
