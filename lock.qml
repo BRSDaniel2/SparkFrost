@@ -50,6 +50,10 @@ ShellRoot {
         }
     }
 
+    Handover {
+        id: shell
+    }
+
     PamContext {
         id: pam
         config: "login"
@@ -65,6 +69,7 @@ ShellRoot {
                 return;
             }
             root.phase = "ok";
+            shell.say("ok");
             goodbye.start();
         }
         onError: root.fail("lockBroken")
@@ -89,6 +94,7 @@ ShellRoot {
                 phase: root.phase
                 message: root.message
                 onEntered: password => root.check(password)
+                onBegan: shell.say("near")
             }
         }
     }

@@ -75,7 +75,7 @@ def item_toml(entry):
         "[[provides.lockscreen]]",
         f'id = "{ID}-lock"',
         'name = "SparkFrost"',
-        'description = "A night sky, a large clock and a line where every key sets a star, inside Ryoku\'s own lock."',
+        'description = "Aurora and ice, or a red sun over the sea, round a large clock; after the password it shatters, or a katana cuts it down. Inside Ryoku\'s own lock."',
         'entry = "qml/lock/Main.qml"',
         "",
         "[[provides.preset]]",

@@ -5,7 +5,7 @@ import QtQuick.Effects
 import Quickshell
 import "../common"
 
-// What the lock screen shows: a night sky, a large clock, you, and a line
+// What the lock screen shows: the edition's scene, a large clock, you, and a line
 // where each key you type sets an ice star. It only draws and asks; whether
 // the password is right is told to it from outside (`state`).
 FocusScope {
@@ -18,8 +18,16 @@ FocusScope {
     // The keyboard is on the prompt.
     readonly property bool ready: field.activeFocus
     signal entered(string password)
+    // The first key of a word.
+    signal began
+    // The wall clock's seconds for the scene, set from outside; -1: its own.
+    property real drive: -1
 
-    readonly property real k: Math.max(0.6, Math.min(root.width / 1920, root.height / 1080)) * Theme.zoom
+    // The shell's copy, taken apart after unlocking: no entrance, no field.
+    property bool still: false
+    readonly property real k: Math.max(0.5, Math.min(root.width / 1920, root.height / 1080)) * Math.min(1.15, Theme.zoom)
+    // The middle of the clock, and of the dial or the sun round it.
+    readonly property real cy: root.height * 0.4
     readonly property bool open: root.phase === "ok"
     property var now: new Date()
     property point look: Qt.point(0, 0)
@@ -35,8 +43,7 @@ FocusScope {
             field.clear();
             shake.restart();
             crack.restart();
-        } else if (root.phase === "ok")
-            leave.restart();
+        }
     }
     // The clock steps with the second, and rests while nobody can see it.
     function tick() {
@@ -58,52 +65,29 @@ FocusScope {
         anchors.fill: parent
         color: Theme.deepest
     }
-    // One half of the sky and its mirror image, so both sides are the same;
-    // the Ryoku edition has its sun in the middle of a whole one.
-    Repeater {
-        model: Theme.ryoku ? 1 : 2
-        delegate: Item {
-            id: half
-            required property int index
-            x: half.index === 0 && !Theme.ryoku ? root.width / 2 : 0
-            width: Theme.ryoku ? root.width : root.width / 2
-            height: root.height
-            clip: true
-            transform: Scale {
-                origin.x: half.width / 2
-                xScale: half.index === 1 ? -1 : 1
-            }
-            // Past the seam, so the plate's own edge stays out of sight.
-            Scene {
-                id: sky
-                x: Theme.ryoku ? 0 : -6
-                width: half.width - x
-                height: half.height
-                cut: 0
-                seed: 0.62
-                centred: Theme.ryoku
-                aim: Qt.point(half.index === 0 ? root.look.x : -root.look.x, root.look.y)
-                Component.onCompleted: sky.open()
+    LockSky {
+        id: sky
+        anchors.fill: parent
+        now: root.now
+        aim: root.look
+        drive: root.drive
+        want: !root.still
+        unit: 1080 * root.k
+        centre: Qt.vector2d(root.width / 2, root.cy)
+        grown: root.still ? 1 : come.sky
+        busy: root.phase === "busy" ? 1 : root.open ? 0.6 : 0
+        bad: cracks.opacity
+        Behavior on busy {
+            NumberAnimation {
+                duration: Theme.t300
             }
         }
     }
-    // Quiet behind the words.
-    Rectangle {
+    LockDress {
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop {
-                position: 0.15
-                color: "transparent"
-            }
-            GradientStop {
-                position: 0.55
-                color: Theme.alpha(Theme.deepest, Theme.ryoku ? 0.2 : 0.55)
-            }
-            GradientStop {
-                position: 1
-                color: Theme.alpha(Theme.deepest, Theme.ryoku ? 0 : 0.15)
-            }
-        }
+        now: root.now
+        k: root.k
+        p: root.still ? 1 : come.sky
     }
     MouseArea {
         anchors.fill: parent
@@ -120,18 +104,19 @@ FocusScope {
     Item {
         id: middle
         property real push: 0
-        anchors.centerIn: parent
-        anchors.horizontalCenterOffset: middle.push
+        // Its own middle is the clock's.
+        x: (root.width - width) / 2 + middle.push
+        y: root.cy - height / 2
         width: 720
         height: 560
-        scale: root.k * (1 + 0.05 * leave.gone)
-        opacity: come.p * (1 - leave.gone)
+        scale: root.k
+        opacity: root.still ? 1 : come.p
 
         // ── The time
         Txt {
             id: clock
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 0
+            y: 262 - height / 2
             text: I18n.time(root.now, false)
             font.pixelSize: 148
             font.letterSpacing: 6
@@ -141,12 +126,12 @@ FocusScope {
         Row {
             id: day
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 176
+            y: 356
             spacing: 16
 
             Rectangle {
                 y: day.height / 2
-                width: 110 * come.p
+                width: 44
                 height: 1
                 color: Theme.alpha(Theme.khaki, 0.7)
             }
@@ -158,7 +143,7 @@ FocusScope {
             }
             Rectangle {
                 y: day.height / 2
-                width: 110 * come.p
+                width: 44
                 height: 1
                 color: Theme.alpha(Theme.khaki, 0.7)
             }
@@ -168,7 +153,7 @@ FocusScope {
         Item {
             id: face
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 262
+            y: 498
             width: 104
             height: 104
 
@@ -213,7 +198,7 @@ FocusScope {
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 380
+            y: 612
             visible: !Privacy.on
             text: Settings.o.profileName !== "" ? Settings.o.profileName : root.user
             font.pixelSize: 20
@@ -224,7 +209,8 @@ FocusScope {
         Item {
             id: line
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 428
+            y: 652
+            opacity: root.open ? 0 : 1
             width: 380
             height: 54
 
@@ -278,7 +264,12 @@ FocusScope {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: I18n.t("lockAsk")
                 Accessible.passwordEdit: true
-                onTextEdited: typing.restart()
+                onTextEdited: {
+                    typing.restart();
+                    sky.typed();
+                    if (field.length === 1)
+                        root.began();
+                }
                 onAccepted: {
                     if (field.text !== "" && !field.readOnly)
                         root.entered(field.text);
@@ -356,7 +347,7 @@ FocusScope {
         }
         Txt {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 496
+            y: 716
             text: root.phase === "failed" && root.message !== "" ? root.message : root.phase === "busy" ? I18n.t("lockBusy") : ""
             font.pixelSize: 14
             color: root.phase === "failed" ? Theme.warning : Theme.text2
@@ -368,16 +359,27 @@ FocusScope {
     }
 
     // ── Coming, a wrong word, going
-    NumberAnimation {
+    ParallelAnimation {
         id: come
         property real p: 0
-        target: come
-        property: "p"
-        from: 0
-        to: 1
-        running: true
-        duration: Math.max(1, Theme.t500)
-        easing.type: Easing.OutCubic
+        property real sky: 0
+        running: !root.still
+        NumberAnimation {
+            target: come
+            property: "p"
+            from: 0
+            to: 1
+            duration: Math.max(1, Theme.t500)
+            easing.type: Easing.OutCubic
+        }
+        NumberAnimation {
+            target: come
+            property: "sky"
+            from: 0
+            to: 1
+            duration: Math.max(1, Theme.t500 * 3)
+            easing.type: Easing.OutCubic
+        }
     }
     SequentialAnimation {
         id: shake
@@ -421,15 +423,5 @@ FocusScope {
             duration: 1400
             easing.type: Easing.InQuad
         }
-    }
-    NumberAnimation {
-        id: leave
-        property real gone: 0
-        target: leave
-        property: "gone"
-        from: 0
-        to: 1
-        duration: Math.max(1, Theme.t200)
-        easing.type: Easing.InCubic
     }
 }

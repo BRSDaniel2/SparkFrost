@@ -1,0 +1,134 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import "../common"
+import "../lock"
+
+// The end of the lock screen on one screen. SparkFrost: a star strikes it, it
+// breaks like ice, and two walls of sound carry the stars to both sides.
+// Ryoku: a katana comes out, cuts it four times, and the pieces fall. Then
+// your name.
+Item {
+    id: root
+
+    property bool soon: false
+    property bool play: false
+    signal done
+
+    // Seconds since it began.
+    property real at: 0
+    // The pieces fly: what is under can be clicked.
+    readonly property bool open: root.at > (Theme.ryoku ? 1.5 : 0.9)
+    readonly property bool broken: root.at >= root.whole
+    readonly property real whole: Theme.ryoku ? 2.45 : 1.95
+    // When the name comes.
+    readonly property real nameAt: Theme.ryoku ? 2.05 : 1.15
+    readonly property bool named: Settings.o.lockName && !Privacy.on
+    readonly property real length: root.named ? (Theme.ryoku ? 4.6 : 4.0) : root.whole
+    readonly property vector2d full: Qt.vector2d(root.width, root.height)
+    // Struck at the portrait; the sword's cuts cross round the clock.
+    readonly property vector2d hit: Qt.vector2d(root.width / 2, face.cy + (Theme.ryoku ? 0 : 0.25 * root.unit))
+    readonly property real unit: 1080 * face.k
+
+    NumberAnimation {
+        target: root
+        property: "at"
+        from: 0
+        to: root.length
+        duration: root.length * 1000
+        running: root.play
+        onFinished: root.done()
+    }
+
+    LockFace {
+        id: face
+        anchors.fill: parent
+        still: true
+        enabled: false
+        phase: "ok"
+        user: Quickshell.env("USER") ?? ""
+        visible: !root.broken
+    }
+    // The scene keeps the wall's time until it is struck, like the lock's.
+    FrameAnimation {
+        running: root.soon
+        onTriggered: face.drive = Date.now() / 1000 % 3600
+    }
+    Component.onCompleted: face.drive = Date.now() / 1000 % 3600
+
+    ShaderEffectSource {
+        id: picture
+        anchors.fill: parent
+        sourceItem: face
+        hideSource: true
+        live: root.at === 0
+        visible: false
+    }
+
+    // ── Ice
+    Repeater {
+        id: shards
+        readonly property int cols: 10
+        readonly property int rows: 6
+        readonly property vector2d cell: Qt.vector2d(root.width / cols, root.height / rows)
+        model: Theme.ryoku ? 0 : (cols + 2) * (rows + 2)
+        delegate: ShaderEffect {
+            id: shard
+            required property int index
+            readonly property vector2d full: root.full
+            readonly property vector2d cell: shards.cell
+            readonly property vector2d id: Qt.vector2d(shard.index % (shards.cols + 2) - 1, Math.floor(shard.index / (shards.cols + 2)) - 1)
+            readonly property vector2d origin: Qt.vector2d(shard.x, shard.y)
+            readonly property vector2d quad: Qt.vector2d(shard.width, shard.height)
+            readonly property vector2d hit: root.hit
+            readonly property real unit: root.unit
+            readonly property real at: root.at
+            readonly property color accent: Theme.accent
+            readonly property var source: picture
+            x: (shard.id.x - 0.75) * shards.cell.x
+            y: (shard.id.y - 0.75) * shards.cell.y
+            width: shards.cell.x * 2.5
+            height: shards.cell.y * 2.5
+            visible: !root.broken
+            vertexShader: Qt.resolvedUrl("../shaders/lockshard.vert.qsb")
+            fragmentShader: Qt.resolvedUrl("../shaders/lockshard.frag.qsb")
+        }
+    }
+    ShaderEffect {
+        anchors.fill: parent
+        visible: !Theme.ryoku && root.at > 0 && !root.broken
+        readonly property vector2d size: root.full
+        readonly property vector2d hit: root.hit
+        readonly property real unit: root.unit
+        readonly property real at: root.at
+        readonly property color accent: Theme.accent
+        readonly property color gold: Theme.gold
+        fragmentShader: Qt.resolvedUrl("../shaders/lockpart.frag.qsb")
+    }
+
+    // ── Steel
+    ShaderEffect {
+        anchors.fill: parent
+        visible: Theme.ryoku && !root.broken
+        readonly property vector2d size: root.full
+        readonly property vector2d hit: root.hit
+        readonly property real unit: root.unit
+        readonly property real at: root.at
+        readonly property color accent: Theme.accent
+        readonly property color gold: Theme.gold
+        readonly property var source: picture
+        fragmentShader: Qt.resolvedUrl("../shaders/lockslash.frag.qsb")
+    }
+
+    NameLogo {
+        id: logo
+        visible: root.named && logo.at > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: root.height * 0.42 - height / 2
+        width: root.width
+        k: face.k
+        at: root.at - root.nameAt
+        until: root.length - root.nameAt
+    }
+}

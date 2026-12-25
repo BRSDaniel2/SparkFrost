@@ -5449,6 +5449,36 @@ Singleton {
                 en: "Locking from the panel and the launcher uses ours instead of the one installed",
                 ja: "パネルとランチャーからのロックに専用画面を使用"
             },
+            "lockBreak": {
+                ro: "Ecranul de blocare se sparge",
+                en: "The lock screen breaks open",
+                ja: "ロック画面が砕ける"
+            },
+            "lockBreakDesc": {
+                ro: "După parola bună: gheață spartă și valuri care se dau la o parte, sau patru tăieturi de katana în ediția Ryoku",
+                en: "After the right password: breaking ice and parting waves, or four cuts of a katana in the Ryoku edition",
+                ja: "解除後、氷が砕けて波が左右に開く。Ryoku版では刀が四度斬る"
+            },
+            "lockName": {
+                ro: "Numele tău la intrare",
+                en: "Your name when you enter",
+                ja: "入るときに名前を表示"
+            },
+            "lockNameDesc": {
+                ro: "Un logo cu numele din Identitate, pe tema ediției alese",
+                en: "A logo with the name from Identity, in the chosen edition's look",
+                ja: "「プロフィール」の名前をテーマに合わせたロゴで表示"
+            },
+            "lockTry": {
+                ro: "Vezi",
+                en: "Play",
+                ja: "再生"
+            },
+            "welcomeBack": {
+                ro: "Bine ai revenit",
+                en: "Welcome back",
+                ja: "おかえりなさい"
+            },
             "lockRyokuDesc": {
                 ro: "Se alege în Ryoku Settings → Lock screen",
                 en: "Chosen in Ryoku Settings → Lock screen",

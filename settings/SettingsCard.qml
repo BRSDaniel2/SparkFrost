@@ -3654,6 +3654,36 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "lockBreak"
+                    desc: I18n.t("lockBreakDesc")
+                    Row {
+                        spacing: 10
+                        Btn {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Settings.o.lockBreak
+                            text: I18n.t("lockTry")
+                            onClicked: ShellState.welcomeShow++
+                        }
+                        OnOff {
+                            anchors.verticalCenter: parent.verticalCenter
+                            current: Settings.o.lockBreak
+                            onPicked: v => Settings.o.lockBreak = v
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "lockName"
+                    desc: I18n.t("lockNameDesc")
+                    OnOff {
+                        current: Settings.o.lockName
+                        onPicked: v => Settings.o.lockName = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 3
                     baseDelay: win.rowDelay

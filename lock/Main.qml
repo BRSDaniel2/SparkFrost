@@ -20,5 +20,11 @@ Item {
         phase: root.lock?.state ?? "idle"
         message: root.lock?.message === "" ? "" : I18n.t("lockWrong")
         onEntered: password => root.lock?.authenticate(password)
+        onBegan: shell.say("near")
+        onPhaseChanged: if (face.phase === "ok")
+            shell.say("ok")
+    }
+    Handover {
+        id: shell
     }
 }

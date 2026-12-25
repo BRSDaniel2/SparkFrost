@@ -267,6 +267,10 @@ Singleton {
             property bool dndByStream: false
             // On its own, SparkFrost locks with lock.qml.
             property bool lockOwn: false
+            // After unlocking, the lock screen breaks open or is cut down, and
+            // your name stands on the desktop for a moment.
+            property bool lockBreak: true
+            property bool lockName: true
             // What plays by its program's name only: no title, artist, site or
             // cover, anywhere the shell shows it (services/Media.qml).
             property bool mediaHideTitles: false

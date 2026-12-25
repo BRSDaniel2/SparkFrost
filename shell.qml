@@ -23,6 +23,7 @@ ShellRoot {
     id: root
 
     Wallpaper {}
+    Welcome {}
     Bar {}
     Panels {}
     Popups {}
@@ -83,6 +84,10 @@ ShellRoot {
         // Streaming mode: "on", "off" or "toggle".
         function streaming(mode: string): void {
             Privacy.set(mode === "toggle" ? !Settings.o.streaming : mode === "on");
+        }
+        // The end of the lock screen, to look at.
+        function welcome(): void {
+            ShellState.welcomeShow++;
         }
         // Game mode: "on", "off" or "toggle".
         function game(mode: string): void {

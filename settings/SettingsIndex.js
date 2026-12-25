@@ -264,6 +264,8 @@ var pages = [
         { key: "secPrivacy", tags: "system", words: "", extra: false, rows: [
             ["streaming", "system visual", "obs discord twitch ip privacy ascunde hide screenshot poza adresa parola"],
             ["lockOwn", "system visual", "blocare blocat lock screen parola password ecran"],
+            ["lockBreak", "system visual motion", "blocare deblocare spargere gheata valuri katana taieturi unlock shatter lock screen"],
+            ["lockName", "system visual profile", "nume logo intrare bun venit welcome name lock screen"],
             ["streamAuto", "system", "obs discord share ecran automat"],
         ] },
         { key: "secHealth", tags: "system", words: "", extra: false, rows: [

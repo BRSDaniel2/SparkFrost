@@ -87,6 +87,13 @@ PanelWindow {
         Wallpaper {}
     }
 
+    // How the lock screen ends, on every screen.
+    LazyLoader {
+        active: win.primary
+
+        Welcome {}
+    }
+
     LazyLoader {
         // Made when first opened, let go a while after it closes.
         active: win.primary && (ShellState.settingsOpen || settingsKeep.running)
@@ -130,6 +137,10 @@ PanelWindow {
         // Streaming mode: "on", "off" or "toggle".
         function streaming(mode: string): void {
             Privacy.set(mode === "toggle" ? !Settings.o.streaming : mode === "on");
+        }
+        // The end of the lock screen, to look at.
+        function welcome(): void {
+            ShellState.welcomeShow++;
         }
         // Game mode: "on", "off" or "toggle".
         function game(mode: string): void {

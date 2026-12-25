@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compile shaders/*.frag into the .qsb files Qt 6's ShaderEffect loads,
+# Compile shaders/*.frag and *.vert into the .qsb files Qt 6's ShaderEffect loads,
 # next to their sources. Run it after changing a shader; the .qsb files are
 # committed so nobody needs the tool just to run SparkFrost.
 #
@@ -22,7 +22,7 @@ if [ -z "$qsb" ]; then
     exit 1
 fi
 
-for src in "$here"/shaders/*.frag; do
+for src in "$here"/shaders/*.frag "$here"/shaders/*.vert; do
     [ -e "$src" ] || continue
     "$qsb" --glsl "100 es,120,150" -o "$src.qsb" "$src"
     echo "built shaders/$(basename "$src").qsb"

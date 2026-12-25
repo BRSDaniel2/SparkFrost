@@ -12,6 +12,8 @@ Singleton {
     property string openPanel: ""
     // Counts the asks to play a whole day in the engraved bar (SkyClock.qml).
     property int skyShow: 0
+    // And the asks to play the end of the lock screen (desktop/Welcome.qml).
+    property int welcomeShow: 0
     // And the asks to play its four seasons.
     property int yearShow: 0
     // A weather code to show in that sky for a while (Settings → Bar), or -1.
