@@ -10,6 +10,10 @@ var pages = [
     { page: "appearance", sections: [
         { key: "secEdition", tags: "visual color", words: "ryoku tema theme skin", extra: true, rows: [
         ] },
+        { key: "secThemes", tags: "visual color", words: "tema teme theme preset look aspect salveaza", extra: true, rows: [
+            ["themeSave", "visual color", "salveaza save tema theme nume"],
+            ["themeFetch", "visual color", "importa import tema theme fisier file share"],
+        ] },
         { key: "secSurface", tags: "visual", words: "", extra: false, rows: [
             ["transparency", "visual", "sticla glass opac"],
             ["solidPanels", "visual text", "opac plin solid citire"],
@@ -130,6 +134,7 @@ var pages = [
             ["launcherGames", "game", "launcher lansator steam heroic lutris epic gog jocuri"],
             ["launcherWeb", "system", "launcher lansator google duckduckgo brave internet"],
             ["launcherWays", "system", "launcher lansator administrator root sandbox offline gamemode mangohud"],
+            ["clipKeep", "system", "launcher lansator clipboard copiere copiate istoric history lipire paste"],
             ["launcherHideTitles", "system", "launcher lansator titluri titles ferestre windows ascunde hide privacy streaming screenshot poza"],
             ["launcherLearn", "system", "launcher lansator istoric history favorite privacy"],
         ] },
@@ -206,6 +211,9 @@ var pages = [
             ["gameSky", "game sky motion", ""],
             ["gameHideBar", "game visual", ""],
             ["gameStats", "game info perf", "consum fps"],
+        ] },
+        { key: "secGameLog", tags: "game info", words: "ore timp jucat hours time played jurnal", extra: true, rows: [
+            ["gameLog", "game info", "ore timp jucat hours playtime jurnal istoric"],
         ] },
         { key: "secGameCost", tags: "game perf", words: "", extra: false, rows: [
             ["gameCost", "game perf", ""],

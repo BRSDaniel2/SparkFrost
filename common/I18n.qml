@@ -5243,6 +5243,181 @@ Singleton {
                 ro: "Procesorul, memoria, placa video și temperatura, în inele care se umplu",
                 en: "Processor, memory, GPU and temperature in rings that fill",
                 ja: "CPU・メモリ・GPU・温度を満ちるリングで"
+            },
+            "secThemes": {
+                ro: "Teme",
+                en: "Themes",
+                ja: "テーマ"
+            },
+            "themeIce": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "themeRyoku": {
+                ro: "Ryoku",
+                en: "Ryoku",
+                ja: "力"
+            },
+            "themeAurora": {
+                ro: "Auroră",
+                en: "Aurora",
+                ja: "オーロラ"
+            },
+            "themeWinter": {
+                ro: "Iarnă",
+                en: "Winter",
+                ja: "冬"
+            },
+            "themeAstral": {
+                ro: "Astral",
+                en: "Astral",
+                ja: "星界"
+            },
+            "themeQuiet": {
+                ro: "Liniștit",
+                en: "Quiet",
+                ja: "静寂"
+            },
+            "themeMine": {
+                ro: "Tema mea",
+                en: "My theme",
+                ja: "マイテーマ"
+            },
+            "themeName": {
+                ro: "Nume",
+                en: "Name",
+                ja: "名前"
+            },
+            "themeSave": {
+                ro: "Salvează aspectul de acum",
+                en: "Save this look",
+                ja: "今の見た目を保存"
+            },
+            "themeSaveDesc": {
+                ro: "Culori, forme, efecte și mișcare, sub un nume al tău",
+                en: "Colors, shapes, effects and motion, under a name of yours",
+                ja: "色・形・効果・動きを名前を付けて保存"
+            },
+            "themeUndo": {
+                ro: "Cum era",
+                en: "Undo",
+                ja: "元に戻す"
+            },
+            "themeFetch": {
+                ro: "Temă dintr-un fișier",
+                en: "Theme from a file",
+                ja: "ファイルからテーマ"
+            },
+            "themeFetchDesc": {
+                ro: "Un fișier de temă schimbă doar aspectul și nu conține date despre tine",
+                en: "A theme file changes only the look and holds nothing about you",
+                ja: "テーマファイルは見た目だけを変え、個人情報は含みません"
+            },
+            "themeGiven": {
+                ro: "Salvată în %1",
+                en: "Saved to %1",
+                ja: "%1 に保存しました"
+            },
+            "themeTaken": {
+                ro: "Adăugată la temele tale",
+                en: "Added to your themes",
+                ja: "テーマに追加しました"
+            },
+            "themeFailed": {
+                ro: "Nu s-a putut: fișierul lipsește sau nu e o temă",
+                en: "That did not work: the file is missing or is not a theme",
+                ja: "ファイルがないか、テーマではありません"
+            },
+            "secGameLog": {
+                ro: "Jurnal de joc",
+                en: "Game journal",
+                ja: "プレイ記録"
+            },
+            "gameLog": {
+                ro: "Ține minte cât joci",
+                en: "Keep play time",
+                ja: "プレイ時間を記録"
+            },
+            "gameLogDesc": {
+                ro: "Numără cât timp jocul e în față; rămâne doar pe calculatorul ăsta",
+                en: "Counts while the game is in front; stays on this computer only",
+                ja: "ゲームが前面にある間だけ計測し、このパソコンにのみ保存"
+            },
+            "gameLogEmpty": {
+                ro: "Încă nimic: pornește un joc",
+                en: "Nothing yet: start a game",
+                ja: "まだありません。ゲームを始めましょう"
+            },
+            "gameLogWeek": {
+                ro: "%1 în ultimele șapte zile",
+                en: "%1 in the last seven days",
+                ja: "過去7日間で %1"
+            },
+            "gameLogClear": {
+                ro: "Șterge jurnalul",
+                en: "Clear the journal",
+                ja: "記録を消去"
+            },
+            "lnHours": {
+                ro: "Jucat %1",
+                en: "Played %1",
+                ja: "プレイ時間 %1"
+            },
+            "clipKeep": {
+                ro: "Lucruri copiate",
+                en: "Copied things",
+                ja: "コピー履歴"
+            },
+            "clipKeepDesc": {
+                ro: "Ultimele 40 de texte și imagini, pe o pagină a lansatorului. Stau doar în memorie; ce marchează un program de parole ca secret nu se reține",
+                en: "The last 40 texts and pictures, on a launcher page. Kept in memory only; what a password manager marks as secret is left out",
+                ja: "直近40件の文字と画像をランチャーに表示。メモリ内のみに保持し、パスワード管理ソフトの秘密は除外"
+            },
+            "clipMissing": {
+                ro: "Lipsește programul wl-clipboard; instalează-l și pornește din nou",
+                en: "The wl-clipboard program is missing; install it and turn this on again",
+                ja: "wl-clipboard がありません。インストールして再度オンに"
+            },
+            "clipPicture": {
+                ro: "Imagine",
+                en: "Picture",
+                ja: "画像"
+            },
+            "clipEmpty": {
+                ro: "Nimic copiat încă",
+                en: "Nothing copied yet",
+                ja: "まだ何もコピーされていません"
+            },
+            "clipClear": {
+                ro: "Uită tot",
+                en: "Forget everything",
+                ja: "すべて消去"
+            },
+            "clipAgain": {
+                ro: "Copiază din nou",
+                en: "Copy again",
+                ja: "もう一度コピー"
+            },
+            "clipDrop": {
+                ro: "Uită",
+                en: "Forget",
+                ja: "消去"
+            },
+            "lnTab_copied": {
+                ro: "Copiate",
+                en: "Copied",
+                ja: "コピー"
+            },
+            "lnKind_copy": {
+                ro: "copiat",
+                en: "copied",
+                ja: "コピー"
+            },
+            "save": {
+                ro: "Salvează",
+                en: "Save",
+                ja: "保存"
             }
         })
 }

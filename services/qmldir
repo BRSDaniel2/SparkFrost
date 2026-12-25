@@ -31,3 +31,5 @@ singleton Session 1.0 Session.qml
 Frosted 1.0 Frosted.qml
 singleton ShareWatch 1.0 ShareWatch.qml
 singleton Battery 1.0 Battery.qml
+singleton Copied 1.0 Copied.qml
+singleton Played 1.0 Played.qml

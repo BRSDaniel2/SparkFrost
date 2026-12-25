@@ -544,6 +544,65 @@ Crystal {
 
             SettingsSection {
                 number: "02"
+                key: "secThemes"
+                kana: "装"
+
+                ThemeCards {
+                    width: parent.width
+                }
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "themeSave"
+                    desc: I18n.t("themeSaveDesc")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Themes.canUndo
+                            text: I18n.t("themeUndo")
+                            onClicked: Themes.undo()
+                        }
+                        Field {
+                            id: themeName
+                            width: 170
+                            placeholderText: I18n.t("themeName")
+                            onAccepted: themeKeep.clicked()
+                        }
+                        Btn {
+                            id: themeKeep
+                            text: I18n.t("save")
+                            onClicked: {
+                                Themes.save(themeName.text);
+                                themeName.text = "";
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "themeFetch"
+                    desc: Themes.note !== "" ? Themes.note : I18n.t("themeFetchDesc")
+                    Row {
+                        spacing: Theme.s2
+                        Field {
+                            id: themeFile
+                            width: 260
+                            placeholderText: "~/sparkfrost-….json"
+                        }
+                        Btn {
+                            text: I18n.t("import")
+                            enabled: themeFile.text.trim() !== ""
+                            onClicked: Themes.fetch(themeFile.text)
+                        }
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
                 key: "secSurface"
                 kana: "表面"
 
@@ -647,7 +706,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 key: "secColor"
                 kana: "色"
 
@@ -749,7 +808,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
+                number: "05"
                 key: "secType"
                 kana: "文字"
 
@@ -794,7 +853,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "05"
+                number: "06"
                 key: "secBackdrop"
                 kana: "背景"
 
@@ -2893,6 +2952,16 @@ Crystal {
                 SettingRow {
                     index: 8
                     baseDelay: win.rowDelay
+                    key: "clipKeep"
+                    desc: I18n.t(Copied.missing ? "clipMissing" : "clipKeepDesc")
+                    OnOff {
+                        current: Settings.o.clipKeep
+                        onPicked: v => Settings.o.clipKeep = v
+                    }
+                }
+                SettingRow {
+                    index: 8
+                    baseDelay: win.rowDelay
                     key: "launcherHideTitles"
                     desc: I18n.t("launcherHideTitlesDesc")
                     OnOff {
@@ -3046,6 +3115,43 @@ Crystal {
 
             SettingsSection {
                 number: "03"
+                key: "secGameLog"
+                kana: "記録"
+
+                PlayedList {
+                    width: parent.width
+                    visible: Settings.o.gameLog
+                }
+                SettingRow {
+                    last: true
+                    index: 6
+                    baseDelay: win.rowDelay
+                    key: "gameLog"
+                    desc: I18n.t("gameLogDesc")
+                    Row {
+                        spacing: 12
+                        Btn {
+                            property bool sure: false
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: Played.list.length > 0
+                            text: I18n.t(sure ? "confirm" : "gameLogClear")
+                            onClicked: {
+                                if (sure)
+                                    Played.clear();
+                                sure = !sure;
+                            }
+                        }
+                        OnOff {
+                            anchors.verticalCenter: parent.verticalCenter
+                            current: Settings.o.gameLog
+                            onPicked: v => Settings.o.gameLog = v
+                        }
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "04"
                 key: "secGameCost"
                 kana: "負荷"
 

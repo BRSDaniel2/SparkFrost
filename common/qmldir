@@ -26,6 +26,7 @@ Ripple 1.0 Ripple.qml
 Rule 1.0 Rule.qml
 SectionLabel 1.0 SectionLabel.qml
 Seg 1.0 Seg.qml
+singleton Themes 1.0 Themes.qml
 singleton Privacy 1.0 Privacy.qml
 singleton Settings 1.0 Settings.qml
 Shard 1.0 Shard.qml

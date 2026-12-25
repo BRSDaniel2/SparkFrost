@@ -425,6 +425,14 @@ Singleton {
             // Open windows by their program's name, never by their title.
             property bool launcherHideTitles: false
             property var launcherUses: ({})
+            // The launcher's page of copied things (services/Copied.qml).
+            property bool clipKeep: false
+            // How long each game was played (services/Played.qml).
+            property bool gameLog: true
+            // Looks saved by name, and the one before the last put on
+            // (common/Themes.qml).
+            property var themes: []
+            property var themeBefore: ({})
             property real bannerFxAmount: 60
             property real bannerShade: 0
             // Tags shown beside the one in use, by id; and the saved tag the

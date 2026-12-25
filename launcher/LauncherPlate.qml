@@ -342,6 +342,7 @@ Crystal {
             game: ["lnPlay", "play"],
             window: ["lnGo", "arrowUpRight"],
             action: ["lnRun", it.glyph],
+            copy: ["clipAgain", "copy"],
             web: ["lnSearch", "search"]
         }[it.kind];
         if (it.kind === "sum") {
@@ -364,6 +365,10 @@ Crystal {
                 add(a.name, "chevronRight", () => root.take(it, a));
         if (it.kind === "app" || it.kind === "game")
             add(I18n.t(Apps.pinned(it.id) ? "lnUnpin" : "lnPin"), "star", () => Apps.pin(it.id));
+        if (it.kind === "copy") {
+            add(I18n.t("clipDrop"), "x", () => Copied.drop(it));
+            add(I18n.t("clipClear"), "trash", () => Copied.clear());
+        }
         if (it.kind === "window")
             add(I18n.t("lnClose"), "x", () => it.window.close());
         return out;
@@ -394,6 +399,11 @@ Crystal {
             root.armed = item.id;
             return;
         }
+        if (item.kind === "copy") {
+            Apps.open(item, null);
+            root.dismissed();
+            return;
+        }
         if (item.kind === "sum") {
             if (item.open)
                 return;
@@ -407,7 +417,7 @@ Crystal {
         Qt.callLater(() => Apps.open(item, action, ways));
     }
 
-    readonly property var tabs: ["all", "apps"].concat(Settings.o.launcherGames && Apps.games.length > 0 ? ["games"] : [], ["windows", "actions"])
+    readonly property var tabs: ["all", "apps"].concat(Settings.o.launcherGames && Apps.games.length > 0 ? ["games"] : [], Settings.o.clipKeep ? ["copied"] : [], ["windows", "actions"])
     function turn(by) {
         const n = root.tabs.length;
         root.show(root.tabs[(root.tabs.indexOf(root.tab) + by + n) % n]);
@@ -866,7 +876,7 @@ Crystal {
             }
             Txt {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: I18n.t("lnNothing")
+                text: I18n.t(root.tab === "copied" && root.query === "" ? "clipEmpty" : "lnNothing")
                 color: Theme.text2
             }
         }

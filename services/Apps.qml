@@ -131,7 +131,7 @@ Singleton {
                 id: "game:" + g.key,
                 title: g.name,
                 sub: g.store,
-                about: g.last > 0 ? I18n.t("lnPlayed").replace("%1", new Date(g.last * 1000).toLocaleDateString(I18n.locale, Locale.ShortFormat)) : g.store,
+                about: Settings.o.gameLog && Played.of(g.key) >= 60 ? I18n.t("lnHours").replace("%1", Played.say(Played.of(g.key))) : g.last > 0 ? I18n.t("lnPlayed").replace("%1", new Date(g.last * 1000).toLocaleDateString(I18n.locale, Locale.ShortFormat)) : g.store,
                 icon: root.art(g.capsule) || root.art(g.header) || root.art(g.hero),
                 tall: root.art(g.capsule),
                 wide: root.art(g.hero) || root.art(g.header) || root.art(g.capsule),
@@ -292,7 +292,8 @@ Singleton {
             apps: root.apps,
             games: root.games,
             windows: root.windows,
-            actions: root.actions
+            actions: root.actions,
+            copied: Copied.items
         };
         const pool = from[tab] ?? [].concat(root.apps, root.games, root.windows, root.actions);
         if (q === "")
@@ -433,6 +434,9 @@ Singleton {
                 return;
             root.keepSum(item);
             Quickshell.clipboardText = item.title;
+            return;
+        case "copy":
+            Copied.take(item);
             return;
         case "web":
             Quickshell.execDetached(["xdg-open", item.address]);

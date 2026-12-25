@@ -10,7 +10,7 @@ Item {
     property real size: 36
     property bool lit: false
     readonly property bool cover: root.item?.kind === "game" || (root.item?.tall ?? "") !== ""
-    readonly property bool own: ["action", "sum", "web"].includes(root.item?.kind)
+    readonly property bool own: ["action", "sum", "web"].includes(root.item?.kind) || (root.item?.kind === "copy" && !root.item.icon)
 
     implicitWidth: root.size
     implicitHeight: root.size

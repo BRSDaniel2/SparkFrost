@@ -26,7 +26,8 @@ Item {
             easing.type: Easing.OutCubic
         }
     }
-    readonly property bool wide: root.item?.kind === "game" && String(root.item?.wide ?? "") !== ""
+    readonly property bool copied: root.item?.kind === "copy"
+    readonly property bool wide: (root.item?.kind === "game" || root.copied) && String(root.item?.wide ?? "") !== ""
     readonly property string itemId: root.item?.id ?? ""
 
     // The words change at once; the sun comes up anew only when you stop on
@@ -153,9 +154,9 @@ Item {
                 height: parent.height
                 source: root.wide ? root.item.wide : ""
                 sourceSize.height: 420
-                fillMode: Image.PreserveAspectCrop
+                fillMode: root.copied ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                 asynchronous: true
-                scale: 1.08 + 0.03 * Math.sin(pulse.t * 0.21)
+                scale: root.copied ? 1 : 1.08 + 0.03 * Math.sin(pulse.t * 0.21)
                 opacity: status === Image.Ready ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
@@ -229,7 +230,7 @@ Item {
                 visible: text !== ""
                 font.pixelSize: 12
                 wrapMode: Text.Wrap
-                maximumLineCount: root.height > 420 || root.note !== "" ? 2 : 1
+                maximumLineCount: root.copied ? 6 : root.height > 420 || root.note !== "" ? 2 : 1
                 color: root.note !== "" ? Theme.gold : Theme.text2
             }
         }

@@ -42,6 +42,19 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.30.0: teme salvate, jurnal de joc, lucruri copiate
+
+- **Teme** (Setări → Aspect): șase gata făcute și ale tale, fiecare cu schița ei.
+  O temă ține doar aspectul: `common/ThemeLook.js` spune ce setări poate purta și
+  între ce limite, așa că un fișier de la altcineva nu poate schimba altceva.
+  „Cum era” desface ultima temă pusă.
+- **Jurnal de joc** (Setări → Mod joc): cât timp a fost jocul în față, în
+  `~/.local/state/sparkfrost/played.json`; orele apar și în lansator.
+- **Lucruri copiate** (Setări → Lansator, oprit la început): ultimele 40 de texte
+  și 6 imagini, numai în memorie. Cere `wl-clipboard`. Probat pe sway fără ecran.
+- De verificat pe viu: numărătoarea la un joc adevărat, o copiere din KeePassXC
+  sau Bitwarden, fișierul de temă dus și adus înapoi.
+
 ### 0.29.0: mod streaming, indicator de volum, baterie, mărimea interfeței
 
 - **Mod streaming** (ochiul din centrul de control, Setări → Sistem → Intimitate,
