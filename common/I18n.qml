@@ -2899,6 +2899,146 @@ Singleton {
                 en: "Lyrics",
                 ja: "歌詞"
             },
+            "skyMoon": {
+                ro: "Luna",
+                en: "The moon",
+                ja: "月"
+            },
+            "skyMoonDesc": {
+                ro: "În faza ei adevărată de azi sau mereu o seceră",
+                en: "In its true phase tonight, or always a crescent",
+                ja: "今夜の本当の月齢、または常に三日月"
+            },
+            "moonReal": {
+                ro: "Faza de azi",
+                en: "Tonight's phase",
+                ja: "今夜の月"
+            },
+            "moonCrescent": {
+                ro: "Mereu seceră",
+                en: "Always a crescent",
+                ja: "常に三日月"
+            },
+            "skyMist": {
+                ro: "Ceață dimineața",
+                en: "Morning mist",
+                ja: "朝霧"
+            },
+            "skyMistDesc": {
+                ro: "Pe apă, în jurul răsăritului; mai deasă după o noapte umedă și fără vânt",
+                en: "On the water round sunrise; thicker after a damp, still night",
+                ja: "日の出の頃、水面に。湿って風のない夜の後は濃くなります"
+            },
+            "skyDays": {
+                ro: "Zile speciale",
+                en: "Special days",
+                ja: "特別な日"
+            },
+            "skyDaysDesc": {
+                ro: "Artificii de Anul Nou, luminițe de Crăciun, inimi pe 14 februarie, felinare pe 7 iulie, lilieci de Halloween",
+                en: "Fireworks at New Year, lights at Christmas, hearts on 14 February, lanterns on 7 July, bats at Halloween",
+                ja: "正月の花火、クリスマスの灯り、2月14日のハート、七夕の灯籠、ハロウィンのコウモリ"
+            },
+            "skyBirthday": {
+                ro: "Ziua ta",
+                en: "Your birthday",
+                ja: "誕生日"
+            },
+            "skyBirthdayDesc": {
+                ro: "Zi și lună, de exemplu 24.12. Atunci sunt artificii și felinare. Rămâne pe calculatorul tău.",
+                en: "Day and month, 24.12 for one. That day has fireworks and lanterns. It stays on your computer.",
+                ja: "日と月（例：24.12）。その日は花火と灯籠。このパソコンにだけ保存されます。"
+            },
+            "skyBirthdayBad": {
+                ro: "Scrie ziua și luna așa: 24.12",
+                en: "Write the day and the month like this: 24.12",
+                ja: "日と月をこのように：24.12"
+            },
+            "skyDayTry": {
+                ro: "Încearcă o zi specială",
+                en: "Try a special day",
+                ja: "特別な日を試す"
+            },
+            "skyDayTryDesc": {
+                ro: "O arată 20 de secunde pe bară",
+                en: "Shows it on the bar for 20 seconds",
+                ja: "バーに20秒間表示します"
+            },
+            "day_midnight": {
+                ro: "Anul Nou",
+                en: "New Year",
+                ja: "元日"
+            },
+            "day_christmas": {
+                ro: "Crăciun",
+                en: "Christmas",
+                ja: "クリスマス"
+            },
+            "day_valentine": {
+                ro: "14 februarie",
+                en: "14 February",
+                ja: "2月14日"
+            },
+            "day_tanabata": {
+                ro: "7 iulie, felinare",
+                en: "7 July, lanterns",
+                ja: "七夕"
+            },
+            "day_halloween": {
+                ro: "Halloween",
+                en: "Halloween",
+                ja: "ハロウィン"
+            },
+            "day_birthday": {
+                ro: "Ziua ta",
+                en: "Your birthday",
+                ja: "誕生日"
+            },
+            "sunTimes": {
+                ro: "Răsărit și apus",
+                en: "Sunrise and sunset",
+                ja: "日の出と日の入り"
+            },
+            "moon_new": {
+                ro: "Lună nouă",
+                en: "New moon",
+                ja: "新月"
+            },
+            "moon_waxing": {
+                ro: "Seceră în creștere",
+                en: "Waxing crescent",
+                ja: "三日月"
+            },
+            "moon_first": {
+                ro: "Primul pătrar",
+                en: "First quarter",
+                ja: "上弦の月"
+            },
+            "moon_gibbous": {
+                ro: "În creștere spre plină",
+                en: "Waxing gibbous",
+                ja: "十三夜頃の月"
+            },
+            "moon_full": {
+                ro: "Lună plină",
+                en: "Full moon",
+                ja: "満月"
+            },
+            "moon_waning": {
+                ro: "În descreștere",
+                en: "Waning gibbous",
+                ja: "更待月頃の月"
+            },
+            "moon_last": {
+                ro: "Ultimul pătrar",
+                en: "Last quarter",
+                ja: "下弦の月"
+            },
+            "moon_old": {
+                ro: "Seceră în descreștere",
+                en: "Waning crescent",
+                ja: "有明の月"
+            },
             "importPreset": {
                 ro: "Ia setările dintr-un fișier",
                 en: "Take settings from a file",

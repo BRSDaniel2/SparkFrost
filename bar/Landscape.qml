@@ -29,6 +29,8 @@ ShaderEffect {
     property alias seasonOf: sky.wanted
     property alias codeOf: sky.code
     property alias picture: sky.picture
+    property alias dayOf: sky.day
+    property alias moonOf: sky.moonLook
 
     readonly property vector2d size: Qt.vector2d(root.width, root.height)
     readonly property real sunk: (1 - root.land) * (sky.sunR + 26)
@@ -55,6 +57,12 @@ ShaderEffect {
     readonly property real scene: root.sights ? root.land : 0
     readonly property real big: sky.big
     readonly property vector4d season: sky.season.times(root.land)
+    readonly property real moonAt: sky.moonAt
+    readonly property real moonLit: sky.moonLit
+    readonly property real south: sky.south ? -1 : 1
+    readonly property real mist: sky.mist * root.land * (1 - root.dry)
+    readonly property vector4d fest: Qt.vector4d(sky.works * sky.late, sky.lights, sky.lanterns, sky.bats).times(root.land * (1 - root.dry))
+    readonly property real hearts: sky.hearts * root.land * (1 - root.dry)
     readonly property vector2d haze: Qt.vector2d(sky.fog * root.land, sky.wind)
     // How hard the branch is shaken: by the wind, and by rain and storm.
     readonly property real gust: Math.min(1, Math.max(sky.wind, 0.8 * sky.rain, sky.storm, 0.3 * sky.snow)) * (1 - 0.85 * root.dry)

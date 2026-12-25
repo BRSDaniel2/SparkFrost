@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import "../common"
 import "../services"
+import "../common/Daylight.js" as Daylight
 
 // Month on the left; time, weather and the next hours on the right.
 Row {
@@ -249,6 +250,36 @@ Row {
                         value: Math.round(Weather.feels) + "°"
                         label: I18n.t("feels")
                     }
+                }
+            }
+
+            // The sun and the moon, worked out here from the place and the day.
+            Row {
+                id: heavens
+                // Once a minute, not with every second.
+                readonly property int minute: Math.floor(clock.date.getTime() / 60000)
+                readonly property date now: new Date(heavens.minute * 60000)
+                readonly property var sun: Daylight.hours(heavens.now, Settings.o.latitude, Settings.o.longitude)
+                readonly property var moon: Daylight.moon(heavens.now)
+                // The hours tell where you are, so not while that is hidden,
+                // nor for a place in another time zone.
+                readonly property bool known: Settings.o.city !== "" && !Privacy.on && !heavens.sun.apart && heavens.sun.polar === 0
+                function at(h) {
+                    const m = Math.round(Daylight.onClock(h) * 60);
+                    return I18n.time(new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60), false);
+                }
+                spacing: Theme.s5
+
+                Stat {
+                    visible: heavens.known
+                    icon: "sun"
+                    value: heavens.at(heavens.sun.rise) + " – " + heavens.at(heavens.sun.set)
+                    label: I18n.t("sunTimes")
+                }
+                Stat {
+                    icon: "moon"
+                    value: Math.round(heavens.moon.lit * 100) + "%"
+                    label: I18n.t("moon_" + Daylight.phase(heavens.moon.at))
                 }
             }
 

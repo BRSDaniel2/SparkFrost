@@ -290,6 +290,12 @@ Singleton {
             property bool gameByUs: false
             // "auto" by the calendar, spring, summer, autumn, winter or off.
             property string skySeason: "auto"
+            // The moon in its true phase ("auto") or always a "crescent";
+            // mist round sunrise; special days, and your own as "MM-DD".
+            property string skyMoon: "auto"
+            property bool skyMist: true
+            property bool skyDays: true
+            property string skyBirthday: ""
             // A dot under each workspace for every window on it.
             property bool wsWindows: true
             // The program's icon in place of the star.

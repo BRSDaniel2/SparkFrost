@@ -27,6 +27,17 @@ Singleton {
         interval: 15000
         onTriggered: root.skyTry = -1
     }
+    // A special day to show in it for a while (Daylight.FEASTS), or "".
+    property string skyDay: ""
+    function tryDay(day) {
+        root.skyDay = day;
+        skyDayEnd.restart();
+    }
+    Timer {
+        id: skyDayEnd
+        interval: 20000
+        onTriggered: root.skyDay = ""
+    }
     property var panelScreen: null
     property real anchorX: 0
     property bool settingsOpen: false

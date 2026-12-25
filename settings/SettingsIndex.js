@@ -58,6 +58,11 @@ var pages = [
             ["skyFill", "sky visual", ""],
             ["barJoin", "sky visual", "leaga uneste imbina peisaj gheata merge connect"],
             ["skyWeather", "sky visual motion", "ploaie nori ninsoare vant rain clouds snow wind"],
+            ["skyMoon", "sky visual", "luna faza plina secera moon phase"],
+            ["skyMist", "sky visual motion", "ceata abur dimineata fog morning"],
+            ["skyDays", "sky visual motion", "artificii craciun anul nou halloween sarbatori fireworks christmas holidays"],
+            ["skyBirthday", "sky", "ziua mea nastere aniversare birthday"],
+            ["skyDayTry", "sky visual motion", "artificii craciun halloween fireworks"],
             ["skyTry", "sky visual motion", "ploaie ninsoare furtuna"],
         ] },
         { key: "secMiddle", tags: "visual sound", words: "mijloc unda unde bare de sunet egalizator visualizer vizualizator", extra: false, rows: [

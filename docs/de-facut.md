@@ -4,6 +4,16 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## 0.43.0: peisajul
+
+- `common/Daylight.js`: soarele ca în almanah (1–2 minute; iarna și vara polară corecte; un oraș din alt fus are lungimea zilei lui), luna în faza ei (sub o oră), zilele speciale (`feast`). Totul se calculează local.
+- Luna de pe bară are faza de azi, luminează apa după cât e de plină și stă invers la sud de ecuator; „Mereu seceră” o lasă ca înainte.
+- Fulgerul luminează crestele dinspre el, cerul și valurile, are o ramură, iar între trăsnete fulgeră departe.
+- Ceață pe apă de la 1,3 ore înainte până la 2,6 ore după răsărit, după umiditate și vânt.
+- Artificii (31 dec. seara, 1 ian.; mai dese 20 de minute după miezul nopții), luminițe și stea pe munte (20 dec.–1 ian.), inimi, felinare, lilieci și dovleac, ziua ta (`skyBirthday`, doar local).
+- În gaming mode toate astea se opresc. Calendarul arată răsăritul, apusul și luna.
+- Imagini de probă: `Sky2.qml` în ham, cu `--date=` și `--t0=`.
+
 ## 0.42.0: versuri
 
 - `services/Lyrics.qml` + `lyrics.py` (lrclib.net: doar titlul și artistul) + `Lyrics.js` (curăță titlurile, găsește rândul). Oprit din start; browserul are comutator separat. Nimic cu titlurile ascunse, în gaming mode sau dacă nu le arată nimic pe ecran.

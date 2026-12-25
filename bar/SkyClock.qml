@@ -23,6 +23,9 @@ Item {
     property string wanted: Settings.o.skySeason
     property int code: -1
     property bool picture: false
+    // And for its own special day (Daylight.FEASTS) and moon.
+    property string day: root.picture ? "none" : "auto"
+    property string moonLook: Settings.o.skyMoon
     // The size of what the sky shows (Settings → Bar).
     readonly property real big: Math.max(0.8, Math.min(1.5, Settings.o.skySize / 100))
     readonly property real sunR: Math.min(19, 15 * Math.sqrt(root.big))
@@ -198,18 +201,66 @@ Item {
         Drift {}
     }
 
+    // The moon as it is tonight, or the old crescent (-1), and how much light
+    // it gives. South of the equator it stands on its head.
+    readonly property var moonNow: Daylight.moon(clock.date)
+    readonly property real moonAt: root.moonLook === "crescent" ? -1 : root.moonNow.at
+    readonly property real moonLit: root.moonAt < 0 ? 1 : 0.12 + 0.88 * root.moonNow.lit
+    readonly property bool south: Settings.o.latitude < 0
+
+    // Mist on the water round sunrise, thicker after a damp still night.
+    property real damp: Weather.ready ? Math.max(0.5, Math.min(1, (Weather.humidity - 50) / 38)) * (1 - 0.75 * root.wind) * (1 - Math.max(root.rain, root.snow)) : 0.5
+    Behavior on damp {
+        enabled: root.drifts
+        Drift {}
+    }
+    readonly property real mist: !Settings.o.skyMist || root.picture ? 0 : root.damp * root.born * root.ease((root.fromRise + 1.3) / 1.1) * root.ease((2.6 - root.fromRise) / 1.7)
+
+    // A special day (Daylight.feast), by the calendar of this computer.
+    readonly property string dayNow: root.day !== "auto" ? root.day : ShellState.skyDay !== "" ? ShellState.skyDay : Settings.o.skyDays ? Daylight.feast(clock.date, Settings.o.skyBirthday) : "none"
+    readonly property var feast: Daylight.FEASTS[root.dayNow] ?? Daylight.FEASTS.none
+    // Fireworks wait for the dark, unless they are being tried.
+    readonly property real late: root.day !== "auto" || ShellState.skyDay !== "" ? 1 : 1 - root.sunUp
+    property real works: root.feast.works
+    property real lights: root.feast.lights
+    property real lanterns: root.feast.lanterns
+    property real bats: root.feast.bats
+    property real hearts: root.feast.hearts
+    Behavior on works {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on lights {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on lanterns {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on bats {
+        enabled: root.drifts
+        Drift {}
+    }
+    Behavior on hearts {
+        enabled: root.drifts
+        Drift {}
+    }
+
     function ease(x) {
         const c = Math.max(0, Math.min(1, x));
         return c * c * (3 - 2 * c);
     }
-    readonly property real nightLong: 24 - (root.set - root.rise)
-    readonly property real dayWay: (root.hour - root.rise) / (root.set - root.rise)
-    // Hours since sunset, across midnight.
-    readonly property real dark: (root.hour - root.set + 24) % 24
+    readonly property real dayLong: root.set - root.rise
+    readonly property real nightLong: 24 - root.dayLong
+    // Hours since sunrise and since sunset, across midnight.
+    readonly property real light: Daylight.onClock(root.hour - root.rise)
+    readonly property real dayWay: root.light / root.dayLong
+    readonly property real dark: Daylight.onClock(root.hour - root.set)
     readonly property real nightWay: root.dark / root.nightLong
     // How far each is out of the sea, 0..1: three quarters of an hour at
     // either end of its way.
-    readonly property real sunUp: root.born * root.ease(Math.min(root.hour - root.rise, root.set - root.hour) / 0.75)
+    readonly property real sunUp: root.born * root.ease(Math.min(root.light, root.dayLong - root.light) / 0.75)
     readonly property real moonUp: root.dark > root.nightLong ? 0 : root.born * root.ease(Math.min(root.dark, root.nightLong - root.dark) / 0.75)
 
     // A stretch too narrow for a disc (many figures in the bar) lends it the
@@ -234,7 +285,7 @@ Item {
     // The light between the two: at sunset it goes from the sun to where the
     // moon comes up, at sunrise back. x, and how strong.
     readonly property real fromSet: root.dark > 12 ? root.dark - 24 : root.dark
-    readonly property real fromRise: root.hour - root.rise
+    readonly property real fromRise: root.light > 12 ? root.light - 24 : root.light
     readonly property bool dusk: Math.abs(root.fromSet) < Math.abs(root.fromRise)
     readonly property real near: root.dusk ? root.fromSet : root.fromRise
     readonly property real pass: root.ease(root.near / 1.5 + 0.5)

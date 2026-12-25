@@ -47,6 +47,12 @@ layout(std140, binding = 0) uniform buf {
     vec4 ink;
     vec4 accent;
     vec4 fire;      // the sun, the maple
+    float moonAt;   // through its month, 0 new .. 0.5 full; below 0 the old crescent
+    float moonLit;  // the light it gives, 0..1
+    float south;    // -1: the moon stands on its head
+    float mist;     // on the water round sunrise, 0..1
+    vec4 fest;      // fireworks, lights on the branch, lanterns, bats
+    float hearts;
     vec4 dye;       // the wallpaper's colour on the branch, a its share
 };
 
@@ -114,6 +120,25 @@ vec2 bank(vec2 px, float cell, float way1, float foot, float s, float seed, floa
 // A mountain far away, r from its peak: how high it stands at x, 0..1.
 float fuji(float ax) { return exp(-pow(max(ax - 0.07, 0.0) * 2.5, 0.86)); }
 
+// The moon's lit face at p (1 = its rim), moonAt of the way through its
+// month: the edge of the shadow is half an ellipse.
+float moonFace(vec2 p, float r) {
+    vec2 q = turn(p, 0.34) * south;
+    float x = q.x * (moonAt < 0.5 ? 1.0 : -1.0), s = sqrt(max(0.0, r * r - q.y * q.y));
+    return clamp(0.5 - (length(p) - r), 0.0, 1.0) * clamp(x - cos(6.28318 * moonAt) * s + 0.5, 0.0, 1.0);
+}
+float disc(vec2 p, float r) { return clamp(0.5 - (length(p) - r), 0.0, 1.0); }
+// Bright and never of one hue twice in a row.
+vec3 spark(float r) {
+    return r < 0.25 ? fire.rgb * 1.15 : (r < 0.45 ? vec3(1.0, 0.82, 0.42) : (r < 0.65 ? vec3(0.55, 0.86, 1.0) : (r < 0.82 ? accent.rgb * 1.1 : vec3(1.0, 0.72, 0.86))));
+}
+// A heart, its point down, about r from its middle.
+float heart(vec2 p, float r) {
+    p /= r; p.x = abs(p.x); p.y = 0.45 - p.y;
+    float d = p.x + p.y > 1.0 ? length(p - vec2(0.25, 0.75)) - 0.35355 : min(length(p - vec2(0.0, 1.0)), length(p - 0.5 * max(p.x + p.y, 0.0))) * sign(p.x - p.y);
+    return d * r;
+}
+
 // A stick from a to b, ra thick at one end and rb at the other.
 float twig(vec2 p, vec2 a, vec2 b, float ra, float rb) {
     vec2 q = p - a, d = b - a;
@@ -159,10 +184,10 @@ void main() {
     vec2 ps = px - sun, pm = px - moon;
     float ds = length(ps) - sunR, dm = length(pm) - sunR;
     float litS = up.x * exp(-max(ds, 0.0) / 34.0);
-    float litM = up.y * exp(-max(dm, 0.0) / 26.0);
+    float litM = up.y * moonLit * exp(-max(dm, 0.0) / 26.0);
     // The road of light under each, broken by the waves.
     float glint = 0.55 + 0.45 * sin(q * 2.1 + t * 1.7 + sin(px.x * 0.4 + t) * 1.5);
-    float road = low * glint * (up.x * exp(-ps.x * ps.x / 420.0) + up.y * exp(-pm.x * pm.x / 260.0));
+    float road = low * glint * (up.x * exp(-ps.x * ps.x / 420.0) + up.y * moonLit * exp(-pm.x * pm.x / 260.0));
     float light = max(litS, litM);
     float wide = 0.10 + 0.17 * low + 0.22 * eNoise(vec2(px.x * 0.013 + t * 0.05, q * 0.09));
     wide += 0.30 * light * (0.4 + 0.6 * low) + 0.26 * road + 0.42 * lvl * hump + 0.4 * run + 0.26 * dusk * (0.3 + 0.7 * low) + 0.2 * crest;
@@ -193,7 +218,7 @@ void main() {
     sp -= (vec2(eHash(id + 9.1), eHash(id + 21.3)) - 0.5) * vec2(13.0, 5.0);
     sp = abs(sp);
     float arm = 1.0 + 1.6 * eHash(id + 5.0);
-    float star = step(r1, 0.24) * step(px.y, h * 0.62) * max(step(sp.x, 0.5) * step(sp.y, arm), step(sp.y, 0.5) * step(sp.x, arm));
+    float star = step(r1, 0.24 + 0.14 * (1.0 - moonLit)) * step(px.y, h * 0.62) * max(step(sp.x, 0.5) * step(sp.y, arm), step(sp.y, 0.5) * step(sp.x, arm));
     star *= (1.0 - 0.85 * air.x) * (1.0 - haze.x) * up.y * gap * smoothstep(4.0, 12.0, dm) * (0.45 + 0.55 * sin(t * (0.5 + r1 * 4.0) + r1 * 80.0)) * strength * cutting;
     star = clamp(star, 0.0, 1.0) * (moon.x > mid ? step(mid, px.x) : 1.0);
     o = vec4(ink.rgb * star, star) + o * (1.0 - star);
@@ -208,26 +233,29 @@ void main() {
     vec3 blaze = fire.rgb * (1.0 + 0.22 * (0.5 - sh * 0.5) + 0.14 * bass * act) * (1.0 - 0.28 * max(air.y, max(air.z, haze.x)));
     o = vec4(blaze * sunA, sunA) + o * (1.0 - sunA);
     // The moon: a crescent, its dark side hatched.
-    float moonA = moonDisc(pm, sunR) * (1.0 - 0.30 * max(air.y, haze.x));
+    float moonA = (moonAt < 0.0 ? moonDisc(pm, sunR) : moonFace(pm, sunR)) * (1.0 - 0.30 * max(air.y, haze.x));
     // Seas on its lit side.
     float seas = clamp(0.5 - (length(pm - sunR * vec2(-0.62, 0.10)) - sunR * 0.15), 0.0, 1.0) + clamp(0.5 - (length(pm - sunR * vec2(-0.40, 0.55)) - sunR * 0.20), 0.0, 1.0) + clamp(0.5 - (length(pm - sunR * vec2(-0.72, -0.30)) - sunR * 0.10), 0.0, 1.0) + clamp(0.5 - (length(pm - sunR * vec2(0.05, 0.80)) - sunR * 0.09), 0.0, 1.0);
+    if (moonAt >= 0.0) seas += 0.8 * disc(pm - sunR * vec2(0.34, -0.36), sunR * 0.24) + 0.8 * disc(pm - sunR * vec2(0.52, 0.10), sunR * 0.17) + 0.7 * disc(pm - sunR * vec2(-0.12, -0.46), sunR * 0.17);
     moonA *= 1.0 - 0.30 * clamp(seas, 0.0, 1.0);
     float hatch = clamp(0.5 - dm, 0.0, 1.0) * (1.0 - moonA) * 0.34 * step(0.55, fract((pm.x + pm.y) / 3.5));
     float rim = clamp(1.0 - abs(dm), 0.0, 1.0) * 0.35;
     float dark = clamp(0.5 - dm, 0.0, 1.0) * seen * 0.85;
     o = vec4(paper.rgb * dark, dark) + o * (1.0 - dark);
+    float moonLight = moonA;
     moonA = max(moonA, max(hatch, rim)) * seen;
-    o = vec4(ink.rgb * moonA, moonA) + o * (1.0 - moonA);
+    vec3 face = moonAt < 0.0 ? ink.rgb : mix(ink.rgb, vec3(1.0), 0.35 * clamp(moonLight, 0.0, 1.0));
+    o = vec4(face * moonA, moonA) + o * (1.0 - moonA);
     float beat2 = 1.0 + bass * act;
     o.rgb += fire.rgb * exp(-max(ds, 0.0) / 10.0) * step(0.0, ds) * 0.26 * seen * up.x * beat2;
-    o.rgb += ink.rgb * exp(-max(dm, 0.0) / 11.0) * step(0.0, dm) * (0.13 + 0.03 * sin(t * 0.8)) * seen * up.y * beat2;
+    o.rgb += ink.rgb * exp(-max(dm, 0.0) / 11.0) * step(0.0, dm) * (0.13 + 0.03 * sin(t * 0.8)) * seen * up.y * moonLit * beat2;
 
     // The weather, over the open stretches only: the figures stay clear.
     float open_ = gap * smoothstep(-4.0, 4.0, far) * strength * cutting * step(px.y, h - 1.0);
     // The weather goes on behind the words, faintly; the snow lies all along.
     float all_ = strength * cutting * step(px.y, h - 1.0);
     float air_ = mix(open_, (0.26 + 0.74 * soft) * all_, join), lies = mix(open_, all_, join);
-    float bolt = 0.0, flash = 0.0;
+    float bolt = 0.0, flash = 0.0, boltX = 0.0, near = 0.0;
     if (air.w > 0.01) {
         // One stroke in every six seconds, at its own moment and place.
         float k = floor(t / 6.0), at = t - k * 6.0 - 4.5 * eHash(vec2(k, 2.0));
@@ -237,6 +265,60 @@ void main() {
         float zig = (eNoise(vec2(px.y * 0.17, k)) - 0.5) * 30.0 + (eNoise(vec2(px.y * 0.6, k + 3.0)) - 0.5) * 7.0;
         float dl = abs(px.x - bx - zig);
         bolt = flash * step(11.0, px.y) * (clamp(1.5 - dl, 0.0, 1.0) + 0.35 * exp(-dl / 5.0));
+        // An arm that leaves it half way down.
+        float lean = eHash(vec2(k, 13.0)) < 0.5 ? -1.0 : 1.0, arm2 = max(0.0, px.y - 22.0);
+        float da = abs(px.x - bx - zig - lean * arm2 * 0.9 - 3.0 * (eNoise(vec2(px.y * 0.5, k + 8.0)) - 0.5));
+        bolt += 0.6 * flash * step(22.0, px.y) * step(px.y, 36.0) * clamp(1.2 - da, 0.0, 1.0);
+        // Between the strokes, lightning far off: light and no bolt.
+        float k2 = floor(t / 4.3), a2 = t - k2 * 4.3 - 3.2 * eHash(vec2(k2, 15.0));
+        float sheet = a2 < 0.0 ? 0.0 : 0.5 * air.w * exp(-a2 * 6.0) * (0.6 + 0.4 * step(0.0, sin(a2 * 30.0)));
+        boltX = bx;
+        if (sheet > flash) { flash = sheet; boltX = mix(side.x, side.y, eHash(vec2(k2, 19.0))); }
+        near = flash * (0.30 + 0.70 * exp(-abs(px.x - boltX) / 110.0));
+        // The sky lights up behind the mountain, and the sea answers.
+        o.rgb += ink.rgb * near * open_ * (0.30 * (1.0 - low) + 0.75 * line);
+    }
+    if (fest.x > 0.01) {
+        // Fireworks: each goes up from the sea on a thread of light and opens
+        // in one or two rings that slow, sink and go out.
+        for (int n = 0; n < 6; n++) {
+            float f = float(n);
+            if (f >= 1.0 + 5.0 * fest.x) break;
+            float P2 = 3.1 + 0.37 * f, k = floor(t / P2 + f * 0.37), age = (t / P2 + f * 0.37 - k) * P2;
+            float r = eHash(vec2(k, 31.0 + f)), r2 = eHash(vec2(k, 47.0 + f)), r3 = eHash(vec2(k, 59.0 + f));
+            vec2 side = gapR.y - gapR.x < 70.0 || (gapL.y - gapL.x > 70.0 && fract(k * 0.5 + f * 0.5) < 0.5) ? gapL : gapR;
+            vec2 c = vec2(mix(side.x + 24.0, side.y - 24.0, r), mix(13.0, 23.0, r2));
+            vec2 p = px - c;
+            if (abs(p.x) > 46.0) continue;
+            vec3 hue = spark(r3);
+            float rise = 0.75, on = fest.x * open_;
+            if (age < rise) {
+                float y = mix(h - 4.0, c.y, 1.0 - sq(1.0 - age / rise)), back = px.y - y;
+                float tail = clamp(1.1 - abs(p.x + 0.8 * sin(px.y * 0.7 + r * 9.0)), 0.0, 1.0) * step(0.0, back) * exp(-back / 6.0);
+                o = over(o, vec3(1.0, 0.90, 0.70), clamp(tail, 0.0, 1.0) * on);
+                continue;
+            }
+            float a = age - rise, out_ = 1.0 - exp(-3.4 * a), fade = smoothstep(2.3, 1.2, a);
+            if (fade <= 0.0) continue;
+            p.y -= 2.4 * a * a;
+            // The sea's lines step back behind it.
+            float hall = (17.0 + 7.0 * r2) * min(big, 1.3) * out_;
+            o = over(o, mix(paper.rgb, hue, 0.10 * exp(-2.0 * a)), 0.86 * smoothstep(hall + 5.0, hall * 0.55, length(p)) * fade * on * smoothstep(h - 3.0, h - 11.0, px.y));
+            for (int m = 0; m < 2; m++) {
+                float g = float(m), count = 13.0 - 5.0 * g, R = (15.0 + 7.0 * r2) * min(big, 1.3) * (1.0 - 0.45 * g) * out_;
+                float an = atan(p.y, p.x) / 6.28318 * count + r * 3.0 + g * 0.5, i = floor(an);
+                float mine = eHash(vec2(i - count * floor(i / count), k + g)), rad = R * (0.86 + 0.22 * mine), l = length(p);
+                float across = (fract(an) - 0.5) * 6.28318 / count * l, along = rad - l;
+                float dot_ = clamp(1.75 - length(vec2(across, along)), 0.0, 1.0);
+                float trail = clamp(1.25 - abs(across), 0.0, 1.0) * step(0.0, along) * exp(-along / (2.0 + 9.0 * exp(-1.6 * a)));
+                float glow2 = 0.45 * exp(-length(vec2(across, along)) / 2.4);
+                float twinkle = a < 0.9 ? 1.0 : 0.55 + 0.45 * sin(t * 21.0 + mine * 40.0);
+                vec3 hue2 = m == 0 ? hue : mix(vec3(1.0, 0.94, 0.80), spark(fract(r3 + 0.4)), 0.5);
+                o = over(o, mix(hue2, vec3(1.0), 0.55 * dot_ * exp(-1.6 * a)), clamp(max(dot_, 0.75 * trail) + glow2, 0.0, 1.0) * fade * twinkle * on);
+            }
+            // The flash as it opens, and its light on the water.
+            o.rgb += hue * on * (0.55 * exp(-length(p) / 9.0) * exp(-7.0 * a) + 0.30 * line * low * exp(-abs(p.x) / 20.0) * fade);
+        }
     }
     if (scene > 0.01) {
         // The mountain, on whichever side is long enough; the sun and the
@@ -261,8 +343,20 @@ void main() {
             float flank = burin(dx / (0.30 + 1.1 * (px.y - (h - 7.0 - tall)) / tall), 4.0, dx * (sun.x - m.x) > 0.0 ? 0.46 : 0.26);
             o = over(o, paper.rgb, in_ * mist * 0.94 * scene * open_);
             o = over(o, ink.rgb * 0.62, flank * in_ * mist * (1.0 - cap) * scene * open_);
+            // Lightning cuts the ridges out of the dark, on the side it struck.
+            if (near > 0.005) {
+                float faces = dx * (boltX - m.x) > 0.0 ? 1.0 : 0.22;
+                o = over(o, mix(ink.rgb, vec3(1.0), 0.6), clamp(near * 1.3, 0.0, 1.0) * faces * (0.30 + 0.70 * flank) * in_ * mist * scene * open_);
+                o = over(o, vec3(1.0), clamp(near * 1.6, 0.0, 1.0) * clamp(1.6 - abs(down), 0.0, 1.0) * mist * scene * open_);
+            }
             o = over(o, mix(vec3(0.95), fire.rgb, 0.45 * clamp(litS + dusk * 0.5, 0.0, 1.0)) * (dx * (sun.x - m.x) > 0.0 ? 1.0 : 0.80), cap * in_ * scene * open_);
             o = over(o, ink.rgb, clamp(1.1 - abs(down), 0.0, 1.0) * mist * in_ * 0.9 * scene * open_);
+            if (fest.y > 0.01) {
+                // A star on its peak.
+                vec2 q2 = abs(px - vec2(m.x, h - 8.5 - tall));
+                float ray = max(exp(-q2.x / 4.4 - q2.y * 1.3), exp(-q2.y / 5.0 - q2.x * 1.3));
+                o = over(o, vec3(1.0, 0.88, 0.55), clamp(ray * (1.25 + 0.35 * sin(t * 1.6)), 0.0, 1.0) * fest.y * scene * open_);
+            }
         }
         // The gate, in the water by the clock.
         float K = min(big, 1.35);
@@ -547,6 +641,100 @@ void main() {
             }
             o.rgb = o.a > 0.003 ? dyed(o.rgb / o.a) * o.a : o.rgb;
             o += under_ * (1.0 - o.a);
+            if (fest.y > 0.01) {
+                // A string of lights hung along it, glowing in turn.
+                float seg2 = e.x / 9.0, i = floor(seg2), z = fract(seg2) * 2.0 - 1.0;
+                float cord = bough(e.x) + 1.2 + 3.0 * (1.0 - z * z);
+                float in2 = step(-1.0, e.x) * step(e.x, 72.0) * fest.y * show;
+                o = over(o, mix(paper.rgb, ink.rgb, 0.55), clamp(0.9 - abs(e.y - cord) * B, 0.0, 1.0) * in2);
+                vec2 b2 = vec2(e.x - (i + 0.5) * 9.0, e.y - bough((i + 0.5) * 9.0) - 6.0);
+                float r = eHash(vec2(i, onLeft ? 811.0 : 821.0)), hue = i - 4.0 * floor(i / 4.0);
+                vec3 lamp = hue < 0.5 ? vec3(1.0, 0.30, 0.24) : (hue < 1.5 ? vec3(1.0, 0.80, 0.34) : (hue < 2.5 ? vec3(0.36, 0.88, 0.50) : vec3(0.42, 0.72, 1.0)));
+                float on = 0.50 + 0.50 * sin(t * 1.4 + hue * 1.5708 + r), bd = length(b2 * vec2(1.25, 0.9)) - 1.55;
+                o = over(o, lamp, clamp(0.55 * on * exp(-max(bd, 0.0) / 2.6), 0.0, 1.0) * in2);
+                o = over(o, paper.rgb, clamp(1.2 - bd * B, 0.0, 1.0) * 0.35 * in2);
+                o = over(o, mix(lamp * 0.55, mix(lamp, vec3(1.0), 0.35), on), clamp(0.5 - bd * B, 0.0, 1.0) * in2);
+            }
+        }
+    }
+    if (fest.z > 0.01) {
+        // Paper lanterns that drift on the water, and a few let go into the sky.
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), W = (n == 0 ? 46.0 : 71.0) * big;
+            float x = px.x - t * (n == 0 ? 2.2 : 1.4) + f * 29.0, i = floor(x / W), r = eHash(vec2(i, 901.0 + f)), r2 = eHash(vec2(i, 907.0 + f));
+            float climb = fract(t / 26.0 + r);
+            vec2 c = vec2((i + 0.5 + 0.4 * (r2 - 0.5)) * W, n == 0 ? h - 7.0 * big + 0.9 * sin(t * 1.1 + r * 20.0) : mix(h - 8.0, 2.0, climb));
+            vec2 p = vec2(x, px.y) - c;
+            p = turn(p, 0.10 * sin(t * 0.9 + r * 12.0)) / (big * (n == 0 ? 1.0 : 0.72));
+            float keep = step(r2, 0.72) * fest.z * open_ * (n == 0 ? 1.0 : smoothstep(0.0, 0.15, climb) * smoothstep(1.0, 0.75, climb));
+            float ld = max(abs(p.x) - 2.9 - 0.10 * p.y, abs(p.y) - 3.9), flame = 0.86 + 0.14 * sin(t * 6.0 + r * 50.0);
+            float cap = max(abs(p.x) - 3.5, abs(abs(p.y) - 4.1) - 0.5);
+            vec3 warm2 = mix(fire.rgb, vec3(1.0, 0.66, 0.28), 0.65);
+            o = over(o, warm2, clamp(0.45 * flame * exp(-length(max(abs(p) - vec2(2.9, 3.9), 0.0)) / 3.4), 0.0, 1.0) * keep);
+            o = over(o, mix(warm2, vec3(1.0, 0.95, 0.78), exp(-dot(p - vec2(0.0, 1.0), p - vec2(0.0, 1.0)) / 7.0) * flame), clamp(0.5 - ld * big, 0.0, 1.0) * keep);
+            o = over(o, paper.rgb, clamp(0.8 - cap * big, 0.0, 1.0) * 0.85 * keep);
+            // Its light on the water, broken by the waves.
+            if (n == 0) o.rgb += warm2 * keep * 0.55 * step(h - 4.5 * big, px.y) * exp(-abs(p.x + 0.8 * sin(px.y * 1.9 + t * 2.0)) / 2.4) * flame;
+        }
+    }
+    if (fest.w > 0.01) {
+        // Bats cross the sky in small flocks; a pumpkin sits by the clock.
+        float x = px.x / big - t * 11.0, i = floor(x / 52.0), r = eHash(vec2(i, 921.0));
+        vec2 p = vec2(x - (i + 0.5) * 52.0 - 16.0 * (r - 0.5), px.y / big - 9.0 - 9.0 * eHash(vec2(i, 923.0)) - 2.2 * sin(t * 1.3 + r * 30.0));
+        float ax = abs(p.x) / 8.0, flap = sin(t * 10.0 + r * 40.0);
+        float top = -(1.4 + 2.2 * flap) * sin(min(ax, 1.0) * 2.4), under3 = top + (2.9 - 1.1 * abs(sin(ax * 9.4))) * (1.0 - ax * 0.75);
+        float wing = max(max(top - p.y, p.y - under3), (ax - 1.0) * 8.0);
+        float body2 = min(length(p * vec2(1.3, 0.8) - vec2(0.0, 0.5)) - 1.7, max(abs(abs(p.x) - 0.9) - 0.55 - 0.4 * (p.y + 1.6), abs(p.y + 1.9) - 0.9));
+        float bat = min(wing, body2) * big, there2 = step(r, 0.62) * fest.w * open_;
+        o = over(o, paper.rgb, clamp(1.7 - bat, 0.0, 1.0) * 0.8 * there2);
+        o = over(o, mix(ink.rgb, fire.rgb, 0.22), clamp(0.5 - bat, 0.0, 1.0) * there2);
+        if (gapL.y - gapL.x > 150.0) {
+            vec2 g = (px - vec2(gapL.y - 26.0 * big, h - 8.0 * big)) / big;
+            float lobes = min(min(length(g * vec2(1.35, 1.0)), length((g - vec2(4.0, 0.3)) * vec2(1.35, 1.05))), length((g + vec2(4.0, -0.3)) * vec2(1.35, 1.05))) - 6.3;
+            float stalk = seg(g, vec2(0.0, -5.5), vec2(1.5, -9.0)) - 0.9;
+            vec2 q2 = vec2(abs(g.x), g.y);
+            float eye = max(abs(q2.x - 3.0) - 1.7 - 0.55 * (q2.y + 1.0), abs(q2.y + 1.2) - 1.5);
+            float grin = max(max(abs(g.x) - 5.2, abs(g.y - 2.4 + 0.07 * g.x * g.x) - 1.1), 0.9 - abs(fract(g.x / 2.8) - 0.5) * 2.8);
+            float ember = 0.80 + 0.20 * sin(t * 5.0) * sin(t * 3.1);
+            vec3 rind = vec3(0.95, 0.46, 0.12) * (0.62 + 0.38 * abs(cos(g.x * 0.78))) * (1.0 - 0.05 * max(g.y, 0.0));
+            float w3 = fest.w * open_;
+            o = over(o, vec3(1.0, 0.55, 0.15), 0.35 * ember * exp(-max(lobes, 0.0) / 4.0) * w3);
+            o = over(o, paper.rgb, clamp(1.8 - min(lobes, stalk) * big, 0.0, 1.0) * 0.85 * w3);
+            o = over(o, vec3(0.42, 0.55, 0.25), clamp(0.5 - stalk * big, 0.0, 1.0) * w3);
+            o = over(o, rind, clamp(0.5 - lobes * big, 0.0, 1.0) * w3);
+            o = over(o, vec3(1.0, 0.92, 0.55) * ember, clamp(0.6 - min(eye, grin) * big, 0.0, 1.0) * w3);
+        }
+    }
+    if (hearts > 0.01) {
+        // Hearts that rise from the sea and sway.
+        for (int n = 0; n < 2; n++) {
+            float f = float(n), W = (34.0 + 17.0 * f) * big, x = px.x - t * 1.5 + 19.0 * f, i = floor(x / W), r = eHash(vec2(i, 941.0 + f));
+            float life = fract(t / (9.0 + 5.0 * r) + r * 7.0), z = (3.6 + 2.6 * eHash(vec2(i, 947.0 + f))) * big * smoothstep(0.0, 0.2, life);
+            vec2 p = vec2(x - (i + 0.5) * W - 5.0 * sin(t * 0.8 + r * 20.0), px.y - mix(h - 4.0, 5.0, life));
+            p = turn(p, 0.25 * sin(t * 1.1 + r * 9.0));
+            float hd = heart(p, max(z, 0.6)), keep = step(r, 0.8) * hearts * open_ * smoothstep(1.0, 0.7, life);
+            vec3 rose = mix(accent.rgb, vec3(1.0, 0.36, 0.50), 0.6);
+            o = over(o, rose, 0.30 * exp(-max(hd, 0.0) / 3.0) * keep);
+            o = over(o, paper.rgb, clamp(1.4 - hd, 0.0, 1.0) * 0.6 * keep);
+            o = over(o, mix(rose, vec3(1.0), 0.45 * clamp(-p.y / max(z, 1.0), 0.0, 1.0)), clamp(0.5 - hd, 0.0, 1.0) * keep);
+        }
+    }
+    if (mist > 0.01) {
+        // The morning's mist: long flat banks low on the water, one behind the
+        // other, that take the colour of the sun coming up through them.
+        for (int n = 0; n < 3; n++) {
+            float f = 2.0 - float(n), way = t * (1.1 + 0.6 * f) * (n == 1 ? -1.0 : 1.0) + 60.0 * f;
+            float thick = eNoise(vec2((px.x + way) * 0.011, 961.0 + f)) * 0.7 + eNoise(vec2((px.x + way * 1.7) * 0.034, 967.0 + f)) * 0.3;
+            float there3 = smoothstep(0.30 + 0.05 * f, 0.56, thick);
+            // A clear upper edge that rolls, and below it the bank thins out.
+            float edge2 = h - 3.0 - 6.0 * f - 7.0 * there3 * thick - 0.8 * sin((px.x + way * 2.0) * 0.075 + f * 2.0);
+            float down2 = px.y - edge2;
+            float veil = clamp(down2 + 0.5, 0.0, 1.0) * exp(-max(down2, 0.0) / (6.0 + 2.0 * f)) * there3;
+            float lip = clamp(1.3 - abs(down2 - 0.8), 0.0, 1.0);
+            float thread = burin(down2 + 0.8, 3.2, 0.40) * step(2.0, down2);
+            vec3 tone = mix(paper.rgb, ink.rgb, 0.46 + 0.34 * lip + 0.16 * thread);
+            tone = mix(tone, mix(fire.rgb, vec3(1.0, 0.88, 0.74), 0.35 + 0.35 * lip), clamp(litS * 0.8 + dusk * 0.45, 0.0, 0.75) * (0.55 + 0.45 * max(lip, thread)));
+            o = over(o, tone, clamp(veil * mist * 1.25, 0.0, 0.92) * air_);
         }
     }
     if (haze.x > 0.01) {

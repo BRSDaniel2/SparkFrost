@@ -21,7 +21,7 @@ Item {
     property string current: ""
     property var sound: null
     // What the pictures are of: "" the bar's middle (by value), or "hour",
-    // "season", "weather" (values are WMO codes), "star", "rings", or
+    // "season", "weather" (values are WMO codes), "moon", "day", "star", "rings", or
     // "edge", the edges of the equalizer's picture.
     property string of: ""
     signal picked(string value)
@@ -100,9 +100,11 @@ Item {
                             free: 1
                             land: 1
                             picture: root.of !== ""
-                            modeOf: root.of === "hour" ? card.value : (root.of === "season" ? "sun" : Settings.o.skyMode)
+                            modeOf: root.of === "hour" ? card.value : (root.of === "season" ? "sun" : root.of === "moon" || root.of === "day" ? "moon" : Settings.o.skyMode)
                             seasonOf: root.of === "season" ? card.value : (root.of === "weather" ? "off" : Settings.o.skySeason)
-                            codeOf: root.of === "season" ? 0 : (root.of === "weather" ? Number(card.value) : -1)
+                            dayOf: root.of === "day" ? card.value : "none"
+                            moonOf: root.of === "moon" ? card.value : Settings.o.skyMoon
+                            codeOf: ["season", "moon", "day"].includes(root.of) ? 0 : (root.of === "weather" ? Number(card.value) : -1)
                             // All of it is one stretch, with the clock out
                             // of the picture.
                             born: 4

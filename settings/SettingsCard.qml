@@ -1210,6 +1210,92 @@ Crystal {
                     visible: win.hasSky
                     index: 4
                     baseDelay: win.rowDelay
+                    key: "skyMoon"
+                    desc: I18n.t("skyMoonDesc")
+                    of: "moon"
+                    options: [
+                        {
+                            label: I18n.t("moonReal"),
+                            value: "auto"
+                        },
+                        {
+                            label: I18n.t("moonCrescent"),
+                            value: "crescent"
+                        }
+                    ]
+                    current: Settings.o.skyMoon
+                    onPicked: v => Settings.o.skyMoon = v
+                }
+                SettingRow {
+                    visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "skyMist"
+                    desc: I18n.t("skyMistDesc")
+                    OnOff {
+                        current: Settings.o.skyMist
+                        onPicked: v => Settings.o.skyMist = v
+                    }
+                }
+                SettingRow {
+                    visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "skyDays"
+                    desc: I18n.t("skyDaysDesc")
+                    OnOff {
+                        current: Settings.o.skyDays
+                        onPicked: v => Settings.o.skyDays = v
+                    }
+                }
+                SettingRow {
+                    visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "skyBirthday"
+                    desc: I18n.t(birthday.wrong ? "skyBirthdayBad" : "skyBirthdayDesc")
+                    Field {
+                        id: birthday
+                        property bool wrong: false
+                        secret: true
+                        width: 120
+                        placeholderText: Privacy.mask(Settings.o.skyBirthday.split("-").reverse().join(".")) || "24.12"
+                        onTextChanged: birthday.wrong = false
+                        onAccepted: {
+                            const m = text.trim().match(/^(\d{1,2})\s*[.\/ -]\s*(\d{1,2})\.?$/);
+                            const d = Number(m?.[1] ?? 0), mo = Number(m?.[2] ?? 0);
+                            if (text.trim() === "") {
+                                Settings.o.skyBirthday = "";
+                                return;
+                            }
+                            // The 29th of February is a day too.
+                            if (mo < 1 || mo > 12 || d < 1 || d > new Date(2024, mo, 0).getDate()) {
+                                birthday.wrong = true;
+                                return;
+                            }
+                            Settings.o.skyBirthday = String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+                            birthday.text = "";
+                        }
+                    }
+                }
+                PictureRow {
+                    visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
+                    key: "skyDayTry"
+                    desc: I18n.t("skyDayTryDesc")
+                    of: "day"
+                    options: ["midnight", "christmas", "valentine", "tanabata", "halloween", "birthday"].map(k => ({
+                                label: I18n.t("day_" + k),
+                                value: k
+                            }))
+                    current: ShellState.skyDay
+                    onPicked: v => ShellState.tryDay(v)
+                }
+                PictureRow {
+                    visible: win.hasSky
+                    index: 4
+                    baseDelay: win.rowDelay
                     key: "skyTry"
                     desc: I18n.t("skyTryDesc")
                     of: "weather"
