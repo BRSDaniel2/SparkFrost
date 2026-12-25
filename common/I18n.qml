@@ -5418,6 +5418,41 @@ Singleton {
                 ro: "Salvează",
                 en: "Save",
                 ja: "保存"
+            },
+            "lockAsk": {
+                ro: "Parola",
+                en: "Password",
+                ja: "パスワード"
+            },
+            "lockBusy": {
+                ro: "Se verifică…",
+                en: "Checking…",
+                ja: "確認中…"
+            },
+            "lockWrong": {
+                ro: "Parola nu e bună",
+                en: "Wrong password",
+                ja: "パスワードが違います"
+            },
+            "lockBroken": {
+                ro: "Verificarea parolei nu merge; încearcă din nou",
+                en: "The password cannot be checked; try again",
+                ja: "パスワードを確認できません。もう一度お試しください"
+            },
+            "lockOwn": {
+                ro: "Ecranul de blocare SparkFrost",
+                en: "SparkFrost's lock screen",
+                ja: "SparkFrostのロック画面"
+            },
+            "lockOwnDesc": {
+                ro: "Blocarea din panou și din lansator îl folosește pe al nostru în locul celui instalat",
+                en: "Locking from the panel and the launcher uses ours instead of the one installed",
+                ja: "パネルとランチャーからのロックに専用画面を使用"
+            },
+            "lockRyokuDesc": {
+                ro: "Se alege în Ryoku Settings → Lock screen",
+                en: "Chosen in Ryoku Settings → Lock screen",
+                ja: "Ryoku Settings → Lock screen で選択"
             }
         })
 }

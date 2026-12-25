@@ -263,6 +263,7 @@ var pages = [
         ] },
         { key: "secPrivacy", tags: "system", words: "", extra: false, rows: [
             ["streaming", "system visual", "obs discord twitch ip privacy ascunde hide screenshot poza adresa parola"],
+            ["lockOwn", "system visual", "blocare blocat lock screen parola password ecran"],
             ["streamAuto", "system", "obs discord share ecran automat"],
         ] },
         { key: "secHealth", tags: "system", words: "", extra: false, rows: [

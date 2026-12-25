@@ -42,6 +42,16 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.31.0: ecran de blocare
+
+- **În Ryoku** e o piesă aparte: Ryoku Settings → Lock screen → SparkFrost. Ryoku
+  ține ecranul blocat și verifică parola; al nostru desenează (`lock/Main.qml`).
+  Dacă nu se încarcă, Ryoku revine singur la ecranul lui.
+- **Fără Ryoku**: `lock.qml`, program separat de shell (Setări → Sistem →
+  Intimitate, oprit la început). Nu blochează dacă parola nu poate fi verificată.
+- De verificat: o blocare și o deblocare adevărată, două ecrane, `lock.qml` pe un
+  sistem fără Ryoku.
+
 ### 0.30.1: setările editate de mână
 
 - După ce shell-ul își scria singur `settings.json`, o editare făcută pe loc în

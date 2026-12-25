@@ -24,7 +24,7 @@ ID = "sparkfrost"
 MARK = ".sparkfrost-pack"
 
 # What the shell itself is made of; everything else stays in the repository.
-PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "notifications", "panels", "services", "settings", "shaders"]
+PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "lock", "notifications", "panels", "services", "settings", "shaders"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
 SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
@@ -71,6 +71,12 @@ def item_toml(entry):
         'name = "SparkFrost"',
         'description = "Apps, games with their covers, open windows and actions on a crystal plate, with the picked thing in full beside them."',
         'entry = "qml/launcher/Main.qml"',
+        "",
+        "[[provides.lockscreen]]",
+        f'id = "{ID}-lock"',
+        'name = "SparkFrost"',
+        'description = "A night sky, a large clock and a line where every key sets a star, inside Ryoku\'s own lock."',
+        'entry = "qml/lock/Main.qml"',
         "",
         "[[provides.preset]]",
         f'id = "{ID}-default"',

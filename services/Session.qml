@@ -13,6 +13,11 @@ Singleton {
     // logind asks; elsewhere logind's request reaches nobody unless an idle
     // daemon listens, so a lock screen that is installed is started itself.
     readonly property string lockScript: `
+        if [ -n "$2" ]; then
+            exec 9>"$XDG_RUNTIME_DIR/sparkfrost-lock"
+            flock -n 9 || exit 0
+            for q in quickshell qs; do command -v "$q" >/dev/null 2>&1 && "$q" -p "$2" 9>&- && exit 0; done
+        fi
         pgrep -x "hyprlock|swaylock|gtklock|waylock" >/dev/null 2>&1 && exit 0
         case "$1" in
         kde) ;;
@@ -47,7 +52,7 @@ Singleton {
             shutdown: "poweroff"
         }[verb];
         if (verb === "lock")
-            Quickshell.execDetached(["sh", "-c", root.lockScript, "sh", kind]);
+            Quickshell.execDetached(["sh", "-c", root.lockScript, "sh", kind, Settings.o.lockOwn ? String(Qt.resolvedUrl("../lock.qml")).replace("file://", "") : ""]);
         else if (verb === "logout")
             Quickshell.execDetached(["sh", "-c", root.logoutScript, "sh", kind]);
         else if (power)

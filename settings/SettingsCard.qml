@@ -3643,6 +3643,17 @@ Crystal {
                     }
                 }
                 SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "lockOwn"
+                    desc: I18n.t(ShellState.standalone ? "lockOwnDesc" : "lockRyokuDesc")
+                    OnOff {
+                        visible: ShellState.standalone
+                        current: Settings.o.lockOwn
+                        onPicked: v => Settings.o.lockOwn = v
+                    }
+                }
+                SettingRow {
                     last: true
                     index: 3
                     baseDelay: win.rowDelay

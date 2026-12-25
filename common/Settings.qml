@@ -265,6 +265,8 @@ Singleton {
             property bool streaming: false
             property bool streamAuto: false
             property bool dndByStream: false
+            // On its own, SparkFrost locks with lock.qml.
+            property bool lockOwn: false
             // What plays by its program's name only: no title, artist, site or
             // cover, anywhere the shell shows it (services/Media.qml).
             property bool mediaHideTitles: false
