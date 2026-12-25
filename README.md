@@ -50,7 +50,9 @@ own there, the workspaces and the blur rules (0.52, 0.54 and 0.57) were checked,
 not yet a whole session.
 
 It needs Quickshell 0.3 or newer. Fedora's 0.2.1 works too, without the blur, and
-with workspaces only on Hyprland, niri, Sway and KDE.
+with workspaces only on Hyprland, niri, Sway and KDE; so does openSUSE's
+`noctalia-qs`. The whole install and removal was run as a new user on Arch, Fedora,
+Debian and openSUSE, under Sway without a graphics card.
 
 ## How you use it
 
@@ -71,14 +73,22 @@ to the compositor's file. `--replace` puts aside a bar or a notification program
 that runs as a service. `--remove` undoes each of these and starts again what was
 put aside. Your SparkFrost settings stay, unless you add `--purge`.
 
-On Arch:
+The packages, with every optional one:
 
 ```sh
-sudo pacman -S --needed quickshell pipewire cava lm_sensors networkmanager curl noto-fonts
+# Arch
+sudo pacman -S --needed quickshell pipewire pipewire-pulse wireplumber cava lm_sensors networkmanager curl libnotify qt6-imageformats noto-fonts noto-fonts-cjk
+# Fedora 45
+sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils cava lm_sensors NetworkManager curl iproute libnotify qt6-qtimageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-cjk-fonts
+# Debian unstable
+sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk
+# openSUSE Tumbleweed
+sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts
 ```
 
-Without `cava`, `lm_sensors` or NetworkManager it starts all the same and leaves
-out only what they do. `noto-fonts-cjk` draws the Japanese signs.
+`./install.sh --check` prints the line for your system. Without the optional ones it
+starts all the same and leaves out only what they do; without a Japanese font it
+leaves out the Japanese signs.
 
 `run.sh` keeps the shell running: if Quickshell falls it is started again, and
 after three falls in a row it comes back in a safe mode without effects.

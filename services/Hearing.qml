@@ -42,7 +42,7 @@ Singleton {
         onItemChanged: {
             if (tap.item) {
                 tap.item.node = Qt.binding(() => root.device);
-                tap.item.enabled = Qt.binding(() => root.on);
+                tap.item.listening = Qt.binding(() => root.on);
             }
         }
     }

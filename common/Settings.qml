@@ -82,6 +82,12 @@ Singleton {
     // and a named preset plays its curve as it is today (the values can
     // change from one version to the next); only "custom" keeps yours.
     function migrate() {
+        // Ten numbers, whatever the file held.
+        for (const k of ["eqGains", "eqCustom"]) {
+            const g = adapter[k];
+            if (!g || g.length !== root.eqFrequencies.length)
+                adapter[k] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        }
         const old = ["competitive", "battleRoyale", "tactical", "hero"];
         if (old.includes(adapter.eqPreset))
             adapter.eqPreset = "shooter";
@@ -377,9 +383,11 @@ Singleton {
             property int lyricsSize: 30
             property string eqGamePreset: ""     // the one a game put on
             property string eqBeforeGame: ""     // yours, to come back to
-            property list<real> eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            // "var", not list<real>: Quickshell before 0.3 writes a list of
+            // numbers as null, and the curve would be gone at the next start.
+            property var eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             // Your own curve, the "custom" preset.
-            property list<real> eqCustom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            property var eqCustom: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             // The kind of game you set for a game, by Steam id or name:
             // { "3513350": "rpg" }. Unset games use what GameList.js knows.
             property var gameGenres: ({})

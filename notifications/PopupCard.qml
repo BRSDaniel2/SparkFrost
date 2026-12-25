@@ -31,11 +31,13 @@ Item {
     readonly property bool ours: root.notification?.alarm === true
 
     function iconFor(value) {
-        const v = String(value ?? "");
+        // Quickshell hands an icon's name over as image://icon/name, and that
+        // draws a magenta checker when no theme here has it: ask by name.
+        const v = String(value ?? "").replace(/^image:\/\/icon\/([^?]*).*$/, "$1");
         if (v === "")
             return "";
         if (v.startsWith("/"))
-            return "file://" + v;
+            return "file://" + v.split("/").map(encodeURIComponent).join("/");
         return /^(file|image|https?):/.test(v) ? v : Quickshell.iconPath(v, true);
     }
     function read() {

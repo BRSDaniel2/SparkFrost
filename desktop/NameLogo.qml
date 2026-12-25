@@ -44,7 +44,7 @@ Item {
             visible: Theme.ryoku
             x: parent.width - 48 - width / 2
             anchors.verticalCenter: parent.verticalCenter
-            text: "印"
+            text: Theme.cjk ? "印" : "✦"
             font.pixelSize: 74
             weight: Font.Bold
             color: "#00ff00"
@@ -84,7 +84,7 @@ Item {
         readonly property real come: Math.max(0, Math.min(1, (root.at - 0.75) / 0.7))
         anchors.centerIn: parent
         anchors.verticalCenterOffset: (Theme.ryoku ? 92 : 96) * root.k
-        text: Theme.ryoku ? "おかえりなさい" : I18n.t("welcomeBack")
+        text: Theme.ryoku && Theme.cjk ? "おかえりなさい" : I18n.t("welcomeBack")
         font.pixelSize: 18
         font.letterSpacing: 5 + 7 * Math.pow(1 - line.come, 3)
         scale: root.k

@@ -10,7 +10,7 @@ Item {
     id: root
 
     property var node: null
-    property bool enabled: false
+    property bool listening: false
     readonly property real peak: monitor.peak
 
     // The monitor follows `node` a moment later, after the PipeWire event
@@ -27,6 +27,6 @@ Item {
     PwNodePeakMonitor {
         id: monitor
         node: root.bound
-        enabled: root.enabled && root.bound !== null
+        enabled: root.listening && root.bound !== null
     }
 }

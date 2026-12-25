@@ -98,7 +98,8 @@ Item {
         delegate: Item {
             id: column
             required property int index
-            readonly property string words: column.index === 0 ? root.kanji(root.now.getMonth() + 1) + "月" + root.kanji(root.now.getDate()) + "日" : ["日", "月", "火", "水", "木", "金", "土"][root.now.getDay()] + "曜日"
+            // Without a Japanese font: the day's number and the month's.
+            readonly property string words: !Theme.cjk ? String(column.index === 0 ? root.now.getDate() : root.now.getMonth() + 1).padStart(2, "0") : column.index === 0 ? root.kanji(root.now.getMonth() + 1) + "月" + root.kanji(root.now.getDate()) + "日" : ["日", "月", "火", "水", "木", "金", "土"][root.now.getDay()] + "曜日"
             x: column.index === 0 ? 118 * root.k : root.width - 118 * root.k
             y: root.height * 0.27
             scale: root.k

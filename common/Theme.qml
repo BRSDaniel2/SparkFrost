@@ -187,7 +187,12 @@ Singleton {
     readonly property string sans: Settings.o.font !== "" ? Settings.o.font : (root.ryoku && root.hasGeologica && I18n.lang !== "ja" ? "Geologica" : (I18n.lang === "ja" ? "Noto Sans CJK JP" : "Noto Sans"))
     // Ryoku's own face, where it is installed.
     readonly property bool hasGeologica: root.ryoku && Qt.fontFamilies().includes("Geologica")
-    readonly property string mono: "Noto Sans Mono"
+    // Without Noto's fixed-width cut, another one that is here; the system's
+    // own pick can be a font of icons, without a "/".
+    readonly property string mono: {
+        const here = Qt.fontFamilies();
+        return ["Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", "Adwaita Mono", "JetBrains Mono", "Hack", "Fira Code", "Cascadia Mono", "Source Code Pro", "Ubuntu Mono", "Noto Mono"].find(f => here.includes(f)) ?? root.sans;
+    }
     readonly property int fsSmall: 12
     readonly property int fsMeta: 13
     readonly property int fsBody: 14

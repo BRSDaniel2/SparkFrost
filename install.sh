@@ -123,15 +123,7 @@ if [ -n "$REMOVE" ]; then
     exit 0
 fi
 
-"$DIR/run.sh" --check
-missing=$?
-if [ "$missing" != 0 ]; then
-    id=$(. /etc/os-release 2>/dev/null; echo "${ID:-} ${ID_LIKE:-}")
-    case " $id " in
-    *" arch "*) say "Pe Arch:" "On Arch:"; echo "  sudo pacman -S --needed quickshell pipewire cava lm_sensors networkmanager curl noto-fonts" ;;
-    esac
-    exit 1
-fi
+"$DIR/run.sh" --check || exit 1
 
 # Programs that do the same work. Two can live together, but look odd.
 others=()
@@ -182,6 +174,19 @@ if [ -n "$REPLACE" ]; then
     done
 fi
 
+# "Started" is said only once the shell answers.
+answers() {
+    local q i
+    q=$(command -v qs || command -v quickshell)
+    for i in $(seq 40); do
+        "$q" -p "$DIR" ipc show 2>/dev/null | grep -q "target sparkfrost" && return 0
+        sleep 0.5
+    done
+    say "SparkFrost nu răspunde după 20 de secunde. Vezi de ce:  $DIR/run.sh --once" "SparkFrost does not answer after 20 seconds. See why:  $DIR/run.sh --once"
+    say "Înapoi ca înainte:  $DIR/install.sh --remove" "Back as it was:  $DIR/install.sh --remove"
+    exit 1
+}
+
 stop_it
 if [ $way = service ]; then
     ours "$UNIT" || { say "$UNIT există și nu e al nostru." "$UNIT exists and is not ours."; exit 1; }
@@ -205,6 +210,7 @@ WantedBy=graphical-session.target
 EOF
     note "file $UNIT"
     systemctl --user daemon-reload && systemctl --user enable sparkfrost.service >/dev/null 2>&1 && systemctl --user restart sparkfrost.service || { say "Serviciul nu a pornit:  systemctl --user status sparkfrost" "The service did not start:  systemctl --user status sparkfrost"; exit 1; }
+    answers
     say "SparkFrost rulează și pornește la fiecare login." "SparkFrost is running and starts at every login."
 else
     if [ $way = line ]; then
@@ -224,6 +230,7 @@ else
         echo "  $DIR/run.sh"
     fi
     if have setsid; then setsid "$DIR/run.sh" >/dev/null 2>&1 </dev/null & else nohup "$DIR/run.sh" >/dev/null 2>&1 </dev/null & fi
+    answers
     say "SparkFrost a pornit." "SparkFrost has started."
 fi
 left=()

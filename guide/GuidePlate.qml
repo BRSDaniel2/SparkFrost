@@ -337,7 +337,7 @@ FocusScope {
         GuideCards {
             clock: pulse.t
             current: Settings.o.language
-            options: [["auto", I18n.t("langAuto"), I18n.t("gdAutoDesc")], ["ro", "Română", "Barele, ceasul și meniurile în română"], ["en", "English", "Bars, clock and menus in English"], ["ja", "日本語", "バー、時計、メニューを日本語で"]].map(l => ({
+            options: [["auto", I18n.t("langAuto"), I18n.t("gdAutoDesc")], ["ro", "Română", "Barele, ceasul și meniurile în română"], ["en", "English", "Bars, clock and menus in English"], Theme.cjk ? ["ja", "日本語", "バー、時計、メニューを日本語で"] : ["ja", "Japanese", "Needs the Noto Sans CJK font"]].map(l => ({
                         value: l[0],
                         title: l[1],
                         desc: l[2],

@@ -2033,10 +2033,10 @@ Crystal {
                                 label: "I II III",
                                 value: "roman"
                             },
-                            {
+                            ...(Theme.cjk ? [{
                                 label: "一 二 三",
                                 value: "kanji"
-                            },
+                            }] : []),
                             {
                                 label: I18n.t("ringsNone"),
                                 value: "none"
@@ -3617,7 +3617,7 @@ Crystal {
                                 value: "en"
                             },
                             {
-                                label: "日本語",
+                                label: Theme.cjk ? "日本語" : "Japanese",
                                 value: "ja"
                             }
                         ]

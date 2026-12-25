@@ -3560,8 +3560,8 @@ Singleton {
                 ja: "Ryoku 版"
             },
             "edition_ryokuDesc": {
-                ro: "Gravură pe negru, soarele Hyperion și semnul 力, pentru Ryoku Linux",
-                en: "Engraved on black, Hyperion's sun and the sign 力, for Ryoku Linux",
+                ro: "Gravură pe negru, soarele Hyperion și semnul lui, pentru Ryoku Linux",
+                en: "Engraved on black, Hyperion's sun and its own sign, for Ryoku Linux",
                 ja: "黒に彫られた線、ヒュペリオンの太陽、そして力。Ryoku Linux のために"
             },
             "sky": {

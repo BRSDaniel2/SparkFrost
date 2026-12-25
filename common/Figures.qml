@@ -5,7 +5,8 @@ import QtQuick
 // How a workspace's number is written (Settings → Bar → Numerals).
 QtObject {
     function workspace(n) {
-        const style = Settings.o.wsNumerals;
+        // Kanji only where a font can draw them.
+        const style = Settings.o.wsNumerals === "kanji" && !Theme.cjk ? "arabic" : Settings.o.wsNumerals;
         const tens = Math.floor(n / 10), ones = n % 10;
         if (style === "roman" && n > 0 && n < 100)
             return ["", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC"][tens] + ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][ones];

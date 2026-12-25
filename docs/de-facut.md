@@ -4,6 +4,14 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## 0.43.1: instalarea pe alte sisteme
+
+- Încercat de la zero, cu un utilizator nou, în Sway fără placă video: Arch (Quickshell 0.3.2, cu systemd), Fedora 45 (0.2.1), Debian sid (0.3.2), openSUSE Tumbleweed (`noctalia-qs`). Instalare, pornire la sesiune nouă, `--replace` cu waybar și mako, revenire după o cădere, folder cu spațiu și „%”, scoatere fără urme.
+- Reparat: curba proprie a egalizatorului se pierdea la repornire cu Quickshell 0.2.1 și `noctalia-qs` (o `list<real>` se scrie `null`); openSUSE era refuzat după numărul versiunii; fără font japonez apăreau pătrate goale; fără Noto Sans Mono dispăreau „/” și „·”; pătrat mov la notificările cu o iconiță lipsă.
+- `run.sh --check` dă toate pachetele într-o linie pentru Arch, Fedora, Debian și openSUSE și spune când lipsește `pipewire-pulse`.
+- `install.sh` spune „a pornit” doar după ce shell-ul răspunde; altfel arată cum afli de ce și iese cu 1.
+- Neîncercat: autentificare grafică reală și placă video pe Fedora, Debian și openSUSE.
+
 ## 0.43.0: peisajul
 
 - `common/Daylight.js`: soarele ca în almanah (1–2 minute; iarna și vara polară corecte; un oraș din alt fus are lungimea zilei lui), luna în faza ei (sub o oră), zilele speciale (`feast`). Totul se calculează local.

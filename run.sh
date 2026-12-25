@@ -41,7 +41,9 @@ fi
 # Quickshell 0.3 brought the workspace and blur protocols; Fedora's 0.2.1 is
 # late enough for all the rest.
 if [ -n "$QS" ]; then
-    v="$("$QS" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)"
+    v="$("$QS" --version 2>/dev/null | head -n1)"
+    # openSUSE packs Noctalia's copy of Quickshell, with numbers of its own.
+    case "$v" in *noctalia*) v=noctalia ;; *) v="$(printf %s "$v" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)" ;; esac
     case "$v" in
     0.0* | 0.1* | 0.2 | 0.2.0) required+=("$(say "Quickshell 0.3 sau mai nou  (ai $v)" "Quickshell 0.3 or newer  (you have $v)")") ;;
     0.2.*) optional+=("$(say "Quickshell 0.3  (ai $v: merge, dar fără blur, iar spațiile de lucru doar pe Hyprland, niri, Sway și KDE)" "Quickshell 0.3  (you have $v: it works, without the blur, and with workspaces only on Hyprland, niri, Sway and KDE)")") ;;
@@ -94,6 +96,9 @@ want nmcli "networkmanager: comutatorul Wi-Fi și DNS" "networkmanager: the Wi-F
 want sensors "lm_sensors: temperaturi" "lm_sensors: temperatures"
 want cava "unda și praful de stele pe muzică" "the wave and the stardust on music"
 want pactl "libpulse: egalizatorul" "libpulse: the equalizer"
+if command -v pactl >/dev/null 2>&1 && ! LC_ALL=C timeout 3 pactl info 2>/dev/null | grep -q "PipeWire"; then
+    optional+=("$(say "pipewire-pulse  (egalizatorul și volumul pe programe; pactl nu găsește PipeWire)" "pipewire-pulse  (the equalizer and the volume of each program; pactl does not find PipeWire)")")
+fi
 want pw-cli "pipewire: egalizatorul" "pipewire: the equalizer"
 want curl "vremea și testul de viteză" "the weather and the speed test"
 want lsblk "util-linux: stocare" "util-linux: storage"
@@ -109,6 +114,18 @@ if command -v fc-list >/dev/null 2>&1; then
     fc-list | grep -qi "Noto Sans" || optional+=("$(say "fontul Noto Sans  (și Noto Sans CJK pentru japoneză)" "the Noto Sans font  (and Noto Sans CJK for Japanese)")")
 fi
 
+# Everything in one line, with this distribution's names.
+packages() {
+    local id
+    id=" $(. /etc/os-release 2>/dev/null; echo "${ID:-} ${ID_LIKE:-}") "
+    case "$id" in
+    *" arch "*) echo "sudo pacman -S --needed quickshell pipewire pipewire-pulse wireplumber cava lm_sensors networkmanager curl libnotify qt6-imageformats noto-fonts noto-fonts-cjk" ;;
+    *" fedora "*) echo "sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils cava lm_sensors NetworkManager curl iproute libnotify qt6-qtimageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-cjk-fonts" ;;
+    *suse*) echo "sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts" ;;
+    *" debian "* | *" ubuntu "*) echo "sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk" ;;
+    esac
+}
+
 if [ ${#required[@]} -gt 0 ]; then
     say "Lipsesc (obligatoriu):" "Missing (required):"
     printf '  - %s\n' "${required[@]}"
@@ -116,6 +133,16 @@ fi
 if [ ${#optional[@]} -gt 0 ]; then
     say "Lipsesc (opțional; funcțiile lor nu apar):" "Missing (optional; what they do will not show):"
     printf '  - %s\n' "${optional[@]}"
+fi
+if [ -n "$CHECK" ] && [ $((${#required[@]} + ${#optional[@]})) -gt 0 ]; then
+    line="$(packages)"
+    if [ -n "$line" ]; then
+        say "Pachetele, dintr-o dată:" "The packages, in one go:"
+        echo "  $line"
+    fi
+    if [ -z "$QS" ] && command -v apt-cache >/dev/null 2>&1 && ! apt-cache show quickshell >/dev/null 2>&1; then
+        say "  (versiunea ta de sistem nu are încă Quickshell: vezi https://quickshell.org)" "  (your release does not have Quickshell yet: see https://quickshell.org)"
+    fi
 fi
 [ ${#required[@]} -gt 0 ] && exit 1
 [ -n "$CHECK" ] && { say "Gata de pornire." "Ready to start."; exit 0; }
