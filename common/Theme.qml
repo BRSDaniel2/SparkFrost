@@ -23,7 +23,7 @@ Singleton {
     // this edition, "wallpaper" the wallpaper's. Older settings said it with
     // the accent.
     readonly property string colourMode: Settings.o.colorMode !== "theme" ? Settings.o.colorMode : Settings.o.accent === "wallpaper" ? "wallpaper" : "theme"
-    readonly property string colours: root.colourMode === "wallpaper" && !WallAccent.ready ? "theme" : root.colourMode
+    readonly property string colours: root.colourMode === "wallpaper" && !WallAccent.ready && !WallAccent.picks?.main ? "theme" : root.colourMode
     // What an edition is painted in when nothing is changed.
     readonly property var usual: ({
             sparkfrost: {
@@ -51,14 +51,15 @@ Singleton {
             metal = root.hex(rk ? o.myRyokuMetal : o.myIceMetal, metal);
             plate = root.hex(rk ? o.myRyokuPlate : o.myIcePlate, plate);
         } else if (mode === "wallpaper") {
-            const r = WallAccent.roles;
-            main = Palette.vivid(Qt.darker(WallAccent.color, 1), u.main);
-            metal = root.hex(r?.tertiary, metal);
-            plate = root.hex(r?.surfaceContainer, plate);
+            // By itself, but for what was taken from the picture by hand.
+            const r = WallAccent.roles, by = WallAccent.picks ?? {};
+            main = root.hex(by.main, WallAccent.ready ? Palette.vivid(Qt.darker(WallAccent.color, 1), u.main) : main);
+            metal = root.hex(by.metal, root.hex(r?.tertiary, metal));
+            plate = root.hex(by.plate, root.hex(r?.surfaceContainer, plate));
         }
         const same = Qt.colorEqual(main, u.main);
         if (!same)
-            main = Palette.legible(main, "#12151a", 4);
+            main = Palette.legible(main, Qt.darker("#12151a", 1), 4);
         return {
             main: main,
             metal: metal,
@@ -73,7 +74,7 @@ Singleton {
 
     function tone(ice, role, bone) {
         const base = root.ryoku && bone !== undefined ? bone : ice;
-        if (root.colours === "mine")
+        if (root.colours === "mine" || root.colours === "wallpaper" && WallAccent.picks?.[root.partOf(role)])
             return root.mine(Qt.darker(base, 1), role);
         const hex = String(WallAccent.roles?.[role] ?? "");
         if (root.follow <= 0 || !/^#[0-9a-fA-F]{6}$/.test(hex))
@@ -89,17 +90,19 @@ Singleton {
     function asMetal(c) {
         return Palette.lean(Qt.darker(c, 1), root.worn.metal, root.usual[root.ryoku ? "ryoku" : "sparkfrost"].metal);
     }
+    // Which of the three colours a role goes with; text keeps its own.
+    function partOf(role) {
+        if (role === "onSurface")
+            return "";
+        if (/^surface|Container$/.test(role) && !/^on/.test(role))
+            return "plate";
+        // Quiet text and lines: the ice's are cool, Ryoku's are bone.
+        return /^(onSurfaceVariant|outline|outlineVariant)$/.test(role) && !root.ryoku ? "main" : "metal";
+    }
     // The same roles from three picked colours.
     function mine(base, role) {
-        const u = root.usual[root.ryoku ? "ryoku" : "sparkfrost"], w = root.worn;
-        if (/^surface|Container$/.test(role) && !/^on/.test(role))
-            return Palette.plate(base, w.plate, u.plate);
-        if (role === "onSurface")
-            return base;
-        // Quiet text and lines: the ice's are cool, Ryoku's are bone.
-        if (/^(onSurfaceVariant|outline|outlineVariant)$/.test(role) && !root.ryoku)
-            return Palette.lean(base, w.main, u.main);
-        return Palette.lean(base, w.metal, u.metal);
+        const u = root.usual[root.ryoku ? "ryoku" : "sparkfrost"], w = root.worn, part = root.partOf(role);
+        return part === "" ? base : part === "plate" ? Palette.plate(base, w.plate, u.plate) : Palette.lean(base, w[part], u[part]);
     }
 
     // ── Ink ramp, measured from Wuthering Waves 3.x menus: cold teal-black

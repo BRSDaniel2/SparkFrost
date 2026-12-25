@@ -20,6 +20,7 @@ var pages = [
             ["myMetal", "color", "auriu gold os bone custom"],
             ["myPlate", "color visual", "panouri panels fundal custom"],
             ["myReset", "color", "reset inapoi"],
+            ["wallPick", "color visual", "pipeta eyedropper dropper picker culoare wallpaper"],
             ["paletteFollow", "color visual", "automat automatic link wallpaper"],
             ["accentCustom", "color", "hex"],
             ["wallpaper", "color visual", "fundal background"],

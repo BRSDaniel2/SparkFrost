@@ -4319,6 +4319,46 @@ Singleton {
                 en: "lightness",
                 ja: "明度"
             },
+            "wallPick": {
+                ro: "Pipeta",
+                en: "Eyedropper",
+                ja: "スポイト"
+            },
+            "wallPickDesc": {
+                ro: "Totul se alege singur. Dacă o culoare nu-ți place, alege ce schimbi și apasă pe poză; ține minte pentru fiecare wallpaper",
+                en: "It all chooses itself. Where you don't like a colour, say which and click the picture; kept for each wallpaper",
+                ja: "すべて自動。気に入らない色は、対象を選んで画像をクリック。壁紙ごとに記憶します"
+            },
+            "wallPickAuto": {
+                ro: "Toate automat",
+                en: "All automatic",
+                ja: "すべて自動に"
+            },
+            "wallPickScreen": {
+                ro: "De pe ecran",
+                en: "From the screen",
+                ja: "画面から"
+            },
+            "wallPickSelf": {
+                ro: "automat",
+                en: "automatic",
+                ja: "自動"
+            },
+            "wallPickHand": {
+                ro: "ales de tine",
+                en: "picked by you",
+                ja: "手動"
+            },
+            "wallPickNone": {
+                ro: "Nu găsesc poza wallpaperului. Poți lua culoarea de pe ecran sau scrie mai jos calea ei.",
+                en: "The wallpaper's picture was not found. Take the colour from the screen, or give its path below.",
+                ja: "壁紙の画像が見つかりません。画面から色を取るか、下に場所を入力してください。"
+            },
+            "wallPickWait": {
+                ro: "Se pregătește poza…",
+                en: "Getting the picture ready…",
+                ja: "画像を準備中…"
+            },
             "paletteFollow": {
                 ro: "Cât preia din wallpaper",
                 en: "How much of the wallpaper",

@@ -1,7 +1,7 @@
 {
   "id": "sparkfrost",
   "name": "SparkFrost",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "author": "BRSDaniel2",
   "upstream": "https://github.com/BRSDaniel2/sparkfrost",
   "summary": "A frosted bar, launcher and sound mixer that move",

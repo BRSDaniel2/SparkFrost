@@ -23,6 +23,42 @@ Singleton {
     readonly property bool fromRyoku: ryokuColors.loaded && (root.ryokuRoles.primary ?? "") !== ""
     property var ryokuRoles: ({})
 
+    // The wallpaper itself. Ryoku writes its path down on every change.
+    readonly property string picture: Settings.o.wallMotion && Settings.o.wallMotionPath !== "" ? Settings.o.wallMotionPath : root.ryokuPicture !== "" ? root.ryokuPicture : Settings.o.wallpaper !== "" ? Settings.o.wallpaper : root.source
+    property string ryokuPicture: ""
+    // Colours taken from it by hand (settings/WallDropper.qml), kept with the
+    // wallpaper they came from: { main, metal, plate }. What is not there is
+    // chosen by itself, so a new wallpaper starts out automatic.
+    readonly property var picks: Settings.o.wallPicks?.[root.picture] ?? ({})
+    function choose(role, hex) {
+        const all = Object.assign({}, Settings.o.wallPicks ?? {}), one = Object.assign({}, all[root.picture] ?? {});
+        if (hex === "")
+            delete one[role];
+        else
+            one[role] = hex;
+        // The latest at the end; only so many are remembered.
+        delete all[root.picture];
+        if (Object.keys(one).length > 0)
+            all[root.picture] = one;
+        for (const old of Object.keys(all).slice(0, -80))
+            delete all[old];
+        Settings.o.wallPicks = all;
+    }
+    function forget() {
+        const all = Object.assign({}, Settings.o.wallPicks ?? {});
+        delete all[root.picture];
+        Settings.o.wallPicks = all;
+    }
+
+    FileView {
+        id: ryokuWall
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/ryoku-wallpaper"
+        watchChanges: true
+        blockLoading: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.ryokuPicture = String(ryokuWall.text() || "").trim()
+    }
     FileView {
         id: ryokuColors
         path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/ryoku/colors.json"

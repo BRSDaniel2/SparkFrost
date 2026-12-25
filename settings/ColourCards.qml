@@ -29,7 +29,7 @@ Item {
                 id: card
                 required property string modelData
                 readonly property bool on: Theme.colourMode === card.modelData
-                readonly property bool waits: card.modelData === "wallpaper" && !WallAccent.ready
+                readonly property bool waits: card.modelData === "wallpaper" && !WallAccent.ready && !WallAccent.picks.main
                 readonly property var worn: Theme.dress(Settings.o.edition, card.waits ? "theme" : card.modelData)
                 readonly property color main: card.modelData !== "theme" ? card.worn.main : Settings.o.accent === "custom" ? Theme.hex(Settings.o.accentCustom, card.worn.main) : Theme.accents[Settings.o.accent] ?? card.worn.main
                 width: (root.width - 32 - 20) / 3

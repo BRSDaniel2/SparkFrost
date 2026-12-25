@@ -717,6 +717,32 @@ Crystal {
 
                 SettingRow {
                     visible: Theme.colourMode === "wallpaper"
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "wallPick"
+                    desc: I18n.t("wallPickDesc")
+                    Row {
+                        spacing: Theme.s2
+                        Btn {
+                            visible: Object.keys(WallAccent.picks).length > 0
+                            text: I18n.t("wallPickAuto")
+                            onClicked: WallAccent.forget()
+                        }
+                        Btn {
+                            visible: dropper.screenToo
+                            text: I18n.t("wallPickScreen")
+                            onClicked: dropper.fromScreen()
+                        }
+                    }
+                }
+                WallDropper {
+                    id: dropper
+                    visible: Theme.colourMode === "wallpaper"
+                    width: parent.width
+                }
+
+                SettingRow {
+                    visible: Theme.colourMode === "wallpaper"
                     index: 4
                     baseDelay: win.rowDelay
                     key: "paletteFollow"

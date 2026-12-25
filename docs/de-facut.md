@@ -5,6 +5,12 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.35.0: pipeta
+
+- Din wallpaper: totul automat; ce nu convine se ia cu pipeta din poza wallpaperului (`settings/WallDropper.qml`), din culorile găsite în ea sau de pe ecran (hyprpicker).
+- Alegerile se țin minte pe wallpaper (`wallPicks`); un wallpaper nou începe automat.
+- Reparat: o culoare principală prea închisă se deschide până se vede.
+
 ## 0.34.0: culorile tale și culorile wallpaperului
 
 - Aspect → 03 Culoare: ale temei, ale mele (principală, metal, panouri; separat pentru gheață și Ryoku) sau din wallpaper, automat.

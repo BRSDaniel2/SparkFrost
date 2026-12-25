@@ -142,6 +142,8 @@ Singleton {
             // Where the colours come from: "theme", "mine" or "wallpaper"
             // (Theme.qml), and the ones picked for each edition.
             property string colorMode: "theme"
+            // { wallpaper: { main, metal, plate } } (WallAccent.qml)
+            property var wallPicks: ({})
             property string myIce: "#9be7eb"
             property string myIceMetal: "#d7c396"
             property string myIcePlate: "#182028"
