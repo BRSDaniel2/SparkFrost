@@ -44,10 +44,10 @@ void main() {
                 return;
             }
             int m = n < 4 ? n : n + 1;
-            int x = m % 3 - 1, y = m / 3 - 1;
+            int row = m / 3, x = m - row * 3 - 1, y = row - 1;
             if (n > 7) {
                 // The ring round those, a side at a time.
-                int s = (n - 8) / 4, k = (n - 8) % 4 - 2;
+                int s = (n - 8) / 4, k = n - 8 - s * 4 - 2;
                 x = s == 0 ? k : s == 1 ? 2 : s == 2 ? -k : -2;
                 y = s == 0 ? -2 : s == 1 ? k : s == 2 ? 2 : -k;
             }
