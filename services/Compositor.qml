@@ -70,6 +70,8 @@ Singleton {
         interval: 3000
         onTriggered: {
             if (!loader.item) {
+                // The package has no GenericWm.
+                root.plain = true;
                 root.ryokuFailed = true;
                 console.warn("SparkFrost: Ryoku's Wm did not load; using the compositor's own backend");
             }

@@ -12,6 +12,10 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.43.3: instalarea în Ryoku 2.1.1
+
+- Ryoku 2.1.1 refuza pachetul: `GenericWm.qml` cere modulul `Quickshell.WindowManager`, care nu e într-un Ryoku nou. Fișierul e doar pentru SparkFrost instalat singur (COSMIC, labwc și altele), așa că nu mai intră în pachet.
+
 ## 0.43.2: etichete
 
 - Egalizator: rândul corecției ieșirii spune ce este, nu „Output: None”.

@@ -27,7 +27,7 @@ MARK = ".sparkfrost-pack"
 PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "guide", "launcher", "lock", "notifications", "panels", "power", "services", "settings", "shaders", "windows"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
-SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
+SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "GenericWm", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
 # Text Ryoku refuses on niri and Wayfire, even in a comment.
 FOREIGN = [b"hyprctl", b"HYPRLAND_INSTANCE_SIGNATURE", b".socket.sock", b".socket2.sock", b"Quickshell.Hyprland", b"NIRI_SOCKET", b"SWAYSOCK", b"Quickshell.I3"]
 
