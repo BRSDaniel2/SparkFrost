@@ -138,7 +138,10 @@ def main():
         shutil.copy(ROOT / "tools/subshell" / name, item / name)
     preset = item / "data/presets" / f"{ID}-default.json"
     preset.parent.mkdir(parents=True)
-    preset.write_text(json.dumps({"components": {"bar": ID, "launcher": ID}, "settings": {}}, indent=2) + "\n")
+    # "Use" in Ryoku Settings picks every part of ours at once, and picking
+    # another desktop there puts its own parts back.
+    parts = {"bar": ID, "launcher": ID, "lockscreen": f"{ID}-lock", "overview": f"{ID}-windows"}
+    preset.write_text(json.dumps({"components": parts, "settings": {}}, indent=2) + "\n")
     (item / "item.toml").write_text(item_toml(entry), encoding="utf-8")
     print(f"sparkfrost {entry['version']}: {count} files in {item}")
 
