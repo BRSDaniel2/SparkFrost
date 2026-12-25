@@ -48,6 +48,9 @@ colours follow Ryoku's design tokens; the drawings, the shaders and the shape
 of the sign 力 (common/RyokuMark.qml) were made for SparkFrost.
 
 The film (docs/SparkFrost.mp4) and the pictures in docs/images
-  Recorded from this shell in a test bench, with invented names, songs and games
-  and original art. Music: "Cyberpunk Moonlight Sonata", CC0. Sound effects: CC0
+  Made with this shell, with invented songs and games and original art. The film
+  was recorded on a real computer; a few of its scenes were rendered in a test
+  bench, like the pictures. The katana scene plays slower there than in use.
+  Music: written for SparkFrost, played with samples from FreePats (Spanish
+  classical guitar, CC0) and VSCO 2 Community Edition (CC0). Sound effects: CC0
   recordings, and some made in code. Voice: generated with Kokoro.
