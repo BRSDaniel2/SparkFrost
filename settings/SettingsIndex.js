@@ -196,7 +196,7 @@ var pages = [
             ["equalizer", "sound", ""],
             ["eqGameAuto", "sound", ""],
             ["peakMeters", "sound visual info", ""],
-            ["artEdge", "sound visual games", "equalizer egalizator picture poza joc margine rama gheata ice frame ryoku edge"],
+            ["artEdge", "sound visual game", "equalizer egalizator picture poza joc margine rama gheata ice frame ryoku edge"],
             ["webCovers", "sound visual", "youtube soundcloud browser imagini coperta poza istoric"],
             ["osd", "sound visual", "volum volume luminozitate brightness indicator taste keys"],
             ["osdPlace", "sound visual", ""],
