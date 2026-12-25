@@ -562,6 +562,17 @@ Crystal {
                     }
                 }
 
+                SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "solidPanels"
+                    desc: I18n.t("solidPanelsDesc")
+                    OnOff {
+                        current: Settings.o.solidPanels
+                        onPicked: v => Settings.o.solidPanels = v
+                    }
+                }
+
                 // Inside Ryoku the compositor blur is Ryoku's setting: hand over.
                 SettingRow {
                     visible: !ShellState.standalone
@@ -729,6 +740,7 @@ Crystal {
                     desc: I18n.t("wallpaperDesc")
                     Field {
                         width: 320
+                        secret: true
                         text: Settings.o.wallpaper
                         placeholderText: "~/Imagini/wallpaper.png"
                         onEditingFinished: Settings.o.wallpaper = text.replace(/^~/, Quickshell.env("HOME"))
@@ -741,6 +753,31 @@ Crystal {
                 key: "secType"
                 kana: "文字"
 
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "uiScale"
+                    desc: I18n.t("uiScaleDesc")
+                    Seg {
+                        label: I18n.t("uiScale")
+                        options: [80, 90, 100, 110, 125, 150].map(n => ({
+                                    label: n + "%",
+                                    value: n
+                                }))
+                        current: Settings.o.uiScale
+                        onPicked: v => Settings.o.uiScale = v
+                    }
+                }
+                SettingRow {
+                    index: 0
+                    baseDelay: win.rowDelay
+                    key: "highContrast"
+                    desc: I18n.t("highContrastDesc")
+                    OnOff {
+                        current: Settings.o.highContrast
+                        onPicked: v => Settings.o.highContrast = v
+                    }
+                }
                 SettingRow {
                     last: true
                     index: 6
@@ -1243,7 +1280,12 @@ Crystal {
                                     key: "statNet",
                                     label: I18n.t("net")
                                 }
-                            ]
+                            ].concat(Battery.present ? [
+                                {
+                                    key: "statBattery",
+                                    label: I18n.t("battery")
+                                }
+                            ] : [])
                             delegate: Btn {
                                 ends: false
                                 required property var modelData
@@ -1937,6 +1979,7 @@ Crystal {
                     desc: I18n.t("weFolderDesc")
                     Field {
                         width: 250
+                        secret: true
                         text: Settings.o.weFolder
                         placeholderText: "~/.local/share/Steam"
                         onEditingFinished: Settings.o.weFolder = text.trim()
@@ -2225,6 +2268,49 @@ Crystal {
                     OnOff {
                         current: Settings.o.webCovers
                         onPicked: v => Settings.o.webCovers = v
+                    }
+                }
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "osd"
+                    desc: I18n.t(ShellState.standalone ? "osdDesc" : "osdRyokuDesc")
+                    Seg {
+                        label: I18n.t("osd")
+                        options: [
+                            {
+                                label: I18n.t("on"),
+                                value: "on"
+                            },
+                            {
+                                label: I18n.t("off"),
+                                value: "off"
+                            }
+                        ]
+                        current: Settings.o.osd === "auto" ? (ShellState.standalone ? "on" : "off") : Settings.o.osd
+                        onPicked: v => Settings.o.osd = v
+                    }
+                }
+                SettingRow {
+                    visible: Settings.o.osd === "on" || (Settings.o.osd === "auto" && ShellState.standalone)
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "osdPlace"
+                    desc: I18n.t("osdPlaceDesc")
+                    Seg {
+                        label: I18n.t("osdPlace")
+                        options: [
+                            {
+                                label: I18n.t("osdTop"),
+                                value: "top"
+                            },
+                            {
+                                label: I18n.t("osdBottom"),
+                                value: "bottom"
+                            }
+                        ]
+                        current: Settings.o.osdPlace
+                        onPicked: v => Settings.o.osdPlace = v
                     }
                 }
                 SettingRow {
@@ -3352,13 +3438,14 @@ Crystal {
                     index: 0
                     baseDelay: win.rowDelay
                     key: "city"
-                    desc: Settings.o.city + " · " + Settings.o.latitude.toFixed(2) + ", " + Settings.o.longitude.toFixed(2)
+                    desc: Privacy.on ? Privacy.dots : Settings.o.city + " · " + Settings.o.latitude.toFixed(2) + ", " + Settings.o.longitude.toFixed(2)
                     Row {
                         spacing: Theme.s2
                         Field {
                             id: cityField
+                            secret: true
                             width: 220
-                            placeholderText: Settings.o.city
+                            placeholderText: Privacy.mask(Settings.o.city)
                             onAccepted: Weather.locate(text)
                         }
                         Btn {
@@ -3436,6 +3523,34 @@ Crystal {
 
             SettingsSection {
                 number: "02"
+                key: "secPrivacy"
+                kana: "配信"
+
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "streaming"
+                    desc: I18n.t("streamingDesc")
+                    OnOff {
+                        current: Settings.o.streaming
+                        onPicked: v => Privacy.set(v)
+                    }
+                }
+                SettingRow {
+                    last: true
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "streamAuto"
+                    desc: I18n.t("streamAutoDesc")
+                    OnOff {
+                        current: Settings.o.streamAuto
+                        onPicked: v => Settings.o.streamAuto = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
                 key: "secHealth"
                 kana: "安定"
 
@@ -3474,7 +3589,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 key: "secPresets"
                 kana: "設定"
 

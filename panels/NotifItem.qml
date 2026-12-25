@@ -65,7 +65,7 @@ ListRow {
         }
         Txt {
             width: parent.width
-            text: root.notification?.summary ?? ""
+            text: Notifs.summaryOf(root.notification)
             font.pixelSize: 14
             weight: Font.DemiBold
             color: root.lit ? Theme.select : Theme.text1
@@ -79,7 +79,7 @@ ListRow {
         Txt {
             visible: text !== ""
             width: parent.width
-            text: root.notification?.body ?? ""
+            text: Notifs.bodyOf(root.notification)
             font.pixelSize: 12
             color: Theme.text2
             wrapMode: Text.Wrap

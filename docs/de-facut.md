@@ -42,6 +42,18 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.29.0: mod streaming, indicator de volum, baterie, mărimea interfeței
+
+- **Mod streaming** (ochiul din centrul de control, Setări → Sistem → Intimitate,
+  `ipc call sparkfrost streaming on`): ascunde în shell IP-ul, rețeaua, DNS-ul,
+  VPN-ul, contul, numele calculatorului, orașul, folderele, titlurile, muzica și
+  notificările. Poate porni singur când ecranul se partajează prin portal.
+- **Indicator de volum**, microfon și luminozitate; în Ryoku e oprit până îl pornești.
+- **Baterie** pe bară și panoul ei, numai unde există una.
+- **Mărimea interfeței** 80–150%, **contrast mai mare**, **panouri pline**.
+- De verificat pe viu: detectarea partajării, tastele de luminozitate, bateria pe
+  un laptop, marginile estompării la altă mărime, dublarea cu indicatorul Ryoku.
+
 ### 0.28.1: se poate ascunde și ce asculți
 
 - Setări → Sunet → „Ascunde ce asculți”, oprită la început. Titlul, artistul, situl și coperta dispar din panoul de sunet, centrul de control și bară; rămâne numele programului. Jocurile își păstrează numele și coperta.

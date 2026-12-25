@@ -24,7 +24,7 @@ Row {
         elide: Text.ElideRight
         // The compositor's own word where it has one (Ryoku, Hyprland, niri),
         // else the foreign-toplevel protocol.
-        text: Compositor.focusedTitle || (ToplevelManager.activeToplevel?.title ?? "")
+        text: Privacy.on ? "" : Compositor.focusedTitle || (ToplevelManager.activeToplevel?.title ?? "")
         font.pixelSize: 13
         color: Theme.text2
     }

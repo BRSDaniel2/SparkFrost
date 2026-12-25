@@ -26,6 +26,7 @@ ShellRoot {
     Bar {}
     Panels {}
     Popups {}
+    Osd {}
 
     LazyLoader {
         id: launcherHost
@@ -43,6 +44,7 @@ ShellRoot {
         GameMode.active;
         Hearing.on;
         Health.ok;
+        ShareWatch.sharing;
         NightLight.available;
     }
 
@@ -77,6 +79,10 @@ ShellRoot {
                 ShellState.close();
             else
                 ShellState.openSound(tab, ShellState.focusedScreen(), -1);
+        }
+        // Streaming mode: "on", "off" or "toggle".
+        function streaming(mode: string): void {
+            Privacy.set(mode === "toggle" ? !Settings.o.streaming : mode === "on");
         }
         // Game mode: "on", "off" or "toggle".
         function game(mode: string): void {

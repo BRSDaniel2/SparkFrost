@@ -343,7 +343,7 @@ true
 
                 Btn {
                     required property var modelData
-                    text: root.shortPath(modelData)
+                    text: Privacy.on ? "…/" + String(modelData).split("/").pop() : root.shortPath(modelData)
                     icon: "star"
                     selected: !root.engine && root.folder === modelData
                     onClicked: root.go(modelData)
@@ -376,6 +376,7 @@ true
             }
             Field {
                 id: pathField
+                secret: true
                 visible: !root.engine
                 anchors.verticalCenter: parent.verticalCenter
                 width: plate.width - 40 - 44 - 8

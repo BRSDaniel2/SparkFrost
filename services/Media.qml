@@ -32,7 +32,7 @@ Singleton {
     readonly property var audibleArt: root.pictureFor(root.audible)
     // With mediaHideTitles everything here that is shown says the program and
     // nothing of the track; `track` is for telling two tracks apart only.
-    readonly property bool hidden: Settings.o.mediaHideTitles
+    readonly property bool hidden: Privacy.media
     readonly property string track: (root.player?.trackTitle ?? "") + "\u0001" + (root.player?.trackArtist ?? "")
     readonly property string title: root.titleOf(root.player)
     readonly property string artist: root.hidden ? "" : root.player?.trackArtist ?? ""

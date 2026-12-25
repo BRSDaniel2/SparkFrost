@@ -109,15 +109,19 @@ PanelWindow {
         onPressed: ShellState.close()
     }
 
-    PanelFrame {
-        id: frame
-        current: win.current
-        shown: win.shown
-        areaWidth: win.width
-        areaHeight: Math.min(win.height, (win.targetScreen?.height ?? 1080) - 64, 900)
-        focus: win.shown
+    Scaled {
+        id: room
 
-        Keys.onEscapePressed: ShellState.close()
+        PanelFrame {
+            id: frame
+            current: win.current
+            shown: win.shown
+            areaWidth: room.width
+            areaHeight: Math.min(room.height, ((win.targetScreen?.height ?? 1080) - 64) / room.zoom, 900)
+            focus: win.shown
+
+            Keys.onEscapePressed: ShellState.close()
+        }
     }
     Frosted {
         window: win

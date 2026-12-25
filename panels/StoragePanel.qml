@@ -94,7 +94,7 @@ Column {
             }
             Txt {
                 width: parent.width
-                text: [drive.modelData.kind, drive.modelData.fs, drive.modelData.mounts.join(", ")].filter(s => s !== "").join(" · ")
+                text: [drive.modelData.kind, drive.modelData.fs, Privacy.on ? "" : drive.modelData.mounts.join(", ")].filter(s => s !== "").join(" · ")
                 mono: true
                 color: Theme.text3
             }

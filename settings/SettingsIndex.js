@@ -12,6 +12,7 @@ var pages = [
         ] },
         { key: "secSurface", tags: "visual", words: "", extra: false, rows: [
             ["transparency", "visual", "sticla glass opac"],
+            ["solidPanels", "visual text", "opac plin solid citire"],
             ["blur", "visual perf", "sticla glass"],
             ["blur", "visual perf", "sticla glass"],
             ["frost", "visual", "gheata ice sticla"],
@@ -25,6 +26,8 @@ var pages = [
             ["wallpaper", "color visual", "fundal background"],
         ] },
         { key: "secType", tags: "text", words: "", extra: false, rows: [
+            ["uiScale", "text visual", "marime zoom 4k mare mic scale size hidpi"],
+            ["highContrast", "text visual", "accesibilitate vedere accessibility"],
             ["font", "text", "scris litere"],
         ] },
         { key: "secBackdrop", tags: "visual", words: "", extra: false, rows: [
@@ -167,6 +170,8 @@ var pages = [
             ["peakMeters", "sound visual info", ""],
             ["artEdge", "sound visual games", "equalizer egalizator picture poza joc margine rama gheata ice frame ryoku edge"],
             ["webCovers", "sound visual", "youtube soundcloud browser imagini coperta poza istoric"],
+            ["osd", "sound visual", "volum volume luminozitate brightness indicator taste keys"],
+            ["osdPlace", "sound visual", ""],
             ["mediaHideTitles", "sound system", "titluri titles melodie song artist coperta cover ascunde hide privacy streaming screenshot poza"],
             ["mixer", "sound", ""],
             ["programArt", "sound", ""],
@@ -247,6 +252,10 @@ var pages = [
         { key: "secNotifs", tags: "system", words: "", extra: false, rows: [
             ["notifDaemon", "system", "notificari"],
             ["dnd", "system", ""],
+        ] },
+        { key: "secPrivacy", tags: "system", words: "", extra: false, rows: [
+            ["streaming", "system visual", "obs discord twitch ip privacy ascunde hide screenshot poza adresa parola"],
+            ["streamAuto", "system", "obs discord share ecran automat"],
         ] },
         { key: "secHealth", tags: "system", words: "", extra: false, rows: [
             ["healthRow", "system", ""],

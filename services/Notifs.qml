@@ -19,7 +19,32 @@ Singleton {
     readonly property int count: root.all.length
     readonly property bool dnd: root.bridged ? Host.ryoku.dnd : Settings.o.dnd
     // Do not disturb, or a game playing (Settings → Game mode).
-    readonly property bool hush: root.dnd || (ShellState.quiet && Settings.o.gameDnd)
+    readonly property bool hush: root.dnd || Privacy.on || (ShellState.quiet && Settings.o.gameDnd)
+
+    // Streaming mode: what a notification says stays off the screen. Its own
+    // popups are held back above; Ryoku's are Ryoku's, so Do Not Disturb goes
+    // on there for as long, unless it already was.
+    readonly property bool covered: Privacy.on && root.bridged
+    readonly property bool sealed: Privacy.on
+    function summaryOf(n) {
+        return root.sealed ? I18n.t("contentHidden") : n?.summary ?? "";
+    }
+    function bodyOf(n) {
+        return root.sealed ? "" : n?.body ?? "";
+    }
+    function follow() {
+        if (!root.bridged)
+            return;
+        if (Privacy.on && !root.dnd) {
+            Settings.o.dndByStream = true;
+            root.setDnd(true);
+        } else if (!Privacy.on && Settings.o.dndByStream) {
+            Settings.o.dndByStream = false;
+            root.setDnd(false);
+        }
+    }
+    onCoveredChanged: Qt.callLater(root.follow)
+    onBridgedChanged: Qt.callLater(root.follow)
 
     function setDnd(on) {
         if (root.bridged) {

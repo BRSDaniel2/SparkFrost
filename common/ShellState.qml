@@ -73,6 +73,9 @@ Singleton {
     // Something plays (Media keeps it up to date).
     property bool playing: false
 
+    // The screen is being shared (services/ShareWatch.qml).
+    property bool sharing: false
+
     // Started by run.sh after repeated falls (or with --safe): no endless
     // effects and no living scenes, so whatever broke has less to break.
     readonly property bool safe: Quickshell.env("SPARKFROST_SAFE") === "1"
@@ -104,7 +107,7 @@ Singleton {
         return screens.length > 0 ? screens[0] : null;
     }
 
-    readonly property var panels: ["cc", "media", "network", "thermals", "storage", "gpu", "calendar", "terminal", "tray"]
+    readonly property var panels: ["cc", "media", "network", "thermals", "storage", "gpu", "calendar", "terminal", "tray", "battery"]
     function toggle(name, screen, x) {
         if (!root.panels.includes(name)) {
             console.warn("SparkFrost: no panel called " + name + "; there are: " + root.panels.join(", "));

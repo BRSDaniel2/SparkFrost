@@ -27,7 +27,7 @@ Singleton {
     property string kernel: ""
     property string os: ""
 
-    readonly property string name: Settings.o.profileName !== "" ? Settings.o.profileName : (Sys.user !== "" ? Sys.user : "user")
+    readonly property string name: Settings.o.profileName !== "" ? Settings.o.profileName : (Sys.user !== "" && !Privacy.on ? Sys.user : "user")
     readonly property string avatarUrl: root.expand(Settings.o.avatar !== "" ? Settings.o.avatar : (root.hasFace ? "~/.face" : ""))
     readonly property string bannerUrl: root.expand(Settings.o.banner)
     readonly property var avatarFrame: Settings.o.avatarFrame ?? ({
@@ -49,6 +49,9 @@ Singleton {
     readonly property string id: {
         if (Settings.o.profileId !== "")
             return Settings.o.profileId;
+        // Made from the account and the machine: it could be worked back.
+        if (Privacy.on)
+            return "000000000";
         const s = Sys.user + "@" + Sys.hostname;
         let h = 2166136261;
         for (let i = 0; i < s.length; i++) {
@@ -59,7 +62,7 @@ Singleton {
     }
 
     function resolve(value) {
-        return String(value ?? "").replace("{uptime}", Sys.formatUptime(Sys.uptime)).replace("{kernel}", root.kernel).replace("{os}", root.os).replace("{host}", Sys.hostname).replace("{user}", Sys.user);
+        return String(value ?? "").replace("{uptime}", Sys.formatUptime(Sys.uptime)).replace("{kernel}", Privacy.mask(root.kernel)).replace("{os}", root.os).replace("{host}", Privacy.mask(Sys.hostname)).replace("{user}", Privacy.mask(Sys.user));
     }
     function labelFor(row) {
         if (row && row.label)

@@ -5,6 +5,10 @@ import QtQuick.Controls.Basic as C
 C.TextField {
     id: root
 
+    // Holds a folder, a place or an address: dots in streaming mode.
+    property bool secret: false
+    echoMode: root.secret && Privacy.on ? TextInput.Password : TextInput.Normal
+
     implicitHeight: 32
     leftPadding: Theme.s3
     rightPadding: Theme.s3

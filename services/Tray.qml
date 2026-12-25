@@ -32,7 +32,8 @@ Singleton {
     function nameOf(item) {
         if (!item)
             return "";
-        const named = (item.tooltipTitle || item.title || "").trim();
+        // A tooltip can name an account or a network.
+        const named = Privacy.on ? "" : (item.tooltipTitle || item.title || "").trim();
         if (named !== "")
             return named;
         const id = (item.id || "").replace(/_status_icon_\d+$/, "").replace(/[-_]+/g, " ").trim();

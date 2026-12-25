@@ -31,7 +31,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: Theme.barHeight
+    implicitHeight: Math.round(Theme.barHeight * Theme.zoom)
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: win.implicitHeight
     color: "transparent"
@@ -48,12 +48,15 @@ PanelWindow {
         GameMode.active;
         Hearing.on;
         Health.ok;
+        ShareWatch.sharing;
     }
     Component.onDestruction: ShellState.unregisterBar(win)
 
-    BarContent {
-        anchors.fill: parent
-        screen: win.modelData
+    Scaled {
+        BarContent {
+            anchors.fill: parent
+            screen: win.modelData
+        }
     }
 
     LazyLoader {
@@ -68,6 +71,13 @@ PanelWindow {
         active: win.primary
 
         Popups {}
+    }
+
+    // The volume plate, once.
+    LazyLoader {
+        active: win.primary
+
+        Osd {}
     }
 
     // The moving wallpaper, once for every screen (it makes its own windows).
@@ -116,6 +126,10 @@ PanelWindow {
         }
         function playPause(): void {
             Media.toggle();
+        }
+        // Streaming mode: "on", "off" or "toggle".
+        function streaming(mode: string): void {
+            Privacy.set(mode === "toggle" ? !Settings.o.streaming : mode === "on");
         }
         // Game mode: "on", "off" or "toggle".
         function game(mode: string): void {

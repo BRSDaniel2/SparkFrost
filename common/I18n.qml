@@ -1194,6 +1194,176 @@ Singleton {
                 en: "Only the program's name shows, with no title, artist, site or cover, in the sound panel, the control center and the bar. Good for screenshots and streaming",
                 ja: "サウンドパネル、コントロールセンター、バーではアプリ名だけを表示し、曲名・アーティスト・サイト・カバーは出しません。スクリーンショットや配信に便利"
             },
+            "streaming": {
+                ro: "Mod streaming",
+                en: "Streaming mode",
+                ja: "配信モード"
+            },
+            "streamingDesc": {
+                ro: "Ascunde în shell adresa IP, rețeaua, numele calculatorului și al contului, orașul, folderele, titlurile ferestrelor, ce asculți și textul notificărilor. Ce arată celelalte programe rămâne vizibil",
+                en: "Hides, in the shell, the IP address, the network, the names of the computer and the account, the city, folders, window titles, what you play and what notifications say. Other programs still show what they show",
+                ja: "シェル内の IP アドレス、ネットワーク、パソコン名とアカウント名、都市、フォルダー、ウィンドウ名、再生中の曲、通知の内容を隠します。ほかのアプリの表示はそのままです"
+            },
+            "streamAuto": {
+                ro: "Pornește când partajezi ecranul",
+                en: "On while the screen is shared",
+                ja: "画面共有中は自動でオン"
+            },
+            "streamAutoDesc": {
+                ro: "Pentru Discord, OBS sau un apel din browser care cere ecranul prin sistem. O captură făcută altfel nu se vede, așa că înainte de o transmisiune pornește-l de mână",
+                en: "For Discord, OBS or a browser call that asks the system for the screen. A capture made another way goes unseen, so turn it on by hand before going live",
+                ja: "システム経由で画面を取得する Discord、OBS、ブラウザー通話が対象です。別の方法のキャプチャは検出できないため、配信前は手動でオンにしてください"
+            },
+            "streamOn": {
+                ro: "Mod streaming pornit",
+                en: "Streaming mode is on",
+                ja: "配信モード中"
+            },
+            "contentHidden": {
+                ro: "Conținut ascuns",
+                en: "Content hidden",
+                ja: "内容は非表示"
+            },
+            "secPrivacy": {
+                ro: "Intimitate",
+                en: "Privacy",
+                ja: "プライバシー"
+            },
+            "battery": {
+                ro: "Baterie",
+                en: "Battery",
+                ja: "バッテリー"
+            },
+            "batFull": {
+                ro: "Încărcată",
+                en: "Full",
+                ja: "満充電"
+            },
+            "batCharging": {
+                ro: "Se încarcă",
+                en: "Charging",
+                ja: "充電中"
+            },
+            "batDraining": {
+                ro: "Pe baterie",
+                en: "On battery",
+                ja: "バッテリー駆動"
+            },
+            "batToFull": {
+                ro: "Plină în",
+                en: "Full in",
+                ja: "満充電まで"
+            },
+            "batLeft": {
+                ro: "Mai ține",
+                en: "Time left",
+                ja: "残り時間"
+            },
+            "batRate": {
+                ro: "Consum",
+                en: "Rate",
+                ja: "消費電力"
+            },
+            "batHealth": {
+                ro: "Sănătate",
+                en: "Health",
+                ja: "状態"
+            },
+            "batLowTitle": {
+                ro: "Baterie %1%",
+                en: "Battery at %1%",
+                ja: "バッテリー残量 %1%"
+            },
+            "batLowBody": {
+                ro: "Conectează încărcătorul",
+                en: "Plug in the charger",
+                ja: "充電器を接続してください"
+            },
+            "powerProfile": {
+                ro: "Mod de consum",
+                en: "Power mode",
+                ja: "電源モード"
+            },
+            "pp_saver": {
+                ro: "Economic",
+                en: "Saver",
+                ja: "省電力"
+            },
+            "pp_balanced": {
+                ro: "Echilibrat",
+                en: "Balanced",
+                ja: "バランス"
+            },
+            "pp_performance": {
+                ro: "Performanță",
+                en: "Performance",
+                ja: "パフォーマンス"
+            },
+            "uiScale": {
+                ro: "Mărimea interfeței",
+                en: "Interface size",
+                ja: "表示サイズ"
+            },
+            "uiScaleDesc": {
+                ro: "Bara, panourile, lansatorul și setările, toate deodată. Pentru ecrane 4K sau text prea mic",
+                en: "The bar, panels, launcher and settings together. For 4K screens or text that is too small",
+                ja: "バー、パネル、ランチャー、設定をまとめて拡大します。4K 画面や文字が小さいときに"
+            },
+            "highContrast": {
+                ro: "Contrast mai mare",
+                en: "Higher contrast",
+                ja: "高コントラスト"
+            },
+            "highContrastDesc": {
+                ro: "Textul mic și liniile devin mai deschise la culoare",
+                en: "Small text and lines get brighter",
+                ja: "小さな文字と線を明るくします"
+            },
+            "solidPanels": {
+                ro: "Panouri pline",
+                en: "Solid panels",
+                ja: "不透明パネル"
+            },
+            "solidPanelsDesc": {
+                ro: "Nimic nu se mai vede prin panouri. Pentru când estomparea e oprită și textul din spate deranjează",
+                en: "Nothing shows through the panels. For when blur is off and the text behind gets in the way",
+                ja: "パネルの向こうが透けなくなります。ぼかしがオフで背後の文字が邪魔なときに"
+            },
+            "osd": {
+                ro: "Indicator de volum",
+                en: "Volume indicator",
+                ja: "音量インジケーター"
+            },
+            "osdDesc": {
+                ro: "O undă de gheață când volumul, microfonul sau luminozitatea se schimbă de la taste. La volum maxim, gheața crapă",
+                en: "A wave of ice when the keys change the volume, the microphone or the brightness. At full volume the ice cracks",
+                ja: "キーで音量・マイク・明るさを変えると氷の波が現れます。最大音量では氷にひびが入ります"
+            },
+            "osdRyokuDesc": {
+                ro: "O undă de gheață când volumul, microfonul sau luminozitatea se schimbă de la taste. Dacă Ryoku îl arată și pe al lui, oprește unul dintre ele",
+                en: "A wave of ice when the keys change the volume, the microphone or the brightness. If Ryoku shows its own as well, turn one of them off",
+                ja: "キーで音量・マイク・明るさを変えると氷の波が現れます。Ryoku 側も表示される場合はどちらかをオフにしてください"
+            },
+            "osdPlace": {
+                ro: "Locul indicatorului",
+                en: "Where it shows",
+                ja: "表示位置"
+            },
+            "osdPlaceDesc": {
+                ro: "Pe ecranul în care lucrezi",
+                en: "On the screen in use",
+                ja: "使用中の画面に表示"
+            },
+            "osdTop": {
+                ro: "Sus",
+                en: "Top",
+                ja: "上"
+            },
+            "osdBottom": {
+                ro: "Jos",
+                en: "Bottom",
+                ja: "下"
+            },
             "launcherHideTitles": {
                 ro: "Ascunde titlurile ferestrelor",
                 en: "Hide window titles",

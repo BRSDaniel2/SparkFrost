@@ -172,7 +172,7 @@ Singleton {
         const p = n?.properties ?? {};
         const m = String(p["media.name"] ?? "");
         const app = root.appName(n);
-        if (Settings.o.mediaHideTitles || m === "" || m === app || /^(playback|play ?stream|audio ?stream|output|audio|webrtc.*)$/i.test(m))
+        if (Privacy.media || m === "" || m === app || /^(playback|play ?stream|audio ?stream|output|audio|webrtc.*)$/i.test(m))
             return "";
         return m;
     }
@@ -189,7 +189,10 @@ Singleton {
         return "";
     }
 
+    // Bluetooth gear is often named after its owner.
     function deviceName(n) {
+        if (Privacy.on && String(n?.name ?? "").startsWith("bluez"))
+            return "Bluetooth";
         return n?.description || n?.nickname || n?.name || "";
     }
     // Short enough for a chip: drops the words every card repeats.

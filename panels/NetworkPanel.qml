@@ -42,17 +42,17 @@ Column {
             InfoRow {
                 width: parent.width
                 label: I18n.t("type")
-                value: Net.type === "wifi" ? "Wi-Fi · " + Net.ssid : (Net.type === "ethernet" ? "Ethernet" : "—")
+                value: Net.type === "wifi" ? "Wi-Fi · " + Privacy.mask(Net.ssid) : (Net.type === "ethernet" ? "Ethernet" : "—")
             }
             InfoRow {
                 width: parent.width
                 label: I18n.t("interface")
-                value: Net.device || "—"
+                value: Privacy.mask(Net.device) || "—"
             }
             InfoRow {
                 width: parent.width
                 label: I18n.t("address")
-                value: Net.ip || "—"
+                value: Privacy.mask(Net.ip) || "—"
             }
             InfoRow {
                 width: parent.width
@@ -69,7 +69,7 @@ Column {
                 visible: Net.vpns.length > 0
                 width: parent.width
                 label: I18n.t("vpn")
-                value: Net.vpns.join(", ")
+                value: Privacy.mask(Net.vpns.join(", "))
             }
             InfoRow {
                 width: parent.width
@@ -223,6 +223,7 @@ Column {
 
                 Field {
                     id: customField
+                    secret: true
                     width: parent.width - apply.width - Theme.s2
                     text: Net.dnsProvider === "custom" ? Net.dnsServers : ""
                     placeholderText: "1.1.1.1 9.9.9.9"
@@ -235,7 +236,7 @@ Column {
                 }
             }
             Txt {
-                text: Net.dnsServers !== "" ? Net.dnsServers : I18n.t("fromRouter")
+                text: Net.dnsServers !== "" ? Privacy.mask(Net.dnsServers) : I18n.t("fromRouter")
                 mono: true
                 color: Theme.text3
             }

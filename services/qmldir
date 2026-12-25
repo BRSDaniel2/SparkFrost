@@ -29,3 +29,5 @@ singleton Scenery 1.0 Scenery.qml
 singleton WebArt 1.0 WebArt.qml
 singleton Session 1.0 Session.qml
 Frosted 1.0 Frosted.qml
+singleton ShareWatch 1.0 ShareWatch.qml
+singleton Battery 1.0 Battery.qml

@@ -152,6 +152,7 @@ Singleton {
             property bool statRam: true
             property bool statGpu: true
             property bool statNet: true
+            property bool statBattery: true
             property string tempSensor: "cpu"
             // The drives in the bar (SSD, NVMe, HDD), each with how full it
             // is; named by kind ("kind") or by their own name ("name").
@@ -234,6 +235,20 @@ Singleton {
             property bool wsNumbers: true
             property real sensitivity: 100
             property real smoothing: 60
+            // How large the whole shell is, in percent; brighter small text and
+            // stronger lines; panels nothing shows through.
+            property int uiScale: 100
+            property bool highContrast: false
+            property bool solidPanels: false
+            // The volume and brightness plate: "auto" is on, except inside
+            // Ryoku, which may have its own.
+            property string osd: "auto"                 // "auto" | "on" | "off"
+            property string osdPlace: "bottom"          // "bottom" | "top"
+            // Streaming mode (common/Privacy.qml), by hand and by itself while
+            // the screen is shared; dndByStream: it turned Do Not Disturb on.
+            property bool streaming: false
+            property bool streamAuto: false
+            property bool dndByStream: false
             // What plays by its program's name only: no title, artist, site or
             // cover, anywhere the shell shows it (services/Media.qml).
             property bool mediaHideTitles: false

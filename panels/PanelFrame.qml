@@ -29,7 +29,8 @@ Crystal {
             "gpu": 392,
             "calendar": 792,
             "terminal": 572,
-            "tray": 360
+            "tray": 360,
+            "battery": 360
         })
     // The plate's corner code, as the game prints one on its screens.
     readonly property var codes: ({
@@ -41,7 +42,8 @@ Crystal {
             "storage": "ST-06",
             "gpu": "GP-07",
             "terminal": "TM-00",
-            "tray": "TR-08"
+            "tray": "TR-08",
+            "battery": "BT-09"
         })
     // The equalizer page is laid out wide, its picture beside the bands.
     readonly property int panelWidth: root.current === "media" && ShellState.soundTab === "eq" ? 860 : (root.widths[root.current] ?? 412)
@@ -51,11 +53,14 @@ Crystal {
     readonly property int padTop: 24
     readonly property int padBottom: 34
 
+    // Where the bar item is, in the plate's own measure.
+    readonly property real under: ShellState.anchorX < 0 ? -1 : ShellState.anchorX / Theme.zoom
+
     readonly property real wantedX: {
         const w = root.panelWidth, max = root.areaWidth - w - Theme.panelGap;
-        if (root.current === "cc" || ShellState.anchorX < 0)
+        if (root.current === "cc" || root.under < 0)
             return root.current === "calendar" ? (root.areaWidth - w) / 2 : max;
-        return Math.max(Theme.panelGap, Math.min(max, ShellState.anchorX - w / 2));
+        return Math.max(Theme.panelGap, Math.min(max, root.under - w / 2));
     }
 
     cut: 12
@@ -78,7 +83,7 @@ Crystal {
     width: root.panelWidth
     height: Math.min(content.implicitHeight + root.padTop + root.padBottom, root.areaHeight - 2 * Theme.panelGap)
     opacity: root.shown ? 1 : 0
-    anchor: ShellState.anchorX < 0 ? 0.85 : Math.max(0.08, Math.min(0.92, (ShellState.anchorX - root.x) / Math.max(1, root.width)))
+    anchor: root.under < 0 ? 0.85 : Math.max(0.08, Math.min(0.92, (root.under - root.x) / Math.max(1, root.width)))
 
     // Open: 300 ms OutCubic from 8 px above; close: 200 ms InCubic.
     // Nothing may hide or unload this plate's
@@ -270,6 +275,8 @@ Crystal {
                     return terminal;
                 case "tray":
                     return tray;
+                case "battery":
+                    return battery;
                 }
                 return null;
             }
@@ -343,5 +350,9 @@ Crystal {
     Component {
         id: tray
         TrayPanel {}
+    }
+    Component {
+        id: battery
+        BatteryPanel {}
     }
 }

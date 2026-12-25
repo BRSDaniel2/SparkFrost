@@ -123,7 +123,7 @@ Crystal {
 
         Txt {
             width: parent.width
-            text: root.notification?.summary ?? ""
+            text: Notifs.summaryOf(root.notification)
             weight: Font.Medium
             wrapMode: Text.Wrap
             maximumLineCount: 2
@@ -131,7 +131,7 @@ Crystal {
         Txt {
             visible: text !== ""
             width: parent.width
-            text: root.notification?.body ?? ""
+            text: Notifs.bodyOf(root.notification)
             color: Theme.text2
             wrapMode: Text.Wrap
             maximumLineCount: 4
@@ -139,7 +139,7 @@ Crystal {
         }
 
         Row {
-            visible: (root.notification?.actions ?? []).length > 0
+            visible: !Notifs.sealed && (root.notification?.actions ?? []).length > 0
             spacing: Theme.s2
             topPadding: Theme.s1
 

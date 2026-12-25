@@ -60,30 +60,34 @@ PanelWindow {
         plate: card
         on: win.open && card.opacity > 0.4
     }
-    SettingsCard {
-        id: card
-        open: win.open
-        width: Math.min(1040, win.width - 64)
-        height: Math.min(720, win.height - 64)
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: (win.height - height) / 2 + (win.open ? 0 : 8)
-        opacity: win.open ? 1 : 0
-        focus: win.open
+    Scaled {
+        id: room
 
-        Keys.onEscapePressed: ShellState.settingsOpen = false
+        SettingsCard {
+            id: card
+            open: win.open
+            width: Math.min(1040, room.width - 64)
+            height: Math.min(720, room.height - 64)
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: (room.height - height) / 2 + (win.open ? 0 : 8)
+            opacity: win.open ? 1 : 0
+            focus: win.open
 
-        Behavior on opacity {
-            NumberAnimation {
-                duration: win.open ? Theme.enter : Theme.fast
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curve
+            Keys.onEscapePressed: ShellState.settingsOpen = false
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: win.open ? Theme.enter : Theme.fast
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curve
+                }
             }
-        }
-        Behavior on y {
-            NumberAnimation {
-                duration: Theme.enter
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curve
+            Behavior on y {
+                NumberAnimation {
+                    duration: Theme.enter
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curve
+                }
             }
         }
     }

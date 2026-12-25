@@ -32,3 +32,4 @@ TrayPanel 1.0 TrayPanel.qml
 JumpCard 1.0 JumpCard.qml
 PrintScene 1.0 PrintScene.qml
 ArtEdge 1.0 ArtEdge.qml
+BatteryPanel 1.0 BatteryPanel.qml

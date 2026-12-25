@@ -19,7 +19,7 @@ Row {
     // The width the row would take at a squeeze level: every item at its
     // own width, the song's title cut to that level's length.
     function widthAt(level) {
-        const items = [vol, tray, net, bell, cc].filter(i => i.visible);
+        const items = [seal, bat, vol, tray, net, bell, cc].filter(i => i.visible);
         let w = 0;
         for (let i = 0; i < items.length; i++)
             w += items[i].implicitWidth + (i > 0 ? root.spacing : 0);
@@ -60,6 +60,63 @@ Row {
             text: Media.title
             font.pixelSize: Math.round(13 * root.k)
             color: Theme.text1
+        }
+    }
+
+    // Streaming mode is on: what is personal is covered. A click ends it.
+    BarItem {
+        id: seal
+        k: root.k
+        visible: Privacy.on
+        anchors.verticalCenter: parent.verticalCenter
+        label: I18n.t("streamOn")
+        onClicked: {
+            // On because the screen is shared: Settings says why.
+            if (Settings.o.streaming)
+                Privacy.set(false);
+            else
+                ShellState.openSettings("system");
+        }
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: "eyeOff"
+            size: 16 * root.k
+            color: Theme.gold
+        }
+    }
+
+    // A laptop's battery, where there is one.
+    BarItem {
+        id: bat
+        k: root.k
+        visible: Battery.present && Settings.o.statBattery
+        anchors.verticalCenter: parent.verticalCenter
+        active: root.isOpen("battery")
+        label: I18n.t("battery") + " " + Battery.percent + "%"
+        onClicked: x => ShellState.toggle("battery", root.screen, x)
+
+        Icon {
+            visible: !Settings.o.statDials
+            anchors.verticalCenter: parent.verticalCenter
+            name: Battery.charging ? "bolt" : "battery"
+            size: 16 * root.k
+            color: Battery.level > 0 ? Theme.severityColor(Battery.level) : Theme.text2
+        }
+        Dial {
+            visible: Settings.o.statDials
+            anchors.verticalCenter: parent.verticalCenter
+            size: 2 * Math.round(13 * root.k)
+            icon: Battery.charging ? "bolt" : "battery"
+            ratio: Battery.share
+            color: Battery.level > 0 ? Theme.severityColor(Battery.level) : Theme.gold
+        }
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Battery.percent
+            weight: Font.Medium
+            font.pixelSize: Math.round(13 * root.k)
+            color: Battery.level > 0 ? Theme.severityColor(Battery.level) : Theme.text1
         }
     }
 

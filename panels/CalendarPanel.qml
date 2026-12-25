@@ -216,7 +216,7 @@ Row {
                             font.weight: Font.Light
                         }
                         Txt {
-                            text: I18n.t(Weather.conditionKey(Weather.code)) + " · " + Settings.o.city
+                            text: I18n.t(Weather.conditionKey(Weather.code)) + (Privacy.on ? "" : " · " + Settings.o.city)
                             color: Theme.text2
                         }
                     }

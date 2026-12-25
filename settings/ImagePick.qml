@@ -26,6 +26,7 @@ Row {
 
     Field {
         id: field
+        secret: true
         width: 250
         text: root.value
         placeholderText: root.placeholder

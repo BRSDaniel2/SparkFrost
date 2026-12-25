@@ -150,7 +150,7 @@ Singleton {
     // found by its title either.
     readonly property var windows: (ToplevelManager.toplevels?.values ?? []).filter(t => t && (t.title || t.appId)).map((t, i, all) => {
         const app = root.appOf(t.appId) ?? root.games.find(g => g.game.launcher === "steam" && t.appId === "steam_app_" + g.game.id);
-        const hide = Settings.o.launcherHideTitles;
+        const hide = Privacy.titles;
         const name = app?.title || t.appId || I18n.t("lnWindow");
         const same = hide ? all.filter(o => o.appId === t.appId) : [];
         return {
@@ -184,7 +184,7 @@ Singleton {
     }
 
     // ── What the shell itself can do
-    readonly property var actions: [["settings", "gear"], ["controlCenter", "sliders"], ["music", "music"], ["equalizer", "equalizer"], ["mixer", "volume"], ["calendar", "cloudSun"], ["network", "wifi"], ["gameMode", "gamepad"], ["lnPlayPause", "play"], ["lnNext", "next"], ["lock", "lock"], ["lnSleep", "moon"], ["logout", "logout"], ["reboot", "reboot"], ["shutdown", "power"]].map(a => ({
+    readonly property var actions: [["settings", "gear"], ["controlCenter", "sliders"], ["music", "music"], ["equalizer", "equalizer"], ["mixer", "volume"], ["calendar", "cloudSun"], ["network", "wifi"], ["gameMode", "gamepad"], ["streaming", "eyeOff"], ["lnPlayPause", "play"], ["lnNext", "next"], ["lock", "lock"], ["lnSleep", "moon"], ["logout", "logout"], ["reboot", "reboot"], ["shutdown", "power"]].map(a => ({
                 kind: "action",
                 id: "action:" + a[0],
                 title: I18n.cap(I18n.t(a[0])),
@@ -214,6 +214,8 @@ Singleton {
             return ShellState.toggle(name, screen, -1);
         case "gameMode":
             return GameMode.toggle();
+        case "streaming":
+            return Privacy.toggle();
         case "lnPlayPause":
             return Media.toggle();
         case "lnNext":

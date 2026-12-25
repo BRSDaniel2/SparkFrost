@@ -26,7 +26,7 @@ Scope {
                 left: true
                 right: true
             }
-            implicitHeight: Theme.barHeight
+            implicitHeight: Math.round(Theme.barHeight * Theme.zoom)
             exclusiveZone: win.implicitHeight
             color: "transparent"
             WlrLayershell.namespace: "sparkfrost-bar"
@@ -35,9 +35,11 @@ Scope {
             Component.onCompleted: ShellState.registerBar(win)
             Component.onDestruction: ShellState.unregisterBar(win)
 
-            BarContent {
-                anchors.fill: parent
-                screen: win.modelData
+            Scaled {
+                BarContent {
+                    anchors.fill: parent
+                    screen: win.modelData
+                }
             }
         }
     }

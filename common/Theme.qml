@@ -36,20 +36,25 @@ Singleton {
     readonly property color strip: root.tone("#182030", "surfaceContainerHigh", "#171513")
     readonly property color lift: root.tone("#202838", "surfaceContainerHighest", "#23201d")
     readonly property color text1: root.tone("#F8F4E7", "onSurface", "#E6DED4")
-    readonly property color text2: root.tone("#B7C6D5", "onSurfaceVariant", "#CDC4BA")
-    readonly property color text3: root.tone("#7E8C99", "outline", "#928A81")
+    readonly property color text2: Settings.o.highContrast ? Qt.tint(root.quiet2, Qt.rgba(1, 1, 1, 0.55)) : root.quiet2
+    readonly property color quiet2: root.tone("#B7C6D5", "onSurfaceVariant", "#CDC4BA")
+    readonly property color text3: Settings.o.highContrast ? Qt.tint(root.quiet3, Qt.rgba(1, 1, 1, 0.5)) : root.quiet3
+    readonly property color quiet3: root.tone("#7E8C99", "outline", "#928A81")
     readonly property color gold: root.tone("#D7C396", "tertiary", "#BDB09D")
     readonly property color select: root.tone("#FFF8CE", "onPrimaryContainer", "#FFF6EA")
     readonly property color khaki: root.tone("#C2C6B2", "secondary", "#CDC4BA")
     readonly property color hoverEdge: root.tone("#9A8C70", "outline", "#8A8178")
     readonly property color warmGold: root.tone("#F7EBA6", "tertiaryFixed", "#E8D9BD")
     readonly property color badge: "#E83848"
-    readonly property color hairline: root.tone("#384653", "outlineVariant", "#38342F")
+    readonly property color hairline: Settings.o.highContrast ? root.hairlineStrong : root.tone("#384653", "outlineVariant", "#38342F")
     readonly property color hairlineStrong: root.tone("#5D6F75", "outline", "#6E675F")
     readonly property color highlight: Qt.rgba(1, 1, 1, 0.06)
     readonly property color hover: Qt.rgba(0.97, 0.96, 0.91, 0.06)
     readonly property color pressed: Qt.rgba(0.97, 0.96, 0.91, 0.10)
     readonly property color well: Qt.rgba(0.024, 0.067, 0.078, 0.55)
+
+    // The interface's size (Scaled.qml).
+    readonly property real zoom: Math.max(0.7, Math.min(2, (Settings.o.uiScale || 100) / 100))
 
     // Status colors carry state only, always next to an icon and a word.
     readonly property color warning: "#fbb315"
@@ -88,7 +93,7 @@ Singleton {
     readonly property color frostLine: root.ryoku ? Qt.rgba(0.80, 0.77, 0.73, 0.18) : Qt.rgba(0.90, 0.96, 1.0, 0.16)
     // Panels carry text, so they stay dark enough to read over a white
     // window whatever the transparency setting (WuWa's plates are 82-85%).
-    readonly property real panelAlpha: 0.96 - Settings.o.transparency / 100 * 0.14
+    readonly property real panelAlpha: Settings.o.solidPanels ? 0.995 : 0.96 - Settings.o.transparency / 100 * 0.14
     readonly property color panelInk: root.tone(Qt.rgba(0.063, 0.094, 0.125, 1), "surfaceContainer", Qt.rgba(0.02, 0.019, 0.017, 1))
     readonly property color panel: Qt.rgba(panelInk.r, panelInk.g, panelInk.b, panelAlpha)
     // The lighter top of a panel's plate.

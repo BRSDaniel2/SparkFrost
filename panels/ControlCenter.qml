@@ -44,6 +44,13 @@ Column {
             onClicked: ShellState.openSettings()
         }
         GlyphBtn {
+            icon: Privacy.on ? "eyeOff" : "eye"
+            iconSize: 16
+            label: I18n.t("streaming")
+            active: Privacy.on
+            onClicked: Privacy.toggle()
+        }
+        GlyphBtn {
             icon: "lock"
             iconSize: 16
             label: I18n.t("lock")
@@ -72,7 +79,7 @@ Column {
             spacing: 8
 
             Txt {
-                text: Sys.user + "@" + Sys.hostname
+                text: Privacy.on ? I18n.t("streamOn") : Sys.user + "@" + Sys.hostname
                 font.pixelSize: 13
                 weight: Font.Medium
             }

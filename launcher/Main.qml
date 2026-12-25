@@ -136,12 +136,16 @@ Scope {
                 plate: plate
                 on: root.open && plate.opacity > 0.4
             }
-            LauncherPlate {
-                id: plate
-                areaWidth: win.width
-                areaHeight: win.height
-                shown: root.open
-                onDismissed: root.hide()
+            Scaled {
+                id: room
+
+                LauncherPlate {
+                    id: plate
+                    areaWidth: room.width
+                    areaHeight: room.height
+                    shown: root.open
+                    onDismissed: root.hide()
+                }
             }
         }
     }

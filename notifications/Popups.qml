@@ -21,10 +21,10 @@ PanelWindow {
     }
     margins {
         top: Theme.panelGap
-        right: win.ccHere ? Theme.panelGap + 400 + Theme.panelGap : Theme.panelGap
+        right: win.ccHere ? Theme.panelGap + 420 * Theme.zoom + Theme.panelGap : Theme.panelGap
     }
-    implicitWidth: 360
-    implicitHeight: Math.max(1, list.implicitHeight)
+    implicitWidth: 360 * Theme.zoom
+    implicitHeight: Math.max(1, list.implicitHeight * Theme.zoom)
     exclusiveZone: 0
     color: "transparent"
     WlrLayershell.namespace: "sparkfrost-notifs"
@@ -32,7 +32,9 @@ PanelWindow {
 
     Column {
         id: list
-        width: parent.width
+        width: 360
+        scale: Theme.zoom
+        transformOrigin: Item.TopLeft
         spacing: Theme.s2
 
         Repeater {

@@ -356,7 +356,7 @@ Crystal {
             add(I18n.t("lnWays"), "sliders", () => root.openWays(), {
                 note: ""
             });
-        const hide = Settings.o.launcherHideTitles;
+        const hide = Privacy.titles;
         for (const [n, w] of open.slice(0, 3).entries())
             add(!hide ? I18n.t("lnGoTo").replace("%1", w.title) : I18n.t("lnGoWindow") + (open.length > 1 ? " " + (n + 1) : ""), "layout", () => root.take(w, null));
         if (it.kind === "app")
