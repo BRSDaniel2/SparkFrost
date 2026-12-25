@@ -189,8 +189,9 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
     return h;
 }
 
-// The light a crystal sends to the eye.
-vec3 iceOf(Hit h, vec3 rd, vec3 back) {
+// The light a crystal sends to the eye, and in `pass` how much of what lies
+// behind it comes through.
+vec3 iceOf(Hit h, vec3 rd, out vec3 pass) {
     vec3 n = h.n;
     // Faces are never quite flat.
     vec3 g = h.p * 9.0 + h.id * 3.0;
@@ -220,10 +221,12 @@ vec3 iceOf(Hit h, vec3 rd, vec3 back) {
     // Past the critical angle the face behind is a mirror.
     if (dot(out_, out_) < 0.01)
         out_ = normalize(reflect(in_, -nb) + vec3(0.0, 0.05, 0.0));
-    vec3 through = sky(out_) * 0.95 + back * 0.45;
+    vec3 through = sky(out_) * 0.95;
     // The arrises behind, seen through it.
     through += vec3(0.55, 0.80, 0.95) * smoothstep(0.045, 0.0, second - thick) * 0.42;
-    through *= exp(-vec3(1.55, 0.62, 0.34) * thick * 1.9);
+    vec3 kept = exp(-vec3(1.55, 0.62, 0.34) * thick * 1.9);
+    through *= kept;
+    pass = kept * 0.45;
     // Veils, bubbles and the sheets of old cracks inside.
     float milk = 0.0, sheet = 0.0;
     for (int i = 0; i < int(many.y); i++) {
@@ -242,6 +245,7 @@ vec3 iceOf(Hit h, vec3 rd, vec3 back) {
     c += blue * (0.035 + 0.16 * smoothstep(0.35, 1.0, h.up)) * light;
     // Mirror of the sky, and the arris: worn, bright, broken here and there.
     c = mix(c, sky(reflect(rd, n)) * 1.25, clamp(fres * 1.6, 0.0, 1.0));
+    pass *= 1.0 - clamp(fres * 1.6, 0.0, 1.0);
     float worn = 0.35 + 0.65 * noise3(h.p * 26.0);
     float wide = 0.0022 * h.t;
     c += vec3(0.80, 0.95, 1.0) * (smoothstep(wide, 0.0, h.edge) * 0.75 + exp(-h.edge / (wide * 5.0)) * 0.13) * worn * (0.4 + 0.8 * light);
@@ -249,8 +253,9 @@ vec3 iceOf(Hit h, vec3 rd, vec3 back) {
     float rime = smoothstep(0.42, 0.0, h.p.y) * (0.45 + 0.55 * noise3(h.p * 14.0));
     float cap = smoothstep(0.50, 0.75, n.y + 0.30 * (noise3(h.p * 11.0) - 0.5));
     vec3 snow = vec3(0.52, 0.68, 0.82) * (0.40 + 0.75 * max(0.0, dot(n, LIGHT)));
-    c = mix(c, snow, clamp(rime * 0.55 + cap * 0.70, 0.0, 0.9));
-    return c;
+    float white = clamp(rime * 0.55 + cap * 0.70, 0.0, 0.9);
+    pass *= 1.0 - white;
+    return mix(c, snow, white);
 }
 
 // How high a range stands at x, and beyond (y goes into its flank).
@@ -311,9 +316,13 @@ vec4 look(vec2 px) {
     vec3 ro = vec3(0.0, 1.0, 0.0), rd = normalize(vec3(q.x, q.y, 1.1));
     vec4 o = vec4(0.0);
     float down = 1e4;
+    // The second ray: what the lake mirrors, or what stands behind a crystal.
+    vec3 ro2 = ro, rd2 = rd, wet = vec3(0.0);
+    bool lake = false;
+    float drift = 0.0, haze = 0.0;
 
     if (q.y > 0.0) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < int(many.y * 0.5); i++) {
             vec4 r = range(q, float(i));
             o = r + o * (1.0 - r.a);
         }
@@ -323,7 +332,7 @@ vec4 look(vec2 px) {
         vec3 p = ro + rd * down;
         vec2 g = p.xz;
         float soft = clamp(down * 0.011, 0.0, 1.0);
-        float drift = smoothstep(0.50, 0.74, fbm(g * vec2(0.55, 1.05) + 3.0) + 0.17 * smoothstep(0.30, 0.95, abs(q.x)));
+        drift = smoothstep(0.50, 0.74, fbm(g * vec2(0.55, 1.05) + 3.0) + 0.17 * smoothstep(0.30, 0.95, abs(q.x)));
         vec3 c = mix(vec3(0.012, 0.030, 0.052), vec3(0.030, 0.075, 0.115), noise(g * 0.9));
         float cracks = 0.0;
         for (int i = 0; i < 3; i++) {
@@ -339,35 +348,55 @@ vec4 look(vec2 px) {
         c += vec3(0.42, 0.68, 0.84) * cracks * 0.42 * (1.0 - drift) * exp(-down * 0.10);
         // The crystals upside down in it.
         vec3 bump = normalize(vec3((noise(g * 7.0) - 0.5) * 0.035, 1.0, (noise(g * 7.0 + 5.0) - 0.5) * 0.035));
-        vec3 rf = reflect(rd, bump);
-        Hit m = trace(p + vec3(0.0, 0.002, 0.0), rf, 0.0, -1.0);
         float fres = 0.10 + 0.90 * pow(1.0 - max(0.0, -rd.y), 4.0);
-        float held = 0.0;
-        if (m.id > 0.0) {
-            c += iceOf(m, rf, vec3(0.03, 0.06, 0.10)) * fres * 0.80 * exp(-m.t * 0.10) * (1.0 - drift * 0.85);
-            held = 1.0;
-        }
+        lake = true;
+        ro2 = p + vec3(0.0, 0.002, 0.0);
+        rd2 = reflect(rd, bump);
         vec3 snow = vec3(0.20, 0.31, 0.42) * (0.65 + 0.55 * fbm(g * 6.0)) * (0.7 + 0.6 * exp(-abs(q.x) * 2.0));
         c = mix(c, snow, drift * 0.72);
         c += vec3(0.75, 0.92, 1.0) * step(0.9975, hash21(floor(g * 130.0))) * drift * 0.5 * exp(-down * 0.25);
-        float haze = smoothstep(0.075, 0.0, -q.y);
+        haze = smoothstep(0.075, 0.0, -q.y);
         c = mix(c, vec3(0.095, 0.165, 0.235), haze * 0.85);
-        float a = mix(0.70, 1.0, max(max(drift, haze), held));
+        wet = vec3(fres * 0.80 * (1.0 - drift * 0.85) * (1.0 - drift * 0.72) * (1.0 - haze * 0.85));
+        float a = mix(0.70, 1.0, max(drift, haze));
         o = vec4(c * mix(0.9, 1.0, a), a);
     }
 
-    // The crystals, and what stands behind each.
-    Hit h = trace(ro, rd, 0.0, -1.0);
-    if (h.id > 0.0 && h.t < down + 0.05) {
-        vec3 back = o.rgb + (1.0 - o.a) * sky(rd);
-        vec3 bent = normalize(rd + (refract(rd, h.n, 1.0 / 1.31) - rd) * 0.7);
-        Hit b = trace(h.p, bent, 0.01, h.id);
-        if (b.id > 0.0)
-            back = iceOf(b, bent, back * 0.6);
-        vec3 c = iceOf(h, rd, back);
+    // The crystals, and what stands behind each: one loop for both rays, since
+    // every copy of the tracing costs the driver a second when it is first read.
+    vec3 front = vec3(0.0), through = vec3(0.0);
+    bool hit = false;
+    float far_ = 0.0, foot = 0.0, skip = -1.0;
+    for (int j = 0; j < int(many.y * 0.3); j++) {
+        Hit h = trace(ro, rd, j == 0 ? 0.0 : 0.01, skip);
+        bool on = h.id > 0.0 && (j > 0 || h.t < down + 0.05);
+        if (!on && (j > 0 || !lake))
+            break;
+        vec3 pass = vec3(0.0), c = vec3(0.0);
+        if (on)
+            c = iceOf(h, rd, pass);
+        if (j > 0) {
+            if (hit)
+                o = vec4(c + pass * 0.6 * (o.rgb + (1.0 - o.a) * sky(rd)), 1.0);
+            else {
+                o.rgb += c * wet * exp(-h.t * 0.10);
+                o.a = 1.0;
+            }
+        } else if (on) {
+            front = c; through = pass;
+            far_ = h.t; foot = h.p.y; skip = h.id;
+            hit = true;
+            ro = h.p;
+            rd = normalize(rd + (refract(rd, h.n, 1.0 / 1.31) - rd) * 0.7);
+        } else {
+            ro = ro2; rd = rd2;
+        }
+    }
+    if (hit) {
+        vec3 c = front + through * (o.rgb + (1.0 - o.a) * sky(rd));
         // The farther ones stand in the haze.
-        c = mix(c, vec3(0.095, 0.165, 0.235), clamp((h.t - 4.0) * 0.075, 0.0, 0.45));
-        c += vec3(0.10, 0.17, 0.23) * smoothstep(0.35, 0.0, h.p.y) * 0.5;
+        c = mix(c, vec3(0.095, 0.165, 0.235), clamp((far_ - 4.0) * 0.075, 0.0, 0.45));
+        c += vec3(0.10, 0.17, 0.23) * smoothstep(0.35, 0.0, foot) * 0.5;
         o = vec4(c, 1.0);
     }
     return o;
