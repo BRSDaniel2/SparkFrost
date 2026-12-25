@@ -3127,6 +3127,91 @@ Crystal {
                     }
                 }
             }
+
+            SettingsSection {
+                number: "05"
+                key: "secPower"
+                kana: "電源"
+
+                SettingRow {
+                    index: 16
+                    baseDelay: win.rowDelay
+                    key: "powerTry"
+                    desc: I18n.t("powerTryDesc")
+                    Btn {
+                        text: I18n.t("powerTry")
+                        onClicked: {
+                            const on = ShellState.settingsScreen?.name ?? "";
+                            ShellState.settingsOpen = false;
+                            Session.ask(on);
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 17
+                    baseDelay: win.rowDelay
+                    key: "powerEffect"
+                    desc: I18n.t("powerEffectDesc")
+                    OnOff {
+                        current: Settings.o.powerEffect
+                        onPicked: v => Settings.o.powerEffect = v
+                    }
+                }
+                SettingRow {
+                    index: 18
+                    baseDelay: win.rowDelay
+                    key: "powerAsk"
+                    desc: I18n.t("powerAskDesc")
+                    OnOff {
+                        current: Settings.o.powerAsk
+                        onPicked: v => Settings.o.powerAsk = v
+                    }
+                }
+                SettingRow {
+                    index: 19
+                    baseDelay: win.rowDelay
+                    key: "powerSkip"
+                    desc: I18n.t("powerSkipDesc")
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            model: [["lock", "lock", "lock"], ["suspend", "moon", "lnSleep"], ["logout", "logout", "logout"], ["reboot", "reboot", "reboot"], ["shutdown", "power", "shutdown"]]
+                            delegate: IconBtn {
+                                id: choice
+                                required property var modelData
+                                readonly property bool kept: !Array.from(Settings.o.powerSkip).includes(choice.modelData[0])
+                                icon: choice.modelData[1]
+                                label: I18n.t(choice.modelData[2])
+                                active: choice.kept
+                                opacity: choice.kept ? 1 : 0.45
+                                onClicked: {
+                                    const rest = Array.from(Settings.o.powerSkip).filter(k => k !== choice.modelData[0]);
+                                    // One at least stays.
+                                    if (choice.kept && rest.length < 4)
+                                        rest.push(choice.modelData[0]);
+                                    Settings.o.powerSkip = rest;
+                                }
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 20
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "powerDim"
+                    desc: I18n.t("powerDimDesc")
+                    ValueSlider {
+                        from: 40
+                        to: 95
+                        step: 1
+                        value: Settings.o.powerDim
+                        unit: "%"
+                        label: I18n.t("powerDim")
+                        onMoved: v => Settings.o.powerDim = v
+                    }
+                }
+            }
         }
     }
 

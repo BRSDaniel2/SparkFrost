@@ -40,6 +40,15 @@ Singleton {
         return ["sh", "-c", "for t in \"$TERMINAL\" xdg-terminal-exec kitty foot alacritty ghostty wezterm konsole gnome-terminal xterm; do [ -n \"$t\" ] && command -v \"$t\" >/dev/null 2>&1 || continue; [ $# -eq 0 ] && exec \"$t\"; case $t in xdg-terminal-exec|kitty|foot) exec \"$t\" \"$@\";; wezterm) exec \"$t\" start -- \"$@\";; gnome-terminal) exec \"$t\" -- \"$@\";; *) exec \"$t\" -e \"$@\";; esac; done", "sh"].concat(cmd ?? []);
     }
 
+    // The page that asks which.
+    function ask(output) {
+        ShellState.close();
+        if (Host.ryoku?.powerMenu)
+            Host.ryoku.powerMenu(output);
+        else
+            ShellState.powerAsked(output);
+    }
+
     // verb: lock | suspend | logout | reboot | shutdown
     function run(verb) {
         const bridge = Host.ryoku;

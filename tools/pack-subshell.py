@@ -24,7 +24,7 @@ ID = "sparkfrost"
 MARK = ".sparkfrost-pack"
 
 # What the shell itself is made of; everything else stays in the repository.
-PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "lock", "notifications", "panels", "services", "settings", "shaders", "windows"]
+PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "lock", "notifications", "panels", "power", "services", "settings", "shaders", "windows"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
 SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
@@ -78,6 +78,12 @@ def item_toml(entry):
         'name = "SparkFrost"',
         'description = "Every open window with its own picture, by workspace; the page runs down as ink, or grows down as ice."',
         'entry = "qml/windows/Main.qml"',
+        "",
+        "[[provides.powerMenu]]",
+        f'id = "{ID}-power"',
+        'name = "SparkFrost"',
+        'description = "Lock, sleep, log out, restart and shut down as seals of ice, or of ink with a red sun; what ends the session asks twice."',
+        'entry = "qml/power/Main.qml"',
         "",
         "[[provides.lockscreen]]",
         f'id = "{ID}-lock"',
@@ -141,7 +147,7 @@ def main():
     preset.parent.mkdir(parents=True)
     # "Use" in Ryoku Settings picks every part of ours at once, and picking
     # another desktop there puts its own parts back.
-    parts = {"bar": ID, "launcher": ID, "lockscreen": f"{ID}-lock", "overview": f"{ID}-windows"}
+    parts = {"bar": ID, "launcher": ID, "lockscreen": f"{ID}-lock", "overview": f"{ID}-windows", "powerMenu": f"{ID}-power"}
     preset.write_text(json.dumps({"components": parts, "settings": {}}, indent=2) + "\n")
     (item / "item.toml").write_text(item_toml(entry), encoding="utf-8")
     print(f"sparkfrost {entry['version']}: {count} files in {item}")

@@ -149,6 +149,13 @@ var pages = [
             ["winLive", "motion perf", "live"],
             ["winDim", "visual", "intuneric fundal"],
         ] },
+        { key: "secPower", tags: "system visual", words: "oprire inchide shutdown power reboot", extra: false, rows: [
+            ["powerTry", "system", "oprire repornire deconectare adormire shutdown reboot logout sleep"],
+            ["powerEffect", "motion", "gheata cerneala animatie"],
+            ["powerAsk", "system", "confirmare sigur confirm"],
+            ["powerSkip", "system", "butoane ascunde"],
+            ["powerDim", "visual", "intuneric fundal"],
+        ] },
     ] },
     { page: "identity", sections: [
         { key: "secProfile", tags: "profile", words: "", extra: false, rows: [

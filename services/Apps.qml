@@ -184,7 +184,7 @@ Singleton {
     }
 
     // ── What the shell itself can do
-    readonly property var actions: [["settings", "gear"], ["controlCenter", "sliders"], ["music", "music"], ["equalizer", "equalizer"], ["mixer", "volume"], ["winOverview", "layout"], ["calendar", "cloudSun"], ["network", "wifi"], ["gameMode", "gamepad"], ["streaming", "eyeOff"], ["lnPlayPause", "play"], ["lnNext", "next"], ["lock", "lock"], ["lnSleep", "moon"], ["logout", "logout"], ["reboot", "reboot"], ["shutdown", "power"]].map(a => ({
+    readonly property var actions: [["settings", "gear"], ["controlCenter", "sliders"], ["music", "music"], ["equalizer", "equalizer"], ["mixer", "volume"], ["winOverview", "layout"], ["powerMenu", "power"], ["calendar", "cloudSun"], ["network", "wifi"], ["gameMode", "gamepad"], ["streaming", "eyeOff"], ["lnPlayPause", "play"], ["lnNext", "next"], ["lock", "lock"], ["lnSleep", "moon"], ["logout", "logout"], ["reboot", "reboot"], ["shutdown", "power"]].map(a => ({
                 kind: "action",
                 id: "action:" + a[0],
                 title: I18n.cap(I18n.t(a[0])),
@@ -209,6 +209,8 @@ Singleton {
             return ShellState.openSound("eq", screen, -1);
         case "mixer":
             return ShellState.openSound("mix", screen, -1);
+        case "powerMenu":
+            return Session.ask(screen?.name ?? "");
         case "winOverview":
             // Inside Ryoku the page is its overview, opened its way.
             if (Host.inRyoku)

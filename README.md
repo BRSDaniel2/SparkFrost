@@ -90,8 +90,8 @@ after three falls in a row it comes back in a safe mode without effects.
 ./install.sh --remove  # takes it out; the desktop you had before comes back
 ```
 
-All of it is the bar, the launcher, the notifications, the lock screen, the page of
-windows (SUPER + Tab) and the settings (SUPER + .). From the store, *Use* in Ryoku
+All of it is the bar, the launcher, the notifications, the lock screen, the power
+menu, the page of windows (SUPER + Tab) and the settings (SUPER + .). From the store, *Use* in Ryoku
 Settings → Desktop → Subshells does the same, and picking another desktop there
 gives each part back to Ryoku. Nothing of Ryoku's is edited: only your choice of
 what to wear. When SparkFrost leaves, its equalizer and the game mode it turned on
@@ -107,6 +107,7 @@ Bind these in your compositor. Inside Ryoku the path is
 | `qs -p ~/sparkfrost ipc call sparkfrost launcher` | the launcher |
 | `… sparkfrost toggle terminal` | a panel: `terminal`, `cc`, `media`, `network`, `thermals`, `storage`, `gpu`, `calendar`, `tray` |
 | `… sparkfrost sound mix` | the sound panel at `play`, `mix` or `eq` |
+| `… sparkfrost power` | the power menu |
 | `… sparkfrost settings` | the settings |
 | `… sparkfrost game toggle` | game mode: `on`, `off` or `toggle` |
 

@@ -2429,6 +2429,116 @@ Singleton {
                 en: "Take them too",
                 ja: "これも追加"
             },
+            "powerMenu": {
+                ro: "Meniul de oprire",
+                en: "Power menu",
+                ja: "電源メニュー"
+            },
+            "secPower": {
+                ro: "Meniul de oprire",
+                en: "Power menu",
+                ja: "電源メニュー"
+            },
+            "powerTry": {
+                ro: "Arată-l",
+                en: "Show it",
+                ja: "表示"
+            },
+            "powerTryDesc": {
+                ro: "Se deschide din centrul de control, din lansator sau cu o tastă",
+                en: "Opens from the control center, the launcher or a key",
+                ja: "コントロールセンター、ランチャー、またはキーで開きます"
+            },
+            "powerEffect": {
+                ro: "Gheață sau cerneală",
+                en: "Ice or ink",
+                ja: "氷または墨"
+            },
+            "powerEffectDesc": {
+                ro: "Peceți și fundal animat; oprit, rămân butoane simple",
+                en: "Animated seals and background; off, plain buttons stay",
+                ja: "アニメーション付きの印と背景。オフで通常のボタンに"
+            },
+            "powerAsk": {
+                ro: "Întreabă înainte",
+                en: "Ask first",
+                ja: "実行前に確認"
+            },
+            "powerAskDesc": {
+                ro: "A doua apăsare pentru deconectare, repornire și oprire",
+                en: "A second press to log out, restart or shut down",
+                ja: "ログアウト・再起動・シャットダウンは二回押して実行"
+            },
+            "powerSkip": {
+                ro: "Ce arată",
+                en: "What it shows",
+                ja: "表示する項目"
+            },
+            "powerSkipDesc": {
+                ro: "Apasă ca să ascunzi sau să arăți",
+                en: "Press to hide or show",
+                ja: "押して表示を切り替え"
+            },
+            "powerDim": {
+                ro: "Cât de întunecat",
+                en: "How dark",
+                ja: "背景の暗さ"
+            },
+            "powerDimDesc": {
+                ro: "Fundalul din spatele meniului",
+                en: "The background behind the menu",
+                ja: "メニューの背景"
+            },
+            "pw_lock": {
+                ro: "Blochează ecranul. Programele rămân deschise.",
+                en: "Lock the screen. Your programs stay open.",
+                ja: "画面をロックします。アプリは開いたままです。"
+            },
+            "pw_suspend": {
+                ro: "Calculatorul adoarme și se trezește unde ai rămas.",
+                en: "The computer sleeps, and wakes where you left it.",
+                ja: "スリープし、続きから再開できます。"
+            },
+            "pw_logout": {
+                ro: "Închide programele și te deconectează.",
+                en: "Closes your programs and logs you out.",
+                ja: "アプリを閉じてログアウトします。"
+            },
+            "pw_reboot": {
+                ro: "Închide tot și repornește calculatorul.",
+                en: "Closes everything and restarts the computer.",
+                ja: "すべて閉じて再起動します。"
+            },
+            "pw_shutdown": {
+                ro: "Închide tot și oprește calculatorul.",
+                en: "Closes everything and turns the computer off.",
+                ja: "すべて閉じて電源を切ります。"
+            },
+            "pwSure": {
+                ro: "Sigur? Apasă încă o dată.",
+                en: "Sure? Press once more.",
+                ja: "もう一度押すと実行します。"
+            },
+            "pwOpenOne": {
+                ro: "O fereastră e încă deschisă",
+                en: "One window is still open",
+                ja: "ウィンドウが 1 つ開いています"
+            },
+            "pwOpen": {
+                ro: "%1 ferestre sunt încă deschise",
+                en: "%1 windows are still open",
+                ja: "ウィンドウが %1 個開いています"
+            },
+            "pwKeyPick": {
+                ro: "alege",
+                en: "pick",
+                ja: "選択"
+            },
+            "pwKeyDo": {
+                ro: "apasă",
+                en: "press",
+                ja: "実行"
+            },
             "importPreset": {
                 ro: "Ia setările dintr-un fișier",
                 en: "Take settings from a file",

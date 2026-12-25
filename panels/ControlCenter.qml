@@ -13,8 +13,6 @@ import "../services"
 Column {
     id: root
 
-    property bool powerOpen: false
-    property string armed: ""
     property bool devicesOpen: false
     readonly property int fresh: Math.max(0, Notifs.count - ShellState.notifSeen)
     // The programs are listed only while this panel is open.
@@ -63,11 +61,7 @@ Column {
             icon: "power"
             iconSize: 16
             label: I18n.t("power")
-            active: root.powerOpen
-            onClicked: {
-                root.powerOpen = !root.powerOpen;
-                root.armed = "";
-            }
+            onClicked: Session.ask(ShellState.panelScreen?.name ?? "")
         }
     }
 
@@ -118,45 +112,6 @@ Column {
                     page: modelData[0]
                     text: I18n.t(modelData[1])
                     onClicked: ShellState.openSound(modelData[0], ShellState.panelScreen, -1)
-                }
-            }
-        }
-    }
-
-    // ── Power: two steps, like the game's confirm. First press arms, second runs.
-    Row {
-        visible: root.powerOpen
-        width: root.width
-        spacing: 8
-
-        Repeater {
-            model: [
-                {
-                    key: "shutdown",
-                    icon: "power"
-                },
-                {
-                    key: "reboot",
-                    icon: "reboot"
-                },
-                {
-                    key: "logout",
-                    icon: "logout"
-                }
-            ]
-
-            delegate: QuickToggle {
-                required property var modelData
-                width: (root.width - 16) / 3
-                implicitHeight: 58
-                icon: modelData.icon
-                text: root.armed === modelData.key ? I18n.t("confirm") : I18n.t(modelData.key)
-                on: root.armed === modelData.key
-                onClicked: {
-                    if (root.armed === modelData.key)
-                        Session.run(modelData.key);
-                    else
-                        root.armed = modelData.key;
                 }
             }
         }

@@ -601,6 +601,11 @@ Singleton {
             property bool winShots: true                // the windows' own pictures
             property bool winLive: true                 // the picked one moves
             property real winDim: 78                    // 40..95, how dark behind them
+            // The power menu
+            property bool powerEffect: true
+            property bool powerAsk: true
+            property real powerDim: 72
+            property list<string> powerSkip: []
             property string alarmSound: "auto"          // "auto" | "ice" | "bell" | "soft" | "custom" | "none"
             property string alarmFile: ""
             property int alarmVolume: 70

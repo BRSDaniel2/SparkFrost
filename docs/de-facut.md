@@ -4,6 +4,12 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## 0.40.0: meniul de oprire
+
+- `power/`: blocare, adormire, deconectare, repornire, oprire ca peceți (`shaders/powerseal.frag`) peste un desktop care îngheață sau se umple de cerneală (`powerveil.frag`). Ce închide sesiunea întreabă încă o dată, apoi se închide noaptea și abia după se execută.
+- În Ryoku e un „power menu” (`[[provides.powerMenu]]`, `ryoku-shell power`); singur: `ipc call sparkfrost power`. Butonul din centrul de control și lansatorul îl deschid.
+- În gaming mode sau fără efecte: butoane simple.
+
 ## 0.39.0: instalare și scoatere curate, copia setărilor
 
 - În Ryoku, „Use” ia toate părțile (bara, lansatorul, blocarea, ferestrele), iar SUPER+. deschide setările noastre (`settingsWindow`, `settings/Main.qml`). La alt desktop, Ryoku își pune părțile la loc.
@@ -29,7 +35,7 @@ calculator real, nu doar în simulator.
 - Alarme și cronometre din lansator sau Setări → Sistem (`services/Alarms.qml`, `AlarmWords.js`), sonerii făcute de noi (`tools/make-sounds.py`) sau orice fișier; numărătoarea în jurul ceasului.
 - În gaming mode: fără efecte; numărătoarea nu se desenează; alarma tot sună.
 
-Alese de om, urmează: meniu de oprire (6), ghid (10), versuri (9, oprite din start).
+Alese de om, urmează: ghid (10), versuri (9, oprite din start).
 
 ## 0.36.1: mai ușor când PC-ul e ocupat
 

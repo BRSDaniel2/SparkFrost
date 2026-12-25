@@ -51,6 +51,8 @@ Singleton {
     // panel you open needs still runs while it is open.
     // The page of all open windows, asked for from inside the shell.
     signal windowsAsked(string output)
+    // The power menu; Ryoku opens the one you chose there.
+    signal powerAsked(string output)
     property bool quiet: false
     // How many notifications there were when the control center last closed:
     // the ones above that count are new.

@@ -19,6 +19,7 @@ import "settings"
 import "desktop"
 import "launcher"
 import "windows" as Windows
+import "power" as Power
 
 ShellRoot {
     id: root
@@ -39,8 +40,16 @@ ShellRoot {
         id: windowsHost
         Windows.Main {}
     }
+    LazyLoader {
+        id: powerHost
+        Power.Main {}
+    }
     Connections {
         target: ShellState
+        function onPowerAsked(output) {
+            powerHost.active = true;
+            powerHost.item.toggle(output);
+        }
         function onWindowsAsked(output) {
             windowsHost.active = true;
             windowsHost.item.toggle(output);
@@ -87,9 +96,14 @@ ShellRoot {
         function windows(): void {
             ShellState.windowsAsked("");
         }
+        // The power menu; again closes it.
+        function power(): void {
+            ShellState.powerAsked("");
+        }
         function close(): void {
             ShellState.closeAll();
             windowsHost.item?.hide();
+            powerHost.item?.hide();
             launcherHost.item?.hide();
         }
         function playPause(): void {

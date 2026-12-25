@@ -86,6 +86,9 @@ QtObject {
     function overview(output) {
         Shell.ShellState.requestSurface?.("overview", output, undefined);
     }
+    function powerMenu(output) {
+        Shell.ShellState.requestSurface?.("power", output, undefined);
+    }
     function session(verb) {
         if (typeof Shell.SessionActions?.run !== "function")
             return false;
