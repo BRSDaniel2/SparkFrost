@@ -51,6 +51,16 @@ Item {
         }
     }
 
+    // The land waits for the first frames: the very first time a graphics
+    // driver reads its shader it thinks for a second, and the lock must be
+    // on the screen before that.
+    property int seen: 0
+    readonly property bool laid: root.ice && root.seen > 3
+    FrameAnimation {
+        running: root.ice && !root.laid
+        onTriggered: root.seen++
+    }
+
     // ── The land, painted once
     ShaderEffect {
         id: land
@@ -63,7 +73,7 @@ Item {
         readonly property color accent: Theme.accent
         readonly property color deep: Theme.deepest
         readonly property vector4d many: Qt.vector4d(12, 7, 12, 40)
-        fragmentShader: root.ice ? Qt.resolvedUrl("../shaders/lockice.frag.qsb") : ""
+        fragmentShader: root.laid ? Qt.resolvedUrl("../shaders/lockice.frag.qsb") : ""
         onSizeChanged: landKept.scheduleUpdate()
         onAccentChanged: landKept.scheduleUpdate()
     }
@@ -73,7 +83,7 @@ Item {
         visible: false
         live: false
         smooth: true
-        sourceItem: root.ice ? land : null
+        sourceItem: root.laid ? land : null
     }
     // ── The aurora, small
     ShaderEffect {
