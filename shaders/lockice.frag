@@ -17,6 +17,10 @@ layout(std140, binding = 0) uniform buf {
     float fine;     // rays each way in a pixel, 1..3
     vec4 accent;
     vec4 deep;
+    // How many clusters, crystals in each, planes of one, steps up a range.
+    // Given from outside, or the driver unrolls every loop and takes seconds
+    // over it the first time.
+    vec4 many;
 };
 
 float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
@@ -68,9 +72,6 @@ vec3 sky(vec3 d) {
     c += vec3(0.10, 0.19, 0.27) * smoothstep(0.05, -0.7, u);
     return c;
 }
-
-const int CLUSTERS = 12;
-const int EACH = 7;
 
 // Where a cluster stands and how large it is: hand placed, so that neither
 // side repeats the other. x is a share of what is seen at that depth.
@@ -129,7 +130,7 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
     Hit h;
     h.t = 1e4; h.far = 1e4; h.n = vec3(0.0); h.p = vec3(0.0); h.edge = 1.0; h.id = -1.0; h.up = 0.0;
     float reach = size.x / size.y * 0.5 / 1.1;
-    for (int c = 0; c < CLUSTERS; c++) {
+    for (int c = 0; c < int(many.x); c++) {
         vec4 cl = clusterOf(c);
         vec3 root_ = vec3(cl.x * reach * cl.y, 0.0, cl.y);
         // Past the whole cluster?
@@ -138,7 +139,7 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
         float near = length(toMid - rd * dot(toMid, rd));
         if (near > cl.z * 2.0 + 0.25)
             continue;
-        for (int e = 0; e < EACH; e++) {
+        for (int e = 0; e < int(many.y); e++) {
             float id = float(c) * 13.0 + float(e) + 1.0;
             if (id == skip)
                 continue;
@@ -152,7 +153,7 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
             float t0 = -1e4, t1 = 1e4;
             vec3 n0 = vec3(0.0);
             bool miss = false;
-            for (int k = 0; k < 12; k++) {
+            for (int k = 0; k < int(many.z); k++) {
                 vec3 n; float d;
                 planeOf(id, k, u, v, w, r, tip, n, d, base);
                 float den = dot(n, rd), dist = d - dot(n, ro);
@@ -175,7 +176,7 @@ Hit trace(vec3 ro, vec3 rd, float from, float skip) {
             h.up = clamp(dot(p - base, w) / tall, 0.0, 1.0);
             // To the nearest arris of the face it went in by.
             float edge = 1e3;
-            for (int k = 0; k < 12; k++) {
+            for (int k = 0; k < int(many.z); k++) {
                 vec3 n; float d;
                 planeOf(id, k, u, v, w, r, tip, n, d, base);
                 float s = sqrt(max(1e-4, 1.0 - pow(dot(n, n0), 2.0)));
@@ -203,7 +204,7 @@ vec3 iceOf(Hit h, vec3 rd, vec3 back) {
     shapeOf(int(c0 + 0.5), int(h.id - 1.0 - c0 * 13.0 + 0.5), base, u, v, w, tip, r, tall);
     float thick = 1e3, second = 1e3;
     vec3 nb = -n;
-    for (int k = 0; k < 12; k++) {
+    for (int k = 0; k < int(many.z); k++) {
         vec3 m; float d;
         planeOf(h.id, k, u, v, w, r, tip, m, d, base);
         float den = dot(m, in_);
@@ -225,7 +226,7 @@ vec3 iceOf(Hit h, vec3 rd, vec3 back) {
     through *= exp(-vec3(1.55, 0.62, 0.34) * thick * 1.9);
     // Veils, bubbles and the sheets of old cracks inside.
     float milk = 0.0, sheet = 0.0;
-    for (int i = 0; i < 7; i++) {
+    for (int i = 0; i < int(many.y); i++) {
         vec3 p = h.p + in_ * thick * (float(i) + 0.5) / 7.0;
         float m = noise3(p * vec3(5.0, 1.8, 5.0) + h.id);
         milk += smoothstep(0.52, 0.95, m);
@@ -274,8 +275,8 @@ vec4 range(vec2 q, float f) {
     float env0 = 0.045 + 0.165 * smoothstep(0.22, 0.95, abs(q.x + 0.06 * (f - 1.0)));
     // From the near foot back to the crest, then closer to where it was met.
     float lo = 0.0, hi = -1.0;
-    for (int i = 0; i < 40; i++) {
-        float z = float(i) / 39.0;
+    for (int i = 0; i < int(many.w); i++) {
+        float z = float(i) / (many.w - 1.0);
         if (hi < 0.0 && rise(q.x, z, f, env0) > q.y)
             hi = z;
         else if (hi < 0.0)
@@ -376,10 +377,8 @@ void main() {
     vec2 px = qt_TexCoord0 * size;
     vec4 c = vec4(0.0);
     float n = clamp(floor(fine + 0.5), 1.0, 3.0);
-    for (int y = 0; y < 3; y++)
-        for (int x = 0; x < 3; x++) {
-            if (float(x) >= n || float(y) >= n)
-                continue;
+    for (int y = 0; y < int(n); y++)
+        for (int x = 0; x < int(n); x++) {
             vec4 s = look(px + (vec2(float(x), float(y)) + 0.5) / n - 0.5);
             // Bright grains must not win over their neighbours.
             s.rgb = s.rgb / (1.0 + max(s.r, max(s.g, s.b)) * 0.35);

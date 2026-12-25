@@ -62,6 +62,7 @@ Item {
         readonly property real fine: root.width * root.height * Screen.devicePixelRatio ** 2 > 2500000 ? 1 : Settings.o.lockFine
         readonly property color accent: Theme.accent
         readonly property color deep: Theme.deepest
+        readonly property vector4d many: Qt.vector4d(12, 7, 12, 40)
         fragmentShader: root.ice ? Qt.resolvedUrl("../shaders/lockice.frag.qsb") : ""
         onSizeChanged: landKept.scheduleUpdate()
         onAccentChanged: landKept.scheduleUpdate()
