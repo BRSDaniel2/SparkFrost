@@ -29,7 +29,7 @@ Singleton {
 
     property int watchers: 0
     readonly property bool slow: ShellState.quiet && root.watchers === 0
-    readonly property bool active: root.available && (root.watchers > 0 || Settings.o.statGpu || Settings.o.tempSensor === "gpu") && !(root.slow && Settings.o.gameStats === "off")
+    readonly property bool active: !ShellState.retired && root.available && (root.watchers > 0 || Settings.o.statGpu || Settings.o.tempSensor === "gpu") && !(root.slow && Settings.o.gameStats === "off")
 
     function watch(on) {
         root.watchers = Math.max(0, root.watchers + (on ? 1 : -1));

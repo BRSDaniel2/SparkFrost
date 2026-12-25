@@ -68,7 +68,7 @@ Singleton {
         respectInhibitors: true
         timeout: 60
     }
-    readonly property bool resting: Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
+    readonly property bool resting: ShellState.retired || Settings.o.idleRest && ((idle.isIdle && !ShellState.playing) || ShellState.covered)
 
     // Game mode stops every ornament but the ones that ask to go on
     // (Pulse.gentle: the landscape), at the ambient rate.

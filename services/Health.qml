@@ -65,7 +65,7 @@ Singleton {
         "        printf 'crash %s %s|%s\\n' \"$t\" \"$s\" \"$w\"", "    done | sort -k2 -n", "fi", "exit 0"].join("\n")
 
     function check() {
-        if (root.checking)
+        if (root.checking || ShellState.retired)
             return;
         root.checking = true;
         look.running = true;

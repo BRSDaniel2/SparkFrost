@@ -211,7 +211,15 @@ Singleton {
     // later (a launcher opens and closes a few on its way to the game), and
     // when a program starts to sound with the sound panel open.
     readonly property string windows: ToplevelManager.toplevels.values.map(t => t?.appId ?? "").sort().join("\n")
-    onWindowsChanged: settle.restart()
+    onWindowsChanged: if (!ShellState.retired)
+        settle.restart()
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            if (!ShellState.retired)
+                settle.restart();
+        }
+    }
     Component.onCompleted: settle.restart()
     Timer {
         id: settle

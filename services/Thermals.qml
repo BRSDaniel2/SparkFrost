@@ -186,7 +186,7 @@ Singleton {
         // Every 10 s in game mode and while nobody sees the bar.
         interval: root.slow || (AmbientClock.resting && root.watchers === 0) ? 10000 : 2000
         repeat: true
-        running: root.active && !(root.slow && Settings.o.gameStats === "off")
+        running: root.active && !ShellState.retired && !(root.slow && Settings.o.gameStats === "off")
         triggeredOnStart: true
         onTriggered: {
             // Without lm_sensors the kernel's files have to do.

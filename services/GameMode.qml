@@ -108,7 +108,7 @@ Singleton {
         interval: 6000
         running: Host.inRyoku
         onTriggered: {
-            if (!root.ryokuByUs || root.ryokuWanted)
+            if (!root.ryokuByUs || root.ryokuWanted || ShellState.retired)
                 return;
             Settings.o.gameByUs = false;
             if (root.manual)
@@ -121,7 +121,7 @@ Singleton {
     // shell still until the game closed. Our own turning off clears ryokuByUs
     // first, so it does not count.
     onManualChanged: {
-        if (Host.inRyoku) {
+        if (Host.inRyoku && !ShellState.retired) {
             if (root.manual || !root.ryokuByUs)
                 return;
             Settings.o.gameByUs = false;
@@ -131,6 +131,8 @@ Singleton {
     }
     readonly property bool ryokuWanted: Host.inRyoku && Settings.o.gameHyprFx && root.wanted
     onRyokuWantedChanged: {
+        if (ShellState.retired)
+            return;
         if (root.ryokuWanted && !root.manual) {
             Settings.o.gameByUs = true;
             root.setManual(true);

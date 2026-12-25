@@ -269,6 +269,8 @@ Singleton {
         // little later, waiting longer each time it ends at once, and stop
         // after eight in a row.
         onExited: {
+            if (ShellState.retired)
+                return;
             const ranFor = Date.now() - root.monitorSince;
             root.monitorWait = ranFor > 60000 ? 5000 : Math.min(300000, root.monitorWait * 2);
             root.monitorFails = ranFor > 60000 ? 0 : root.monitorFails + 1;
@@ -286,6 +288,11 @@ Singleton {
     property int monitorFails: 0
     Connections {
         target: ShellState
+        function onRetiredChanged() {
+            monitor.running = !ShellState.retired;
+            if (!ShellState.retired)
+                root.refresh();
+        }
         function onOpenPanelChanged() {
             if (ShellState.openPanel === "network" && !monitor.running && root.monitorFails >= 8) {
                 root.monitorFails = 0;
@@ -297,6 +304,8 @@ Singleton {
     Timer {
         id: relisten
         onTriggered: {
+            if (ShellState.retired)
+                return;
             monitor.running = true;
             root.refresh();
         }

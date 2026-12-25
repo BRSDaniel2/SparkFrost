@@ -37,7 +37,7 @@ Singleton {
     // ── The meter: four readings a second are plenty for a weekly sum.
     LazyLoader {
         id: tap
-        active: root.on && root.device !== null
+        active: root.on && root.device !== null && !ShellState.retired
         source: Qt.resolvedUrl("HearTap.qml")
         onItemChanged: {
             if (tap.item) {
@@ -114,7 +114,7 @@ Singleton {
     onOverChanged: root.tell()
     onDayChanged: root.tell()
     function tell() {
-        if (!root.over || root.toldDay === root.day)
+        if (!root.over || ShellState.retired || root.toldDay === root.day)
             return;
         root.toldDay = root.day;
         Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "SparkFrost", "-i", "audio-volume-high", I18n.t("hearDoseTitle"), I18n.t("hearDoseBody")]);
@@ -130,7 +130,7 @@ Singleton {
     readonly property bool capped: root.cap < 1
     readonly property bool locked: Settings.o.volLock !== ""
     function enforce() {
-        if (!root.capped)
+        if (!root.capped || ShellState.retired)
             return;
         const s = Audio.sink?.audio;
         if (s && s.volume > root.cap + 0.002)
@@ -177,6 +177,8 @@ Singleton {
     // ── The week on disk.
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/sparkfrost"
     function store() {
+        if (ShellState.retired)
+            return;
         const all = Object.assign({}, root.days);
         if (root.day !== "")
             all[root.day] = root.todayDose;
@@ -210,6 +212,13 @@ Singleton {
         JsonAdapter {
             id: saved
             property var days: ({})
+        }
+    }
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            if (!ShellState.retired)
+                file.reload();
         }
     }
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.stateDir])

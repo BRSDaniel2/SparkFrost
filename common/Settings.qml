@@ -76,6 +76,9 @@ Singleton {
     property real lastWrite: 0
     function writeNow() {
         saveLater.stop();
+        // Left behind: the file belongs to the shell that took over.
+        if (ShellState.retired)
+            return;
         root.lastWrite = Date.now();
         file.writeAdapter();
     }
@@ -100,8 +103,17 @@ Singleton {
         id: settle
         interval: 150
         onTriggered: {
+            if (ShellState.retired)
+                return;
             file.reload();
             root.watchAnew();
+        }
+    }
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            if (!ShellState.retired)
+                settle.restart();
         }
     }
     // Our own write put another file in the place of the watched one.

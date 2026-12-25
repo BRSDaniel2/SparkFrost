@@ -66,7 +66,7 @@ Singleton {
     function count() {
         const now = Date.now(), sec = (now - root.since) / 1000;
         root.since = now;
-        if (root.before === "" || sec > 90)
+        if (root.before === "" || sec > 90 || ShellState.retired)
             return;
         root.add(root.before, root.before === root.key ? Games.infoOf(root.playing).name || root.playing.name : "", sec);
         root.store();
@@ -78,11 +78,13 @@ Singleton {
     Timer {
         interval: 60000
         repeat: true
-        running: root.key !== ""
+        running: root.key !== "" && !ShellState.retired
         onTriggered: root.count()
     }
 
     function store() {
+        if (ShellState.retired)
+            return;
         saved.games = root.games;
         file.writeAdapter();
     }
@@ -104,6 +106,13 @@ Singleton {
         JsonAdapter {
             id: saved
             property var games: ({})
+        }
+    }
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            if (!ShellState.retired)
+                file.reload();
         }
     }
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root.stateDir])

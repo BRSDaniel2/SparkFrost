@@ -290,7 +290,36 @@ context.modules = [
     // The graph is built for the gains of the moment it starts.
     property var started: []
     property string conf: ""
+    // Left behind (ShellState.retired), nothing here is touched: the filter
+    // goes on under whoever took over, so the sound never breaks.
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            if (ShellState.retired) {
+                watchdog.stop();
+                settle.stop();
+                pause.stop();
+                root.busy = false;
+                root.next = null;
+            } else {
+                resume.restart();
+            }
+        }
+    }
+    // Taken up again, once the settings have been read anew.
+    Timer {
+        id: resume
+        interval: 800
+        onTriggered: {
+            if (root.active && !chain.running)
+                root.start();
+            else
+                root.hear();
+        }
+    }
     function start() {
+        if (ShellState.retired)
+            return;
         root.crossing = !root.plain;
         root.started = root.now();
         root.conf = root.config(root.started, root.crossing);
@@ -331,7 +360,7 @@ context.modules = [
     }
 
     function hear() {
-        if (!root.running || root.nodeId < 0)
+        if (!root.running || root.nodeId < 0 || ShellState.retired)
             return;
         root.next = root.now();
         if (!root.busy)
@@ -412,7 +441,7 @@ context.modules = [
         id: cli
         command: ["pw-cli"]
         stdinEnabled: true
-        running: root.running
+        running: root.running && !ShellState.retired
     }
 
     // The filter is up: make it the output, and catch up with whatever
@@ -420,7 +449,7 @@ context.modules = [
     // again whenever PipeWire's node list changes (a program starts or
     // stops), with the same node.
     onNodeIdChanged: {
-        if (root.nodeId < 0)
+        if (root.nodeId < 0 || ShellState.retired)
             return;
         watchdog.stop();
         root.failed = false;
@@ -475,7 +504,7 @@ context.modules = [
             }
         }
         onExited: (exitCode, exitStatus) => {
-            if (!root.active || exitCode === 0)
+            if (!root.active || exitCode === 0 || ShellState.retired)
                 return;
             // A PipeWire too old for the crossing graph: the plain chain.
             if (root.crossing) {
@@ -494,6 +523,8 @@ context.modules = [
     readonly property string gamePreset: Settings.o.eqGameAuto && Games.present ? Games.genre : ""
     onGamePresetChanged: root.followGame()
     function followGame() {
+        if (ShellState.retired)
+            return;
         const want = root.gamePreset;
         if (want !== "" && Presets.byKey(want)) {
             if (Settings.o.eqGamePreset === "")

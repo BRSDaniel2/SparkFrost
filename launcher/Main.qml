@@ -19,6 +19,9 @@ Scope {
     property bool wanted: false
     readonly property bool shown: root.open || root.lingering
 
+    Component.onCompleted: ShellState.host(root, true)
+    Component.onDestruction: ShellState.host(root, false)
+
     function screenOf(name) {
         const all = Array.from(Quickshell.screens);
         return all.find(s => s.name === name) ?? ShellState.focusedScreen() ?? all[0] ?? null;

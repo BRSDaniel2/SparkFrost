@@ -149,7 +149,40 @@ Singleton {
         root.settingsOpen = false;
     }
 
+    // Inside Ryoku this shell can be left behind while Ryoku goes on: another
+    // bar takes its place, or a newer version of SparkFrost is installed (it
+    // loads beside this one). Qt never lets go of the services then, so with
+    // no bar and no launcher for a few seconds they stop by themselves: no
+    // programs, no timers, nothing written. Taken up again, all of it goes on.
+    // With every screen gone (a monitor off) it only waits.
+    property var hosts: []
+    property bool taken: false
+    property bool retired: false
+    readonly property bool left: root.taken && !root.standalone && root.barWindows.length === 0 && root.hosts.length === 0 && Quickshell.screens.length > 0
+    onLeftChanged: {
+        if (root.left) {
+            retire.restart();
+        } else {
+            retire.stop();
+            root.retired = false;
+        }
+    }
+    Timer {
+        id: retire
+        interval: 3000
+        onTriggered: {
+            root.closeAll();
+            root.retired = true;
+        }
+    }
+    function host(who, on) {
+        root.hosts = root.hosts.filter(h => h !== who).concat(on ? [who] : []);
+        if (on)
+            root.taken = true;
+    }
+
     function registerBar(win) {
+        root.taken = true;
         if (!root.barWindows.includes(win))
             root.barWindows = [...root.barWindows, win];
     }

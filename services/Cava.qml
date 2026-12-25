@@ -17,7 +17,7 @@ Singleton {
     // mode and not behind full-screen windows (a panel still asks).
     // Something to listen to: a player, or, while a panel asks, a game.
     readonly property bool heard: Media.playing || (root.watchers > 0 && Games.sounding !== null)
-    readonly property bool wanted: root.heard && ((Settings.o.reaction !== "off" && !ShellState.quiet && !ShellState.covered) || root.watchers > 0)
+    readonly property bool wanted: !ShellState.retired && root.heard && ((Settings.o.reaction !== "off" && !ShellState.quiet && !ShellState.covered) || root.watchers > 0)
 
     readonly property bool bridged: Host.inRyoku
     readonly property var levels: root.bridged ? Host.ryoku.levels : root.ownLevels

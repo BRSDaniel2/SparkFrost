@@ -122,6 +122,12 @@ Singleton {
     function clear() {
         root.list = [];
     }
+    Connections {
+        target: ShellState
+        function onRetiredChanged() {
+            root.clear();
+        }
+    }
     onOnChanged: {
         root.missing = false;
         root.clear();
@@ -142,7 +148,7 @@ Singleton {
         id: watcher
         required property string kind
         command: ["sh", root.script, "watch", watcher.kind]
-        running: root.on && root.up && !root.missing
+        running: root.on && root.up && !root.missing && !ShellState.retired
         stdout: SplitParser {
             onRead: line => root.hear(line)
         }

@@ -5,6 +5,10 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.36.0: nimic nu mai lucrează pe ascuns
+
+- După o instalare nouă sau altă bară, versiunea scoasă de pe ecran rămânea cu serviciile pornite (nvidia-smi, nmcli, pw-cli, măsurarea sunetului) și putea scrie setările peste cele noi. Acum se oprește singură după 3 s (`ShellState.retired`); filtrul egalizatorului nu se atinge.
+
 ## 0.35.0: pipeta
 
 - Din wallpaper: totul automat; ce nu convine se ia cu pipeta din poza wallpaperului (`settings/WallDropper.qml`), din culorile găsite în ea sau de pe ecran (hyprpicker).
