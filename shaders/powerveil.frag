@@ -125,10 +125,11 @@ void main() {
         c.rgb = mix(c.rgb, vec3(0.012, 0.010, 0.010), in1 * 0.96);
         c.a = max(c.a, in1 * 0.96);
         c.rgb += bone * in1 * smoothstep(0.42, 0.8, hair) * 0.07;
-        // A wet lip, and the red under it.
+        // A wet lip, and the red under it. (Never exp() of a large number: it is
+        // infinite, and nought times that is no colour at all.)
         c.rgb += bone * in1 * exp(-abs(d - 0.006) / 0.0016) * 0.10;
-        c.rgb += accent.rgb * in1 * exp(-d / 0.0016) * 0.55 * smoothstep(0.0, 0.1, reach) * (1.0 - shut);
-        c.rgb += accent.rgb * in1 * exp(-d / 0.022) * 0.07;
+        c.rgb += accent.rgb * in1 * exp(-max(d, 0.0) / 0.0016) * 0.55 * smoothstep(0.0, 0.1, reach) * (1.0 - shut);
+        c.rgb += accent.rgb * in1 * exp(-max(d, 0.0) / 0.022) * 0.07;
     }
     // Good night.
     float r = length(p * vec2(0.8, 1.0)), night = smoothstep(1.15, 0.75, shut * -1.9 + 2.0 - r * 0.45);
