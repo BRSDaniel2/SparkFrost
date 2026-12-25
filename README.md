@@ -205,9 +205,10 @@ Two things stay on your computer, and are worth knowing:
   on Arch and CachyOS `tools/rebuild-quickshell.sh` does it.
 - **The equalizer** runs a PipeWire filter named "SparkFrost EQ" and gives your
   old output back when you turn it off.
-- **Something is wrong?** `qs -p ~/sparkfrost ipc call sparkfrost report` prints
+- **Something is wrong?** When SparkFrost runs on its own, `qs -p ~/sparkfrost ipc call sparkfrost report` prints
   the compositor, the screens and the versions it found, with no window titles,
-  networks, files or places. Put it in your issue.
+  networks, files or places. Put it in your issue. Inside Ryoku, write the version
+  of Ryoku and of SparkFrost instead.
 
 ## Working on it
 

@@ -203,7 +203,7 @@ Două lucruri rămân pe calculatorul tău și e bine să le știi:
   anunță; pe Arch și CachyOS o face `tools/rebuild-quickshell.sh`.
 - **Egalizatorul** rulează un filtru PipeWire numit „SparkFrost EQ” și îți dă înapoi
   ieșirea veche când îl oprești.
-- **Ceva nu merge?** `qs -p ~/sparkfrost ipc call sparkfrost report` arată
+- **Ceva nu merge?** Când SparkFrost rulează singur, `qs -p ~/sparkfrost ipc call sparkfrost report` arată
   compozitorul, ecranele și versiunile găsite, fără titluri de ferestre, rețele,
   fișiere sau locuri. Pune-l în mesajul tău.
 
