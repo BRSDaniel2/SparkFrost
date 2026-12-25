@@ -2539,6 +2539,256 @@ Singleton {
                 en: "press",
                 ja: "実行"
             },
+            "guide": {
+                ro: "Ghidul de început",
+                en: "Getting started",
+                ja: "はじめに"
+            },
+            "guideDesc": {
+                ro: "Limbă, aspect, culori, bară și animații, pe câteva pagini cu poze",
+                en: "Language, look, colours, bar and motion on a few pages with pictures",
+                ja: "言語、外観、色、バー、動きを絵付きで順に設定"
+            },
+            "guideOpenIt": {
+                ro: "Deschide",
+                en: "Open",
+                ja: "開く"
+            },
+            "gdSkip": {
+                ro: "Sari peste",
+                en: "Skip",
+                ja: "スキップ"
+            },
+            "gdBack": {
+                ro: "Înapoi",
+                en: "Back",
+                ja: "戻る"
+            },
+            "gdNext": {
+                ro: "Mai departe",
+                en: "Next",
+                ja: "次へ"
+            },
+            "gdStart": {
+                ro: "Gata, să începem",
+                en: "All set",
+                ja: "はじめる"
+            },
+            "gdAll": {
+                ro: "Toate setările",
+                en: "All settings",
+                ja: "すべての設定"
+            },
+            "gd_hello": {
+                ro: "Bun venit în SparkFrost",
+                en: "Welcome to SparkFrost",
+                ja: "SparkFrost へようこそ"
+            },
+            "gd_helloDesc": {
+                ro: "Câteva alegeri, un minut. Tot ce alegi se aplică pe loc și se poate schimba oricând din setări.",
+                en: "A few choices, one minute. Each applies at once and can be changed later in the settings.",
+                ja: "いくつか選ぶだけです。すぐに反映され、後から設定で変えられます。"
+            },
+            "gdAutoDesc": {
+                ro: "Limba calculatorului",
+                en: "The computer's own language",
+                ja: "このパソコンの言語"
+            },
+            "gd_look": {
+                ro: "Gheață sau cerneală?",
+                en: "Ice or ink?",
+                ja: "氷か、墨か"
+            },
+            "gd_lookDesc": {
+                ro: "Două ediții complete: bară, panouri, animații și ecran de blocare. Uită-te la bara de sus când alegi.",
+                en: "Two complete editions: bar, panels, motion and lock screen. Watch the bar above as you choose.",
+                ja: "バー、パネル、動き、ロック画面まで揃った二つの版。選ぶと上のバーが変わります。"
+            },
+            "gd_colour": {
+                ro: "De unde vin culorile",
+                en: "Where the colours come from",
+                ja: "色の決め方"
+            },
+            "gd_colourDesc": {
+                ro: "Ale ediției, alese de tine sau luate singure din wallpaper, de fiecare dată când îl schimbi.",
+                en: "The edition's own, picked by you, or taken from the wallpaper each time it changes.",
+                ja: "版の色、自分で選んだ色、または壁紙から自動で。"
+            },
+            "gd_bar": {
+                ro: "Forma barei",
+                en: "The bar's form",
+                ja: "バーの形"
+            },
+            "gd_barDesc": {
+                ro: "Se schimbă pe loc, sus pe ecran. Ce apare pe ea alegi din Setări → Bară.",
+                en: "It changes at once, at the top of the screen. What stands on it is in Settings → Bar.",
+                ja: "画面上部ですぐに変わります。表示項目は設定 → バーで選べます。"
+            },
+            "gd_motion": {
+                ro: "Câtă mișcare",
+                en: "How much motion",
+                ja: "動きの量"
+            },
+            "gd_motionDesc": {
+                ro: "Mai mult arată mai viu, mai puțin consumă mai puțin. Cât te joci, efectele se opresc oricum.",
+                en: "More is livelier, less uses less. While you play, the effects stop either way.",
+                ja: "多いほど華やか、少ないほど軽くなります。ゲーム中は自動で止まります。"
+            },
+            "gdMo_full": {
+                ro: "Tot",
+                en: "Everything",
+                ja: "すべて"
+            },
+            "gdMo_fullDesc": {
+                ro: "60 de cadre pe secundă, pentru o placă video separată",
+                en: "60 frames a second, for a separate graphics card",
+                ja: "毎秒60コマ。独立したグラフィックカード向け"
+            },
+            "gdMo_even": {
+                ro: "Echilibrat",
+                en: "Balanced",
+                ja: "標準"
+            },
+            "gdMo_evenDesc": {
+                ro: "Toate efectele la 30 de cadre. Bun aproape oriunde",
+                en: "Every effect at 30 frames. Good almost anywhere",
+                ja: "全効果を毎秒30コマで。ほとんどの環境に"
+            },
+            "gdMo_light": {
+                ro: "Ușor",
+                en: "Light",
+                ja: "軽め"
+            },
+            "gdMo_lightDesc": {
+                ro: "20 de cadre, fără scene în panouri. Pentru laptop pe baterie",
+                en: "20 frames, no scenes in the panels. For a laptop on battery",
+                ja: "毎秒20コマ、パネルの背景なし。バッテリー駆動に"
+            },
+            "gdMo_none": {
+                ro: "Fără animații",
+                en: "No motion",
+                ja: "動きなし"
+            },
+            "gdMo_noneDesc": {
+                ro: "Totul stă pe loc",
+                en: "Everything stands still",
+                ja: "すべて静止します"
+            },
+            "gdScaleDesc": {
+                ro: "Cât de mari sunt textele, butoanele și bara",
+                en: "How large the text, buttons and bar are",
+                ja: "文字、ボタン、バーの大きさ"
+            },
+            "gd_daily": {
+                ro: "Pentru fiecare zi",
+                en: "For every day",
+                ja: "毎日のために"
+            },
+            "gd_dailyDesc": {
+                ro: "Patru lucruri utile, care lucrează doar pe calculatorul tău.",
+                en: "Four useful things that work only on your computer.",
+                ja: "このパソコン内だけで動く、役に立つ四つの機能。"
+            },
+            "gdGame": {
+                ro: "Mod joc automat",
+                en: "Game mode by itself",
+                ja: "自動ゲームモード"
+            },
+            "gdGameDesc": {
+                ro: "Când se deschide un joc, efectele shell-ului se opresc",
+                en: "When a game opens, the shell's effects stop",
+                ja: "ゲームを開くと効果を止めます"
+            },
+            "gdShare": {
+                ro: "Ascunde titlurile când partajezi ecranul",
+                en: "Hide titles while you share the screen",
+                ja: "画面共有中はタイトルを隠す"
+            },
+            "gdShareDesc": {
+                ro: "Ferestre, muzică și notificări, cât vede cineva ecranul prin sistem",
+                en: "Windows, music and notifications, while someone sees the screen through the system",
+                ja: "ウィンドウ、音楽、通知のタイトルが対象です"
+            },
+            "gdClipDesc": {
+                ro: "Ultimele 40, în lansator. Doar în memorie, fără parolele marcate ca secrete",
+                en: "The last 40, in the launcher. In memory only, without passwords marked as secret",
+                ja: "直近40件をランチャーに。メモリ内のみ、秘密の印付きは除外"
+            },
+            "gdHearDesc": {
+                ro: "Îți spune când ai ascultat prea tare într-o săptămână",
+                en: "Tells you when a week's listening gets too loud",
+                ja: "一週間の音量が多すぎると知らせます"
+            },
+            "gdNet": {
+                ro: "Pe internet: vremea (open-meteo.com primește coordonatele orașului, fără numele tău) și coperțile muzicii și ale jocurilor, luate de la YouTube, Steam și celelalte. Testul de viteză pornește doar când îl apeși.",
+                en: "Online: the weather (open-meteo.com is given the city's coordinates, without your name) and the covers of music and games, from YouTube, Steam and the like. The speed test runs only when you press it.",
+                ja: "通信するもの：天気（open-meteo.com に都市の座標のみ送信）と、YouTube や Steam などから取得する音楽・ゲームの画像。速度テストは押したときだけです。"
+            },
+            "gd_ready": {
+                ro: "Unde găsești totul",
+                en: "Where everything is",
+                ja: "どこに何があるか"
+            },
+            "gd_readyDesc": {
+                ro: "Atât. Ghidul îl redeschizi din Setări → Sistem.",
+                en: "That is all. The guide opens again from Settings → System.",
+                ja: "以上です。このガイドは設定 → システムから開けます。"
+            },
+            "gdT_star": {
+                ro: "Steaua",
+                en: "The star",
+                ja: "星"
+            },
+            "gdT_launcher": {
+                ro: "Lansatorul",
+                en: "The launcher",
+                ja: "ランチャー"
+            },
+            "gdD_star": {
+                ro: "Profilul tău și scurtăturile",
+                en: "Your profile and shortcuts",
+                ja: "プロフィールとショートカット"
+            },
+            "gdD_sliders": {
+                ro: "Volum, rețea, muzică și butoane rapide",
+                en: "Volume, network, music and quick buttons",
+                ja: "音量、ネットワーク、音楽、クイック操作"
+            },
+            "gdD_search": {
+                ro: "Aplicații, jocuri, calcule și alarme",
+                en: "Apps, games, sums and alarms",
+                ja: "アプリ、ゲーム、計算、アラーム"
+            },
+            "gdD_layout": {
+                ro: "Toate ferestrele deschise, cu poze",
+                en: "Every open window, with pictures",
+                ja: "開いているウィンドウを一覧表示"
+            },
+            "gdD_gear": {
+                ro: "Tot ce ai ales aici și multe altele",
+                en: "All you chose here and much more",
+                ja: "ここで選んだものと、その他すべて"
+            },
+            "gdD_power": {
+                ro: "Blocare, adormire, repornire, oprire",
+                en: "Lock, sleep, restart, shut down",
+                ja: "ロック、スリープ、再起動、電源オフ"
+            },
+            "gdN_star": {
+                ro: "în stânga barei",
+                en: "left end of the bar",
+                ja: "バーの左端"
+            },
+            "gdN_cc": {
+                ro: "în dreapta barei",
+                en: "right end of the bar",
+                ja: "バーの右端"
+            },
+            "gdN_power": {
+                ro: "în centrul de control",
+                en: "in the control center",
+                ja: "コントロールセンター内"
+            },
             "importPreset": {
                 ro: "Ia setările dintr-un fișier",
                 en: "Take settings from a file",

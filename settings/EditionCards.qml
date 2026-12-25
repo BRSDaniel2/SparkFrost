@@ -7,7 +7,9 @@ import "../common"
 Item {
     id: root
 
-    implicitHeight: 150 + 2 * 14
+    // The cards' height.
+    property int cell: 150
+    implicitHeight: root.cell + 2 * 14
 
     Row {
         x: 16
@@ -24,7 +26,7 @@ Item {
                 readonly property var worn: Theme.dress(card.modelData, Theme.colours)
                 readonly property bool chosen: Editions.current === card.modelData
                 width: (root.width - 32 - 10) / 2
-                height: 150
+                height: root.cell
 
                 Rectangle {
                     anchors.fill: parent

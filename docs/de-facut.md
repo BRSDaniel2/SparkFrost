@@ -4,6 +4,12 @@ Lista de lucru și jurnalul versiunilor. O bifă înseamnă și verificat pe un
 calculator real, nu doar în simulator.
 
 
+## 0.41.0: ghidul de la prima pornire
+
+- `guide/`: șapte pagini (limbă, ediție, culori, bară, mișcare și mărime, zilnic, unde e totul) pe o placă, cu bara vizibilă deasupra. Cardurile sunt cele din setări.
+- Apare singur o dată, doar când nu exista `settings.json` (`Settings.o.guide`: "wait" → "done"); cine actualizează nu îl vede. Din nou: Setări → Sistem, lansator, `ipc call sparkfrost guide`.
+- Nu apare peste un joc sau după o cădere.
+
 ## 0.40.0: meniul de oprire
 
 - `power/`: blocare, adormire, deconectare, repornire, oprire ca peceți (`shaders/powerseal.frag`) peste un desktop care îngheață sau se umple de cerneală (`powerveil.frag`). Ce închide sesiunea întreabă încă o dată, apoi se închide noaptea și abia după se execută.
@@ -36,7 +42,7 @@ calculator real, nu doar în simulator.
 - Alarme și cronometre din lansator sau Setări → Sistem (`services/Alarms.qml`, `AlarmWords.js`), sonerii făcute de noi (`tools/make-sounds.py`) sau orice fișier; numărătoarea în jurul ceasului.
 - În gaming mode: fără efecte; numărătoarea nu se desenează; alarma tot sună.
 
-Alese de om, urmează: ghid (10), versuri (9, oprite din start).
+Alese de om, urmează: versuri (9, oprite din start).
 
 ## 0.36.1: mai ușor când PC-ul e ocupat
 

@@ -8,7 +8,9 @@ import "../common"
 Item {
     id: root
 
-    implicitHeight: 118 + 2 * 14
+    // The cards' height.
+    property int cell: 118
+    implicitHeight: root.cell + 2 * 14
 
     function choose(mode) {
         // Older settings said "wallpaper" with the accent.
@@ -33,7 +35,7 @@ Item {
                 readonly property var worn: Theme.dress(Settings.o.edition, card.waits ? "theme" : card.modelData)
                 readonly property color main: card.modelData !== "theme" ? card.worn.main : Settings.o.accent === "custom" ? Theme.hex(Settings.o.accentCustom, card.worn.main) : Theme.accents[Settings.o.accent] ?? card.worn.main
                 width: (root.width - 32 - 20) / 3
-                height: 118
+                height: root.cell
                 scale: mouse.pressed ? 0.98 : 1
                 activeFocusOnTab: true
                 Accessible.role: Accessible.RadioButton
@@ -100,9 +102,9 @@ Item {
                 // Shade behind the words.
                 Rectangle {
                     x: 2
-                    y: 40
+                    y: card.height - 78
                     width: parent.width - 4
-                    height: parent.height - 42
+                    height: 76
                     gradient: Gradient {
                         GradientStop {
                             position: 0
@@ -117,7 +119,7 @@ Item {
                 Txt {
                     id: title
                     x: 14
-                    y: 52
+                    y: card.height - 66
                     width: parent.width - 28
                     text: I18n.t("colors_" + card.modelData)
                     font.pixelSize: 14
@@ -125,7 +127,7 @@ Item {
                 }
                 Txt {
                     x: 14
-                    y: 72
+                    y: card.height - 46
                     width: parent.width - 28
                     wrapMode: Text.WordWrap
                     maximumLineCount: 2

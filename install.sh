@@ -164,7 +164,7 @@ if [ -n "$CMD" ]; then
     cat >"$CMD" <<EOF
 #!/bin/sh
 # $MARK
-# sparkfrost launcher | windows | power | settings | toggle cc | sound mix | game toggle
+# sparkfrost launcher | windows | power | guide | settings | toggle cc | sound mix | game toggle
 q=\$(command -v qs || command -v quickshell) || exit 1
 [ \$# -gt 0 ] || set -- settings
 exec "\$q" -p "$DIR" ipc call sparkfrost "\$@"

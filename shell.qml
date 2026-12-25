@@ -20,6 +20,7 @@ import "desktop"
 import "launcher"
 import "windows" as Windows
 import "power" as Power
+import "guide" as Guide
 
 ShellRoot {
     id: root
@@ -56,6 +57,7 @@ ShellRoot {
         }
     }
     SettingsWindow {}
+    Guide.Main {}
 
     // Touch the services the bar needs from the first frame.
     Component.onCompleted: {
@@ -100,7 +102,12 @@ ShellRoot {
         function power(): void {
             ShellState.powerAsked("");
         }
+        // The first-run guide, again.
+        function guide(): void {
+            ShellState.guideOpen = !ShellState.guideOpen;
+        }
         function close(): void {
+            ShellState.guideOpen = false;
             ShellState.closeAll();
             windowsHost.item?.hide();
             powerHost.item?.hide();

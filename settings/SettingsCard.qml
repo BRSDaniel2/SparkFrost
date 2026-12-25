@@ -4089,6 +4089,19 @@ Crystal {
                 kana: "設定"
 
                 SettingRow {
+                    index: 1
+                    baseDelay: win.rowDelay
+                    key: "guide"
+                    desc: I18n.t("guideDesc")
+                    Btn {
+                        text: I18n.t("guideOpenIt")
+                        onClicked: {
+                            ShellState.settingsOpen = false;
+                            ShellState.guideOpen = true;
+                        }
+                    }
+                }
+                SettingRow {
                     index: 2
                     baseDelay: win.rowDelay
                     key: "bkSave"

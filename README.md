@@ -108,6 +108,7 @@ Bind these in your compositor. Inside Ryoku the path is
 | `… sparkfrost toggle terminal` | a panel: `terminal`, `cc`, `media`, `network`, `thermals`, `storage`, `gpu`, `calendar`, `tray` |
 | `… sparkfrost sound mix` | the sound panel at `play`, `mix` or `eq` |
 | `… sparkfrost power` | the power menu |
+| `… sparkfrost guide` | the first-run guide, again |
 | `… sparkfrost settings` | the settings |
 | `… sparkfrost game toggle` | game mode: `on`, `off` or `toggle` |
 

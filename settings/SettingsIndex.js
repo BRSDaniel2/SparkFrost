@@ -299,6 +299,7 @@ var pages = [
             ["crashRow", "system", ""],
         ] },
         { key: "secPresets", tags: "system", words: "", extra: false, rows: [
+            ["guide", "system", "ghid inceput tutorial first run welcome start"],
             ["bkSave", "system", "salveaza backup save restore copie rezerva restaurare inapoi undo"],
             ["exportPreset", "system", "salveaza export share calculator nou"],
             ["importPreset", "system", "incarca load"],

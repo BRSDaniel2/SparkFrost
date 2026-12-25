@@ -26,7 +26,7 @@ Singleton {
     // read: reading a file leaves alone whatever the file does not name.
     property var defaults: ({})
     // What is going on now rather than a choice: never taken from a copy.
-    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved"]
+    readonly property var live: ["eqEnabled", "eqRestoreSink", "eqGamePreset", "eqBeforeGame", "gameByUs", "dndByStream", "healthTold", "waveMoved", "guide"]
     // Yours alone: left out of a file made to be given away.
     readonly property var personal: ["profileName", "avatar", "banner", "avatarFrame", "bannerFrame", "recentPicDirs", "bio", "profileId", "profileRows", "shortcuts", "titleTag", "ribbon", "ribbonTag", "tags", "tagCurrent", "tagExtra", "city", "latitude", "longitude", "wallpaper", "wallMotionPath", "wallPicks", "panelArt", "alarmFile", "weFolder", "hiddenDrives", "programArt", "gameGenres", "launcherPins", "launcherUses", "eqLayers", "volLock", "editionBefore", "themeBefore"]
 
@@ -113,6 +113,8 @@ Singleton {
         onTriggered: {
             // A new file has nothing to move from.
             adapter.waveMoved = true;
+            // Someone new: the guide comes up once.
+            adapter.guide = "wait";
             root.writeNow();
         }
     }
@@ -189,6 +191,8 @@ Singleton {
             id: adapter
 
             property string language: "auto"
+            // The first-run guide: "wait" to come up, "done" once seen.
+            property string guide: ""
             property string font: ""
 
             // Appearance

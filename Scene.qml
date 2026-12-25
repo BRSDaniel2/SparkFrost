@@ -11,6 +11,7 @@ import "panels"
 import "notifications"
 import "settings"
 import "desktop"
+import "guide" as Guide
 
 // SparkFrost as a Ryoku bar style. Ryoku's Frame loads this scene once per
 // monitor and sets modelData to that monitor. Each scene draws the bar and
@@ -97,6 +98,13 @@ PanelWindow {
         Welcome {}
     }
 
+    // The first-run guide, once.
+    LazyLoader {
+        active: win.primary
+
+        Guide.Main {}
+    }
+
     LazyLoader {
         // Made when first opened, let go a while after it closes.
         active: win.primary && (ShellState.settingsOpen || settingsKeep.running)
@@ -131,7 +139,12 @@ PanelWindow {
             else
                 ShellState.openSettings("");
         }
+        // The first-run guide, again.
+        function guide(): void {
+            ShellState.guideOpen = !ShellState.guideOpen;
+        }
         function close(): void {
+            ShellState.guideOpen = false;
             ShellState.closeAll();
         }
         function playPause(): void {

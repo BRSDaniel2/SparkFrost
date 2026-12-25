@@ -24,7 +24,7 @@ ID = "sparkfrost"
 MARK = ".sparkfrost-pack"
 
 # What the shell itself is made of; everything else stays in the repository.
-PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "launcher", "lock", "notifications", "panels", "power", "services", "settings", "shaders", "windows"]
+PARTS = ["Scene.qml", "assets", "bar", "common", "desktop", "guide", "launcher", "lock", "notifications", "panels", "power", "services", "settings", "shaders", "windows"]
 # Only for SparkFrost on its own: inside Ryoku, Ryoku's Wm speaks for every
 # compositor (services/wm/RyokuWm.qml).
 SKIP = {f"services/wm/{name}.qml" for name in ("Blur", "Detect", "HyprlandWm", "KdeWm", "NiriWm", "SwayWm")}
