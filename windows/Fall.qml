@@ -25,7 +25,7 @@ ShaderEffect {
     }
     readonly property vector2d size: Qt.vector2d(width, height)
     readonly property real kind: Theme.ryoku ? 1 : 0
-    readonly property color accent: Theme.ryoku ? Theme.rawAccent : Theme.accent
+    readonly property color accent: Theme.accent
     readonly property vector4d shift: Theme.shift
     fragmentShader: Qt.resolvedUrl("../shaders/fall.frag.qsb")
 }

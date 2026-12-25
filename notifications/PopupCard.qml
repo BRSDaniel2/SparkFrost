@@ -150,7 +150,7 @@ Item {
             readonly property real go: root.go
             readonly property real kind: Theme.ryoku ? 1 : 0
             readonly property real seed: (root.serial * 0.377) % 1
-            readonly property color accent: Theme.ryoku ? Theme.rawAccent : Theme.accent
+            readonly property color accent: Theme.accent
             readonly property vector4d shift: Theme.shift
             fragmentShader: Qt.resolvedUrl("../shaders/notify.frag.qsb")
         }
