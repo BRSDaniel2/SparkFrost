@@ -173,7 +173,7 @@ Item {
                     // given back at low volume; a click opens their settings.
                     Txt {
                         width: parent.width
-                        text: I18n.t("eqLayerLabel") + ": " + I18n.t("layer_" + Eq.deviceLayer) + (Eq.loudDb > 0 ? " · " + I18n.t("eqLoudNow") + " +" + Eq.loudDb.toFixed(1) + " dB" : "")
+                        text: I18n.t("eqLayer") + ": " + I18n.t("layer_" + Eq.deviceLayer) + (Eq.loudDb > 0 ? " · " + I18n.t("eqLoudNow") + " +" + Eq.loudDb.toFixed(1) + " dB" : "")
                         mono: true
                         font.pixelSize: 10
                         color: layerMouse.containsMouse ? Theme.select : Theme.text3

@@ -4524,11 +4524,6 @@ Singleton {
                 en: "Speakers",
                 ja: "スピーカー"
             },
-            "eqLayerLabel": {
-                ro: "Ieșire",
-                en: "Output",
-                ja: "出力"
-            },
             "eqNovaFix": {
                 ro: "Corecția de bază pentru Nova 7",
                 en: "Base correction for the Nova 7",
