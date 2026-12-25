@@ -165,9 +165,15 @@ Singleton {
             return Settings.o.alarmFile.replace(/^file:\/\//, "").replace(/^~/, Quickshell.env("HOME"));
         return root.ownSound(s);
     }
+    // Each by its full name: Ryoku's store check follows the files a shell uses.
+    readonly property var sounds: ({
+            ice: Qt.resolvedUrl("../assets/sounds/ice.oga"),
+            bell: Qt.resolvedUrl("../assets/sounds/bell.oga"),
+            soft: Qt.resolvedUrl("../assets/sounds/soft.oga")
+        })
     function ownSound(name) {
         const which = ["ice", "bell", "soft"].includes(name) ? name : Theme.ryoku ? "bell" : "ice";
-        return String(Qt.resolvedUrl("../assets/sounds/" + which + ".oga")).replace("file://", "");
+        return String(root.sounds[which]).replace("file://", "");
     }
     property string file_: ""
     function play() {
