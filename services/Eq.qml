@@ -468,7 +468,7 @@ context.modules = [
         Pipewire.preferredDefaultAudioSink = root.node;
         // Waits outside the shell, to give the output back if the shell is
         // ended (only one waits, however often this runs).
-        Quickshell.execDetached(["sh", String(Qt.resolvedUrl("eq-guard.sh")).replace("file://", ""), Settings.path]);
+        Quickshell.execDetached(["sh", String(Qt.resolvedUrl("eq-guard.sh")).replace("file://", ""), "start", Settings.path]);
         settle.stop();
         pause.stop();
         root.busy = false;

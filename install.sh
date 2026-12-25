@@ -86,6 +86,7 @@ stop_it() {
     pkill -u "$(id -u)" -f "^(bash|/usr/bin/env bash|/bin/bash|/usr/bin/bash) $DIR/run\.sh" 2>/dev/null
     for q in qs quickshell; do have "$q" && { "$q" kill -p "$DIR" >/dev/null 2>&1; break; }; done
     # The equalizer's filter, and the output it played into.
+    have systemctl && systemctl --user stop sparkfrost-eq-guard.service 2>/dev/null
     if have pactl && [ "$(pactl get-default-sink 2>/dev/null)" = "effect_input.sparkfrost_eq" ]; then
         old=$(sed -nE 's/.*"eqRestoreSink": *"([^"]*)".*/\1/p' "$CONFIG/sparkfrost/settings.json" 2>/dev/null | head -n1)
         [ -n "$old" ] && pactl set-default-sink "$old" 2>/dev/null

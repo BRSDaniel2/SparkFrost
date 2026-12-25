@@ -9,6 +9,15 @@
 # One of these waits, outside the shell, for as long as the filter runs. It
 # does nothing if the filter is back within a few seconds (a restart), or if
 # you have picked an output of your own.
+# Ryoku ends everything its shell has started, so where there is systemd it
+# waits as a small service of your account ("start" asks for that).
+if [ "$1" = start ]; then
+    if command -v systemd-run >/dev/null 2>&1; then
+        systemctl --user is-active --quiet sparkfrost-eq-guard.service 2>/dev/null && exit 0
+        systemd-run --user --quiet --collect --unit=sparkfrost-eq-guard --description="SparkFrost: gives the sound back" sh "$0" "$2" 2>/dev/null && exit 0
+    fi
+    exec sh "$0" "$2"
+fi
 f="${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.conf"
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/sparkfrost-eq.guard" || exit 1
 command -v flock >/dev/null 2>&1 && { flock -n 9 || exit 0; }
@@ -23,7 +32,8 @@ while :; do
 done
 case "$(pw-metadata -n default 0 default.configured.audio.sink 2>/dev/null)" in
 *effect_input.sparkfrost*) ;;
-*) exit 0 ;;
+# An output you have chosen since. (Nothing at all: let go of with the filter.)
+*'"name"'*) exit 0 ;;
 esac
 old=$(sed -nE 's/.*"eqRestoreSink": *"([^"]+)".*/\1/p' "$1" 2>/dev/null | head -n 1)
 [ -n "$old" ] && pactl set-default-sink "$old"
