@@ -58,7 +58,8 @@ Item {
         visible: false
         readonly property vector2d size: Qt.vector2d(root.width, root.height)
         readonly property real line: root.line
-        readonly property real fine: Settings.o.lockFine
+        // A big screen has its rays in its many px.
+        readonly property real fine: root.width * root.height * Screen.devicePixelRatio ** 2 > 2500000 ? 1 : Settings.o.lockFine
         readonly property color accent: Theme.accent
         readonly property color deep: Theme.deepest
         fragmentShader: root.ice ? Qt.resolvedUrl("../shaders/lockice.frag.qsb") : ""

@@ -97,7 +97,7 @@ Item {
     }
     ShaderEffect {
         anchors.fill: parent
-        visible: !Theme.ryoku && root.at > 0 && !root.broken
+        visible: !Theme.ryoku && !root.broken
         readonly property vector2d size: root.full
         readonly property vector2d hit: root.hit
         readonly property real unit: root.unit
@@ -143,7 +143,10 @@ Item {
 
     NameLogo {
         id: logo
-        visible: root.named && logo.at > 0
+        // There from the start, unseen: a shader's first frame is slow, and it
+        // is better spent while the lock screen still covers all.
+        visible: root.named
+        opacity: logo.at > 0 ? 1 : 0.004
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height * 0.42 - height / 2
         width: root.width
