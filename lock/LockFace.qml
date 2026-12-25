@@ -38,14 +38,20 @@ FocusScope {
         } else if (root.phase === "ok")
             leave.restart();
     }
+    // The clock steps with the second, and rests while nobody can see it.
+    function tick() {
+        root.now = new Date();
+        step.interval = 1005 - root.now.getMilliseconds();
+    }
+    onVisibleChanged: if (root.visible)
+        root.tick()
+    Component.onCompleted: root.tick()
     Timer {
-        interval: 1000 - new Date().getMilliseconds() % 1000
-        running: true
+        id: step
+        interval: 1000
+        running: root.visible
         repeat: true
-        onTriggered: {
-            interval = 1000 - new Date().getMilliseconds() + 5;
-            root.now = new Date();
-        }
+        onTriggered: root.tick()
     }
 
     Rectangle {
