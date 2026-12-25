@@ -8,6 +8,7 @@ calculator real, nu doar în simulator.
 
 - În Ryoku, „Use” ia toate părțile (bara, lansatorul, blocarea, ferestrele), iar SUPER+. deschide setările noastre (`settingsWindow`, `settings/Main.qml`). La alt desktop, Ryoku își pune părțile la loc.
 - La plecare (`ShellState.leaving`, `Host.dropped`): egalizatorul dă ieșirea înapoi și se oprește, iar modul de joc pornit de noi se stinge. La o simplă actualizare rămân.
+- Ryoku își termină procesul (SIGTERM) la „Use” pe alt desktop, deci shell-ul nu apucă să-și ia rămas bun: `services/eq-guard.sh` așteaptă în afara lui și pune ieșirea la loc.
 - `install.sh`: un singur script pentru orice sistem; își notează ce a făcut, iar `--remove` desface exact atât. `tools/ryoku-install.sh` ține minte ce purta omul înainte.
 - Copii ale setărilor (`services/Backups.qml`, `backup.sh`): a zilei, a ta și una înainte de orice schimbare mare; fișier pentru tine sau de dat altora. Comenzile dintr-un fișier străin se iau numai după ce le citești.
 - „Resetează tot” nu avea efect până la repornire: un fișier fără o setare o lasă cum era. Acum valorile implicite sunt ținute minte (`Settings.put`).

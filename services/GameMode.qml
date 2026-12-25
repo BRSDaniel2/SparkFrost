@@ -120,16 +120,16 @@ Singleton {
     // control center's toggle does. Without this the automatic mode kept the
     // shell still until the game closed. Our own turning off clears ryokuByUs
     // first, so it does not count.
-    Connections {
-        target: ShellState
-        function onLeaving() {
-            if (!Host.dropped || !root.ryokuByUs)
-                return;
-            Settings.o.gameByUs = false;
-            Settings.writeNow();
-            if (root.manual)
-                root.setManual(false);
-        }
+    // Another desktop was picked: Ryoku ends its shell to change over, so
+    // this is done at once.
+    readonly property bool dropped: Host.dropped
+    onDroppedChanged: {
+        if (!root.dropped || !root.ryokuByUs || ShellState.retired)
+            return;
+        Settings.o.gameByUs = false;
+        Settings.writeNow();
+        if (root.manual)
+            root.setManual(false);
     }
     onManualChanged: {
         if (Host.inRyoku && !ShellState.retired) {
