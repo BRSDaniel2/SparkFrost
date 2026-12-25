@@ -8,9 +8,14 @@ calculator real, nu doar în simulator.
 
 - README-ul englez are poze noi din banc, cu date inventate: blocarea, peisajul, cele patru bare, lansatorul, ferestrele, oprirea, sunetul, versurile, culorile, ediția Ryoku. Deschiderea se mișcă (`docs/images/hero.webp`).
 - În tabelul „Your data stays with you” lipseau versurile (LRCLIB, oprite din start): adăugate.
-- Filmul: `docs/SparkFrost.mp4` (720p, sub 10 MB), deschis cu un click pe animația din README. GitHub nu îl redă chiar în pagină decât tras cu mausul în editor, pe github.com; de făcut la publicare.
+- Filmul: `docs/SparkFrost.mp4` (720p, sub 10 MB, două minute, filmat pe un calculator real cu date inventate), deschis cu un click pe animația din README. GitHub nu îl redă chiar în pagină decât tras cu mausul în editor, pe github.com; de făcut la publicare.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
+
+## 0.43.2: etichete
+
+- Egalizator: rândul corecției ieșirii spune ce este, nu „Output: None”.
+- Setări: rândul marginilor pozei din egalizator are din nou eticheta „Jocuri”.
 
 ## 0.43.1: instalarea pe alte sisteme
 
