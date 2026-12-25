@@ -150,7 +150,7 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: root.height * 0.42 - height / 2
         width: root.width
-        k: face.k
+        k: face.k * 1.35
         at: root.at - root.nameAt
         until: root.length - root.nameAt
     }
