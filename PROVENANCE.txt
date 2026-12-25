@@ -46,3 +46,8 @@ The Ryoku edition (Editions.qml, BarEngraved, the engrave shaders) is a fan's
 tribute to Ryoku Linux (https://ryoku.dev/, GPL-3.0), not an official one. Its
 colours follow Ryoku's design tokens; the drawings, the shaders and the shape
 of the sign 力 (common/RyokuMark.qml) were made for SparkFrost.
+
+The film (docs/SparkFrost.mp4) and the pictures in docs/images
+  Recorded from this shell in a test bench, with invented names, songs and games
+  and original art. Music: "Cyberpunk Moonlight Sonata", CC0. Sound effects: CC0
+  recordings, and some made in code. Voice: generated with Kokoro.

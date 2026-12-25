@@ -7,7 +7,9 @@ A desktop shell of ice, gold and starlight for Wayland, written in
 with its own art. It runs on its own, or as a shell inside
 [Ryoku](https://ryoku.dev).
 
-![The lock screen breaks into ice and the name appears; then the Ryoku edition, cut open by a katana](docs/images/hero.webp)
+[![The lock screen breaks into ice and the name appears; then the Ryoku edition, cut open by a katana](docs/images/hero.webp)](docs/SparkFrost.mp4)
+
+**[▶ Watch the film, with sound (83 seconds)](docs/SparkFrost.mp4)**
 
 ## What it does
 
@@ -54,7 +56,8 @@ brings your own look back.
 | ![The Ryoku edition](docs/images/ryoku.webp) | ![Its launcher](docs/images/ryoku-launcher.webp) |
 
 There are also network, storage, graphics and temperature panels, alarms, and a
-[game mode](docs/mod-joc.md) (in Romanian) that stops the effects while you play.
+[game mode](docs/mod-joc.md) (in Romanian) that stops the effects while you play. Everything it does is
+listed in [docs/functii.md](docs/functii.md) (in Romanian).
 
 *The pictures were made in a test bench, with invented names, songs and games.*
 

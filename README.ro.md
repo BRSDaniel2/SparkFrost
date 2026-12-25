@@ -2,18 +2,65 @@
 
 [English](README.md)
 
-Un shell pentru Hyprland, scris în Quickshell, în limbajul vizual al meniurilor
-din Wuthering Waves: plăci de ardezie teal-negru, text fildeș, un singur auriu,
-linii fine care se termină în puncte, insigne în formă de romb și stele cu patru
-colțuri. Gheața și lumina trăiesc pe muchii și în mișcare: brumă care crește din
-colțuri, sclipiri rare, praf de stele care urmează muzica.
+Un shell de gheață, aur și lumina stelelor pentru Wayland, scris în
+[Quickshell](https://quickshell.org). Inspirat de meniurile din Wuthering Waves,
+cu artă proprie. Merge singur sau ca shell în [Ryoku](https://ryoku.dev).
 
-Merge ca stil de bară în [Ryoku](https://github.com/ryoku-dev) (îl alegi din
-Ryoku Settings → Appearance → Bar) sau singur, cu `qs -p`:
+[![Ecranul de blocare se sparge în gheață și apare numele; apoi ediția Ryoku, tăiată de o katana](docs/images/hero.webp)](docs/SparkFrost.mp4)
 
-- **În Ryoku:** pe toate compozitoarele lui (Hyprland, niri, Wayfire), prin
-  serviciul neutru `Wm` al lui Ryoku.
-- **Singur:** pe compozitoarele din tabelul de mai jos, cu `./run.sh`.
+**[▶ Vezi filmul, cu sunet (83 de secunde, în engleză)](docs/SparkFrost.mp4)**
+
+## Ce face
+
+**Un ecran de blocare cu intrare spectaculoasă.** Parola corectă sparge gheața, iar
+din ea apare numele tău. În ediția Ryoku, o katana taie ecranul.
+
+| | |
+| --- | --- |
+| ![Ecranul de blocare de gheață](docs/images/lock.webp) | ![Se sparge când parola e bună](docs/images/shatter.webp) |
+| ![Ecranul de blocare Ryoku](docs/images/ryoku-lock.webp) | ![Tăiat de katana](docs/images/ryoku-cut.webp) |
+
+**O bară cu o lume în ea.** Între grupurile ei e un peisaj care urmează ora reală,
+anotimpul, vremea și luna din seara asta, cu artificii de Revelion. Sau unde care
+urmează muzica. Patru stiluri: o linie de stele, o bandă, cioburi de cristal și o
+mare gravată.
+
+| | |
+| --- | --- |
+| ![Primăvara, vara, toamna și iarna, desenate în bară](docs/images/seasons.webp) | ![Cele patru stiluri de bară, pe muzică](docs/images/bars.webp) |
+
+**Un lansator care se scurge ca cerneala.** Programe, jocuri din lansatoarele tale
+cu copertele lor, ferestre deschise, acțiuni, calcule și căutare pe web.
+
+![Lansatorul](docs/images/launcher.webp)
+
+| | |
+| --- | --- |
+| ![Ferestre](docs/images/windows.webp) **Ferestre.** Toate ferestrele deschise pe o pagină, pe spații de lucru. | ![Meniul de oprire](docs/images/power.webp) **Oprire.** Desktopul îngheață cât alegi. |
+| ![Egalizator](docs/images/equalizer.webp) **Egalizator.** Zece benzi prin PipeWire, cu presetări pentru muzică și pentru feluri de jocuri, toate la fel de tari. | ![Mixaj](docs/images/mixer.webp) **Mixaj.** Fiecare program are volumul lui, un contor live, ce cântă și ieșirea pe care cântă. |
+| ![Versuri](docs/images/lyrics.webp) **Versuri.** Un rând pe desktop, în ritmul melodiei. Oprite până le pornești tu. | ![Centru de control](docs/images/control-center.webp) **Centru de control.** Muzica, comutatoarele, volumele și notificările la un loc. |
+| ![Terminal](docs/images/terminal.webp) **Terminal.** Profilul tău, cu rame, etichete și un banner făcute de tine, plus scurtături și butoanele de oprire. | ![Calendar](docs/images/calendar.webp) **Calendar.** Zilele, vremea, răsăritul, apusul și luna. |
+
+**Fiecare culoare e a ta.** Le alegi tu sau le ia din wallpaper. Setările se aplică
+imediat, au căutare și arată în imagini ce înseamnă fiecare alegere. În română,
+engleză și japoneză.
+
+![Pagina de setări în trei culori](docs/images/colours.webp)
+
+**Ediția Ryoku.** Un click: linii albe ca osul pe negru și un soare roșu. Încă unul
+și revine aspectul tău.
+
+| | |
+| --- | --- |
+| ![Ediția Ryoku](docs/images/ryoku.webp) | ![Lansatorul ei](docs/images/ryoku-launcher.webp) |
+
+Mai sunt panouri de rețea, stocare, placă video și temperaturi, alarme și un
+[mod joc](docs/mod-joc.md) care oprește efectele cât joci. Totul, pe larg:
+[docs/functii.md](docs/functii.md).
+
+*Pozele sunt făcute într-un banc de probă, cu nume, melodii și jocuri inventate.*
+
+## Unde merge
 
 | Compozitor | Bară, panouri, lansator | Spații de lucru | Blur în spatele sticlei | Lumină caldă |
 | --- | --- | --- | --- | --- |
@@ -27,188 +74,148 @@ Ryoku Settings → Appearance → Bar) sau singur, cu `qs -p`:
 | river 0.5 | doar cu un manager de ferestre care acceptă layer-shell | – | – | – |
 | GNOME, Cinnamon | nu (nu au layer-shell) | – | – | – |
 
-Rulat pe Arch (Quickshell 0.3.2, Qt 6.12), Debian sid (0.3.2, Qt 6.11) și
-Fedora 45 (0.2.1, Qt 6.11: fără blur, iar spațiile de lucru doar pe Hyprland,
-niri, Sway și KDE). Fără NetworkManager, `lm_sensors` sau `cava` pornește
-normal; lipsește doar ce fac ele. `./run.sh --check` spune ce lipsește și cum
-se numește pachetul.
+Cum a fost încercat: Sway, niri, labwc, Wayfire, COSMIC și KWin pe Arch, iar Sway pe
+Debian sid și Fedora 45, fiecare cu tot shell-ul pornit. KWin a fost verificat fără
+poze. Pe Hyprland shell-ul e folosit zilnic în Ryoku; singur acolo au fost
+verificate spațiile de lucru și regulile de blur (0.52, 0.54 și 0.57), nu încă o
+sesiune întreagă.
 
-Când ceva nu merge, `qs -p ~/sparkfrost ipc call sparkfrost report` arată ce a
-găsit shell-ul (compozitor, ecrane, versiuni), fără nume de ferestre, rețele,
-fișiere sau locuri.
+Are nevoie de Quickshell 0.3 sau mai nou. Merge și 0.2.1 din Fedora, fără blur și cu
+spații de lucru doar pe Hyprland, niri, Sway și KDE; la fel `noctalia-qs` din
+openSUSE. Instalarea și scoaterea au fost rulate cap-coadă, cu un utilizator nou, pe
+Arch, Fedora, Debian și openSUSE, în Sway, fără placă video.
 
-Tot ce ține de compozitor stă în `services/Compositor.qml`, cu câte un modul
-pentru fiecare în `services/wm/`.
+## Cum îl folosești
 
-## Ce conține
-
-| Zonă | Ce face |
-| --- | --- |
-| **Bară, în patru stiluri** | **Linie** (o linie de rezonanță cu spațiile de lucru ca stele și ceasul ca emblemă între două semilune), **Bandă** (banda din Terminal, cu taburi și capsule), **Cioburi** (plăci de gheață unghiulare cu ramă luminoasă, fațete și sclipiri) sau **Gravură** (o mare tăiată în linii, cu soarele ziua și luna noaptea). Toate arată fereastra activă, ceasul, data și vremea, CPU, temperatura, RAM, GPU, traficul, redarea, volumul, rețeaua și notificările. Între grupuri, sunetul curge ca o undă tematică (gheață, auroră, jar sau astral) ori în alte 7 moduri; cerul din spate, firele de lumină și semilunele ceasului sunt vii. |
-| **Butonul-stea și Terminalul** | O stea aurie cu o semilună care se rotește într-un inel punctat. La click se deschide Terminalul, ca meniul ESC din joc: portretul tău într-un arc, peste un banner ales de tine, cu rama clasică subțire de aur sau cu una făcută de tine în atelierul de rame (șapte stiluri, cinci forme de banner, patru de portret, pietre, culori, pe muzică) și cu ninsoare, scântei, stele, ploaie, petale sau ceață peste banner; tag de titlu făcut în atelierul de etichete (opt forme, culorile tale, o iconiță și zece efecte pe straturi: gheață, lumină care trece, scântei, puls, degrade care curge, aurora, flăcări, lumini pe contur, text în val, glitch), până la patru etichete în plus, panglică, ID, bio, rânduri cu date reale, scurtături și butoanele de pornire. |
-| **Centru de control** | Ca meniurile din joc: cine și de cât timp, cardul de redare (copertă în ramă cu colțuri, unda-semnătură ca linie de progres, cu cap de redare), comutatoare (Wi-Fi, Bluetooth, Nu deranja, Lumină caldă, Mod joc, Microfon), sunetul (volumul general cu nivelul live, dispozitivul de ieșire, programele care cântă, fiecare cu volumul lui), luminozitate, notificări noi marcate cu rombul roșu. |
-| **Sunet** | Trei file. **Redare**: copertă mare, unda mare (click = salt, săgețile = ±5 s), amestecare, repetare, alegerea playerului. **Mixaj**: fiecare program cu volumul, un contor live al sunetului lui și dispozitivul pe care cântă (îl muți doar pe el sau îl lași pe „Implicit”); când în spatele sunetului e un player (un tab YouTube în browser, Spotify, mpv…), rândul arată ce cântă: miniatura clipului sau coperta albumului, titlul, canalul și site-ul, LIVE la transmisiuni, plus butoanele acelui player; ieșirile și microfoanele, cu cel implicit marcat. **Egalizator**: 10 benzi prin PipeWire ca niște canale de energie și curba reală a sumei lor, vie peste spectru (ce auzi, de la sub-bas la aer); 8 presetări de muzică, 11 de jocuri (cea potrivită jocului din față e marcată) și „Personalizat”. Fiecare presetare sună la fel de tare, iar o schimbare trece fără clic, în ~0,15 s; o corecție pentru ieșire (căști sau boxe, ținută pe fiecare dispozitiv), bas la volum mic și protecția auzului (doza OMS pe săptămână, volum maxim blocabil cu PIN) ([docs/egalizator-jocuri.md](docs/egalizator-jocuri.md)). |
-| **Rețea** | Tip, interfață, IP, viteza legăturii, trafic, **test de viteză**, **server DNS**. |
-| **Temperaturi, stocare, GPU** | CPU, GPU și NVMe față de limitele lor; memorie și discuri; încărcarea, VRAM-ul, frecvența și consumul plăcii video. |
-| **Calendar și vreme** | Luna, ora mare, vremea (Open-Meteo, fără cheie) și graficul pe următoarele ore. |
-| **Ediția Ryoku** | Setări → Aspect → Ediția. Un click îmbracă tot shell-ul după [ryoku.dev](https://ryoku.dev/): alb-os pe negru, linii de gravură, semnul 力. Pe bară e o mare gravată care se umflă pe muzică, iar soarele Hyperion o străbate după ora reală (noaptea, luna). Bannerul devine o gravură vie, cu un chenar care îi arată culorile adevărate. Înapoi la SparkFrost: revin exact setările tale. Ediție făcută de un fan, nu una oficială Ryoku. |
-| **Setări** | Așezate ca Ryoku QS Bar Settings: navigare cu kanji, bara live în previzualizare, secțiuni numerotate care se pliază. Pagini: Aspect, Bară (cu carduri de formă), Identitate (profilul din Terminal), Sunet, Limbă (**română, English, 日本語**), Animații, Vreme, Sistem. Totul se aplică imediat. |
-| **Fundal** | Opțional, un fundal animat desenat de SparkFrost (GIF sau WebP animat, pe fiecare ecran, pe loc în modul joc și cât o fereastră e pe tot ecranul) și o imagine sau un GIF pe sticla panourilor, sub conținut. |
-| **Mod joc** | Pornește singur cu un joc: oprește efectele, analiza sunetului și citirile dese, ține notificările urgente, iar bara poate dispărea ([docs/mod-joc.md](docs/mod-joc.md)). |
-| **Stabilitate** | Setări → Sistem → Stabilitate: dacă Quickshell e compilat pentru alt Qt sau nu mai pornește, dacă o actualizare a schimbat Qt sub shell-ul pornit (cu buton de repornire) și căderile din ultimele 14 zile. Se verifică la pornire și după fiecare actualizare de pachete, nu pe ceas. |
-
-Fiecare panou se deschide ca în joc: o stea-flare în punctul de unde coboară,
-bruma care crește din colțuri în 1,4 s, două lumini care aleargă pe contur și o
-steluță care coboară pe linia punctată; conținutul intră pe rând, liniile
-secțiunilor se trag din etichetă, iar diamantele se rotesc la locul lor. La
-hover, rândurile primesc selecția din joc (ramă kaki și marcajul -|•|-) și o
-rază de lumină; fiecare apăsare lasă o undă, un comutator pornit aruncă o
-scânteie, o piesă nouă vine cu un flare peste copertă. Bara de progres e un rând
-de glife ca semnul Tacet din joc: ace care urmează basul, mediile, înaltele și
-volumul, un cap de redare făcut doar din lumină, istoria piesei păstrată în
-glifele redate și unde care pornesc din capul de redare la fiecare bătaie și
-aprind tot rândul. Același rând de glife e unda din bară. Efectele sunt shadere
-și animatoare pe firul de randare; ce rulează singur (unda, scanarea copertei,
-contoarele) se oprește când panoul e închis.
-
-## În Ryoku
-
-Ryoku ține shell-urile ca „subshells”. Instalarea trece prin verificatorul
-magazinului lui și nu atinge fișierele Ryoku:
+### Singur
 
 ```sh
-./install.sh --check   # doar verifică
-./install.sh           # instalează sau actualizează și pune tot
-./install.sh --remove  # scoate tot; revine desktopul de dinainte
-```
-
-Tot înseamnă bara, lansatorul, notificările, ecranul de blocare, pagina cu
-ferestre (SUPER + Tab) și setările (SUPER + .). La fel face și „Use” din Ryoku
-Settings → Desktop → Subshells; dacă alegi alt desktop acolo, fiecare parte revine
-la Ryoku, iar egalizatorul și modul de joc pornite de SparkFrost se opresc.
-
-## Singur, fără Ryoku
-
-```fish
+git clone https://github.com/BRSDaniel2/SparkFrost ~/sparkfrost
 cd ~/sparkfrost
-./run.sh --check      # ce lipsește
-./run.sh              # pornește lângă shell-ul actual
-./run.sh --solo       # sau: oprește întâi bara actuală
-./run.sh --safe       # fără efecte continue, dacă ceva nu merge
+./run.sh               # doar îl încerci, lângă bara ta; Ctrl+C îl oprește
+./install.sh --check   # ce lipsește și ce ar face instalarea
+./install.sh           # îl instalează pentru contul tău; pornește la fiecare autentificare
+./install.sh --remove  # îl scoate
 ```
 
-Ca să rămână, pornind la fiecare login:
+Nu cere niciodată root. Unde sesiunea are servicii (KDE Plasma, COSMIC, niri,
+Hyprland cu uwsm) pornește ca serviciu; în rest, `--autostart` adaugă un singur rând
+marcat în fișierul compozitorului. `--replace` pune deoparte bara sau programul de
+notificări care rulează ca serviciu. `--remove` le desface pe toate și pornește la
+loc ce a fost pus deoparte. Setările SparkFrost rămân, dacă nu adaugi `--purge`.
+
+Pachetele, cu toate cele opționale:
 
 ```sh
-./install.sh              # instalează pentru contul tău, fără root
-./install.sh --autostart  # Sway, labwc, Hyprland fără uwsm: adaugă și linia de pornire
-./install.sh --replace    # pune deoparte bara și notificările pornite ca servicii
-./install.sh --remove     # desface tot ce a făcut; --purge șterge și setările
+# Arch
+sudo pacman -S --needed quickshell pipewire pipewire-pulse wireplumber cava lm_sensors networkmanager curl libnotify qt6-imageformats noto-fonts noto-fonts-cjk
+# Fedora 45
+sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils cava lm_sensors NetworkManager curl iproute libnotify qt6-qtimageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-cjk-fonts
+# Debian unstable
+sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk
+# openSUSE Tumbleweed
+sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts
 ```
 
-`run.sh` ține shell-ul pornit: dacă Quickshell cade, îl pornește din nou; după
-trei căderi la rând îl pornește în modul sigur, iar dacă pică și așa, se oprește
-și spune unde e jurnalul. GNOME nu are layer-shell, deci SparkFrost nu poate
-merge acolo; `--check` o spune.
+`./install.sh --check` îți arată rândul pentru sistemul tău. Fără cele opționale
+pornește la fel și lipsește doar ce fac ele; fără un font japonez lipsesc semnele
+japoneze.
 
-Ce trebuie instalat pe Arch, dacă lipsește:
+`run.sh` ține shell-ul pornit: dacă Quickshell cade, îl repornește, iar după trei
+căderi la rând revine într-un mod sigur, fără efecte.
 
-```fish
-sudo pacman -S --needed quickshell pipewire cava lm_sensors networkmanager curl noto-fonts btop
+### În Ryoku
+
+```sh
+./install.sh           # îl instalează sau îl actualizează și îl poartă tot
+./install.sh --remove  # îl scoate; revine desktopul de dinainte
 ```
 
-Opțional: `noto-fonts-cjk` (interfața în japoneză), `zenity` sau `kdialog`
-(butonul „Alege…” pentru avatar și banner), `matugen` (accent din wallpaper),
-`hyprsunset` (lumină caldă). Pentru temperaturi, rulează o dată
-`sudo sensors-detect`.
+Tot înseamnă bara, lansatorul, notificările, ecranul de blocare, meniul de oprire,
+pagina cu ferestre (SUPER + Tab) și setările (SUPER + .). Din magazin, *Use* din
+Ryoku Settings → Desktop → Subshells face același lucru, iar dacă alegi alt desktop
+acolo, fiecare parte revine la Ryoku. Nimic din Ryoku nu e modificat, doar alegerea
+ta despre ce poartă. Când pleacă SparkFrost, pleacă și egalizatorul lui, și modul joc
+pornit de el.
 
-### Scurtături (Hyprland cu config Lua)
+### Taste
+
+Le pui în compozitorul tău. În Ryoku calea e `~/.config/quickshell/shell`.
+
+| Comandă | Deschide |
+| --- | --- |
+| `qs -p ~/sparkfrost ipc call sparkfrost launcher` | lansatorul |
+| `… sparkfrost toggle terminal` | un panou: `terminal`, `cc`, `media`, `network`, `thermals`, `storage`, `gpu`, `calendar`, `tray` |
+| `… sparkfrost sound mix` | panoul de sunet la `play`, `mix` sau `eq` |
+| `… sparkfrost power` | meniul de oprire |
+| `… sparkfrost guide` | ghidul de la prima pornire, din nou |
+| `… sparkfrost settings` | setările |
+| `… sparkfrost game toggle` | modul joc: `on`, `off` sau `toggle` |
+
+De exemplu, în configurația Lua a lui Hyprland:
 
 ```lua
--- Singur: qs -p ~/sparkfrost. În Ryoku: qs -p ~/.config/quickshell/shell.
-local sparkfrost = "qs -p ~/sparkfrost ipc call sparkfrost"
-hl.bind("SUPER + T", hl.dsp.exec_cmd(sparkfrost .. " toggle terminal"), { description = "SparkFrost: Terminal" })
-hl.bind("SUPER + N", hl.dsp.exec_cmd(sparkfrost .. " toggle cc"), { description = "SparkFrost: centru de control" })
-hl.bind("SUPER + M", hl.dsp.exec_cmd(sparkfrost .. " toggle media"), { description = "SparkFrost: sunet" })
-hl.bind("SUPER + V", hl.dsp.exec_cmd(sparkfrost .. " sound mix"), { description = "SparkFrost: mixaj" })
-hl.bind("SUPER + I", hl.dsp.exec_cmd(sparkfrost .. " settings"), { description = "SparkFrost: setări" })
-hl.bind("SUPER + G", hl.dsp.exec_cmd(sparkfrost .. " game toggle"), { description = "SparkFrost: mod joc" })
+hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("qs -p ~/sparkfrost ipc call sparkfrost launcher"))
 ```
 
-Panouri pentru `toggle`: `terminal`, `cc`, `media`, `network`, `thermals`,
-`storage`, `gpu`, `calendar`. `sound` deschide panoul Sunet direct pe o filă:
-`play`, `mix` sau `eq`. `game` pornește sau oprește modul joc: `on`, `off` sau
-`toggle`.
+și în cea a lui niri:
 
-## Mod joc
+```kdl
+Mod+Space { spawn "sh" "-c" "qs -p ~/sparkfrost ipc call sparkfrost launcher"; }
+```
 
-Cât joci, SparkFrost lasă calculatorul jocului: fără animații și efecte proprii,
-fără analiza sunetului pentru bară, cu GIF-urile pe loc, cu citirile la 10 s în
-loc de 1–2 s, doar cu notificările urgente și, dacă vrei, fără bară; Hyprland
-rămâne fără animații, blur și umbre până la sfârșitul jocului. Pornește singur
-cât e deschisă fereastra unui joc. Bara desenează 0 cadre pe secundă în modul
-joc, iar în repaus, în afara lui, toate ornamentele lente se mișcă pe același
-ceas de 30 fps, nu la fiecare cadru al unui ecran de 240 Hz. Detalii și cum
-măsori pe calculatorul tău: [docs/mod-joc.md](docs/mod-joc.md).
+## Datele tale rămân la tine
+
+SparkFrost nu are cont și nici telemetrie. Setările și profilul sunt fișiere în
+`~/.config/sparkfrost`. Asta e tot ce cere de pe internet:
+
+| Când | Ce | De la |
+| --- | --- | --- |
+| e ales un oraș | vremea de acolo | Open-Meteo |
+| cauți un oraș | numele lui | Open-Meteo |
+| un player dă o adresă web pentru copertă, cum face Spotify | poza aceea | adresa dată |
+| asculți pe YouTube sau SoundCloud | coperta a ceea ce cântă | YouTube, SoundCloud |
+| un joc Steam nu are copertă pe disc | coperta lui | Steam |
+| pornești versurile (sunt oprite) | cuvintele, după titlu și artist | LRCLIB |
+| pornești testul de viteză | date de test | Cloudflare |
+| cauți pe web din lansator | pagina, în browserul tău | motorul ales de tine |
+
+Primul oraș e ghicit din fusul orar, pe calculatorul tău. Șterge-l din Setări → Vreme
+și vremea nu mai e cerută.
+
+Două lucruri rămân pe calculatorul tău și e bine să le știi:
+
+- Contorul microfonului din mixaj citește nivelul lui cât e deschis panoul. Nu se
+  înregistrează nimic.
+- *Coperte clare din browser* (oprit până îl pornești din Setări → Sunet) caută doar
+  titlul care cântă în istoricul browserului, ca să-i găsească pagina. Nimic din
+  istoric nu e păstrat sau trimis.
 
 ## Bine de știut
 
-- **Blur-ul îl face Hyprland.** SparkFrost adaugă reguli de layer doar pentru
-  propriile suprafețe (`sparkfrost-*`), iar bara folosește `xray`, așa că
-  Hyprland nu refăce blur-ul ei la fiecare cadru. Regulile se pun la loc după
-  orice reîncărcare a configurației.
-- **Debian, Ubuntu, openSUSE:** modulele QML ale lui Qt sunt pachete separate
-  (`qml6-module-…`). `./run.sh --check` spune exact care lipsește.
-- **Fără placă grafică** (desenare doar pe procesor): shell-ul pornește cu
-  plăci simple și text lizibil, fără efecte.
-- **Setările** sunt în `~/.config/sparkfrost/settings.json`. Profilul din
-  Terminal (nume, avatar, banner, tag-uri, bio) se completează din Setări →
-  Identitate și rămâne doar pe calculatorul tău.
-- **Mixajul** mută un program pe alt dispozitiv prin metadata PipeWire
-  (`pw-metadata`, cum face și pavucontrol); WirePlumber îl reconectează pe loc.
-  „Implicit” îl lasă din nou să urmeze ieșirea sistemului. Pe bară, click dreapta
-  pe volum deschide Mixajul, iar click pe rotiță pune sunetul pe mut.
-- **Ce cânți pe web** vine de la browser prin MPRIS (Firefox, Chrome, Brave și
-  celelalte), pentru orice site cu player media: YouTube, YouTube Music,
-  SoundCloud, Twitch, Spotify Web și altele. Dacă browserul nu trimite poza,
-  pentru YouTube se ia miniatura clipului de la `i.ytimg.com`, după adresa lui.
-  Pozele animate (GIF, WebP animat) se mișcă, dar numai cât e panoul deschis.
-- **Imaginea ta pentru un program**: un joc sau Discord nu trimit nicio poză.
-  În Mixaj, un click pe miniatura lor îți alege o imagine sau un GIF; click
-  dreapta o șterge. Se păstrează în setări (`programArt`), după numele
-  programului.
-- **Egalizatorul** pornește o instanță PipeWire cu un filter-chain („SparkFrost
-  EQ”) și mută ieșirea pe el; când îl oprești, revine ieșirea veche. Un program
-  mutat din Mixaj direct pe difuzoare ocolește egalizatorul. Filtrul are două
-  lanțuri de benzi: cel tăcut primește noile câștiguri și apoi cele două se
-  încrucișează, ca o schimbare să nu facă clic.
-- **Wallpaper-ul** nu e desenat de SparkFrost.
-- **Când se actualizează Qt**, Quickshell trebuie recompilat pentru el.
-  SparkFrost te anunță; pe Arch și CachyOS, `tools/rebuild-quickshell.sh`
-  recompilează și instalează pachetul dintr-o comandă, cu versiunea din
-  depozit, așa că orice recompilare oficială de mai târziu îl înlocuiește.
-- **Un raport de stabilitate** pentru calculatorul tău: `tools/stability-check.sh`
-  adună versiunile, căderile de la o dată încoace, avertismentele din jurnal și
-  consumul de procesor și memorie, fără să schimbe nimic.
-- **Când nimeni nu se uită**, bara stă: după un minut fără tastatură și mouse
-  (fără muzică) sau cât o fereastră e pe tot ecranul, animațiile se opresc, iar
-  citirile se răresc. Cu muzică, bara desenează atâtea cadre câte sunt alese în
-  Setări → Animații (30 implicit), nu cât frecvența monitorului.
+- **Setările au cale de întoarcere.** Se face o copie în fiecare zi în care s-a
+  schimbat ceva și înainte de orice import, restaurare sau resetare (Setări →
+  Sistem). *De dat altora* scrie un fișier fără numele, orașul, pozele și comenzile tale.
+- **Se odihnește.** După un minut fără tastatură și mouse (și fără muzică) sau în
+  spatele unei ferestre pe tot ecranul, animațiile se opresc. Setări → Animații ține
+  cadrele pe secundă și fiecare efect.
+- **După o actualizare Qt**, Quickshell trebuie recompilat pentru ea. SparkFrost te
+  anunță; pe Arch și CachyOS o face `tools/rebuild-quickshell.sh`.
+- **Egalizatorul** rulează un filtru PipeWire numit „SparkFrost EQ” și îți dă înapoi
+  ieșirea veche când îl oprești.
+- **Ceva nu merge?** `qs -p ~/sparkfrost ipc call sparkfrost report` arată
+  compozitorul, ecranele și versiunile găsite, fără titluri de ferestre, rețele,
+  fișiere sau locuri. Pune-l în mesajul tău.
 
 ## Dezvoltare
 
-- `shaders/`: efectele animate. După ce schimbi un `.frag`, rulează
-  `tools/build-shaders.sh` (are nevoie de `qsb` din `qt6-shadertools`). Fișierele
-  `.qsb` se publică odată cu sursele.
-- `tools/pack-subshell.py --out <folder>` scrie exact ce ar adăuga un pull request
-  pentru magazin (`subshells/sparkfrost/`, cu `item.toml`), scris de
-  `tools/pack-subshell.py`.
-  Metadatele sunt în `tools/store-entry.json`.
-- `docs/cercetare-wuwa.md`: cercetarea pe care se sprijină designul (limbajul
-  vizual și mișcarea din joc, gheață, sticlă și lumină, performanța în Qt Quick
-  și Hyprland).
+- `services/wm/` are câte un fișier mic pentru fiecare compozitor.
+- `shaders/` ține efectele; după ce schimbi un `.frag` rulează
+  `tools/build-shaders.sh` (are nevoie de `qsb` din `qt6-shadertools`).
+- `tools/lint.sh` verifică regulile care țin bara ușoară și stabilă.
+- `python3 tools/pack-subshell.py --out <folder>` face pachetul pentru Ryoku.
 
 ## Licență
 
-GPL-3.0. Vezi `LICENSE` și `PROVENANCE.txt`. SparkFrost nu e afiliat cu Kuro
-Games și nu conține materiale din joc.
+GPL-3.0. Vezi `LICENSE` și `PROVENANCE.txt`. Un proiect făcut de un fan, fără legătură
+cu Kuro Games sau Ryoku și fără materiale din joc.
