@@ -143,6 +143,17 @@ Crystal {
             }
             return out;
         }
+        const alarm = tab === "all" ? Apps.alarmOf(q) : null;
+        if (alarm || (tab === "all" && Alarms.asks(q))) {
+            list([].concat(alarm ? [alarm] : [], Apps.search(q, tab)));
+            const set = Apps.alarmsSet();
+            if (set.length > 0) {
+                head("alSet");
+                list(set);
+            }
+            if (out.length > 0)
+                return out;
+        }
         const sum = tab === "all" ? Apps.sumOf(q) : null;
         const hits = Apps.search(q, tab);
         const web = tab === "all" ? Apps.web(q) : null;
@@ -342,6 +353,8 @@ Crystal {
             game: ["lnPlay", "play"],
             window: ["lnGo", "arrowUpRight"],
             action: ["lnRun", it.glyph],
+            alarm: ["alStart", "alarm"],
+            alarmOn: ["alDrop", "x"],
             copy: ["clipAgain", "copy"],
             web: ["lnSearch", "search"]
         }[it.kind];
@@ -399,9 +412,13 @@ Crystal {
             root.armed = item.id;
             return;
         }
-        if (item.kind === "copy") {
+        if (item.kind === "copy" || item.kind === "alarm") {
             Apps.open(item, null);
             root.dismissed();
+            return;
+        }
+        if (item.kind === "alarmOn") {
+            Apps.open(item, null);
             return;
         }
         if (item.kind === "sum") {

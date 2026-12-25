@@ -46,6 +46,7 @@ ShellRoot {
         Hearing.on;
         Health.ok;
         Load.heavy;
+        Alarms.loaded;
         ShareWatch.sharing;
         NightLight.available;
     }

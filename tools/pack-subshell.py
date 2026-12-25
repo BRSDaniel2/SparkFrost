@@ -55,7 +55,7 @@ def item_toml(entry):
         'entry = "qml/Scene.qml"',
         "standaloneBar = true",
         'frameHost = "each"',
-        "owns = []",
+        'owns = ["notifications"]',
         "modules = []",
         # common/Settings.qml names your own settings.json, which RyoStore's
         # check cannot tell from the launcher's file of the same name.

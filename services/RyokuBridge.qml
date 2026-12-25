@@ -42,6 +42,13 @@ QtObject {
     // ── Notifications, oldest first like SparkFrost's own list
     readonly property var notifications: (Shell.Notifs.history ?? []).slice().reverse()
 
+    // The ones Ryoku would show now, newest first. It has already held back
+    // what Do Not Disturb and its game mode hold back.
+    readonly property var popups: Shell.Notifs.popups ?? []
+    function removePopup(n) {
+        Shell.Notifs.removePopup(n);
+    }
+
     function dismiss(n) {
         Shell.Notifs.dismiss(n);
     }

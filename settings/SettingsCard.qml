@@ -3708,7 +3708,6 @@ Crystal {
                 }
 
                 SettingRow {
-                    last: true
                     index: 1
                     baseDelay: win.rowDelay
                     key: "dnd"
@@ -3718,10 +3717,128 @@ Crystal {
                         onPicked: v => Notifs.setDnd(v)
                     }
                 }
+                SettingRow {
+                    index: 2
+                    baseDelay: win.rowDelay
+                    key: "popSide"
+                    desc: I18n.t("popSideDesc")
+                    Seg {
+                        label: I18n.t("popSide")
+                        options: [["left", "sideLeft"], ["center", "sideCenter"], ["right", "sideRight"]].map(o => ({
+                                    value: o[0],
+                                    label: I18n.t(o[1])
+                                }))
+                        current: Settings.o.popSide
+                        onPicked: v => Settings.o.popSide = v
+                    }
+                }
+                SettingRow {
+                    index: 3
+                    baseDelay: win.rowDelay
+                    key: "popStay"
+                    desc: I18n.t("popStayDesc")
+                    ValueSlider {
+                        from: 3
+                        to: 15
+                        step: 1
+                        value: Settings.o.popStay
+                        unit: " s"
+                        label: I18n.t("popStay")
+                        onMoved: v => Settings.o.popStay = v
+                    }
+                }
+                SettingRow {
+                    index: 4
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "popEffect"
+                    desc: I18n.t("popEffectDesc")
+                    OnOff {
+                        current: Settings.o.popEffect
+                        onPicked: v => Settings.o.popEffect = v
+                    }
+                }
             }
 
             SettingsSection {
                 number: "02"
+                key: "secAlarms"
+                kana: "時"
+
+                AlarmList {
+                    x: 20
+                    width: parent.width - 40
+                }
+                SettingRow {
+                    index: 5
+                    baseDelay: win.rowDelay
+                    key: "alarmSound"
+                    desc: Settings.o.alarmSound === "custom" && Settings.o.alarmFile !== "" && !Privacy.on ? Settings.o.alarmFile.split("/").pop() : I18n.t("alarmSoundDesc")
+                    Row {
+                        spacing: 8
+
+                        Stepper {
+                            anchors.verticalCenter: parent.verticalCenter
+                            label: I18n.t("alarmSound")
+                            options: ["auto", "ice", "bell", "soft", "custom", "none"].map(n => ({
+                                        value: n,
+                                        label: I18n.t("snd_" + n)
+                                    }))
+                            current: Settings.o.alarmSound
+                            onPicked: v => {
+                                Settings.o.alarmSound = v;
+                                if (v === "custom" && Settings.o.alarmFile === "")
+                                    soundPick.ask();
+                            }
+                        }
+                        Btn {
+                            visible: Settings.o.alarmSound === "custom"
+                            text: I18n.t("alPick")
+                            icon: "music"
+                            onClicked: soundPick.ask()
+                        }
+                        Btn {
+                            visible: Settings.o.alarmSound !== "none"
+                            text: I18n.t(Alarms.trying || Alarms.playing ? "alStop" : "alTry")
+                            icon: "play"
+                            onClicked: Alarms.attempt()
+                        }
+                        Cmd {
+                            id: soundPick
+                            function ask() {
+                                ShellState.settingsAside = true;
+                                soundPick.run(["sh", "-c", 'dir=$(xdg-user-dir MUSIC 2>/dev/null); [ -d "$dir" ] || dir="$HOME"; ' + 'if command -v zenity >/dev/null; then zenity --file-selection --title="$1" --filename="$dir/" --file-filter="Audio | *.mp3 *.ogg *.oga *.opus *.wav *.flac *.m4a *.aac *.MP3 *.WAV *.FLAC"; ' + 'elif command -v kdialog >/dev/null; then kdialog --title "$1" --getopenfilename "$dir" "audio/mpeg audio/ogg audio/x-wav audio/flac audio/mp4"; fi', "sh", I18n.t("alPick")], out => {
+                                    ShellState.settingsAside = false;
+                                    const path = String(out).trim();
+                                    if (path !== "") {
+                                        Settings.o.alarmFile = path;
+                                        Settings.o.alarmSound = "custom";
+                                    }
+                                });
+                            }
+                        }
+                    }
+                }
+                SettingRow {
+                    index: 6
+                    baseDelay: win.rowDelay
+                    last: true
+                    key: "alarmVolume"
+                    desc: I18n.t("alarmVolumeDesc")
+                    ValueSlider {
+                        from: 10
+                        to: 100
+                        step: 5
+                        value: Settings.o.alarmVolume
+                        unit: "%"
+                        label: I18n.t("alarmVolume")
+                        onMoved: v => Settings.o.alarmVolume = v
+                    }
+                }
+            }
+
+            SettingsSection {
+                number: "03"
                 key: "secPrivacy"
                 kana: "配信"
 
@@ -3790,7 +3907,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "03"
+                number: "04"
                 key: "secHealth"
                 kana: "安定"
 
@@ -3829,7 +3946,7 @@ Crystal {
             }
 
             SettingsSection {
-                number: "04"
+                number: "05"
                 key: "secPresets"
                 kana: "設定"
 

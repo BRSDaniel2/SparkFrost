@@ -388,6 +388,36 @@ Singleton {
         }
     }
 
+    // A timer or an alarm the line would set, and the ones already set.
+    function alarmOf(text) {
+        const a = Alarms.read(text);
+        if (!a)
+            return null;
+        const at = a.kind === "timer" ? Date.now() + a.span * 1000 : a.at;
+        return {
+            kind: "alarm",
+            id: "alarm",
+            title: Alarms.titleOf(a),
+            sub: Alarms.detailOf(Object.assign({}, a, {
+                at: at
+            })),
+            icon: "",
+            glyph: "alarm",
+            what: a
+        };
+    }
+    function alarmsSet() {
+        return Alarms.list.map(a => ({
+                    kind: "alarmOn",
+                    id: "alarm:" + a.id,
+                    title: Alarms.titleOf(a),
+                    sub: Alarms.detailOf(a),
+                    icon: "",
+                    glyph: "alarm",
+                    key: a.id
+                }));
+    }
+
     readonly property var engines: ({
             duckduckgo: ["DuckDuckGo", "https://duckduckgo.com/?q="],
             google: ["Google", "https://www.google.com/search?q="],
@@ -434,6 +464,12 @@ Singleton {
                 return;
             root.keepSum(item);
             Quickshell.clipboardText = item.title;
+            return;
+        case "alarm":
+            Alarms.add(item.what);
+            return;
+        case "alarmOn":
+            Alarms.drop(item.key);
             return;
         case "copy":
             Copied.take(item);

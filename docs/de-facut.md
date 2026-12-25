@@ -5,6 +5,14 @@ calculator real, nu doar în simulator.
 
 
 
+## 0.37.0: notificările și alarmele
+
+- Notificări proprii (`notifications/PopupCard.qml`, `shaders/notify.frag`): gheața crește și se sparge; la Ryoku, pensulă și tăietură. În Ryoku țin locul celor ale lui (`owns = ["notifications"]`), cât timp SparkFrost e bara; istoricul, sunetul și Nu deranja rămân ale Ryoku.
+- Alarme și cronometre din lansator sau Setări → Sistem (`services/Alarms.qml`, `AlarmWords.js`), sonerii făcute de noi (`tools/make-sounds.py`) sau orice fișier; numărătoarea în jurul ceasului.
+- În gaming mode: fără efecte; numărătoarea nu se desenează; alarma tot sună.
+
+Alese de om, urmează: privire peste ferestre (5), meniu de oprire (6), versuri (9, oprite din start), ghid (10), copie de siguranță (11).
+
 ## 0.36.1: mai ușor când PC-ul e ocupat
 
 - Procesor sau placă video peste 90% (9 s) ori laptop pe baterie: efectele la 30 de cadre; revin singure sub 70% (`services/Load.qml`, `easeOff`).

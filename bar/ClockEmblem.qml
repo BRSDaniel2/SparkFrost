@@ -37,6 +37,52 @@ Item {
         ShellState.toggle("calendar", root.screen, root.mapToItem(null, root.width / 2, 0).x);
     }
 
+    // A timer burning down round it (services/Alarms.qml), and the time left
+    // in the date's place in its last hour.
+    readonly property bool timed: Alarms.running !== null
+    readonly property string under: root.timed && Alarms.running.at - Alarms.now < 3600000 && !ShellState.quiet ? Alarms.leftText : root.dateText
+    Loader {
+        active: root.timed && !ShellState.quiet && root.look === "row"
+        x: -10
+        y: root.height / 2 - height / 2
+        width: root.width + 20
+        height: Math.min(48, root.height + 16)
+        sourceComponent: ShaderEffect {
+            readonly property vector2d size: Qt.vector2d(width, height)
+            property real share: Alarms.share
+            readonly property real ink: Theme.ryoku ? 1 : 0
+            readonly property color accent: Theme.accent
+            readonly property color line: Theme.text2
+            fragmentShader: Qt.resolvedUrl("../shaders/alarmring.frag.qsb")
+        }
+    }
+
+    // No room for a ring there: a line under the date, burning in from both ends.
+    Item {
+        visible: root.timed && !ShellState.quiet && root.look !== "row"
+        width: Math.round((root.width - 84) * Alarms.share)
+        height: 1.5
+        x: (root.width - width) / 2
+        y: root.height - 3
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.accent
+        }
+        Repeater {
+            model: 2
+            Rectangle {
+                required property int index
+                x: index * parent.width - 2.5
+                y: -1.75
+                width: 5
+                height: 5
+                rotation: 45
+                antialiasing: true
+                color: Theme.select
+            }
+        }
+    }
+
     SystemClock {
         id: clock
         precision: Settings.o.showSeconds && !ShellState.quiet ? SystemClock.Seconds : SystemClock.Minutes
@@ -118,7 +164,7 @@ Item {
             id: emblemDate
             anchors.horizontalCenter: parent.horizontalCenter
             y: emblem.blockTop + emblem.capT + emblem.gap + emblem.capD - baselineOffset
-            text: root.weatherText !== "" ? root.dateText + "  ·  " + root.weatherText : root.dateText
+            text: root.weatherText !== "" ? root.under + "  ·  " + root.weatherText : root.under
             font.pixelSize: 11
             weight: Font.Medium
             font.letterSpacing: 0.6
@@ -156,7 +202,8 @@ Item {
         }
         Txt {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.dateText
+            text: root.under
+            font.features: ({ "tnum": 1 })
             font.pixelSize: 12
             weight: Font.Medium
             color: Theme.gold
@@ -187,7 +234,7 @@ Item {
         Txt {
             id: stackDate
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.weatherText !== "" ? root.dateText + "  ·  " + root.weatherText : root.dateText
+            text: root.weatherText !== "" ? root.under + "  ·  " + root.weatherText : root.under
             font.pixelSize: 10
             weight: Font.Medium
             font.letterSpacing: 0.5

@@ -4874,6 +4874,211 @@ Singleton {
                 en: "A live meter for each program in the mixer and the control center. Each one opens a capture stream; with Quickshell 0.3.2 they can crash the shell when they come and go often, so they start off.",
                 ja: "ミキサーとコントロールセンターのプログラムごとのライブメーター。それぞれがキャプチャーストリームを開くため、Quickshell 0.3.2 では頻繁に出入りするとシェルが落ちることがあり、初期設定ではオフです。"
             },
+            "alTimer": {
+                ro: "Cronometru",
+                en: "Timer",
+                ja: "タイマー"
+            },
+            "alAlarm": {
+                ro: "Alarmă",
+                en: "Alarm",
+                ja: "アラーム"
+            },
+            "alUp": {
+                ro: "Timpul a trecut",
+                en: "Time is up",
+                ja: "時間です"
+            },
+            "alDaily": {
+                ro: "zilnic",
+                en: "every day",
+                ja: "毎日"
+            },
+            "alWork": {
+                ro: "luni–vineri",
+                en: "weekdays",
+                ja: "平日"
+            },
+            "alRingsAt": {
+                ro: "sună la %1",
+                en: "rings at %1",
+                ja: "%1に鳴ります"
+            },
+            "alRingsTomorrow": {
+                ro: "sună în altă zi, la %1",
+                en: "rings another day, at %1",
+                ja: "別の日の%1に鳴ります"
+            },
+            "alMissed": {
+                ro: "Trebuia să sune la %1, cât PC-ul era oprit",
+                en: "It was due at %1, while the PC was off",
+                ja: "PCがオフの間、%1の予定でした"
+            },
+            "alStop": {
+                ro: "Oprește",
+                en: "Stop",
+                ja: "止める"
+            },
+            "alLater": {
+                ro: "Încă 5 min",
+                en: "5 more min",
+                ja: "あと5分"
+            },
+            "alStart": {
+                ro: "Pornește",
+                en: "Start",
+                ja: "開始"
+            },
+            "alDrop": {
+                ro: "Șterge",
+                en: "Remove",
+                ja: "削除"
+            },
+            "alSet": {
+                ro: "Puse deja",
+                en: "Already set",
+                ja: "設定済み"
+            },
+            "secAlarms": {
+                ro: "Alarme și cronometre",
+                en: "Alarms and timers",
+                ja: "アラームとタイマー"
+            },
+            "alHint": {
+                ro: "20 min pizza · alarmă 7:30 zilnic",
+                en: "20 min pizza · alarm 7:30 daily",
+                ja: "20分 ピザ · アラーム 7:30 毎日"
+            },
+            "alAdd": {
+                ro: "Adaugă",
+                en: "Add",
+                ja: "追加"
+            },
+            "alNone": {
+                ro: "Nicio alarmă. Scrie una aici sau direct în lansator.",
+                en: "None set. Write one here, or straight in the launcher.",
+                ja: "未設定です。ここかランチャーに入力してください。"
+            },
+            "alBad": {
+                ro: "Nu înțeleg ora. Încearcă „20 min pizza” sau „alarmă 7:30”.",
+                en: "That is not a time I know. Try “20 min pizza” or “alarm 7:30”.",
+                ja: "時刻が読み取れません。「20分 ピザ」や「アラーム 7:30」と入力してください。"
+            },
+            "alarmSound": {
+                ro: "Soneria",
+                en: "Ringtone",
+                ja: "着信音"
+            },
+            "alarmSoundDesc": {
+                ro: "A noastră sau orice fișier de pe PC: mp3, ogg, wav, flac, m4a. Sună cel mult două minute.",
+                en: "One of ours, or any file on your PC: mp3, ogg, wav, flac, m4a. It rings for two minutes at most.",
+                ja: "内蔵の音、またはPC内の好きな音声ファイル（mp3、ogg、wav、flac、m4a）。最長2分間鳴ります。"
+            },
+            "snd_auto": {
+                ro: "Ca ediția",
+                en: "As the edition",
+                ja: "エディションに合わせる"
+            },
+            "snd_ice": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
+            "snd_bell": {
+                ro: "Clopot de templu",
+                en: "Temple bell",
+                ja: "寺の鐘"
+            },
+            "snd_soft": {
+                ro: "Blând",
+                en: "Soft",
+                ja: "やさしい"
+            },
+            "snd_custom": {
+                ro: "Al meu",
+                en: "My own",
+                ja: "自分の音"
+            },
+            "snd_none": {
+                ro: "Fără sunet",
+                en: "Silent",
+                ja: "無音"
+            },
+            "alTry": {
+                ro: "Ascultă",
+                en: "Listen",
+                ja: "試聴"
+            },
+            "alPick": {
+                ro: "Alege fișierul",
+                en: "Choose a file",
+                ja: "ファイルを選ぶ"
+            },
+            "alarmVolume": {
+                ro: "Volumul alarmei",
+                en: "Alarm volume",
+                ja: "アラームの音量"
+            },
+            "alarmVolumeDesc": {
+                ro: "Peste el rămâne volumul general al PC-ului.",
+                en: "The PC's own volume still applies on top.",
+                ja: "PC全体の音量も適用されます。"
+            },
+            "popSide": {
+                ro: "Unde apar notificările",
+                en: "Where notifications appear",
+                ja: "通知の位置"
+            },
+            "popSideDesc": {
+                ro: "Sub bară, pe ecranul pe care lucrezi.",
+                en: "Under the bar, on the screen you are using.",
+                ja: "使用中の画面のバーの下に表示します。"
+            },
+            "sideLeft": {
+                ro: "Stânga",
+                en: "Left",
+                ja: "左"
+            },
+            "sideCenter": {
+                ro: "Mijloc",
+                en: "Centre",
+                ja: "中央"
+            },
+            "sideRight": {
+                ro: "Dreapta",
+                en: "Right",
+                ja: "右"
+            },
+            "popStay": {
+                ro: "Cât stau pe ecran",
+                en: "How long they stay",
+                ja: "表示時間"
+            },
+            "popStayDesc": {
+                ro: "Timpul stă pe loc cât ții mouse-ul pe ele. Cele urgente rămân până le închizi.",
+                en: "Time stands still while the pointer is on one. Urgent ones stay until you close them.",
+                ja: "マウスを重ねている間は時間が止まります。緊急の通知は閉じるまで残ります。"
+            },
+            "popEffect": {
+                ro: "Îngheață și se sparg",
+                en: "Freeze in and shatter",
+                ja: "凍って砕ける"
+            },
+            "popEffectDesc": {
+                ro: "La Ryoku: o trăsătură de pensulă, apoi tăietura katanei. În gaming mode apar simplu, fără efect.",
+                en: "In the Ryoku edition: a brush stroke, then the katana's cut. In game mode they appear plainly, with no effect.",
+                ja: "力エディションでは筆の一筆と刀の一閃。ゲームモードでは演出なしで表示します。"
+            },
+            "lnKind_alarm": {
+                ro: "Alarmă",
+                en: "Alarm",
+                ja: "アラーム"
+            },
+            "lnKind_alarmOn": {
+                ro: "Pusă",
+                en: "Set",
+                ja: "設定済み"
+            },
             "easeOff": {
                 ro: "Mai ușor când PC-ul e ocupat",
                 en: "Ease off when the PC is busy",

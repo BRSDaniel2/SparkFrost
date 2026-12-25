@@ -266,6 +266,13 @@ var pages = [
         { key: "secNotifs", tags: "system", words: "", extra: false, rows: [
             ["notifDaemon", "system", "notificari"],
             ["dnd", "system", ""],
+            ["popSide", "system visual", "notificari colt pozitie popup"],
+            ["popStay", "system", "notificari secunde durata"],
+            ["popEffect", "system motion", "notificari gheata cerneala animatie"],
+        ] },
+        { key: "secAlarms", tags: "system sound", words: "alarma cronometru timer ceas desteptator", extra: true, rows: [
+            ["alarmSound", "sound", "sonerie ringtone melodie mp3"],
+            ["alarmVolume", "sound", "volum"],
         ] },
         { key: "secPrivacy", tags: "system", words: "", extra: false, rows: [
             ["streaming", "system visual", "obs discord twitch ip privacy ascunde hide screenshot poza adresa parola"],

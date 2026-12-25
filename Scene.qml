@@ -49,6 +49,7 @@ PanelWindow {
         Hearing.on;
         Health.ok;
         Load.heavy;
+        Alarms.loaded;
         ShareWatch.sharing;
     }
     Component.onDestruction: ShellState.unregisterBar(win)

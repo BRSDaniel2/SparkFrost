@@ -547,6 +547,12 @@ Singleton {
             // System
             property bool dnd: false
             property bool notifServer: true
+            property string popSide: "right"            // "right" | "left" | "center"
+            property int popStay: 5                     // seconds
+            property bool popEffect: true
+            property string alarmSound: "auto"          // "auto" | "ice" | "bell" | "soft" | "custom" | "none"
+            property string alarmFile: ""
+            property int alarmVolume: 70
         }
     }
 }
