@@ -9,7 +9,9 @@ with its own art. It runs on its own, or as a shell inside
 
 [![The lock screen breaks into ice and the name appears; then the Ryoku edition, cut open by a katana](docs/images/hero.webp)](docs/SparkFrost.mp4)
 
-**[▶ Watch the film, with sound (2 minutes)](docs/SparkFrost.mp4)**
+**The film, 2 minutes, with sound** ([open the file](docs/SparkFrost.mp4) if it does not play here):
+
+https://github.com/user-attachments/assets/86872891-12ed-40e9-bd19-794c0c196dda
 
 ## What it does
 

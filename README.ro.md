@@ -8,7 +8,9 @@ cu artă proprie. Merge singur sau ca shell în [Ryoku](https://ryoku.dev).
 
 [![Ecranul de blocare se sparge în gheață și apare numele; apoi ediția Ryoku, tăiată de o katana](docs/images/hero.webp)](docs/SparkFrost.mp4)
 
-**[▶ Vezi filmul, cu sunet (2 minute, în engleză)](docs/SparkFrost.mp4)**
+**Filmul, 2 minute, cu sunet, în engleză** ([deschide fișierul](docs/SparkFrost.mp4) dacă nu pornește aici):
+
+https://github.com/user-attachments/assets/86872891-12ed-40e9-bd19-794c0c196dda
 
 ## Ce face
 
