@@ -95,6 +95,11 @@ Singleton {
         } catch (e) {}
     }
 
+    // Our own write put another file in the place of the watched one.
+    function watchAnew() {
+        file.watchChanges = false;
+        file.watchChanges = true;
+    }
     FileView {
         id: file
         path: root.path
@@ -103,6 +108,8 @@ Singleton {
         onFileChanged: {
             if (Date.now() - root.lastWrite > 400)
                 reload();
+            else
+                Qt.callLater(root.watchAnew);
         }
         onAdapterUpdated: saveLater.restart()
         onLoaded: root.migrate()

@@ -42,6 +42,12 @@ Făcut:
 
 De verificat pe viu: cum arată liniile fine și consumul.
 
+### 0.30.1: setările editate de mână
+
+- După ce shell-ul își scria singur `settings.json`, o editare făcută pe loc în
+  fișier nu mai era văzută. Fișierul e urmărit din nou după fiecare scriere.
+- Văzut pe PC: modul streaming în centrul de control, la rețea și pe bară.
+
 ### 0.30.0: teme salvate, jurnal de joc, lucruri copiate
 
 - **Teme** (Setări → Aspect): șase gata făcute și ale tale, fiecare cu schița ei.
