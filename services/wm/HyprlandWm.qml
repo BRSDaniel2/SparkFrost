@@ -66,15 +66,16 @@ Scope {
     // Blur behind every SparkFrost layer, our own entrance animations instead of
     // Hyprland's, and a low alpha cut-off so empty gaps stay sharp. With xray
     // the bar uses the cached blur of the wallpaper, which only changes when
-    // the wallpaper does: nothing else ever sits behind a top bar.
+    // the wallpaper does: nothing else ever sits behind a top bar. The end of
+    // the lock screen (sparkfrost_welcome) has clear gaps, never blurred ones.
     function applyLayerRules() {
         root.lastApply = Date.now();
         if (root.lua)
-            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true }) hl.layer_rule({ name = 'sparkfrost:bar', match = { namespace = 'sparkfrost-bar' }, xray = true })"]);
+            Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'sparkfrost:glass', match = { namespace = 'sparkfrost-.*' }, blur = true, ignore_alpha = 0.05, no_anim = true }) hl.layer_rule({ name = 'sparkfrost:bar', match = { namespace = 'sparkfrost-bar' }, xray = true }) hl.layer_rule({ name = 'sparkfrost:welcome', match = { namespace = 'sparkfrost_welcome' }, no_anim = true })"]);
         else
             // 0.53 changed how a rule is written: the new way first, and the
             // old one where Hyprland answers anything but "ok".
-            Quickshell.execDetached(["sh", "-c", 'r=$(hyprctl --batch "$1" | tr -d "[:space:]"); [ -z "$(printf %s "$r" | sed "s/ok//g")" ] || exec hyprctl --batch "$2"', "sh", "keyword layerrule blur on, match:namespace sparkfrost-.* ; keyword layerrule ignore_alpha 0.05, match:namespace sparkfrost-.* ; keyword layerrule no_anim on, match:namespace sparkfrost-.* ; keyword layerrule xray 1, match:namespace sparkfrost-bar", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.* ; keyword layerrule xray 1,sparkfrost-bar"]);
+            Quickshell.execDetached(["sh", "-c", 'r=$(hyprctl --batch "$1" | tr -d "[:space:]"); [ -z "$(printf %s "$r" | sed "s/ok//g")" ] || exec hyprctl --batch "$2"', "sh", "keyword layerrule blur on, match:namespace sparkfrost-.* ; keyword layerrule ignore_alpha 0.05, match:namespace sparkfrost-.* ; keyword layerrule no_anim on, match:namespace sparkfrost-.* ; keyword layerrule xray 1, match:namespace sparkfrost-bar ; keyword layerrule no_anim on, match:namespace sparkfrost_welcome", "keyword layerrule blur,sparkfrost-.* ; keyword layerrule ignorealpha 0.05,sparkfrost-.* ; keyword layerrule noanim,sparkfrost-.* ; keyword layerrule xray 1,sparkfrost-bar ; keyword layerrule noanim,sparkfrost_welcome"]);
     }
 
     // The blur size is a global compositor setting, so it is set only with

@@ -122,7 +122,7 @@ Item {
                 }
                 exclusionMode: ExclusionMode.Ignore
                 color: "transparent"
-                WlrLayershell.namespace: "sparkfrost-welcome"
+                WlrLayershell.namespace: "sparkfrost_welcome"
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
                 mask: stage.open ? nothing : null
