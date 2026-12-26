@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../common"
 import "../services"
 import "../launcher"
@@ -50,8 +51,11 @@ Item {
 
             Loader {
                 id: shot
+                // niri tried out inside a window ("winit" is its screen) gives
+                // no pictures, and only asking there ends the whole shell.
+                readonly property bool able: !Quickshell.screens.some(s => s.name === "winit")
                 anchors.fill: parent
-                active: Settings.o.winShots && !Privacy.titles && !!root.win?.toplevel
+                active: shot.able && Settings.o.winShots && !Privacy.titles && !!root.win?.toplevel
                 sourceComponent: WindowShot {
                     window: root.win?.toplevel ?? null
                     live: root.picked && Settings.o.winLive && !root.moving && !ShellState.quiet

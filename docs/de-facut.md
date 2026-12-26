@@ -12,6 +12,14 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.45.0: orice placă video, Void și Ryoku pe NixOS
+
+- Placa video: pe lângă NVIDIA și AMD se citește și Intel. Pe laptopurile cu două plăci, NVIDIA care doarme nu mai e trezită de panou; scrie „adormită”. Ce nu se știe (temperatură, memorie) nu se mai arată ca zero. Încercat cu nouă calculatoare simulate, nu cu plăci AMD sau Intel adevărate.
+- Void: linia de pachete în README și în `--check`. Încercat singur (Sway) și în Ryoku din depozitul oficial, în niri: instalare, bara, setările, egalizatorul, lansatorul, ferestrele, oprirea, scoaterea.
+- Ryoku pe NixOS, cu pachetele oficiale (Quickshell 0.3.0): aceleași lucruri merg. Sistemul complet nu a fost pornit.
+- Reparat: pagina cu ferestre închidea shell-ul când niri rula într-o fereastră. Acolo se văd acum iconițele în locul pozelor.
+- Neîncercat: Void și NixOS pe calculatoare reale; ecranul de blocare în Ryoku pe ele.
+
 ## 0.44.1: rama gravată pe NVIDIA
 
 - Rama gravată a pozei din egalizator nu se desena pe NVIDIA: `clamp()` pe numere întregi nu există în GLSL-ul vechi. Eroarea se scria la fiecare cadru în jurnal. Toate umbrele au fost trecute prin verificarea strictă, iar `tools/lint.sh` prinde de acum greșeala.
@@ -26,7 +34,7 @@ calculator real, nu doar în simulator.
 
 - Încercat pe un NixOS 26.11 pornit într-un container, cu Sway fără placă video: instalare ca serviciu și cu `--autostart`, bara, setările, lansatorul (deschide programe), egalizatorul, notificările, blocarea (parolă greșită și bună), revenirea după o cădere, scoaterea.
 - Reparat: la oprire rămânea un `nmcli monitor`; `--solo` nu oprea Quickshell pe NixOS; `--check` spune acum că Quickshell de acolo nu deschide poze WebP, iar README-ul are rețeta.
-- Neîncercat: NixOS pe un calculator real și Ryoku pe NixOS.
+- Neîncercat: NixOS pe un calculator real.
 
 ## 0.43.3: instalarea în Ryoku 2.1.1
 

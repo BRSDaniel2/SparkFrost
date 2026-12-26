@@ -31,7 +31,7 @@ Singleton {
     // The reading the bar shows, picked in Settings: cpu | gpu | nvme
     readonly property real barValue: {
         const s = Settings.o.tempSensor;
-        if (s === "gpu" && Gpu.available)
+        if (s === "gpu" && Gpu.temp > 0)
             return Gpu.temp;
         if (s === "nvme" && root.drives.length > 0)
             return root.drives[0].value;
@@ -39,7 +39,7 @@ Singleton {
     }
     readonly property real barLimit: {
         const s = Settings.o.tempSensor;
-        if (s === "gpu" && Gpu.available)
+        if (s === "gpu" && Gpu.temp > 0)
             return Gpu.tempLimit;
         if (s === "nvme" && root.drives.length > 0)
             return root.drives[0].limit;

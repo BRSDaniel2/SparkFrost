@@ -49,7 +49,7 @@ Column {
         }
     }
     Reveal {
-        visible: Gpu.available
+        visible: Gpu.available && Gpu.temp > 0
         width: root.width
         order: 3
 

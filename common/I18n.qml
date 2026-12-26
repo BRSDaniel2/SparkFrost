@@ -591,9 +591,14 @@ Singleton {
                 ja: "グラフィックス"
             },
             "noGpu": {
-                ro: "Nu am găsit o placă video NVIDIA sau AMD",
-                en: "No NVIDIA or AMD graphics card found",
-                ja: "NVIDIA / AMD の GPU が見つかりません"
+                ro: "Nu am găsit o placă video pe care s-o pot citi",
+                en: "No graphics card found that can be read",
+                ja: "読み取れる GPU が見つかりません"
+            },
+            "gpuAsleep": {
+                ro: "doarme",
+                en: "asleep",
+                ja: "スリープ中"
             },
             "load": {
                 ro: "Încărcare",

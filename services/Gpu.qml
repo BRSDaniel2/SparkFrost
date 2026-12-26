@@ -7,11 +7,12 @@ import Quickshell.Io
 import "../common"
 
 // GPU readings. NVIDIA through one long-lived nvidia-smi in loop mode, AMD
-// through sysfs. Read only while something on screen shows them.
+// and Intel through the kernel's files (gpu.sh). Read only while something
+// on screen shows them, and never so that a sleeping card wakes.
 Singleton {
     id: root
 
-    property string vendor: ""      // "nvidia" | "amd" | ""
+    property string vendor: ""      // "nvidia" | "amd" | "intel" | ""
     property string name: ""
     property real util: 0           // 0..1
     property real temp: 0
@@ -24,7 +25,10 @@ Singleton {
     property real fan: -1           // %
     property string pstate: ""
     property string driver: ""
-    property string amdPath: ""
+    property string card: ""        // its folder under /sys/class/drm
+    property bool dozes: false      // an NVIDIA card that sleeps when unused
+    property bool asleep: false
+    readonly property string script: String(Qt.resolvedUrl("gpu.sh")).replace("file://", "")
     readonly property bool available: root.vendor !== ""
 
     property int watchers: 0
@@ -40,10 +44,22 @@ Singleton {
         return isFinite(n) ? n : fallback;
     }
 
+    function rest() {
+        root.asleep = true;
+        root.util = root.temp = root.memUsed = root.clock = root.power = 0;
+        root.fan = -1;
+        root.pstate = "";
+    }
+
     function parseNvidia(line) {
+        if (String(line).trim() === "asleep") {
+            root.rest();
+            return;
+        }
         const f = String(line).split(",").map(s => s.trim());
         if (f.length < 11)
             return;
+        root.asleep = false;
         root.name = f[0];
         root.util = root.num(f[1], 0) / 100;
         root.temp = root.num(f[2], 0);
@@ -57,13 +73,44 @@ Singleton {
         root.driver = f[10];
     }
 
-    function pollAmd() {
-        query.run(["sh", "-c", `d="${root.amdPath}"; cat "$d/gpu_busy_percent" "$d"/hwmon/hwmon*/temp1_input "$d/mem_info_vram_used" "$d/mem_info_vram_total" 2>/dev/null`], text => {
-            const v = String(text).trim().split("\n").map(Number);
-            root.util = (v[0] ?? 0) / 100;
-            root.temp = (v[1] ?? 0) / 1000;
-            root.memUsed = (v[2] ?? 0) / 1048576;
-            root.memTotal = (v[3] ?? 0) / 1048576;
+    // Intel tells how long the card has rested: the last answer, to compare.
+    property var before: null
+    function pollCard() {
+        query.run(["sh", root.script, "read", root.card], text => {
+            const v = {};
+            for (const l of String(text).split("\n")) {
+                const at = l.indexOf(" ");
+                if (at > 0)
+                    v[l.slice(0, at)] = l.slice(at + 1).trim();
+            }
+            root.name = v.name || (root.vendor === "amd" ? "AMD GPU" : "Intel GPU");
+            if (v.asleep) {
+                root.before = null;
+                root.rest();
+                return;
+            }
+            root.asleep = false;
+            root.temp = root.num(v.temp, 0) / 1000;
+            const crit = root.num(v.crit, 0) / 1000;
+            root.tempLimit = crit > 50 && crit < 130 ? crit : 90;
+            root.memUsed = root.num(v.used, 0) / 1048576;
+            root.memTotal = root.num(v.total, 0) / 1048576;
+            root.clock = v.hz !== undefined ? root.num(v.hz, 0) / 1e6 : root.num(v.mhz, 0);
+            root.power = root.num(v.power, 0) / 1e6;
+            root.powerLimit = root.num(v.cap, 0) / 1e6;
+            root.fan = v.pwm !== undefined ? root.num(v.pwm, 0) / 2.55 : -1;
+            if (v.busy !== undefined) {
+                root.util = root.num(v.busy, 0) / 100;
+            } else if (root.num(v.rested, 0) > 0) {
+                // A counter still at nought is one the kernel does not keep.
+                const now = {
+                    at: root.num(v.at, 0) * 1000,
+                    rested: root.num(v.rested, 0)
+                }, was = root.before;
+                if (was && now.at > was.at)
+                    root.util = Math.max(0, Math.min(1, 1 - (now.rested - was.rested) / (now.at - was.at)));
+                root.before = now;
+            }
         });
     }
 
@@ -80,7 +127,7 @@ Singleton {
 
     Process {
         id: nvLoop
-        command: ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", root.slow ? "10" : "2"]
+        command: root.dozes ? ["sh", root.script, "doze", root.card, "10"] : ["nvidia-smi", "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total,clocks.gr,power.draw,power.limit,fan.speed,pstate,driver_version", "--format=csv,noheader,nounits", "-l", root.slow ? "10" : "2"]
         stdout: SplitParser {
             onRead: line => root.parseNvidia(line)
         }
@@ -111,30 +158,25 @@ Singleton {
         // Every 10 s in game mode and while nobody sees the bar.
         interval: root.slow || (AmbientClock.resting && root.watchers === 0) ? 10000 : 2000
         repeat: true
-        running: root.active && root.vendor === "amd"
+        running: root.active && root.vendor !== "nvidia"
         triggeredOnStart: true
-        onTriggered: root.pollAmd()
+        onTriggered: root.pollCard()
     }
 
-    Component.onCompleted: detect.run(["sh", "-c", "if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then echo nvidia; else for d in /sys/class/drm/card*/device; do if [ -f \"$d/gpu_busy_percent\" ]; then echo \"amd $d\"; break; fi; done; fi"], text => {
-        const line = String(text).trim();
-        if (line === "nvidia") {
-            root.vendor = "nvidia";
+    Component.onCompleted: detect.run(["sh", root.script, "find"], text => {
+        const line = String(text).trim(), at = line.indexOf(" ");
+        const kind = at > 0 ? line.slice(0, at) : line;
+        root.card = at > 0 ? line.slice(at + 1) : "";
+        root.dozes = kind === "doze";
+        if (kind === "nvidia") {
             // The slowdown temperature is the meaningful limit for the meter.
             namer.run(["nvidia-smi", "-q", "-d", "TEMPERATURE"], t => {
                 const m = String(t).match(/GPU Slowdown Temp\s*:\s*(\d+)/);
                 if (m)
                     root.tempLimit = Number(m[1]);
             });
-        } else if (line.startsWith("amd ")) {
-            root.vendor = "amd";
-            root.amdPath = line.slice(4);
-            root.name = "AMD GPU";
-            namer.run(["sh", "-c", "lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -i amd | head -n1 | sed 's/.*: //'"], t => {
-                if (String(t).trim() !== "")
-                    root.name = String(t).trim();
-            });
         }
+        root.vendor = root.dozes ? "nvidia" : kind;
     })
 
     Cmd {

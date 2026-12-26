@@ -23,7 +23,7 @@ Column {
 
         Txt {
             width: parent.width
-            text: Gpu.available ? Gpu.name : I18n.t("noGpu")
+            text: Gpu.available ? (Gpu.name || "NVIDIA") + (Gpu.asleep ? " · " + I18n.t("gpuAsleep") : "") : I18n.t("noGpu")
             weight: Font.Medium
             color: Gpu.available ? Theme.text1 : Theme.text3
         }
@@ -51,12 +51,14 @@ Column {
             width: parent.width
 
             InfoRow {
+                visible: Gpu.temp > 0
                 width: parent.width
                 label: I18n.t("temperature")
                 value: Math.round(Gpu.temp) + " °C"
                 valueColor: Theme.severity(Gpu.temp, Gpu.tempLimit) > 0 ? Theme.severityColor(Theme.severity(Gpu.temp, Gpu.tempLimit)) : Theme.text1
             }
             InfoRow {
+                visible: Gpu.memTotal > 0
                 width: parent.width
                 label: I18n.t("vram")
                 value: Gpu.memTotal > 0 ? (Gpu.memUsed / 1024).toFixed(1) + " / " + (Gpu.memTotal / 1024).toFixed(1) + " GiB" : "—"

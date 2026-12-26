@@ -89,8 +89,8 @@ for d in ${qml_dirs//:/ }; do
 done
 if [ -n "$plug" ]; then
     [ -e "$plug/wayland-shell-integration/libxdg-shell.so" ] || required+=("$(say "partea Wayland a lui Qt  (Debian/Ubuntu: qt6-wayland; Fedora: qt6-qtwayland; Arch: qt6-wayland)" "Qt's Wayland part  (Debian/Ubuntu: qt6-wayland; Fedora: qt6-qtwayland; Arch: qt6-wayland)")")
-    [ -e "$plug/imageformats/libqsvg.so" ] || optional+=("$(say "iconițele SVG  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)" "SVG icons  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)")")
-    [ -e "$plug/imageformats/libqwebp.so" ] || optional+=("$(say "poze WebP  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)" "WebP pictures  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)")")
+    [ -e "$plug/imageformats/libqsvg.so" ] || optional+=("$(say "iconițele SVG  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch, Void: qt6-svg)" "SVG icons  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch, Void: qt6-svg)")")
+    [ -e "$plug/imageformats/libqwebp.so" ] || optional+=("$(say "poze WebP  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch, Void: qt6-imageformats)" "WebP pictures  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch, Void: qt6-imageformats)")")
 fi
 # NixOS wraps Quickshell with its Qt parts, by default without WebP.
 q="$(command -v "${QS:-quickshell}" 2>/dev/null)"
@@ -127,6 +127,7 @@ packages() {
     case "$id" in
     *" arch "*) echo "sudo pacman -S --needed quickshell pipewire pipewire-pulse wireplumber cava lm_sensors networkmanager curl libnotify qt6-imageformats noto-fonts noto-fonts-cjk" ;;
     *" fedora "*) echo "sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils cava lm_sensors NetworkManager curl iproute libnotify qt6-qtimageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-cjk-fonts" ;;
+    *" void "*) echo "sudo xbps-install -S quickshell pipewire wireplumber cava lm_sensors NetworkManager curl iproute2 pulseaudio-utils libnotify qt6-imageformats qt6-svg noto-fonts-ttf noto-fonts-cjk" ;;
     *suse*) echo "sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts" ;;
     *" debian "* | *" ubuntu "*) echo "sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk" ;;
     esac

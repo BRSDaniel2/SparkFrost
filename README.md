@@ -86,7 +86,8 @@ not yet a whole session.
 It needs Quickshell 0.3 or newer. Fedora's 0.2.1 works too, without the blur, and
 with workspaces only on Hyprland, niri, Sway and KDE; so does openSUSE's
 `noctalia-qs`. The whole install and removal was run as a new user on Arch, Fedora,
-Debian, openSUSE and NixOS 26.11, under Sway without a graphics card.
+Debian, openSUSE, Void and NixOS 26.11, under Sway without a graphics card. Inside Ryoku it was also
+tried on Void and with the official NixOS packages, under niri.
 
 ## How you use it
 
@@ -116,6 +117,8 @@ sudo pacman -S --needed quickshell pipewire pipewire-pulse wireplumber cava lm_s
 sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulseaudio-utils cava lm_sensors NetworkManager curl iproute libnotify qt6-qtimageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-cjk-fonts
 # Debian unstable
 sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk
+# Void
+sudo xbps-install -S quickshell pipewire wireplumber cava lm_sensors NetworkManager curl iproute2 pulseaudio-utils libnotify qt6-imageformats qt6-svg noto-fonts-ttf noto-fonts-cjk
 # openSUSE Tumbleweed
 sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts
 ```
