@@ -12,6 +12,10 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.44.1: rama gravată pe NVIDIA
+
+- Rama gravată a pozei din egalizator nu se desena pe NVIDIA: `clamp()` pe numere întregi nu există în GLSL-ul vechi. Eroarea se scria la fiecare cadru în jurnal. Toate umbrele au fost trecute prin verificarea strictă, iar `tools/lint.sh` prinde de acum greșeala.
+
 ## 0.44.0: soarele gravat
 
 - Undă nouă, „Soare gravat”: creste tăiate în linii, cu soarele roșu care urcă la bas. Se alege pentru bară (Setări → Bară → felul undelor) și pentru egalizator.

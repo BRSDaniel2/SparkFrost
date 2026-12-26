@@ -28,6 +28,8 @@ look "Optional module imported outside its own file:" '^import Quickshell\.(Blue
 grep -nE '(float|vec[234]|int) gl\b' shaders/*.frag shaders/*.glsl && { bad=1; echo "Rename the variable gl"; }
 # NVIDIA's GLSL 1.20 has no integer %: the effect would never appear.
 grep -nE '^[^/]*[a-z0-9)] % [a-z0-9(]' shaders/*.frag shaders/*.vert shaders/*.glsl && { bad=1; echo "No % in shaders"; }
+# Nor clamp(), min(), max(), abs() or sign() of whole numbers.
+grep -nE '\bint [a-z0-9_]+ = (clamp|min|max|abs|sign)\(' shaders/*.frag shaders/*.vert shaders/*.glsl && { bad=1; echo "Go through float() for these in shaders"; }
 # Every shader needs its compiled twin.
 for f in shaders/*.frag; do
     [ -e "$f.qsb" ] || { bad=1; echo "Not compiled: $f (tools/build-shaders.sh)"; }

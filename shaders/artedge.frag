@@ -30,7 +30,8 @@ layout(std140, binding = 0) uniform buf {
 };
 
 float level(int i) {
-    int k = clamp(i, 0, 15);
+    // Whole numbers have no clamp() in the oldest GLSL, and NVIDIA minds.
+    int k = int(clamp(float(i), 0.0, 15.0));
     vec4 v = k < 4 ? l0 : (k < 8 ? l1 : (k < 12 ? l2 : l3));
     int m = k - (k / 4) * 4;
     return m == 0 ? v.x : (m == 1 ? v.y : (m == 2 ? v.z : v.w));
