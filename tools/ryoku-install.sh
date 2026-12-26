@@ -88,6 +88,16 @@ PY
 }
 
 command -v ryostore >/dev/null 2>&1 || { echo "ryostore is not here: this is not Ryoku. Use ./install.sh" >&2; exit 1; }
+# RyoStore's checker needs git, and Ryoku on NixOS comes without it: borrowed
+# from Nix for this run only, nothing is added to the system.
+if ! command -v git >/dev/null 2>&1; then
+    if [ -z "${SPARKFROST_GIT:-}" ] && command -v nix >/dev/null 2>&1; then
+        echo "git is not here; Nix lends it for this run."
+        SPARKFROST_GIT=1 exec nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#gitMinimal -c sh "$here/tools/ryoku-install.sh" "$@"
+    fi
+    echo "Ryoku's checker needs git: install it, then run this again." >&2
+    exit 1
+fi
 if [ "${1:-}" = "--remove" ]; then
     if choices back; then
         ryoku-shell shells commit || true

@@ -12,10 +12,10 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
-## 0.45.2: instalarea în Ryoku
+## 0.45.2 și 0.45.3: instalarea în Ryoku
 
 - 0.45.1 nu se instala în Ryoku: împachetarea refuza un cuvânt legat de Hyprland. Reparat, iar `tools/lint.sh` face de acum și împachetarea.
-- Ghidul are și descărcarea fără `git`: Ryoku pe NixOS vine fără el.
+- Ghidul are și descărcarea fără `git`: Ryoku pe NixOS vine fără el. Verificarea magazinului îl cere, așa că instalatorul îl împrumută de la Nix, doar cât rulează (0.45.3).
 
 ## 0.45.1: pozele ferestrelor doar unde există
 

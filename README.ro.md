@@ -101,7 +101,8 @@ cd ~/sparkfrost
 ./install.sh --remove  # îl scoate
 ```
 
-Fără `git` (Ryoku pe NixOS vine fără el), asta în locul primei linii:
+Fără `git` (Ryoku pe NixOS vine fără el), asta în locul primei linii; instalatorul
+îl împrumută apoi de la Nix doar pentru rularea aceea:
 
 ```sh
 mkdir -p ~/sparkfrost && curl -L https://github.com/BRSDaniel2/SparkFrost/archive/main.tar.gz | tar xz --strip-components=1 -C ~/sparkfrost
