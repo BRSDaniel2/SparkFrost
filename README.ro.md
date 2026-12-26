@@ -86,7 +86,8 @@ Are nevoie de Quickshell 0.3 sau mai nou. Merge și 0.2.1 din Fedora, fără blu
 spații de lucru doar pe Hyprland, niri, Sway și KDE; la fel `noctalia-qs` din
 openSUSE. Instalarea și scoaterea au fost rulate cap-coadă, cu un utilizator nou, pe
 Arch, Fedora, Debian, openSUSE, Void și NixOS 26.11, în Sway, fără placă video. În Ryoku a fost
-încercat și pe Void și cu pachetele oficiale de NixOS, în niri.
+folosit și pe sisteme întregi în mașină virtuală, din imaginile Ryoku pentru Void și NixOS, în niri:
+autentificare, toate panourile, egalizatorul, blocarea, repornirea, scoaterea și oprirea.
 
 ## Cum îl folosești
 

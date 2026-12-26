@@ -29,9 +29,10 @@ calculator real, nu doar în simulator.
 
 - Placa video: pe lângă NVIDIA și AMD se citește și Intel. Pe laptopurile cu două plăci, NVIDIA care doarme nu mai e trezită de panou; scrie „adormită”. Ce nu se știe (temperatură, memorie) nu se mai arată ca zero. Încercat cu nouă calculatoare simulate, nu cu plăci AMD sau Intel adevărate.
 - Void: linia de pachete în README și în `--check`. Încercat singur (Sway) și în Ryoku din depozitul oficial, în niri: instalare, bara, setările, egalizatorul, lansatorul, ferestrele, oprirea, scoaterea.
-- Ryoku pe NixOS, cu pachetele oficiale (Quickshell 0.3.0): aceleași lucruri merg. Sistemul complet nu a fost pornit.
+- Ryoku pe NixOS, cu pachetele oficiale (Quickshell 0.3.0): aceleași lucruri merg.
 - Reparat: pagina cu ferestre închidea shell-ul când niri rula într-o fereastră. Acolo se văd acum iconițele în locul pozelor.
-- Neîncercat: Void și NixOS pe calculatoare reale; ecranul de blocare în Ryoku pe ele.
+- Void și NixOS întregi, din imaginile oficiale Ryoku, în mașini virtuale (0.45.4): instalare de pe pagina publică, toate panourile, sunetul prin egalizator, blocarea (parolă greșită și bună), revenirea după o cădere, repornirea și oprirea din meniu, scoaterea. Totul merge.
+- Neîncercat: Void și NixOS pe calculatoare reale; Sleep; plăci AMD și Intel adevărate.
 
 ## 0.44.1: rama gravată pe NVIDIA
 

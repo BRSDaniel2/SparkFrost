@@ -87,7 +87,8 @@ It needs Quickshell 0.3 or newer. Fedora's 0.2.1 works too, without the blur, an
 with workspaces only on Hyprland, niri, Sway and KDE; so does openSUSE's
 `noctalia-qs`. The whole install and removal was run as a new user on Arch, Fedora,
 Debian, openSUSE, Void and NixOS 26.11, under Sway without a graphics card. Inside Ryoku it was also
-tried on Void and with the official NixOS packages, under niri.
+used on whole systems in a virtual machine, from Ryoku's own images for Void and NixOS, under niri:
+login, every panel, the equalizer, the lock screen, restart, removal and shutdown.
 
 ## How you use it
 
