@@ -85,7 +85,7 @@ sesiune întreagă.
 Are nevoie de Quickshell 0.3 sau mai nou. Merge și 0.2.1 din Fedora, fără blur și cu
 spații de lucru doar pe Hyprland, niri, Sway și KDE; la fel `noctalia-qs` din
 openSUSE. Instalarea și scoaterea au fost rulate cap-coadă, cu un utilizator nou, pe
-Arch, Fedora, Debian și openSUSE, în Sway, fără placă video.
+Arch, Fedora, Debian, openSUSE și NixOS 26.11, în Sway, fără placă video.
 
 ## Cum îl folosești
 
@@ -117,6 +117,26 @@ sudo dnf install quickshell pipewire-pulseaudio wireplumber pipewire-utils pulse
 sudo apt install quickshell qml6-module-qtquick-effects qml6-module-qt-labs-folderlistmodel qt6-image-formats-plugins pipewire-pulse wireplumber pipewire-bin pulseaudio-utils cava lm-sensors network-manager curl iproute2 libnotify-bin fonts-noto-core fonts-noto-mono fonts-noto-cjk
 # openSUSE Tumbleweed
 sudo zypper install noctalia-qs pipewire-pulseaudio wireplumber pipewire-tools pulseaudio-utils cava sensors NetworkManager curl iproute2 util-linux libnotify-tools qt6-imageformats google-noto-sans-fonts google-noto-sans-mono-fonts google-noto-sans-jp-fonts
+```
+
+Pe NixOS, în configurația ta (cu PipeWire și `pulse` pornite), apoi
+`./install.sh` ca mai sus:
+
+```nix
+environment.systemPackages = with pkgs; [
+  cava lm_sensors pulseaudio libnotify curl
+  # Quickshell, cu poze WebP
+  (symlinkJoin {
+    name = "quickshell-webp";
+    paths = [ quickshell ];
+    nativeBuildInputs = [ makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/quickshell --prefix QT_PLUGIN_PATH : ${qt6.qtimageformats}/${qt6.qtbase.qtPluginPrefix}
+      ln -sf quickshell $out/bin/qs
+    '';
+  })
+];
+fonts.packages = with pkgs; [ noto-fonts noto-fonts-cjk-sans ];
 ```
 
 `./install.sh --check` îți arată rândul pentru sistemul tău. Fără cele opționale

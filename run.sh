@@ -92,6 +92,12 @@ if [ -n "$plug" ]; then
     [ -e "$plug/imageformats/libqsvg.so" ] || optional+=("$(say "iconițele SVG  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)" "SVG icons  (Debian/Ubuntu: qt6-svg-plugins; Fedora: qt6-qtsvg; Arch: qt6-svg)")")
     [ -e "$plug/imageformats/libqwebp.so" ] || optional+=("$(say "poze WebP  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)" "WebP pictures  (Debian/Ubuntu: qt6-image-formats-plugins; Fedora: qt6-qtimageformats; Arch: qt6-imageformats)")")
 fi
+# NixOS wraps Quickshell with its Qt parts, by default without WebP.
+q="$(command -v "${QS:-quickshell}" 2>/dev/null)"
+q="$(readlink -f "${q:-/}" 2>/dev/null)"
+case "$q" in
+/nix/store/*) grep -aq qtimageformats "$q" 2>/dev/null || optional+=("$(say "poze WebP  (README, la NixOS)" "WebP pictures  (README, under NixOS)")") ;;
+esac
 want nmcli "networkmanager: comutatorul Wi-Fi și DNS" "networkmanager: the Wi-Fi switch and DNS"
 want sensors "lm_sensors: temperaturi" "lm_sensors: temperatures"
 want cava "unda și praful de stele pe muzică" "the wave and the stardust on music"
@@ -151,6 +157,8 @@ if [ -n "$SOLO" ]; then
     say "Opresc celelalte instanțe Quickshell…" "Stopping the other Quickshell instances…"
     pkill -x quickshell 2>/dev/null
     pkill -x qs 2>/dev/null
+    # Its name on NixOS.
+    pkill -x '\.quickshell-wra' 2>/dev/null
     sleep 0.4
 fi
 
@@ -161,7 +169,19 @@ fi
 # process, but not in its first ten seconds, and not at all when it was
 # packaged without the crash handler. This covers those.
 child=
-trap 'trap - INT TERM HUP; [ -n "$child" ] && kill "$child" 2>/dev/null; wait 2>/dev/null; exit 0' INT TERM HUP
+# Asked to leave, Quickshell takes its helpers (nmcli monitor, cava) with it;
+# killed, it would leave them behind.
+leave() {
+    trap - INT TERM HUP
+    if [ -n "$child" ]; then
+        timeout 2 "$QS" kill -p "$DIR" >/dev/null 2>&1
+        for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$child" 2>/dev/null || break; sleep 0.1; done
+        kill "$child" 2>/dev/null
+    fi
+    wait 2>/dev/null
+    exit 0
+}
+trap leave INT TERM HUP
 falls=0
 while :; do
     began=$(date +%s)

@@ -12,6 +12,12 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## După 0.43.3: NixOS
+
+- Încercat pe un NixOS 26.11 pornit într-un container, cu Sway fără placă video: instalare ca serviciu și cu `--autostart`, bara, setările, lansatorul (deschide programe), egalizatorul, notificările, blocarea (parolă greșită și bună), revenirea după o cădere, scoaterea.
+- Reparat: la oprire rămânea un `nmcli monitor`; `--solo` nu oprea Quickshell pe NixOS; `--check` spune acum că Quickshell de acolo nu deschide poze WebP, iar README-ul are rețeta.
+- Neîncercat: NixOS pe un calculator real și Ryoku pe NixOS.
+
 ## 0.43.3: instalarea în Ryoku 2.1.1
 
 - Ryoku 2.1.1 refuza pachetul: `GenericWm.qml` cere modulul `Quickshell.WindowManager`, care nu e într-un Ryoku nou. Fișierul e doar pentru SparkFrost instalat singur (COSMIC, labwc și altele), așa că nu mai intră în pachet.
