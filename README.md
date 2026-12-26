@@ -102,6 +102,12 @@ cd ~/sparkfrost
 ./install.sh --remove  # take it out again
 ```
 
+Without `git` (Ryoku on NixOS comes without it), this in place of the first line:
+
+```sh
+mkdir -p ~/sparkfrost && curl -L https://github.com/BRSDaniel2/SparkFrost/archive/main.tar.gz | tar xz --strip-components=1 -C ~/sparkfrost
+```
+
 It never asks for root. Where the session has services (KDE Plasma, COSMIC, niri,
 Hyprland with uwsm) it starts as one; elsewhere `--autostart` adds one marked line
 to the compositor's file. `--replace` puts aside a bar or a notification program

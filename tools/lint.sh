@@ -41,4 +41,8 @@ done | grep . && bad=1
 sed -nE 's/^( {16}| {20})key: ("[A-Za-z_]+")$/\2/p' settings/SettingsCard.qml | sort -u | while read -r k; do
     grep -qE "(\[|key: )$k," settings/SettingsIndex.js || echo "Not in settings/SettingsIndex.js: $k"
 done | grep . && bad=1
+# Ryoku must accept the package.
+box=$(mktemp -d)
+python3 -I tools/pack-subshell.py --out "$box" > "$box/said" 2>&1 || { bad=1; cat "$box/said"; }
+rm -rf -- "${box:?}"
 exit $bad

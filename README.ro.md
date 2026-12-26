@@ -101,6 +101,12 @@ cd ~/sparkfrost
 ./install.sh --remove  # îl scoate
 ```
 
+Fără `git` (Ryoku pe NixOS vine fără el), asta în locul primei linii:
+
+```sh
+mkdir -p ~/sparkfrost && curl -L https://github.com/BRSDaniel2/SparkFrost/archive/main.tar.gz | tar xz --strip-components=1 -C ~/sparkfrost
+```
+
 Nu cere niciodată root. Unde sesiunea are servicii (KDE Plasma, COSMIC, niri,
 Hyprland cu uwsm) pornește ca serviciu; în rest, `--autostart` adaugă un singur rând
 marcat în fișierul compozitorului. `--replace` pune deoparte bara sau programul de

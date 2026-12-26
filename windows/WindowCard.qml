@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import "../common"
 import "../services"
 import "../launcher"
@@ -51,9 +50,9 @@ Item {
 
             Loader {
                 id: shot
-                // Only Hyprland hands out pictures of windows. Asking elsewhere
-                // fills the log, and ends the shell in a niri run in a window.
-                readonly property bool able: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") && !Quickshell.screens.some(s => s.name === "winit")
+                // Only Hyprland hands out pictures of windows. Asking niri fills
+                // the log, and ends the shell when niri runs in a window.
+                readonly property bool able: Compositor.kind === "hyprland" || (Compositor.ryoku && !Compositor.perOutput)
                 anchors.fill: parent
                 active: shot.able && Settings.o.winShots && !Privacy.titles && !!root.win?.toplevel
                 sourceComponent: WindowShot {
