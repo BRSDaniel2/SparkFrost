@@ -35,7 +35,7 @@ Column {
             return;
         case "terminal":
             ShellState.close();
-            Quickshell.execDetached(Session.inTerminal([]));
+            Quickshell.execDetached(Session.clean(Session.inTerminal([])));
             return;
         case "lock":
             ShellState.close();
@@ -43,7 +43,7 @@ Column {
             return;
         default:
             ShellState.close();
-            Quickshell.execDetached(["sh", "-c", action]);
+            Quickshell.execDetached(Session.clean(["sh", "-c", action]));
         }
     }
 

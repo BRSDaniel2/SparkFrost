@@ -35,6 +35,14 @@ Singleton {
         [ -n "$id" ] && exec loginctl terminate-session "$id"
         exec loginctl terminate-user "$(id -u)"`
 
+    // Before 0.3.1, a Quickshell that comes back after a crash leaves marks in
+    // its variables, and any `qs` started from it, even for its version, becomes
+    // one more shell. What may start one goes through here.
+    readonly property bool marked: ["INFO_FD", "DUMP_PID"].some(v => !!Quickshell.env("__QUICKSHELL_CRASH_" + v))
+    function clean(cmd) {
+        return root.marked ? ["env"].concat(...["INFO_FD", "DUMP_PID", "SIGNAL", "DUMP_FD", "LOG_FD"].map(v => ["-u", "__QUICKSHELL_CRASH_" + v]), cmd) : cmd;
+    }
+
     // A command in the terminal there is; with none, the terminal itself.
     function inTerminal(cmd) {
         return ["sh", "-c", "for t in \"$TERMINAL\" xdg-terminal-exec kitty foot alacritty ghostty wezterm konsole gnome-terminal xterm; do [ -n \"$t\" ] && command -v \"$t\" >/dev/null 2>&1 || continue; [ $# -eq 0 ] && exec \"$t\"; case $t in xdg-terminal-exec|kitty|foot) exec \"$t\" \"$@\";; wezterm) exec \"$t\" start -- \"$@\";; gnome-terminal) exec \"$t\" -- \"$@\";; *) exec \"$t\" -e \"$@\";; esac; done", "sh"].concat(cmd ?? []);
@@ -61,7 +69,7 @@ Singleton {
             shutdown: "poweroff"
         }[verb];
         if (verb === "lock")
-            Quickshell.execDetached(["sh", "-c", root.lockScript, "sh", kind, Settings.o.lockOwn ? String(Qt.resolvedUrl("../lock.qml")).replace("file://", "") : ""]);
+            Quickshell.execDetached(root.clean(["sh", "-c", root.lockScript, "sh", kind, Settings.o.lockOwn ? String(Qt.resolvedUrl("../lock.qml")).replace("file://", "") : ""]));
         else if (verb === "logout")
             Quickshell.execDetached(["sh", "-c", root.logoutScript, "sh", kind]);
         else if (power)

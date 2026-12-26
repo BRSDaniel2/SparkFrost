@@ -463,7 +463,7 @@ Singleton {
             return;
         case "game":
             root.used(item.id);
-            Quickshell.execDetached(Find.playCommand(item.game));
+            Quickshell.execDetached(Session.clean(Find.playCommand(item.game)));
             return;
         case "window":
             item.window.activate();
@@ -487,7 +487,7 @@ Singleton {
             Copied.take(item);
             return;
         case "web":
-            Quickshell.execDetached(["xdg-open", item.address]);
+            Quickshell.execDetached(Session.clean(["xdg-open", item.address]));
             return;
         }
     }
@@ -505,7 +505,7 @@ Singleton {
             return;
         const line = entry.runInTerminal ? Session.inTerminal(cmd) : cmd;
         Quickshell.execDetached({
-            command: line,
+            command: Session.clean(line),
             workingDirectory: entry.workingDirectory || Quickshell.env("HOME") || "/"
         });
     }

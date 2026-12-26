@@ -828,7 +828,7 @@ Crystal {
                         text: I18n.t("openInRyoku")
                         onClicked: {
                             ShellState.settingsOpen = false;
-                            Quickshell.execDetached(["ryoku-shell", "hub", "open", "windowmanager"]);
+                            Quickshell.execDetached(Session.clean(["ryoku-shell", "hub", "open", "windowmanager"]));
                         }
                     }
                 }
@@ -2882,7 +2882,7 @@ Crystal {
                         visible: !ShellState.standalone
                         text: Apps.kept.variant === "sparkfrost" ? I18n.t("lnKeyDone") : I18n.t("lnKeySet")
                         selected: Apps.kept.variant === "sparkfrost"
-                        onClicked: Quickshell.execDetached(["ryoku-shell", "shells", "apply", "sparkfrost", "sparkfrost-default"])
+                        onClicked: Quickshell.execDetached(Session.clean(["ryoku-shell", "shells", "apply", "sparkfrost", "sparkfrost-default"]))
                     }
                 }
                 SettingRow {

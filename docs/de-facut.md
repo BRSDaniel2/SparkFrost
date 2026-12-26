@@ -12,6 +12,10 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.45.4: o singură bară după o cădere
+
+- Până la Quickshell 0.3.1, după o cădere, verificarea de sănătate a barei pornea câte o bară în plus la fiecare 10 secunde: Quickshell repornit lasă în variabile un semn care face din orice `qs` un shell nou. Tot ce pornește SparkFrost pleacă acum fără semnul acela. Găsit pe un NixOS întreg (Quickshell 0.3.0).
+
 ## 0.45.2 și 0.45.3: instalarea în Ryoku
 
 - 0.45.1 nu se instala în Ryoku: împachetarea refuza un cuvânt legat de Hyprland. Reparat, iar `tools/lint.sh` face de acum și împachetarea.
