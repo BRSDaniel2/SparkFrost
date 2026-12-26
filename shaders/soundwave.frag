@@ -1,10 +1,11 @@
 #version 440
 #extension GL_GOOGLE_include_directive : require
-// The sound as a scene, in four themes, over a line:
+// The sound as a scene, in five themes, over a line:
 //   0 ice     crystals grow from the line and shine on the beat
 //   1 aurora  ribbons of light that swell with their part of the sound
 //   2 ember   a gold comb with flames on its teeth, and sparks
 //   3 astral  metal stars strung on a thread the sound bends
+//   4 print   a sea cut in copper, the sun over it (the Ryoku edition's)
 // The bass sits at one end (or the middle); every beat runs out from it as
 // a wave of light. Without sound it breathes low. Output is premultiplied.
 #ifndef SQ_
@@ -39,6 +40,8 @@ layout(std140, binding = 0) uniform buf {
     vec4 tint;      // a colour of your own, a its share
     float cold;     // the frost outside, 0..1: the ice grows without sound
     vec4 shift;     // shift.glsl
+    vec4 ink;       // the print's lines
+    vec4 paper;     // and its ground
 };
 #include "shift.glsl"
 
@@ -271,6 +274,69 @@ void astral(inout vec4 o, vec2 p) {
     }
 }
 
+// One ridge of the print's sea, px up from the line: long swells that end in
+// points, each as high as its part of the sound.
+float ridge(float x, float k) {
+    float l = level(along(x)), len = clamp(up * 1.25, 26.0, 84.0) * (1.0 + 0.17 * k);
+    float ph = (x + 3.0 * sin(x * 0.021 + k)) / len + k * 0.37 + t * (mod(k, 2.0) < 0.5 ? 0.055 : -0.045);
+    float v = 1.0 - abs(fract(ph) * 2.0 - 1.0);
+    float crest = v * v * (0.45 + 0.55 * v);
+    float far = 1.0 - k * 0.25;          // k 0 stands at the back
+    return up * (0.17 * far + l * (0.30 + 0.50 * crest) * (0.55 + 0.45 * far) + 0.07 * crest);
+}
+void print(inout vec4 o, vec2 p) {
+    float y = cy - p.y;
+    // The sun, over the bass: cut by bars, it rises with the low sounds.
+    float sx = side < 0.5 ? fade + up * 0.4 : (side < 1.5 ? size.x - fade - up * 0.4 : size.x * 0.5);
+    float r = up * 0.27 * (1.0 + 0.10 * bass * act);
+    vec2 s = vec2(p.x - sx, y - up * (0.40 + 0.26 * bass * act));
+    float e = length(s), h = -s.y / r;
+    float bars = h < -0.2 ? 1.0 : clamp((abs(fract((h + 1.0) * 3.0) - 0.5) - 0.07 - 0.09 * (h + 0.2)) * r / 3.0 + 0.5, 0.0, 1.0);
+    if (y > 0.0) {
+        // Rings of its light, wider at each beat.
+        float ring = e / max(2.5, up * 0.085);
+        float rl = clamp(1.0 - abs(fract(ring) - 0.5) * 2.0 * max(2.5, up * 0.085) * 0.5, 0.0, 1.0);
+        over(o, accent.rgb, rl * step(r, e) * smoothstep(0.0, up * 0.30, p.y) * exp(-(e - r) / (r * (0.7 + 1.1 * bass * act))) * (0.22 + 0.4 * bass * act + 0.4 * glow * step(0.0, beat)));
+        over(o, accent.rgb, clamp(r - e + 0.5, 0.0, 1.0) * bars * 0.96);
+    }
+    float pass = passing(along(p.x));
+    // Four ridges, the nearest last; each hides what is behind it.
+    for (int i = 0; i < 4; i++) {
+        float k = float(i), top = ridge(p.x, k);
+        float slope = ridge(p.x + 1.0, k) - top;
+        float d = (top - y) / sqrt(1.0 + slope * slope);
+        if (d < -1.0)
+            continue;
+        float in_ = clamp(d + 0.5, 0.0, 1.0) * clamp(y + 1.0, 0.0, 1.0);
+        over(o, paper.rgb, in_ * 0.93);
+        // Lines that follow the crest and thin out below it.
+        float pitch = 3.4 + 0.5 * k, deep = d / pitch, n = floor(deep + 0.5);
+        float w = 0.95 * exp(-n * 0.32) * (slope > 0.0 ? 0.62 : 1.0);
+        float line = clamp(w + 0.35 - abs(deep - n) * pitch, 0.0, 1.0) * step(0.5, n) * step(n, 6.0);
+        over(o, ink.rgb, line * in_ * (0.26 + 0.11 * k));
+        float crest = clamp(1.35 - abs(d - 0.6), 0.0, 1.0) * clamp(y + 1.0, 0.0, 1.0);
+        over(o, mix(ink.rgb, accent.rgb, clamp(1.6 * pass, 0.0, 1.0)), crest * clamp(0.42 + 0.15 * k + 0.5 * pass, 0.0, 1.0));
+    }
+    // The line, and the sea's face under it: short strokes, the sun's in red.
+    over(o, ink.rgb, clamp(1.1 - abs(y), 0.0, 1.0) * 0.75);
+    if (y < -1.5) {
+        float row = floor((-y - 1.5) / 3.6), m = (row + 0.5) * 3.6 + 1.5;
+        float dim = 1.0 - m / max(1.0, down);
+        float half_ = 0.6 - abs(-y - m);
+        float cut_ = noise(vec2(p.x * 0.055 + row * 17.0 + t * 0.25 * (mod(row, 2.0) < 0.5 ? 1.0 : -1.0), row));
+        float on = smoothstep(0.50, 0.56, cut_ + 0.16 * level(along(p.x)));
+        float red = smoothstep(r * 1.05, r * 0.85, abs(p.x - sx + 3.0 * sin(row * 2.1 + t * 1.3)));
+        over(o, mix(ink.rgb, accent.rgb, red), clamp(half_ + 0.5, 0.0, 1.0) * max(on, red * 0.9) * max(0.0, dim) * 0.62);
+    }
+    // Spray over the crests where it is loud.
+    vec2 g = vec2(p.x / 9.0, (p.y + t * 5.0) / 8.0), id = floor(g);
+    float hh = hash2(id), l = level(along(p.x)), over_ = y - ridge(p.x, 0.0);
+    if (hh < 0.30 * act * l && over_ > 1.0) {
+        vec2 q = (fract(g) - 0.5) * vec2(9.0, 8.0);
+        over(o, ink.rgb, clamp(1.3 - length(q), 0.0, 1.0) * exp(-over_ / (up * 0.16)) * 0.9);
+    }
+}
+
 void main() {
     vec2 p = qt_TexCoord0 * size;
     vec4 o = vec4(0.0);
@@ -280,8 +346,10 @@ void main() {
         aurora(o, p);
     else if (theme < 2.5)
         ember(o, p);
-    else
+    else if (theme < 3.5)
         astral(o, p);
+    else
+        print(o, p);
     float lum = min(1.0, max(o.r, max(o.g, o.b)));
     o.rgb = mix(o.rgb, lum * mix(tint.rgb, vec3(1.0), 0.3 * qu(lum)), tint.a);
     float e = smoothstep(0.0, fade, p.x) * smoothstep(0.0, fade, size.x - p.x);

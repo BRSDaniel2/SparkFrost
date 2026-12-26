@@ -12,6 +12,12 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.44.0: soarele gravat
+
+- Undă nouă, „Soare gravat”: creste tăiate în linii, cu soarele roșu care urcă la bas. Se alege pentru bară (Setări → Bară → felul undelor) și pentru egalizator.
+- În ediția Ryoku, unda din egalizator și cea din cardul de redare nu mai sunt de gheață când bara e pe gheață: arată soarele gravat.
+- Setări → Sunet → „Marginile pozei din egalizator”: poza poate purta orice undă, separat de bară.
+
 ## După 0.43.3: NixOS
 
 - Încercat pe un NixOS 26.11 pornit într-un container, cu Sway fără placă video: instalare ca serviciu și cu `--autostart`, bara, setările, lansatorul (deschide programe), egalizatorul, notificările, blocarea (parolă greșită și bună), revenirea după o cădere, scoaterea.

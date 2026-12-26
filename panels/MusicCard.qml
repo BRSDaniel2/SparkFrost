@@ -183,9 +183,10 @@ Item {
                     opacity: 0.8
                     sound: Sound
                     ask: true
+                    look: inPanel
                     from: "right"
                     fadeLen: 40
-                    lineY: look === "ice" || look === "ember" ? height * 0.82 : height * 0.55
+                    lineY: stands ? height * 0.82 : height * 0.55
                 }
 
                 Cover {

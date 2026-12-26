@@ -90,7 +90,7 @@ Item {
                             waves: Scenery.choice === "waves" ? Scenery.look : "tacet",
                             stars: Settings.o.starMode
                         })[card.value] ?? card.value
-                    readonly property bool scene: ["ice", "aurora", "ember", "astral"].includes(pic.shows)
+                    readonly property bool scene: ["ice", "aurora", "ember", "astral", "print"].includes(pic.shows)
 
                     Loader {
                         asynchronous: true
@@ -138,10 +138,11 @@ Item {
                             Loader {
                                 width: parent.width
                                 height: parent.height
-                                active: art.wears === "wave"
+                                active: !["frame", "none"].includes(art.wears)
                                 sourceComponent: SoundWave {
                                     sound: root.sound
-                                    lineY: look === "ice" || look === "ember" ? height - 9 : height / 2
+                                    look: art.wears === "wave" ? inPanel : art.wears
+                                    lineY: stands ? height - 9 : height / 2
                                 }
                             }
                         }
@@ -166,7 +167,7 @@ Item {
                             sound: root.sound
                             look: pic.shows
                             from: "right"
-                            lineY: look === "ice" || look === "ember" ? height - 9 : height / 2
+                            lineY: stands ? height - 9 : height / 2
                             cold: look === "ice" && Settings.o.iceCold ? Math.max(0.35, Scenery.cold) : 0
                         }
                     }

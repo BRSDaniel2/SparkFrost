@@ -51,7 +51,7 @@ Item {
             tall: Settings.o.waveSize / 100
             // Off the middle: crystals and flames want room to grow, the threads
             // and the stars swing both ways.
-            lineY: look === "ice" || look === "ember" ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
+            lineY: stands ? Math.min(gap.height - 8, gap.lineY + 9) : gap.lineY + 0.5
         }
         TacetWave {
             id: tacet

@@ -9,7 +9,7 @@ var words = {
     wsLook: ["auto", "stars", "tabs"],
     wsNumerals: ["arabic", "roman", "kanji", "none"],
     skySeason: ["auto", "spring", "summer", "autumn", "winter", "off"],
-    waveTheme: ["ice", "aurora", "ember", "astral"],
+    waveTheme: ["ice", "aurora", "ember", "astral", "print"],
     launcherStyle: ["full", "simple"],
     launcherOpening: ["flow", "run", "curtain", "sides", "strokes", "drops", "fade"],
     launcherHome: ["tiles", "rows"],

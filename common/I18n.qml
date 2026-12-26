@@ -3069,6 +3069,16 @@ Singleton {
                 en: "Themed wave",
                 ja: "テーマ波形"
             },
+            "wave_print": {
+                ro: "Soare gravat",
+                en: "Engraved sun",
+                ja: "銅版の太陽"
+            },
+            "wave_ice": {
+                ro: "Gheață",
+                en: "Ice",
+                ja: "氷"
+            },
             "wave_aurora": {
                 ro: "Auroră",
                 en: "Aurora",
@@ -5550,9 +5560,9 @@ Singleton {
                 ja: "イコライザーの画像の縁"
             },
             "artEdgeDesc": {
-                ro: "Ce se mișcă cu sunetul în jurul pozei jocului sau a melodiei",
-                en: "What moves with the sound round the game or song picture",
-                ja: "ゲームや曲の画像のまわりで音に合わせて動くもの"
+                ro: "Ce se mișcă cu sunetul pe poza jocului sau a melodiei: rama, efectul din bară sau o undă doar a ei",
+                en: "What moves with the sound on the game or song picture: the frame, the bar effect or a wave of its own",
+                ja: "ゲームや曲の画像で音に合わせて動くもの：枠、バーと同じ効果、または専用の波"
             },
             "edge_auto": {
                 ro: "După temă",

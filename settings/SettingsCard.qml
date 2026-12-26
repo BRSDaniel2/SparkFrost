@@ -1351,7 +1351,7 @@ Crystal {
                     key: "waveLook"
                     desc: I18n.t("waveLookDesc")
                     sound: demo
-                    options: ["tacet", "aurora", "ember", "astral"].map(k => ({
+                    options: ["tacet", "print", "aurora", "ember", "astral"].map(k => ({
                                 label: I18n.t("wave_" + k),
                                 value: k
                             }))
@@ -2481,8 +2481,8 @@ Crystal {
                     desc: I18n.t("artEdgeDesc")
                     sound: edgeDemo
                     of: "edge"
-                    options: ["auto", "frame", "wave", "none"].map(k => ({
-                                label: I18n.t("edge_" + k),
+                    options: ["auto", "frame", "wave", "print", "ice", "aurora", "ember", "astral", "none"].map(k => ({
+                                label: I18n.t((["auto", "frame", "wave", "none"].includes(k) ? "edge_" : "wave_") + k),
                                 value: k
                             }))
                     current: Settings.o.artEdge

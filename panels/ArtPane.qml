@@ -45,10 +45,11 @@ Item {
     property bool choosing: false
 
     // What the picture's edges wear (Settings → Sound): an engraved frame
-    // moved by the sound, or the bar's wave over its foot; on its own, the
-    // frame in the Ryoku edition and the wave in the others.
+    // moved by the sound, or a wave over its foot, the bar's or one of its
+    // own; by itself, the frame in the Ryoku edition and the wave in the others.
     readonly property string edge: Settings.o.artEdge !== "auto" ? Settings.o.artEdge : (Theme.ryoku ? "frame" : "wave")
     readonly property bool framed: root.edge === "frame"
+    readonly property bool waves: !root.framed && root.edge !== "none"
 
     clip: true
 
@@ -133,7 +134,7 @@ Item {
     // Dust over the picture, with the sound.
     Ambience {
         anchors.fill: parent
-        visible: ShellState.panelOpen && root.mode !== "none" && root.edge === "wave"
+        visible: ShellState.panelOpen && root.mode !== "none" && root.waves
         mode: "stardust"
         levels: Cava.levels
         opacity: 0.55
@@ -167,11 +168,12 @@ Item {
         width: root.width
         height: Math.min(90, root.height * 0.2)
         y: Math.max(root.height * 0.36, foot.y - height + 2)
-        visible: ShellState.panelOpen && root.mode !== "none" && root.edge === "wave"
+        visible: ShellState.panelOpen && root.mode !== "none" && root.waves
         sound: Sound
         ask: true
+        look: root.edge === "wave" ? inPanel : root.edge
         fadeLen: 40
-        lineY: look === "ice" || look === "ember" ? height * 0.78 : height * 0.52
+        lineY: stands ? height * 0.78 : height * 0.52
     }
 
     Sheen {
