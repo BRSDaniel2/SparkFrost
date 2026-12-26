@@ -5860,9 +5860,9 @@ Singleton {
                 ja: "各ウィンドウの画像"
             },
             "winShotsDesc": {
-                ro: "Oprit: doar iconița și titlul. Când titlurile sunt ascunse, nici imaginile nu apar.",
-                en: "Off: only the icon and the title. While titles are hidden, no pictures appear either.",
-                ja: "オフの時はアイコンと題名だけ。題名を隠している間は画像も出ません。"
+                ro: "Doar pe Hyprland; în rest, iconița și titlul. Când titlurile sunt ascunse, nici imaginile nu apar.",
+                en: "Only on Hyprland; elsewhere, the icon and the title. While titles are hidden, no pictures appear either.",
+                ja: "Hyprlandのみ。他ではアイコンと題名だけ。題名を隠している間は画像も出ません。"
             },
             "winLive": {
                 ro: "Fereastra aleasă se mișcă",

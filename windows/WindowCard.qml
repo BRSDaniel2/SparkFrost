@@ -51,9 +51,9 @@ Item {
 
             Loader {
                 id: shot
-                // niri tried out inside a window ("winit" is its screen) gives
-                // no pictures, and only asking there ends the whole shell.
-                readonly property bool able: !Quickshell.screens.some(s => s.name === "winit")
+                // Only Hyprland hands out pictures of windows. Asking elsewhere
+                // fills the log, and ends the shell in a niri run in a window.
+                readonly property bool able: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") && !Quickshell.screens.some(s => s.name === "winit")
                 anchors.fill: parent
                 active: shot.able && Settings.o.winShots && !Privacy.titles && !!root.win?.toplevel
                 sourceComponent: WindowShot {

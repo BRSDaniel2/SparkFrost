@@ -12,6 +12,10 @@ calculator real, nu doar în simulator.
 - `README.ro.md` e acum perechea celui englez; tabelul lung a trecut în `docs/functii.md`.
 - „Color” scris „Colour” peste tot în engleză.
 
+## 0.45.1: pozele ferestrelor doar unde există
+
+- Pagina cu ferestre cerea poze și pe niri, care nu le oferă: umplea jurnalul degeaba. Acum le cere doar pe Hyprland, iar setarea spune asta.
+
 ## 0.45.0: orice placă video, Void și Ryoku pe NixOS
 
 - Placa video: pe lângă NVIDIA și AMD se citește și Intel. Pe laptopurile cu două plăci, NVIDIA care doarme nu mai e trezită de panou; scrie „adormită”. Ce nu se știe (temperatură, memorie) nu se mai arată ca zero. Încercat cu nouă calculatoare simulate, nu cu plăci AMD sau Intel adevărate.
